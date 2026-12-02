@@ -1470,6 +1470,8 @@ def _source_channel_series(sources, start_str, end_str, tz, granularity,
             merged['scope'] = scope
             merged['tier'] = src.get('tier')
             merged['rank'] = src.get('rank')
+            if src.get('origin'):
+                merged['origin'] = src['origin']        # 실외: observed | model (`plot_sources._outdoor_sources`)
             series.append(merged)
     return series, errors
 

@@ -99,10 +99,134 @@ def _longest_edge_angle(rect):
     return math.degrees(math.atan2(long_e[1], long_e[0]))
 
 
+def _cumulative_area(flat, minx, miny, maxx, maxy):
+    """누적 면적 함수 `A(y)` 와 그 역함수를 돌려준다 — 수평선 y 아래의 면적.
+
+    구역 단면 길이는 꼭짓점 높이 사이에서 **선형**이므로 `A` 는 구간마다 정확히
+    2차식이다. 구간 양끝과 가운데 세 점만 실제로 교차 연산해 두면(꼭짓점 수에
+    비례) 이후 모든 `A(y)`·`A⁻¹` 는 산수다 — 같은 입력이면 항상 같은 값이라
+    미리보기와 적용이 어긋나지 않는다.
+    """
+    import bisect
+    from shapely.geometry import box
+    try:
+        import shapely
+        coords = shapely.get_coordinates(flat)
+        ys_raw = [float(c[1]) for c in coords]
+    except Exception:  # shapely 1.x
+        ys_raw = []
+        geoms = getattr(flat, 'geoms', [flat])
+        for g in geoms:
+            ys_raw += [c[1] for c in g.exterior.coords]
+            for r in g.interiors:
+                ys_raw += [c[1] for c in r.coords]
+    ys = sorted({round(min(max(y, miny), maxy), 9) for y in ys_raw} | {miny, maxy})
+
+    def cut(y):
+        return flat.intersection(box(minx - 1.0, miny - 1.0, maxx + 1.0, y)).area
+
+    knots = []  # (a, b, A(a), A(mid), A(b))
+    prev = 0.0
+    for a, b in zip(ys[:-1], ys[1:]):
+        if b - a <= 1e-9:
+            continue
+        am, ab = cut((a + b) / 2.0), cut(b)
+        knots.append((a, b, prev, am, ab))
+        prev = ab
+    total = prev
+    starts = [k[0] for k in knots]
+
+    def area_at(y):
+        if y <= miny:
+            return 0.0
+        if y >= maxy:
+            return total
+        a, b, fa, fm, fb = knots[max(0, bisect.bisect_right(starts, y) - 1)]
+        t = (y - a) / (b - a)          # 0..1, 세 점을 지나는 2차 보간
+        return (fa * 2 * (t - 0.5) * (t - 1) + fm * -4 * t * (t - 1)
+                + fb * 2 * t * (t - 0.5))
+
+    def y_at(target):
+        lo, hi = miny, maxy
+        for _ in range(80):
+            mid = (lo + hi) / 2.0
+            if area_at(mid) < target:
+                lo = mid
+            else:
+                hi = mid
+        return (lo + hi) / 2.0
+
+    return total, area_at, y_at
+
+
+def _area_bands(flat, minx, miny, maxx, maxy, parts, equal_area, area_m2,
+                area_scale, gap_m):
+    """면적 기준 분할의 축 방향 구간 목록 → `([(y0, y1), ...], 조각당 목표㎡)`
+    또는 오류 문구(str).
+
+    - `equal_area`: `parts` 개가 같은 면적. 통로가 있으면 통로가 먹는 면적이
+      위치에 따라 달라 조각 면적을 한 번에 못 구한다 — 조각 면적 T 를 이분법
+      으로 찾아, N 개를 통로째 쌓았을 때 마지막이 정확히 끝에 닿게 한다.
+    - `area_m2`: 그 면적씩 앞에서부터. `parts` 가 있으면 정확히 그 개수.
+      못 채우는 자투리는 조각으로 만들지 않는다(호출자가 `unused_area_m2` 로
+      알린다).
+    """
+    total, area_at, y_at = _cumulative_area(flat, minx, miny, maxx, maxy)
+    if total <= 0:
+        return 'shape has no area to split'
+    eps = total * 1e-9
+
+    def stack(t, n):
+        """면적 t 짜리를 최대 n 개(None=끝까지) 쌓는다 → 구간 목록."""
+        out, y = [], miny
+        while n is None or len(out) < n:
+            target = area_at(y) + t
+            if target > total + eps or y >= maxy:
+                break
+            ye = maxy if target >= total - eps else y_at(target)
+            out.append((y, ye))
+            y = ye + gap_m
+        return out
+
+    if equal_area:
+        if gap_m <= 0:
+            t = total / parts
+        else:
+            lo, hi = 0.0, total / parts
+            for _ in range(60):
+                mid = (lo + hi) / 2.0
+                if len(stack(mid, parts)) == parts:
+                    lo = mid
+                else:
+                    hi = mid
+            t = lo
+            if t <= total * 1e-6:
+                return ('gap_cm %.0f leaves no room for %d pieces'
+                        % (gap_m * 100, parts))
+        bands = stack(t, parts)
+        if len(bands) != parts:   # 수치 경계: 마지막을 끝에 붙여 개수를 맞춘다
+            return 'could not fit %d equal-area pieces' % parts
+        # 마지막 조각은 끝(maxy)까지 — 부동소수 잔차를 면적 쪽에 남기지 않는다
+        bands[-1] = (bands[-1][0], maxy)
+        return bands, t * area_scale
+    t = area_m2 / area_scale
+    bands = stack(t, parts)
+    if parts is not None and len(bands) < parts:
+        return ('only %d pieces of %.0f m2 fit in this shape (%.0f m2 usable%s),'
+                ' not the %d asked for'
+                % (len(bands), area_m2, total * area_scale,
+                   ', gaps included' if gap_m > 0 else '', parts))
+    if not bands:
+        return ('a piece of %.0f m2 is larger than this shape (%.0f m2 usable)'
+                % (area_m2, total * area_scale))
+    return bands, area_m2
+
+
 # @manual geo/design-tool#split
 def split_shape(shape_or_geom, parts=None, strip_width_cm=None, widths_cm=None,
                 edge_margin_m=0, min_bed_length_m=_MIN_BED_LENGTH_M,
-                orientation=None, angle_deg=None):
+                orientation=None, angle_deg=None, equal_area=False,
+                area_m2=None, gap_cm=None):
     """도형을 띠 폴리곤 목록으로 → `(strips, info)` 또는 `(None, 오류문구)`.
 
     **조각 하나가 무엇인지는 호출자가 정한다.** 구역을 세 작물로 나누는 것과
@@ -159,6 +283,19 @@ def split_shape(shape_or_geom, parts=None, strip_width_cm=None, widths_cm=None,
         주어지면 `orientation` 을 무시하고 이 각도를 쓴다 — 모듈 docstring의
         "`angle_deg` — `orientation` 을 덮어쓰는 임의 각도" 참조.
 
+    equal_area    : True 면 `parts` 개를 **같은 면적**으로 자른다(폭이 아니라
+        면적). 비정형 구역에서 등폭 등분은 조각 면적이 서로 다르다. `parts`
+        가 필요하다.
+    area_m2       : 조각 하나의 면적(㎡). 축을 따라 이 면적씩 순서대로 자른다.
+        남는 자투리는 **조각으로 만들지 않고** 먼 쪽 끝에 남겨 `unused_area_m2`
+        와 note 로 알린다. `parts` 와 함께 주면 정확히 그 개수(안 들어가면 거부).
+    gap_cm        : 이웃한 조각 사이에 비워 둘 통로 폭(cm, 어느 조각에도 속하지
+        않는다). 모든 모드에서 쓸 수 있다. 조각이 2개 미만이 되는 요청에는
+        거부한다.
+
+    **충돌 규칙(조용히 무시하지 않고 거부):** `equal_area`·`area_m2` 는
+    `strip_width_cm`/`widths_cm` 와 함께 줄 수 없고, 서로도 함께 줄 수 없다.
+
     Returns
     -------
     strips : [{'geometry': GeoJSON Polygon, 'index': int, 'length_m': float,
@@ -177,7 +314,7 @@ def split_shape(shape_or_geom, parts=None, strip_width_cm=None, widths_cm=None,
         return None, 'no polygon to split'
 
     has_widths = widths_cm is not None
-    if not has_widths and parts is None and strip_width_cm is None:
+    if not has_widths and parts is None and strip_width_cm is None and area_m2 is None and not equal_area:
         return None, ('give parts (how many pieces), strip_width_cm (how wide '
                       'each piece is), both together (an exact count at an '
                       'exact width — the leftover space becomes margin), or '
@@ -209,6 +346,31 @@ def split_shape(shape_or_geom, parts=None, strip_width_cm=None, widths_cm=None,
         return None, 'edge_margin_m must be a number in meters'
     if margin_m < 0:
         return None, 'edge_margin_m cannot be negative'
+    try:
+        gap_m = float(gap_cm or 0) / 100.0
+    except (TypeError, ValueError):
+        return None, 'gap_cm must be a number in centimeters'
+    if gap_m < 0:
+        return None, 'gap_cm cannot be negative'
+    equal_area = bool(equal_area)
+    if area_m2 is not None:
+        try:
+            area_m2 = float(area_m2)
+        except (TypeError, ValueError):
+            return None, 'area_m2 must be a number in square meters'
+        if area_m2 <= 0:
+            return None, 'area_m2 must be greater than 0'
+    if equal_area and area_m2 is not None:
+        return None, ('equal_area (N pieces of the same area) and area_m2 '
+                      '(a fixed area per piece) cannot be combined — pick one')
+    if (equal_area or area_m2 is not None) and (has_widths or strip_width_cm is not None):
+        return None, ('equal_area / area_m2 size pieces by area, so they cannot '
+                      'be combined with strip_width_cm or widths_cm (those size '
+                      'pieces by width)')
+    if equal_area and parts is None:
+        return None, 'equal_area needs parts (how many pieces of the same area)'
+    if gap_m > 0 and parts == 1:
+        return None, 'gap_cm needs 2 or more pieces; parts=1 has nothing to separate'
     if orientation:
         orientation = orientation.strip().lower()
     else:
@@ -234,6 +396,10 @@ def split_shape(shape_or_geom, parts=None, strip_width_cm=None, widths_cm=None,
     if poly is None or poly.is_empty:
         return None, 'no polygon to split'
     plane = transform(to_m, poly)
+    # 평면(로컬 투영) 면적 → 실제(측지) 면적 배율. 면적 모드의 목표를 평면에서
+    # 풀되 사용자가 말한 ㎡ 는 실제 면적이므로 이 배율로 맞춘다.
+    _pl_area = plane.area
+    area_scale = (plot_context.shapely_area_m2(poly) / _pl_area) if _pl_area > 0 else 1.0
 
     # 여백은 **안쪽으로 파고드는 버퍼**다. 외접사각형에서 빼면 비정형 대지의
     # 오목한 곳에서는 여백이 실제로 남지 않는다.
@@ -243,6 +409,7 @@ def split_shape(shape_or_geom, parts=None, strip_width_cm=None, widths_cm=None,
             return None, ('edge_margin_m %.1f m leaves nothing of this shape'
                           % margin_m)
 
+    _pl_after = plane.area
     try:
         import warnings
         with warnings.catch_warnings():
@@ -275,13 +442,14 @@ def split_shape(shape_or_geom, parts=None, strip_width_cm=None, widths_cm=None,
     # 조합·개별폭 네 가지가 전부 "조각별 폭 목록 + 시작 오프셋" 이라는 같은
     # 모양으로 수렴한다. 등분/자동폭/조합은 지금까지처럼 전부 같은 값을
     # 반복할 뿐이다.
-    exact_both = (not has_widths) and parts is not None and strip_width_cm is not None
+    area_mode = equal_area or area_m2 is not None
+    exact_both = (not area_mode) and (not has_widths) and parts is not None and strip_width_cm is not None
     # widths_cm 마지막 조각이 잘렸으면(아래) 원래 요청값을 note 에 남기려고
     # 별도로 들고 있는다. 잘리지 않았으면 None.
     widths_clamped_from_m = None
     if has_widths:
         step_list_m = [w / 100.0 for w in widths_list_cm]
-        needed_m = sum(step_list_m)
+        needed_m = sum(step_list_m) + gap_m * (len(step_list_m) - 1)
         # 조각당 0.5cm 허용오차 — UI 가 이 함수의 균등분할 결과
         # (strip_widths_m, cm 로 반올림)를 그대로 되돌려보내는 왕복 경로가
         # 있다. cm 반올림 자체가 조각마다 최대 0.5cm 오차를 낼 수 있으므로
@@ -295,7 +463,7 @@ def split_shape(shape_or_geom, parts=None, strip_width_cm=None, widths_cm=None,
             # 이미 도형을 넘으면(마지막을 0으로 줄여도 안 들어가면) 그건
             # "마지막이 커서" 가 아니라 애초에 안 맞는 요청이므로 그대로
             # 거부한다.
-            others_m = sum(step_list_m[:-1])
+            others_m = sum(step_list_m[:-1]) + gap_m * (len(step_list_m) - 1)
             remaining_m = across - others_m
             if remaining_m <= 0:
                 return None, ('the requested widths add up to %.1f m, but '
@@ -310,7 +478,12 @@ def split_shape(shape_or_geom, parts=None, strip_width_cm=None, widths_cm=None,
         count = len(step_list_m)
         # `step_m`(단일 값)은 나머지 모드와의 하위 호환용 요약치일 뿐이다 —
         # 실제 조각별 폭은 아래 `info['strip_widths_m']` 를 본다.
-        step_m = needed_m / count
+        step_m = sum(step_list_m) / count
+    elif area_mode:
+        step_list_m = []
+        offset = 0.0
+        step_m = 0.0
+        count = 0
     elif exact_both:
         try:
             step_m = float(strip_width_cm) / 100.0
@@ -319,7 +492,7 @@ def split_shape(shape_or_geom, parts=None, strip_width_cm=None, widths_cm=None,
         if step_m <= 0:
             return None, 'strip_width_cm must be greater than 0'
         count = parts
-        needed_m = count * step_m
+        needed_m = count * step_m + gap_m * (count - 1)
         if needed_m > across:
             return None, ('%d pieces at %.0f cm each need %.1f m, but the '
                           'shape is only %.1f m across its short axis'
@@ -329,7 +502,11 @@ def split_shape(shape_or_geom, parts=None, strip_width_cm=None, widths_cm=None,
         step_list_m = [step_m] * count
     elif parts is not None:
         count = parts
-        step_m = across / float(parts)
+        step_m = (across - gap_m * (count - 1)) / float(parts)
+        if step_m <= 0:
+            return None, ('gap_cm %.0f leaves no room for %d pieces across '
+                          'the shape\'s %.1f m short axis'
+                          % (gap_m * 100, count, across))
         offset = 0.0          # 등분은 남는 폭이 없다
         step_list_m = [step_m] * count
     else:
@@ -343,9 +520,9 @@ def split_shape(shape_or_geom, parts=None, strip_width_cm=None, widths_cm=None,
             return None, ('the shape is only %.1f m across its short axis, '
                           'less than one %.0f cm strip'
                           % (across, step_m * 100))
-        count = int(across // step_m)
+        count = int((across + gap_m) // (step_m + gap_m))
         # 남는 폭은 양쪽에 반씩 — 한쪽으로 몰면 밭 한 변에만 자투리가 붙는다.
-        offset = (across - count * step_m) / 2.0
+        offset = (across - (count * step_m + gap_m * (count - 1))) / 2.0
         step_list_m = [step_m] * count
 
     if count > _MAX_STRIPS:
@@ -353,12 +530,30 @@ def split_shape(shape_or_geom, parts=None, strip_width_cm=None, widths_cm=None,
                       'propose (%d). Use fewer parts or a wider strip.'
                       % (count, _MAX_STRIPS))
 
+    area_target_m2 = None
+    if area_mode:
+        bands_or_err = _area_bands(flat, minx, miny, maxx, maxy, parts,
+                                   equal_area, area_m2, area_scale, gap_m)
+        if isinstance(bands_or_err, str):
+            return None, bands_or_err
+        bands, area_target_m2 = bands_or_err
+        if len(bands) > _MAX_STRIPS:
+            return None, ('that would be %d pieces, more than this tool will '
+                          'propose (%d). Use a larger area_m2 or fewer parts.'
+                          % (len(bands), _MAX_STRIPS))
+        step_list_m = [b1 - b0 for b0, b1 in bands]
+        count = len(bands)
+        step_m = sum(step_list_m) / count
+    else:
+        bands, y_cursor = [], miny + offset
+        for h in step_list_m:
+            bands.append((y_cursor, y_cursor + h))
+            y_cursor += h + gap_m
+
     strips, dropped, covered = [], 0, 0.0
-    y_cursor = miny + offset
-    for i, h in enumerate(step_list_m):
-        y0 = y_cursor
-        y_cursor += h
-        band = box(minx - 1.0, y0, maxx + 1.0, y0 + h)
+    for y0, y1 in bands:
+        h = y1 - y0
+        band = box(minx - 1.0, y0, maxx + 1.0, y1)
         piece = flat.intersection(band)
         if piece.is_empty:
             dropped += 1
@@ -451,7 +646,42 @@ def split_shape(shape_or_geom, parts=None, strip_width_cm=None, widths_cm=None,
                  % (count, ', '.join('%.0f' % w for w in widths_list_cm),
                     across - needed_m))
 
+    # 통로 면적(어느 조각에도 속하지 않음)과, 조각·통로 어디에도 안 든 면적.
+    gap_area = 0.0
+    if gap_m > 0:
+        for (_a0, a1), (b0, _b1) in zip(bands[:-1], bands[1:]):
+            if b0 - a1 <= 1e-9:
+                continue
+            g = flat.intersection(box(minx - 1.0, a1, maxx + 1.0, b0))
+            if not g.is_empty:
+                gap_area += plot_context.shapely_area_m2(
+                    transform(from_m, affinity.rotate(g, angle, origin=origin)))
+    after_margin_area = _pl_after * area_scale
+    unused_area = max(0.0, after_margin_area - covered - gap_area)
+    if equal_area:
+        area_note = (" Pieces were cut to the same area (%.0f m2 each, by "
+                     "area, not width)." % (area_target_m2,))
+    elif area_m2 is not None:
+        area_note = (" Pieces were cut %.0f m2 each, in order along the axis; "
+                     "the %.0f m2 that did not fill another piece is left "
+                     "unused at the far end, not made into a smaller piece."
+                     % (area_m2, unused_area))
+    else:
+        area_note = ''
+    note += area_note
+    if gap_m > 0:
+        note += (" A %.0f cm gap is left between neighbouring pieces "
+                 "(%.0f m2 in total, not part of any piece)."
+                 % (gap_m * 100, gap_area))
+
     info = {
+        'mode': ('equal_area' if equal_area
+                 else 'area_each' if area_m2 is not None else 'width'),
+        'piece_area_m2': (round(area_target_m2, 1)
+                          if area_target_m2 is not None else None),
+        'gap_cm': round(gap_m * 100, 1),
+        'gap_area_m2': round(gap_area, 1),
+        'unused_area_m2': round(unused_area, 1),
         'orientation': 'custom' if angle_deg is not None else orientation,
         'orientation_deg': round(angle % 180.0, 1),
         'strip_width_m': round(step_m, 2),

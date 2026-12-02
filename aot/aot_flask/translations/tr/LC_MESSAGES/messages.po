@@ -32484,3 +32484,603 @@ msgstr "Açık arazi yok."
 
 msgid "Could not change the terrain. Try again."
 msgstr "Arazi değiştirilemedi. Tekrar deneyin."
+
+msgid "Antenna mast"
+msgstr "Anten direği"
+
+msgid "Battery bank"
+msgstr "Akü bankası"
+
+msgid "Bin / silo"
+msgstr "Depo / silo"
+
+msgid "Building"
+msgstr "Bina"
+
+msgid "Communication"
+msgstr "İletişim"
+
+msgid "Control room"
+msgstr "Kontrol odası"
+
+msgid "Cooling capacity"
+msgstr "Soğutma kapasitesi"
+
+msgid "Curtain motor"
+msgstr "Perde motoru"
+
+msgid "Dehumidifying capacity"
+msgstr "Nem alma kapasitesi"
+
+msgid "Distribution"
+msgstr "Dağıtım"
+
+msgid "Dosing unit"
+msgstr "Dozaj ünitesi"
+
+msgid "Draws small parts at least 24 px long so they stay visible. Turn off to check real sizes."
+msgstr "Küçük parçaları görünür kalsın diye en uzun kenarı en az 24 px olacak şekilde çizer. Gerçek boyutları görmek için kapatın."
+
+msgid "Energy capacity"
+msgstr "Enerji kapasitesi"
+
+msgid "Enlarge small items"
+msgstr "Küçük öğeleri büyüt"
+
+msgid "Equipment pad"
+msgstr "Ekipman kaidesi"
+
+msgid "Flow meter"
+msgstr "Debimetre"
+
+msgid "Force"
+msgstr "Kuvvet"
+
+msgid "From product"
+msgstr "Üründen"
+
+msgid "Fuel capacity"
+msgstr "Yakıt kapasitesi"
+
+msgid "Gateway"
+msgstr "Ağ geçidi"
+
+msgid "Generator"
+msgstr "Jeneratör"
+
+msgid "Heating and cooling"
+msgstr "Isıtma ve soğutma"
+
+msgid "Heating capacity"
+msgstr "Isıtma kapasitesi"
+
+msgid "Inverter"
+msgstr "İnvertör"
+
+msgid "Junction box"
+msgstr "Bağlantı kutusu"
+
+msgid "Manifold"
+msgstr "Manifold"
+
+msgid "Max flow (hourly)"
+msgstr "Maks. debi (saatlik)"
+
+msgid "Metering"
+msgstr "Ölçüm"
+
+msgid "Mounting height"
+msgstr "Montaj yüksekliği"
+
+msgid "No product"
+msgstr "Ürün yok"
+
+msgid "Operating pressure"
+msgstr "Çalışma basıncı"
+
+msgid "Optional. Ratings and size come from the product."
+msgstr "İsteğe bağlı. Anma değerleri ve boyut üründen alınır."
+
+msgid "Peak power"
+msgstr "Tepe güç"
+
+msgid "Place"
+msgstr "Yerleştir"
+
+msgid "Power pole"
+msgstr "Elektrik direği"
+
+msgid "Power source"
+msgstr "Güç kaynağı"
+
+msgid "Probe"
+msgstr "Prob"
+
+msgid "Probe depth"
+msgstr "Prob derinliği"
+
+msgid "Product page"
+msgstr "Ürün sayfası"
+
+msgid "Rain gauge"
+msgstr "Yağmur ölçer"
+
+msgid "Rated apparent power"
+msgstr "Anma görünür gücü"
+
+msgid "Rated current"
+msgstr "Anma akımı"
+
+msgid "Rated power"
+msgstr "Anma gücü"
+
+msgid "Rated voltage"
+msgstr "Anma gerilimi"
+
+msgid "Rotates the 3D model on the map. 0 faces north."
+msgstr "Haritadaki 3D modeli döndürür. 0 kuzeye bakar."
+
+msgid "Sensor and communication"
+msgstr "Sensör ve iletişim"
+
+msgid "Sensor node"
+msgstr "Sensör düğümü"
+
+msgid "Soil probe"
+msgstr "Toprak probu"
+
+msgid "Solar array"
+msgstr "Güneş paneli dizisi"
+
+msgid "Solenoid valve"
+msgstr "Selenoid vana"
+
+msgid "Storage shed"
+msgstr "Depo binası"
+
+msgid "Switchboard"
+msgstr "Pano"
+
+msgid "Torque"
+msgstr "Tork"
+
+msgid "Transformer"
+msgstr "Transformatör"
+
+msgid "Treatment"
+msgstr "Arıtma"
+
+msgid "Vent motor"
+msgstr "Havalandırma motoru"
+
+msgid "Vision"
+msgstr "Görüntü"
+
+msgid "Facing direction"
+msgstr "Bakış yönü"
+
+msgid "%(n)s products"
+msgstr "%(n)s ürün"
+
+msgid "%(n)s skipped (unknown kind, missing name, or built-in)."
+msgstr "%(n)s atlandı (bilinmeyen tür, eksik ad veya yerleşik)."
+
+msgid "3D Models"
+msgstr "3D Modeller"
+
+msgid "3D asset"
+msgstr "3D varlık"
+
+msgid "3D model"
+msgstr "3D model"
+
+msgid "Add link"
+msgstr "Bağlantı ekle"
+
+msgid "Add photo"
+msgstr "Fotoğraf ekle"
+
+msgid "Add product"
+msgstr "Ürün ekle"
+
+msgid "Add spec row"
+msgstr "Teknik özellik satırı ekle"
+
+msgid "All kinds"
+msgstr "Tüm türler"
+
+msgid "Browse equipment kinds and manage the products placed on the map."
+msgstr "Ekipman türlerine göz atın ve haritaya yerleştirilen ürünleri yönetin."
+
+msgid "Built-in"
+msgstr "Yerleşik"
+
+msgid "Delete this product? This cannot be undone."
+msgstr "Bu ürün silinsin mi? Bu işlem geri alınamaz."
+
+msgid "Enter all three sizes, or leave them empty."
+msgstr "Üç boyutun hepsini girin veya hepsini boş bırakın."
+
+msgid "Equipment Library"
+msgstr "Ekipman Kitaplığı"
+
+msgid "Equipment kinds"
+msgstr "Ekipman türleri"
+
+msgid "Export pack"
+msgstr "Paketi dışa aktar"
+
+msgid "Import pack"
+msgstr "Paketi içe aktar"
+
+msgid "Imported"
+msgstr "İçe aktarıldı"
+
+msgid "Kind model"
+msgstr "Tür modeli"
+
+msgid "Leave empty to use the kind default."
+msgstr "Tür varsayılanını kullanmak için boş bırakın."
+
+msgid "Links"
+msgstr "Bağlantılar"
+
+msgid "Links must start with http:// or https://."
+msgstr "Bağlantılar http:// veya https:// ile başlamalıdır."
+
+msgid "Model name"
+msgstr "Model adı"
+
+msgid "Model name is required."
+msgstr "Model adı gereklidir."
+
+msgid "No photos. The kind model is shown instead."
+msgstr "Fotoğraf yok. Bunun yerine tür modeli gösterilir."
+
+msgid "No products match."
+msgstr "Eşleşen ürün yok."
+
+msgid "No products yet."
+msgstr "Henüz ürün yok."
+
+msgid "Optional. Without one, the simple model for the kind is drawn."
+msgstr "İsteğe bağlı. Yoksa tür için basit model çizilir."
+
+msgid "Photos"
+msgstr "Fotoğraflar"
+
+msgid "Products"
+msgstr "Ürünler"
+
+msgid "Review before applying. Built-in products are never overwritten."
+msgstr "Uygulamadan önce gözden geçirin. Yerleşik ürünlerin üzerine asla yazılmaz."
+
+msgid "Search products"
+msgstr "Ürün ara"
+
+msgid "Size (m)"
+msgstr "Boyut (m)"
+
+msgid "Specifications"
+msgstr "Teknik özellikler"
+
+msgid "The file is not valid JSON."
+msgstr "Dosya geçerli bir JSON değil."
+
+msgid "This is not an equipment pack."
+msgstr "Bu bir ekipman paketi değil."
+
+msgid "This kind has no standard ratings."
+msgstr "Bu türün standart anma değerleri yok."
+
+msgid "Use cases"
+msgstr "Kullanım örnekleri"
+
+msgid "Newly added"
+msgstr "Yeni eklendi"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr "YZ görüntüleyebilir"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr "Açıkken bağlı bir YZ bu kameranın fotoğraflarını ve hızlandırılmış kareleri görebilir."
+
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr "Günde yaklaşık %(n)s kare. Boyut ilk kareden sonra görünür."
+
+msgid "About %(n)s frames and %(size)s a day."
+msgstr "Günde yaklaşık %(n)s kare ve %(size)s."
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr "Sınır aşılınca önce en eski dosyalar silinir: zaman atlamalı kareler, sonra fotoğraflar, sonra videolar. Sınır yoksa boş bırakın."
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr "Boş klasör varsayılanı kullanır. Temizlik yalnızca bu kameranın oluşturduğu dosyaları siler; klasördeki diğer dosyalar güvendedir."
+
+msgid "Camera stream recording"
+msgstr "Kamera yayını kaydı"
+
+msgid "Check the connection settings, then save."
+msgstr "Bağlantı ayarlarını kontrol edip kaydedin."
+
+msgid "Commands Before and After Capture"
+msgstr "Çekim öncesi ve sonrası komutlar"
+
+msgid "Custom folder"
+msgstr "Özel klasör"
+
+msgid "Default folder"
+msgstr "Varsayılan klasör"
+
+msgid "Delete saved files with the camera"
+msgstr "Kamerayla birlikte kayıtlı dosyaları sil"
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr "Silinen kameraların dosyaları silinsin mi? Bu geri alınamaz."
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr "Boş: otomatik fotoğraf yok. Fotoğraflar düğmeyle, otomasyonlarla ve yapay zekâ istediğinde de çekilir."
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr "Kayıt için yukarıya bir RTSP veya HTTP yayın URL'si girin."
+
+msgid "Files left by deleted cameras: %(s)s"
+msgstr "Silinen kameraların dosyaları: %(s)s"
+
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr "Silinen kameraların dosyaları kaldırıldı: %(n)d"
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr "Saklama süresi geçen dosyalar her saat silinir. En yeni fotoğraf ve kare her zaman tutulur."
+
+msgid "Free space on this device"
+msgstr "Bu cihazdaki boş alan"
+
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr "%(s)s veya %%5'ten az yer kalırsa yer açılana kadar yeni görüntüler durur. Bunun için hiçbir şey silinmez."
+
+msgid "Keep all"
+msgstr "Tümünü sakla"
+
+msgid "Keep frames for"
+msgstr "Kareleri saklama süresi"
+
+msgid "Keep photos for"
+msgstr "Fotoğrafları saklama süresi"
+
+msgid "Keep recordings for"
+msgstr "Kayıtları saklama süresi"
+
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr "Son temizlik: %(d)s · %(n)s silindi"
+
+msgid "Length of one file (min)"
+msgstr "Bir dosyanın uzunluğu (dk)"
+
+msgid "Live FPS"
+msgstr "Canlı FPS"
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr "Yeni görüntüler durduruldu: disk neredeyse dolu. Aşağıdan bir saklama süresini kısaltın veya yer açın."
+
+msgid "No limit"
+msgstr "Sınır yok"
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr "Kapalı: yalnızca en yeni fotoğraf tutulur, widget ve yapay zekâ için."
+
+msgid "Oldest file: %(d)s"
+msgstr "En eski dosya: %(d)s"
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr "Açık: yayın yeniden kodlanmadan sürekli video dosyalarına kaydedilir."
+
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr "Yalnızca Sil'e bastığınızda kullanılır. Kapalı: dosyalar kalır (%(s)s)."
+
+msgid "Photo folder"
+msgstr "Fotoğraf klasörü"
+
+msgid "Recording failed: %(e)s."
+msgstr "Kayıt başarısız: %(e)s."
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr "Kayıt için ffmpeg gerekir ve kurulu değil."
+
+msgid "Recording quality"
+msgstr "Kayıt kalitesi"
+
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr "%(d)s itibarıyla kaydediliyor. Her %(m)s dakikada yeni dosya başlar."
+
+msgid "Retrying automatically."
+msgstr "Otomatik olarak yeniden denenecek."
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr "Yan yayında günde yaklaşık 5-10 GB, ana yayında 20-40 GB. Bir saklama süresi ve alan sınırı belirleyin."
+
+msgid "Save location"
+msgstr "Kayıt yeri"
+
+msgid "Save photos"
+msgstr "Fotoğrafları kaydet"
+
+msgid "Save recordings"
+msgstr "Kayıtları kaydet"
+
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr "Şu an kayıtlı: %(n)s, %(s)s. Boş: tümünü sakla."
+
+msgid "Snapshot URL (JPEG)"
+msgstr "Anlık görüntü URL'si (JPEG)"
+
+msgid "Space limit for this camera (GB)"
+msgstr "Bu kamera için alan sınırı (GB)"
+
+msgid "Space used"
+msgstr "Kullanılan alan"
+
+msgid "Starts when the camera is activated."
+msgstr "Kamera etkinleştirildiğinde başlar."
+
+msgid "Stopped: the disk is nearly full."
+msgstr "Durduruldu: disk neredeyse dolu."
+
+msgid "Storage"
+msgstr "Depolama"
+
+msgid "Streaming"
+msgstr "Yayın"
+
+
+msgid "Take a frame every"
+msgstr "Kare çekme aralığı"
+
+msgid "Take a photo every"
+msgstr "Fotoğraf çekme aralığı"
+
+msgid "Take a photo now"
+msgstr "Şimdi fotoğraf çek"
+
+msgid "Take timelapse frames"
+msgstr "Zaman atlamalı kare çek"
+
+msgid "The live view connects only while someone is watching."
+msgstr "Canlı görüntü yalnızca biri izlerken bağlanır."
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr "Bu kamera türü kayıt yapamaz. Kayıt VIGI, ONVIF ve IP (RTSP/HTTP) kameralarla çalışır."
+
+msgid "Timelapse folder"
+msgstr "Zaman atlama klasörü"
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr "Başlatmak için açıp kaydedin. Kapatana kadar sürer."
+
+msgid "URL that returns one JPEG image"
+msgstr "Tek bir JPEG görüntü döndüren URL"
+
+msgid "Video folder"
+msgstr "Video klasörü"
+
+msgid "Videos"
+msgstr "Videolar"
+
+msgid "minutes"
+msgstr "dakika"
+
+msgid "days"
+msgstr "gün"
+
+msgid "%(m)s min %(s)s s"
+msgstr "%(m)s dk %(s)s sn"
+
+msgid "%(n)s files"
+msgstr "%(n)s dosya"
+
+msgid "%(s)s s"
+msgstr "%(s)s sn"
+
+msgid "Could not read the saved files."
+msgstr "Kaydedilen dosyalar okunamadı."
+
+msgid "Live view"
+msgstr "Canlı görüntü"
+
+msgid "Nothing saved yet."
+msgstr "Henüz kaydedilen bir şey yok."
+
+msgid "Only the newest %(n)s of this day are listed."
+msgstr "Bu günün yalnızca en yeni %(n)s tanesi listeleniyor."
+
+msgid "Recording"
+msgstr "Kayıt"
+
+msgid "Recording now"
+msgstr "Şu anda kaydediliyor"
+
+msgid "Recordings"
+msgstr "Kayıtlar"
+
+msgid "This browser cannot play this video. Download it to watch."
+msgstr "Bu tarayıcı bu videoyu oynatamıyor. İzlemek için indirin."
+
+msgid "You are not allowed to see this camera."
+msgstr "Bu kamerayı görme izniniz yok."
+
+msgid "Saving"
+msgstr "Kaydetme"
+
+msgid "Playing"
+msgstr "Oynatılıyor"
+
+#: aot/aot_flask/templates/tools/notes.html
+msgid "Photo description"
+msgstr "Fotoğraf açıklaması"
+
+#: aot/aot_flask/routes_notes_api.py
+msgid "That file is not attached to this note."
+msgstr "Bu dosya bu nota eklenmemiş."
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr "Genel amaçlı (yapılandırılabilir)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr "Bölge"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr "Su kalitesi"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr "Mesafe ve hareket"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr "Sinyal ve analog giriş"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr "Sistem durumu"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr "Röle ve GPIO"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr "Akıllı priz ve Wi-Fi"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr "Pompa, motor ve vana"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr "Analog çıkış (DAC)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr "Uzak ve protokol"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr "Betik ve sanal"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr "Tetikleyiciler ve zamanlama"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr "Hesaplama"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr "İletişim ve sistem"

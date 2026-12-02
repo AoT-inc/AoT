@@ -27,7 +27,8 @@ from aot.utils.command_origin import TYPE_AI
 from aot.utils.execution_context import clear_execution_context
 from aot.utils.execution_context import set_execution_context
 from aot.outputs.command_forms import (
-    parse_run_seconds, plan_output_command, timed_run_refusal)
+    parse_run_seconds, plan_output_command, run_time_text, timed_run_refusal,
+    timed_value_revert)
 from datetime import datetime
 from sqlalchemy import or_
 
@@ -683,6 +684,68 @@ class DeviceToolsMixin:
         return None
 
     @classmethod
+    def _schedule_value_return(cls, target, back_state, amount, run_sec):
+        """set_value 에 가동 시간이 붙은 요청 — run_sec 뒤에 back_state(close|off)를 보내는 예약을 건다.
+
+        device_schedule 과 같은 길(AISchedulerService.propose_job → APScheduler)이라 일정 목록에 보이고
+        취소·실행 기록도 같다. 반환: ((예약 행, 되돌릴 시각 UTC, back_state), None) 또는 (None, 오류)."""
+        from datetime import timedelta
+        from aot.tools import providers
+        from aot.utils.timekit import utc_now
+        when = utc_now() + timedelta(seconds=int(run_sec))
+        try:
+            meta = providers.get('job_scheduler').propose_job(
+                action_type='control_output',
+                target_id=target.unique_id,
+                params={'state': back_state},
+                reasoning=(f"Return {target.name} to {back_state} after set_value "
+                           f"{amount:g} for {run_time_text(run_sec)}"),
+                schedule_time=when,
+                duration_sec=0,
+                proposed_by='HUMAN',     # 이미 승인된 요청의 뒷부분 — 다시 승인받지 않는다
+                approval_required=False)
+        except Exception as e:                              # noqa: BLE001
+            logger.error(f"[operate_device_tool] return schedule failed: {e}")
+            return None, (f"Could not schedule the return to {back_state} after "
+                          f"{run_time_text(run_sec)} ({e}); nothing was sent.")
+        if meta is None or getattr(meta, 'id', None) is None:
+            return None, (f"Could not schedule the return to {back_state} after "
+                          f"{run_time_text(run_sec)}; nothing was sent.")
+        try:
+            from aot.utils.timekit import SOURCE_SYSTEM, SOURCE_UTC, resolve_tz
+            tz, src = resolve_tz(target.unique_id)
+            meta.anchor_tz = str(tz)
+            meta.anchor_source = 'system' if src in (SOURCE_SYSTEM, SOURCE_UTC) else 'device'
+            db.session.commit()
+        except Exception:                                   # noqa: BLE001
+            db.session.rollback()
+        return (meta, when, back_state), None
+
+    @classmethod
+    def _cancel_value_return(cls, revert_job, reason):
+        """값 명령이 나가지 못했을 때 걸어 둔 되돌림 예약을 거둔다(delete_schedule 과 같은 소프트 삭제)."""
+        if not revert_job:
+            return
+        meta = revert_job[0]
+        try:
+            from aot.tools import providers
+            sched = providers.get('job_scheduler')
+            job_id = f'scheduler_meta_{meta.id}'
+            if sched.get_job(job_id) is not None:
+                sched.remove_job(job_id)
+        except Exception as e:                              # noqa: BLE001
+            logger.warning(f"[operate_device_tool] return trigger remove failed: {e}")
+        try:
+            from aot.utils.timekit import utc_now
+            meta.state = 'ARCHIVED'
+            meta.deletion_reason = reason[:200]
+            meta.last_edited_at = utc_now()
+            db.session.commit()
+        except Exception as e:                              # noqa: BLE001
+            db.session.rollback()
+            logger.warning(f"[operate_device_tool] return schedule archive failed: {e}")
+
+    @classmethod
     def operate_device_tool(cls, device_id, state, duration_seconds=None,
                             duration_minutes=None, **kwargs):
         """
@@ -695,6 +758,7 @@ class DeviceToolsMixin:
         아니라 "모름" 으로 알린다(`mcp_safety_gate.annotate_write_outcome`).
         """
         sent = False
+        revert_job = None       # (예약 행, 되돌릴 시각, 되돌릴 상태) — 값 + 가동 시간일 때만
         try:
             if not device_id or not state:
                 return {"error": "Missing device_id or state", "dispatched": False}
@@ -777,6 +841,20 @@ class DeviceToolsMixin:
             if 'error' in plan:
                 return {"error": plan['error'], "dispatched": False}
 
+            # 5-1. 값 + 가동 시간 = "이 값으로 N초, 그다음 쉬는 자리로"(개도 출력은 닫기, PWM 은 끄기 —
+            # timed_value_revert). 예전엔 시간을 버리고 성공을 돌려줘 측창이 10 % 로 계속 열려 있었다
+            # (2026-11-29 소개영상 대본). 되돌림 예약을 **보내기 전에** 건다 — 예약이 안 걸리면 움직이지 않고,
+            # 보내다 실패하면 예약을 거둔다.
+            if state == 'set_value' and run_sec is not None and val not in (None, ''):
+                revert = timed_value_revert(target.output_type)
+                if 'error' in revert:
+                    return {"error": revert['error'], "reason_code": "no_timed_run",
+                            "dispatched": False}
+                revert_job, rev_err = cls._schedule_value_return(
+                    target, revert['state'], plan['amount'], run_sec)
+                if rev_err:
+                    return {"error": rev_err, "dispatched": False}
+
             from aot.aot_client import DaemonControl
             daemon = DaemonControl()
 
@@ -799,6 +877,7 @@ class DeviceToolsMixin:
 
             if out_err:
                 logger.error(f"[operate_device_tool] Daemon error: {out_msg}")
+                cls._cancel_value_return(revert_job, f"set_value failed: {out_msg}")
                 return {"error": f"Device control failed: {out_msg}",
                         "dispatched": True}
             
@@ -810,8 +889,18 @@ class DeviceToolsMixin:
                 # PWM 듀티·개도·값 — 가동 시간이 아니다. 예전엔 값이 duration 자리로 흘러
                 # `resolved_duration: 37.0` 이 실려 "37초" 로 읽힐 수 있었다(2026-11-12).
                 out["value"] = plan['amount']
+            if revert_job is not None:
+                meta, when, back = revert_job
+                from aot.utils.timekit import iso_at
+                out["returns"] = {"state": back,
+                                  "after": run_time_text(run_sec),
+                                  "at": iso_at(when, resolved_uid),
+                                  "schedule_id": getattr(meta, 'unique_id', None)}
             return out
         except Exception as e:
+            # 보내기 전에 깨졌으면 되돌림 예약도 거둔다. 보낸 뒤(시간 초과 등)면 움직였을 수 있으니 둔다.
+            if not sent:
+                cls._cancel_value_return(revert_job, f"set_value not sent: {e}")
             logger.error(f"Error in operate_device_tool: {e}")
             return {"error": f"Error while controlling device: {str(e)}",
                     "dispatched": sent}
@@ -856,6 +945,28 @@ class DeviceToolsMixin:
                 row["measurement"] = meas
             table.append(row)
         return table
+
+    #: Units that are a rate per time. A device that reports the same
+    #: measurement twice — rain per hour (mm_h) and a running total since
+    #: power-on (mm) — must offer the rate as the default: the total looks
+    #: like 1,600 mm of rain to anything that takes it as "the rain channel".
+    _RATE_UNITS = frozenset({'mm_h', 'in_h'})
+
+    @classmethod
+    def _select_by_type(cls, measurements):
+        """measurement → select_value, one channel per measurement.
+
+        Several channels may share a measurement (rain rate and rain total,
+        wind and gust). The dict used to keep whichever row the DB returned
+        last. Now: a rate unit first, then the lowest channel number."""
+        def _rank(m):
+            ch = m.get("channel")
+            return (0 if m.get("unit") in cls._RATE_UNITS else 1,
+                    ch if isinstance(ch, (int, float)) else float('inf'))
+        out = {}
+        for m in sorted(measurements, key=_rank):
+            out.setdefault(m["measurement"], m["select_value"])
+        return out
 
     @classmethod
     def get_device_measurements(cls, device_id, measurement_type=None, brief=False):
@@ -939,10 +1050,7 @@ class DeviceToolsMixin:
 
             # Convenience map: measurement_type → select_value  (e.g. "temperature" → "uuid,uuid")
             # Makes it easy for the AI to pick the right channel by type name.
-            select_by_type = {
-                m["measurement"]: m["select_value"]
-                for m in measurements
-            }
+            select_by_type = cls._select_by_type(measurements)
 
             return {
                 "device_id": device_id,
@@ -1003,6 +1111,10 @@ class DeviceToolsMixin:
         row = CustomController.query.filter_by(unique_id=token).first()
         if row is not None:
             return row, cls._kind_of_controller(row), None
+        # 카메라 — 'AI 판단에 포함' 칸이 없다. 사진을 보는 문은 따로다(is_ai_view_enabled).
+        row = Camera.query.filter_by(unique_id=token).first()
+        if row is not None:
+            return row, 'camera', None
         # 지도 도형 id — resolve_target 후보의 target_id 는 장치가 아니라 그 장치 표식 도형이다. 도형이 가리키는
         # 장치로 읽는다(2026-11-03: 센서 조회에 그 id 를 넣으면 Device not found).
         shape = GeoShape.query.filter_by(unique_id=token).first()
@@ -1021,6 +1133,8 @@ class DeviceToolsMixin:
             (hidden if ai_excluded(r) else candidates).append((r, 'output'))
         for r in CustomController.query.filter(CustomController.name == token).all():
             candidates.append((r, cls._kind_of_controller(r)))
+        for r in Camera.query.filter(Camera.name == token).all():
+            candidates.append((r, 'camera'))
 
         if not candidates:
             if hidden:
@@ -1328,6 +1442,17 @@ class DeviceToolsMixin:
         if 'measurements' in out:
             # 채널 id 를 청했으면 `measurements` 가 이름·단위도 이미 싣는다 — 같은 표를 두 번 싣지 않는다.
             out.pop("channels", None)
+            # 출력을 고르는 함수 옵션(select_measurement_channel — Bang-Bang 의 output 등)은
+            # '출력,측정,출력 채널' 세 부분이다. 출력 채널 id 는 어디에도 실리지 않아 AI 가
+            # 두 부분짜리 select_value 를 넣었고, 함수는 켜져도 출력을 못 움직였다(26-11-28 실측).
+            chan_ids = {c.get("channel"): c.get("id") for c in full.get("output_channels") or []
+                        if c.get("id")}
+            if chan_ids and isinstance(out.get("measurements"), list):
+                out["measurements"] = [
+                    dict(m, output_select_value="%s,%s" % (m["select_value"], chan_ids[m.get("channel")]))
+                    if isinstance(m, dict) and m.get("select_value") and m.get("channel") in chan_ids
+                    else m
+                    for m in out["measurements"]]
         left = [n for n in ('options', 'connection', 'measurements', 'bindings', 'constraints')
                 if cls._DETAIL_MORE[n][0] in full and cls._DETAIL_MORE[n][0] not in out]
         if unknown:
@@ -1335,6 +1460,29 @@ class DeviceToolsMixin:
         if left:
             out["more"] = "fields=[%s] adds the rest (all = everything)" % ", ".join(left)
         return out
+
+    @classmethod
+    def _camera_detail(cls, cam):
+        """카메라 한 대의 요약 — 무엇을 찍는지와 저장된 사진 수·시각. 사진 자체는
+        `records.camera_image`(get_camera_image) 가 낸다."""
+        from aot.tools.data_tools import camera_media as cm
+        frames = cm.list_frames(cm.camera_dirs(cam))
+        by_kind = {}
+        for ts, kind, _p in frames:
+            first, last, n = by_kind.get(kind, (ts, ts, 0))
+            by_kind[kind] = (min(first, ts), max(last, ts), n + 1)
+        return {
+            "status": "success",
+            "kind": "camera",
+            "name": cam.name,
+            "module_type": cam.camera_type,
+            "active": bool(cam.is_activated),
+            "capture_mode": cam.capture_mode,
+            "timelapse_running": bool(cam.timelapse_started),
+            "ai_view_enabled": bool(getattr(cam, 'is_ai_view_enabled', False)),
+            "saved": {k: {"count": n, "first": cm.stamp(a), "last": cm.stamp(b)}
+                      for k, (a, b, n) in by_kind.items()},
+        }
 
     @classmethod
     def get_device_detail(cls, device_id=None, fields=None, **extra):
@@ -1369,6 +1517,8 @@ class DeviceToolsMixin:
             row, kind, err = cls._resolve_device_target(token.strip())
             if err:
                 return err
+            if kind == 'camera':
+                return cls._camera_detail(row)
 
             resolved_id = row.unique_id
 

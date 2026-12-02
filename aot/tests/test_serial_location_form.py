@@ -139,20 +139,20 @@ def test_input_save_persists_uart_and_ftdi_location(app):
 
 I2CDETECT_OUT = """\
      0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
-00:                         -- -- -- -- -- -- -- --
+00:                         -- -- -- -- -- -- UU --
 10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
 30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
 40: -- -- -- -- 44 -- -- -- -- -- -- -- -- -- -- --
 50: -- -- -- -- -- -- -- -- -- -- -- -- UU -- -- --
-70: -- -- -- -- -- -- 76 --
+70: -- -- -- -- -- -- 76 -- -- -- -- -- -- -- -- 7f
 """
 
 
 def test_parse_i2cdetect_addresses_and_in_use():
     from aot.aot_flask.utils import utils_i2c_scan as S
     found, in_use = S.parse_i2cdetect(I2CDETECT_OUT)
-    assert found == ['0x44', '0x76']
-    assert in_use == ['0x5c']
+    assert found == ['0x44', '0x76', '0x7f']   # 0x78-0x7F are scanned too
+    assert in_use == ['0x0e', '0x5c']          # column from position, not split
     assert S.parse_i2cdetect('') == ([], [])
 
 
@@ -163,9 +163,10 @@ def test_scan_bus_paths():
         with mock.patch.object(S.subprocess, 'run', return_value=done) as run:
             res = S.scan_bus(1)
         run.assert_called_once()
-        assert run.call_args[0][0] == ['i2cdetect', '-y', '1']  # 셸을 거치지 않는다
-        assert res == {'ok': True, 'bus': 1, 'addresses': ['0x44', '0x76'],
-                       'in_use': ['0x5c']}
+        # 셸을 거치지 않고, 0x7F 까지 훑는다
+        assert run.call_args[0][0] == ['i2cdetect', '-y', '-a', '1', '0x08', '0x7f']
+        assert res == {'ok': True, 'bus': 1, 'addresses': ['0x44', '0x76', '0x7f'],
+                       'in_use': ['0x0e', '0x5c']}
         assert S.scan_bus(9)['error'] == 'no_bus'
         with mock.patch.object(S.subprocess, 'run', side_effect=FileNotFoundError):
             assert S.scan_bus(1)['error'] == 'no_tool'

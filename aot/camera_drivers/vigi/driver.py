@@ -2,7 +2,7 @@
 """VigiDriver — 설계 §3.1. P2 범위: 연결 확인·능력·기기 정보·스트림 목록. 제어(PTZ·프리셋·주야·경보)는 P3.
 
 제어 op 는 전부 `api.call` 로만 보낸다(stok·재인증·래치는 거기서 처리). 판정은 error_code 0 뿐이다.
-요청 인자 철자(pan/tilt/zoom/speed, id/name, mode, action)는 실카메라 확인(V 항목) 전까지 [미확인] 이다.
+요청 인자 철자: cruiseMove(coord/coord_speed)는 [실측], 그 밖(id/name, mode, action)은 V 항목 전까지 [미확인] 이다.
 모든 호출 전에 능력을 보고, 없는 기능은 카메라에 보내지 않고 unsupported 를 돌려준다."""
 from aot.camera_drivers import register_driver
 from aot.camera_drivers import capabilities as C
@@ -54,26 +54,34 @@ class VigiDriver(CameraDriver):
         return None
 
     def ptz_move(self, vector, speed=None) -> CamResult:
-        """연속 이동. vector=(pan, tilt, zoom) 각 -1/0/1. 멈추려면 ptz_stop."""
+        """연속 이동. vector=(pan, tilt, zoom) 각 -1/0/1, 한 번에 한 축만. 멈추려면 ptz_stop.
+
+        [실측] cruiseMove 인자는 {"coord": "x"|"-x"|"y"|"-y"|"z"|"-z", "coord_speed": "<최대 1.0 문자열>"}.
+        pan→x, tilt→y, zoom→z. 옛 pan/tilt/zoom/speed 철자는 카메라가 -10010 으로 거절한다."""
         try:
-            pan, tilt, zoom = (int(v) for v in vector)
+            vals = [int(v) for v in vector]
+            if len(vals) != 3:
+                raise ValueError
         except (TypeError, ValueError):
             return CamResult.refused('bad vector')
-        if any(v not in (-1, 0, 1) for v in (pan, tilt, zoom)) or not (pan or tilt or zoom):
+        if any(v not in (-1, 0, 1) for v in vals) or sum(1 for v in vals if v) != 1:
             return CamResult.refused('bad vector')
-        need = []
-        if pan or tilt:
-            need.append(C.PTZ_PAN_TILT)
-        if zoom:
-            need.append(C.PTZ_ZOOM)
-        bad = self._need(*need)
+        idx = next(i for i, v in enumerate(vals) if v)
+        axis = 'xyz'[idx]
+        bad = self._need(C.PTZ_ZOOM if axis == 'z' else C.PTZ_PAN_TILT)
         if bad:
             return bad
-        params = {'pan': pan, 'tilt': tilt, 'zoom': zoom}
+        params = {'coord': ('-' if vals[idx] < 0 else '') + axis}
         if speed is not None:
-            top = self.capabilities().attr('speed_max')
-            sp = max(1, int(speed))
-            params['speed'] = min(sp, int(top)) if top else sp
+            try:
+                sp = float(speed)
+            except (TypeError, ValueError):
+                return CamResult.refused('bad speed')
+            if sp > 0:
+                top = self.capabilities().attr('ptz.speed_%s_max' % axis)
+                if top:
+                    sp = min(sp, top)
+                params['coord_speed'] = '%.6f' % sp
         return self.api.call('cruiseMove', params)
 
     def ptz_stop(self) -> CamResult:

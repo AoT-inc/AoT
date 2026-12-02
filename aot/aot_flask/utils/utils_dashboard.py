@@ -225,18 +225,16 @@ def widget_add(form_base, request_form):
     error = []
     # 그룹 스코프(A1b) — 위젯은 자기가 놓인 대시보드로 판정한다.
     #
-    # 호출부가 `unmet_dependencies, reload_flask` 로 언패킹하므로 빈 return 을
-    # 두면 언패킹에서 죽는다 — 거부가 예외로 나타나면 사용자는 "권한 없음" 이
-    # 아니라 "고장" 을 본다.
+    # 호출부는 반환값(충족 안 된 의존성)으로 의존성 화면으로 보낼지 정한다.
+    # 거부도 예외가 아니라 반환으로 끝낸다 — 예외로 나타나면 사용자는 "권한 없음"
+    # 이 아니라 "고장" 을 본다.
     from aot.aot_flask.access import scope
     if not scope.can_operate('dashboard', form_base.dashboard_id.data):
         error.append(scope.deny_message())
         flash_success_errors(error, action, url_for(
             'routes_dashboard.page_dashboard',
             dashboard_id=form_base.dashboard_id.data))
-        return None, False
-
-    reload_flask = False
+        return None
 
     dict_widgets = parse_widget_information()
 
@@ -309,11 +307,10 @@ def widget_add(form_base, request_form):
         if not error:
             new_widget.save()
 
-            # If this widget is added for the first time, restart Flask.
-            if Widget.query.filter(Widget.graph_type == widget_name).count() == 1:
-                reload_flask = True
-
-            # Ensure latest HTML template when added to dashboard even if widget module already exists.
+            # 그 종류를 처음 놓아도 웹 서버를 다시 띄우지 않는다. 위젯 주소는 시작할 때
+            # 모든 종류를 등록하고(app.register_widget_endpoints), 화면 조각은 아래에서
+            # 다시 쓴 뒤 대시보드를 열 때 읽는다. 예전에는 여기서 재시작 + 10초 대기
+            # 화면(/reload_flask)으로 보냈다.
             try:
                 generate_widget_html()
             except Exception as exc:
@@ -333,7 +330,7 @@ def widget_add(form_base, request_form):
     for each_error in error:
         flash(each_error, "error")
 
-    return dep_unmet, reload_flask
+    return dep_unmet
 
 
 def apply_widget_option_changes(widget, presave, postsave,

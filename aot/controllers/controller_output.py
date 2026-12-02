@@ -729,6 +729,13 @@ class OutputController(AbstractController, threading.Thread):
                 dispatched = driver.last_command_dispatched(output_channel)
             except Exception:
                 dispatched = True
+            # 상위 AoT 의 기한 연장(같은 켜짐을 주기마다 다시 보냄)은 장치에 아무것도
+            # 보내지 않는다. 그것까지 남기면 연장을 받는 출력 하나가 상태 조회
+            # 주기마다(기본 2분) 한 줄씩, 하루 수백 줄을 쌓는다(장치화 계획 D4b 실측).
+            # 상위가 처음 켠 명령과 끈 명령은 장치에 닿으므로 그대로 남는다.
+            if (normalize_origin(origin).get('type') == 'parent'
+                    and state in ('on', 1, True) and dispatched is False):
+                return
             output_audit.record({
                 'output_id': output_id,
                 'output_name': getattr(driver, 'output_name', None),

@@ -1669,7 +1669,8 @@ def api_ai_devices():
 def api_ai_device_toggle(device_id):
     """
     Toggle is_ai_enabled for a specific Input or Output device.
-    Body: { "kind": "input"|"output", "is_ai_enabled": true|false }
+    Body: { "kind": "input"|"output"|"camera", "is_ai_enabled": true|false }
+    For a camera the switch is "AI may view its pictures" (is_ai_view_enabled).
     """
     if not user_has_permission('edit_controllers'):
         return jsonify({'status': 'error', 'message': 'Permission denied'}), 403
@@ -1679,6 +1680,15 @@ def api_ai_device_toggle(device_id):
     enabled = bool(data.get('is_ai_enabled', False))
 
     try:
+        if kind == 'camera':
+            from aot.databases.models import Camera
+            camera = Camera.query.filter_by(unique_id=device_id).first()
+            if not camera:
+                return jsonify({'status': 'error', 'message': 'Device not found'}), 404
+            camera.is_ai_view_enabled = enabled
+            db.session.commit()
+            return jsonify({'status': 'success', 'device_id': device_id,
+                            'is_ai_enabled': enabled})
         if kind == 'input':
             from aot.databases.models.input import Input
             device = Input.query.filter_by(unique_id=device_id).first()

@@ -465,6 +465,9 @@ def note_mod(form):
                     updated_files.append(f)
             
             mod_note.files = ",".join(updated_files) if updated_files else None
+            from aot.utils import media_caption
+            media_caption.forget([media_caption.note_ref(mod_note.unique_id, f)
+                                  for f in current_files if f in deleted_list])
 
         # [Smart Subject] Apply to modifications if title is empty or generic
         final_name = form.name.data.strip() if form.name.data else ""
@@ -529,6 +532,9 @@ def file_rename(form):
     if not error:
         mod_note.files = ",".join(files_list)
         db.session.commit()
+        from aot.utils import media_caption
+        media_caption.move(media_caption.note_ref(mod_note.unique_id, form.file_selected.data),
+                           media_caption.note_ref(mod_note.unique_id, new_file_name))
 
     flash_success_errors(error, action, url_for('routes_page.page_notes'))
 
@@ -566,6 +572,8 @@ def file_del(form):
     if not error:
         mod_note.files = ",".join(files_list)
         db.session.commit()
+        from aot.utils import media_caption
+        media_caption.forget([media_caption.note_ref(mod_note.unique_id, form.file_selected.data)])
 
     flash_success_errors(error, action, url_for('routes_page.page_notes'))
 
@@ -601,6 +609,8 @@ def note_del(form):
             db.session.rollback()
             logger.exception("note_del: 예정 링크 정리 실패")
         delete_entry_with_id(Notes, form.note_unique_id.data)
+        from aot.utils import media_caption
+        media_caption.forget_note(form.note_unique_id.data)
 
     flash_success_errors(error, action, url_for('routes_page.page_notes'))
 

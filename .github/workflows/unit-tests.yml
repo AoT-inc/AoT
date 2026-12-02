@@ -31,13 +31,12 @@ concurrency:
 
 jobs:
   pytest:
-    # 비공개 저장소(AoT-dev)에서는 수동 실행일 때만 돈다 — 건너뛴 잡은 분(分)을 쓰지 않는다.
-    # 공개 저장소(AoT-inc/AoT)에서는 push(릴리스 발행)마다 자동으로 돈다(무료).
-    if: github.repository == 'AoT-inc/AoT' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    # 공개 저장소(AoT-inc/AoT)는 GitHub 호스트 러너(무료), 비공개 AoT-dev 는 우리 자체 러너(나스·맥미니·맥북)에서 돈다.
+    # 자체 러너는 분(分) 한도가 없으므로 AoT-dev 에서도 push 마다 자동으로 돈다(2026-11-24, 예전엔 수동 실행만).
+    runs-on: ${{ fromJSON(github.repository == 'AoT-inc/AoT' && '"ubuntu-latest"' || '["self-hosted","aot-ci"]') }}
     # 로컬 실측 3분 11초. 두 배 남짓으로 상한을 둔다 — 넘으면 무언가
     # (네트워크를 타는 테스트 등) 새로 들어온 것이다.
-    timeout-minutes: 20
+    timeout-minutes: 30   # 자체 러너(맥미니 arm64 약 18분)에서 20분 상한에 닿았다(2026-11-24). 기기별 시간은 측정 중
     steps:
       - uses: actions/checkout@v4
 
@@ -53,9 +52,65 @@ jobs:
       - name: 의존성 설치
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements.txt pytest-xdist
 
       # conftest.py 가 세션마다 임시 디렉터리에 스키마를 새로 만들므로
       # DB 준비가 따로 필요 없다. 레포의 aot.db 는 열리지도 않는다.
+      # Self-hosted runners are long-lived containers, and conftest's mkdtemp('aot-test-') plus
+      # pytest's basetemp (pytest-of-<user>) are never removed. They piled up run after run until
+      # SQLite hit "database or disk is full" on the NAS runner (2026-11-28, PR #749). Clear them
+      # before and after the suite; a runner runs one job at a time, so nothing else owns them.
+      - name: 지난 실행의 임시 파일 정리
+        run: |
+          T="$(python3 -c 'import tempfile; print(tempfile.gettempdir())')"
+          du -sh "$T" 2>/dev/null || true
+          find "$T" -maxdepth 1 \( -name 'aot-test-*' -o -name 'pytest-of-*' \) -exec rm -rf {} + 2>/dev/null || true
+          du -sh "$T" 2>/dev/null || true
+
       - name: 단위 스위트
-        run: python3 -m pytest aot/tests -q -p no:cacheprovider --durations=10
+        # Worker count follows the memory this job can really use. Each xdist worker grows to
+        # about 1.4 GB over the suite; on the Mac mini runner (Docker VM 7.75 GB shared with other
+        # containers, job limit 6 GB) four workers ran the VM out of memory and the kernel killed
+        # one ("[gwN] node down: Not properly terminated", a different test each time; all 9
+        # failed runs of 2026-11-28/29 were on that runner, all NAS runs passed). Budget 1.5 GB per
+        # worker plus 0.7 GB for the controller, capped at 4, never below 1.
+        run: |
+          avail_kb=$(awk '/MemAvailable/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)
+          limit=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)
+          usage=$(cat /sys/fs/cgroup/memory.current 2>/dev/null || echo 0)
+          avail_mb=$((avail_kb / 1024))
+          if [ "$limit" != "max" ]; then
+            room_mb=$(( (limit - usage) / 1048576 ))
+            [ "$room_mb" -lt "$avail_mb" ] && avail_mb=$room_mb
+          fi
+          n=$(( (avail_mb - 700) / 1500 ))
+          [ "$avail_mb" -le 0 ] && n=4      # not Linux / unreadable: keep the old default
+          [ "$n" -gt 4 ] && n=4
+          [ "$n" -lt 1 ] && n=1
+          # Fewer workers alone is not enough: a worker keeps growing for as long as it lives, so two
+          # workers each end up near 1.9 GB (OOM kill seen again with -n 2 on 2026-11-29). When the
+          # job cannot afford four workers, run the suite in several passes; workers start fresh in
+          # each pass, which bounds their size. Four workers (NAS) keep the single pass.
+          case "$n" in 4) passes=1 ;; 3) passes=2 ;; 2) passes=3 ;; *) passes=4 ;; esac
+          echo "memory available to this job: ${avail_mb} MB -> pytest -n ${n}, ${passes} pass(es)"
+          if [ "$passes" -eq 1 ]; then
+            python3 -m pytest aot/tests -q -p no:cacheprovider -n "$n" --durations=10
+            exit $?
+          fi
+          find aot/tests -path aot/tests/e2e -prune -o \( -name 'test_*.py' -o -name '*_test.py' \) -type f -print | sort > /tmp/aot-unit-files.txt
+          rc=0
+          i=0
+          while [ "$i" -lt "$passes" ]; do
+            awk -v k="$passes" -v r="$i" 'NR % k == r' /tmp/aot-unit-files.txt > "/tmp/aot-unit-pass-$i.txt"
+            echo "== pass $((i + 1))/$passes: $(wc -l < "/tmp/aot-unit-pass-$i.txt") files"
+            # shellcheck disable=SC2046
+            python3 -m pytest $(cat "/tmp/aot-unit-pass-$i.txt") -q -p no:cacheprovider -n "$n" --durations=10 || rc=$?
+            i=$((i + 1))
+          done
+          exit $rc
+
+      - name: 이번 실행의 임시 파일 정리
+        if: always()
+        run: |
+          T="$(python3 -c 'import tempfile; print(tempfile.gettempdir())')"
+          find "$T" -maxdepth 1 \( -name 'aot-test-*' -o -name 'pytest-of-*' \) -exec rm -rf {} + 2>/dev/null || true

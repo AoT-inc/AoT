@@ -476,6 +476,45 @@ def note_gallery(unique_id):
     return render_template('tools/note_gallery.html', note=note, image_files=image_files)
 
 
+def _camera_path_inside(path_file, base):
+    """`path_file` 가 `base` 폴더 안인가 — 해석된 경로를 구분자까지 맞춰 비교한다."""
+    base_real = os.path.realpath(base)
+    return os.path.realpath(path_file).startswith(base_real + os.sep)
+
+
+@blueprint.route('/camera/<unique_id>/files/<kind>')
+@flask_login.login_required
+def camera_files_list(unique_id, kind):
+    """A camera's saved files of one kind for one day (recordings viewer). JSON."""
+    if not utils_general.user_has_permission('view_camera', silent=True):
+        return jsonify({'status': 'error', 'message': 'Insufficient permission: view_camera'}), 403
+    if kind not in ('still', 'timelapse', 'video'):
+        return jsonify({'status': 'error', 'message': 'kind must be still, timelapse or video'}), 400
+    camera = Camera.query.filter(Camera.unique_id == unique_id).first()
+    if not camera:
+        return jsonify({'status': 'error', 'message': 'Camera not found'}), 404
+    from aot.aot_flask.access import camera_share, scope
+    if camera_share.device_link_denies(camera, 'view'):
+        return jsonify({'status': 'error', 'message': 'Camera not found'}), 404   # shared cameras only
+    if not scope.can_operate_device(unique_id):
+        return jsonify({'status': 'error', 'message': scope.deny_message()}), 403
+    if camera.library == 'remote_aot':
+        # A child AoT's camera has no local files: its recordings live on the child.
+        return jsonify({'status': 'success', 'kind': kind, 'days': [], 'day': None,
+                        'files': [], 'truncated': False, 'tz': ''})
+    from aot.utils import camera_files, camera_recorder
+    rec = camera_recorder.settings_of(camera)
+    rstate = ((camera_recorder.read_state().get('cameras') or {}).get(unique_id) or {})
+    out = camera_files.list_files(
+        camera, kind, day=request.args.get('day'),
+        recording=rstate.get('state') == 'recording', segment_s=rec.get('segment'))
+    from urllib.parse import quote
+    for f in out['files']:
+        f['url'] = f"/camera/{unique_id}/{kind}/{quote(f['name'])}"
+    out['status'] = 'success'
+    return jsonify(out)
+
+
 @blueprint.route('/camera/<unique_id>/<img_type>/<filename>')
 @flask_login.login_required
 def camera_img_return_path(unique_id, img_type, filename):
@@ -491,7 +530,13 @@ def camera_img_return_path(unique_id, img_type, filename):
     function = CustomController.query.filter(
         CustomController.unique_id == unique_id).first()
 
+    from aot.aot_flask.access import camera_share
     if camera:
+        from aot.aot_flask.access import scope
+        if camera_share.device_link_denies(camera, 'view'):
+            return 'Image not found', 404     # a device-link key sees shared cameras only
+        if not scope.can_operate_device(unique_id):
+            return scope.deny_message(), 403
         camera_path = assure_path_exists(
             os.path.join(PATH_CAMERAS, camera.unique_id))
         if img_type == 'still':
@@ -505,15 +550,25 @@ def camera_img_return_path(unique_id, img_type, filename):
             else:
                 path = os.path.join(camera_path, img_type)
         else:
-            return "Unknown Image Type"
+            path = camera.path_video or os.path.join(camera_path, img_type)
 
         path_file = os.path.join(path, filename)
-        if os.path.isfile(path_file) and os.path.abspath(path_file).startswith(path):
+        if os.path.isfile(path_file) and _camera_path_inside(path_file, path):
+            if img_type == 'video':
+                # Range requests (seeking) are answered by send_file's conditional mode.
+                mime = mimetypes.guess_type(filename)[0] or 'application/octet-stream'
+                return send_file(path_file, mimetype=mime, conditional=True)
             return send_file(path_file, mimetype='image/jpeg')
 
         path_file = f"/tmp/{filename}"
-        if os.path.exists(path_file) and os.path.abspath(path_file).startswith("/tmp"):
+        # /tmp holds capture temp files (camera_record tmp_filename); never reachable
+        # through a shared camera id by a device-link key.
+        if (not camera_share.is_device_link_request()
+                and os.path.exists(path_file) and _camera_path_inside(path_file, "/tmp")):
             return send_file(path_file, mimetype='image/jpeg')
+
+    elif camera_share.is_device_link_request():
+        return 'Image not found', 404     # a device-link key reads shared cameras only
 
     elif function:
         try:
@@ -546,7 +601,7 @@ def camera_img_return_path(unique_id, img_type, filename):
             return "Unknown Image Type"
 
         path_file = os.path.join(path, filename)
-        if os.path.isfile(path_file) and os.path.abspath(path_file).startswith(path):
+        if os.path.isfile(path_file) and _camera_path_inside(path_file, path):
             if img_type == 'video':
                 return send_file(path_file, download_name=filename)
             else:
@@ -554,7 +609,7 @@ def camera_img_return_path(unique_id, img_type, filename):
 
         path_file = f"/tmp/{filename}"
         if (os.path.exists(path_file) and
-                os.path.abspath(path_file).startswith("/tmp")):
+                _camera_path_inside(path_file, "/tmp")):
             if img_type == 'video':
                 return send_file(path_file, download_name=filename)
             else:
@@ -564,15 +619,25 @@ def camera_img_return_path(unique_id, img_type, filename):
 
 
 def gen(camera):
-    """Video streaming generator function."""
-    while True:
-        frame = camera.get_frame(timeout=camera.FRAME_WAIT_TIMEOUT)
-        if frame is None:
-            # 카메라가 계속 프레임을 못 만들고 있음(연결/인증 실패 등) — 요청
-            # 스레드를 영구히 붙잡지 않도록 스트림을 종료한다.
-            break
-        yield (b'--frame\r\n'
-               b'Content-Type: image/jpeg\r\n\r\n' + frame + b'\r\n')
+    """Video streaming generator function. The viewer slot is freed when it ends or is closed."""
+    try:
+        while True:
+            frame = camera.get_frame(timeout=camera.FRAME_WAIT_TIMEOUT)
+            if frame is None:
+                # 카메라가 계속 프레임을 못 만들고 있음(연결/인증 실패 등) — 요청
+                # 스레드를 영구히 붙잡지 않도록 스트림을 종료한다.
+                break
+            # Content-Length lets the dashboard widget read parts with fetch() and see when
+            # frames stop: an MJPEG <img> fires no event when its stream ends or stalls.
+            yield (b'--frame\r\n'
+                   b'Content-Type: image/jpeg\r\n'
+                   b'Content-Length: ' + str(len(frame)).encode() + b'\r\n\r\n'
+                   + frame + b'\r\n')
+    finally:
+        try:
+            camera.release_viewer()     # GeneratorExit on client disconnect lands here
+        except Exception:               # noqa: BLE001
+            pass
 
 
 @blueprint.route('/video_feed/<unique_id>')
@@ -584,10 +649,25 @@ def video_feed(unique_id):
     camera_options = Camera.query.filter(Camera.unique_id == unique_id).first()
     if camera_options is None:
         return 'Camera not found', 404
+    from aot.aot_flask.access import camera_share, scope
+    if camera_share.device_link_denies(camera_options, 'view'):
+        return 'Camera not found', 404         # same answer as a missing camera
+    if not scope.can_operate_device(unique_id):
+        return scope.deny_message(), 403
     camera_stream = import_module('aot.aot_flask.camera.camera_' + camera_options.library).Camera
     camera_stream.set_camera_options(camera_options)
-    return Response(gen(camera_stream(unique_id=unique_id)),
-                    mimetype='multipart/x-mixed-replace; boundary=frame')
+    from aot.utils.camera_capacity import ViewerLimitExceeded
+    try:
+        viewer = camera_stream(unique_id=unique_id)
+    except ViewerLimitExceeded as exc:       # over the capacity cap: the widget backs off and retries
+        return Response(str(exc), status=429, headers={'Retry-After': '10'})
+    # ?raw=1: the dashboard widget reads the parts itself with fetch(). Safari (WebKit)
+    # fails a fetch() of multipart/x-mixed-replace at once ("Load failed"), so the widget
+    # asks for the same bytes under a plain type. <img> viewers keep the multipart type.
+    if request.args.get('raw') == '1':
+        return Response(gen(viewer), mimetype='application/octet-stream',
+                        headers={'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no'})
+    return Response(gen(viewer), mimetype='multipart/x-mixed-replace; boundary=frame')
 
 
 @blueprint.route('/camera_auth_alerts')
@@ -604,8 +684,10 @@ def camera_auth_alerts():
     latched = latched_cameras()
     if not latched:
         return jsonify({'alerts': []})
+    from aot.aot_flask.access import camera_share
     names = {c.unique_id: c.name for c in
-             Camera.query.filter(Camera.unique_id.in_(list(latched))).all()}
+             Camera.query.filter(Camera.unique_id.in_(list(latched))).all()
+             if not camera_share.device_link_denies(c, 'view')}
     message = gettext('Authentication failed - not retrying automatically')
     return jsonify({'alerts': [
         {'id': uid, 'since': int(ts), 'name': names[uid],
@@ -1992,6 +2074,24 @@ def output_started_at_public(device_unique_id, channel_id):
 # ══════════════════════════════════════════════════════════════════════════════
 # Geo / Facility — Model Asset API (Phase 1)
 # ══════════════════════════════════════════════════════════════════════════════
+
+@blueprint.route('/geo/equipment_library')
+@flask_login.login_required
+def geo_equipment_library_page():
+    """설비 라이브러리 — 종류를 훑고 제품을 관리하는 화면(탭: 제품 | 3D 모형).
+
+    종류·묶음·영역의 번역된 이름은 이 화면 전용 API 를 늘리지 않고 서버가 한 번에
+    꽂아 준다(`panel_catalog`). 쓰기 가능 여부는 API 와 같은 권한(`edit_settings`)이다.
+    """
+    from aot.aot_flask.routes_static import inject_variables
+    from aot.functions.utils import equipment_kinds
+    return render_template(
+        'pages/geo_equipment_library.html',
+        catalog=equipment_kinds.panel_catalog(gettext),
+        can_write=bool(utils_general.user_has_permission('edit_settings', silent=True)),
+        **inject_variables(),
+    )
+
 
 # @manual geo/facility#3d-asset-mode
 @blueprint.route('/geo/model_assets')

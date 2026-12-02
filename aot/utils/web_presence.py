@@ -16,6 +16,7 @@
 마이그레이션을 두지 않는다. 웹 워커 여럿과 MCP 프로세스가 같은 파일을 보므로
 프로세스 메모리가 아니라 SQLite(WAL)다. 기록 실패는 요청을 절대 막지 않는다.
 """
+import contextvars
 import hashlib
 import logging
 import os
@@ -377,7 +378,7 @@ def page_link(row):
     폰에서 AI 앱으로 대화하는 동안 AoT 탭은 백그라운드라 명령을 가져가지 못한다.
     이 링크를 누르면 같은 브라우저(같은 쿠키)로 그 페이지가 열리고, 열린 화면이
     밀린 명령을 바로 가져간다. 주소를 모르면 None(링크 없이 안내만 한다)."""
-    origin = (row or {}).get('origin')
+    origin = (row or {}).get('origin') or fallback_origin()
     path = (row or {}).get('page_path')
     if not origin or not path or not str(path).startswith('/'):
         return None
@@ -386,11 +387,57 @@ def page_link(row):
 
 def link_to(row, path):
     """그 브라우저가 쓴 호스트로 만든 임의 경로의 주소 — 다른 대시보드로 옮길 때, 화면이
-    백그라운드면 그 대시보드를 바로 여는 링크를 건넨다. 주소를 모르면 None."""
-    origin = (row or {}).get('origin')
+    백그라운드면 그 대시보드를 바로 여는 링크를 건넨다. 브라우저 기록이 없으면(`row` 가 None 이거나
+    origin 을 모르면) `fallback_origin()`. 주소를 끝내 모르면 None."""
+    origin = (row or {}).get('origin') or fallback_origin()
     if not origin or not path or not str(path).startswith('/'):
         return None
     return origin + path
+
+
+# ── 접속 기록이 없을 때의 주소 기준 ───────────────────────────────────────────
+
+#: 지금 처리 중인 MCP 요청이 들어온 출처 — 전송층(`/mcp`)이 요청 동안만 채운다. 실행층은 원래 요청의
+#: 헤더가 보이지 않는 `test_request_context` 안에서 돌기 때문이다.
+_REQUEST_ORIGIN = contextvars.ContextVar('aot_mcp_request_origin', default=None)
+
+
+def origin_from_request(headers, scheme, host):
+    """요청 한 건의 출처(`https://도메인`). 프록시 뒤면 X-Forwarded-Proto/Host 를 따른다.
+    모양이 이상하면 None — 링크를 만들지 않는 쪽이 안전하다."""
+    def first(name):
+        return (headers.get(name) or '').split(',')[0].strip()
+    proto = (first('X-Forwarded-Proto') or scheme or '').lower()
+    netloc = first('X-Forwarded-Host') or (host or '').strip()
+    if proto not in ('http', 'https') or not netloc or len(netloc) > 255 \
+            or any(c in netloc for c in ' /\\@?#'):
+        return None
+    return '%s://%s' % (proto, netloc)
+
+
+def set_request_origin(origin):
+    """요청 처리 동안 출처를 둔다. 돌려받은 토큰으로 `reset_request_origin`."""
+    return _REQUEST_ORIGIN.set(origin or None)
+
+
+def reset_request_origin(token):
+    try:
+        _REQUEST_ORIGIN.reset(token)
+    except ValueError:
+        pass
+
+
+def fallback_origin():
+    """브라우저 접속 기록이 없을 때 링크의 출처. 설정의 '공개 웹 주소'(사용자가 직접 정한 값)가 먼저,
+    없으면 지금 MCP 요청이 들어온 도메인. 둘 다 없으면 None(stdio 등)."""
+    try:
+        from aot.tools import mcp_central
+        configured = mcp_central.config().web_base_url
+        if configured:
+            return configured
+    except Exception:
+        logger.debug('public web address lookup failed', exc_info=True)
+    return _REQUEST_ORIGIN.get()
 
 
 def is_visible(row):

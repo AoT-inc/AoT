@@ -71,14 +71,8 @@ def _looks_like_uuid(value):
 # asks for a measurement that only a weather station has — wind or rain.
 #
 # Add new weather drivers here when they are written.
-_WEATHER_INPUT_DEVICES = frozenset({
-    'KMA_weather_500',
-    'KMA_weather_stn',
-    'sensecap_weather',
-    'ecowitt_weather',
-    'OPENWEATHERMAP_CALL_WEATHER',
-    'OPENWEATHERMAP_CALL_ONECALL',
-})
+# 정본은 `aot.space.weather_source` 다(2026-11-18 옮김) — 옛 이름은 그대로 둔다.
+from aot.space.weather_source import WEATHER_INPUT_DEVICES as _WEATHER_INPUT_DEVICES  # noqa: E402
 
 # Measurements no ordinary sensor node carries. Used only for devices whose
 # driver is not in _WEATHER_INPUT_DEVICES. 'temperature'/'humidity'/'pressure'
@@ -86,12 +80,7 @@ _WEATHER_INPUT_DEVICES = frozenset({
 # A bare 'speed' is deliberately NOT here — it is generic enough to match
 # non-weather hardware, and every driver that reports wind speed also reports
 # wind direction.
-_WEATHER_MEASUREMENTS = frozenset({
-    'direction',      # wind direction (unit 'bearing')
-    'precipitation',
-    'rain',
-    'snowfall',
-})
+from aot.space.weather_source import WEATHER_MEASUREMENTS as _WEATHER_MEASUREMENTS  # noqa: E402
 
 
 # get_sensor_detail(sensor_type='weather') 가 남길 측정 이름의 부분문자열.

@@ -87,7 +87,13 @@ INFLUXDB1_VERSION="1.8.10"
 # 배치 전체를 거부한다 - 이 한 줄 때문에 nginx/gcc/python3-dev 등 APT_PKGS
 # 전부가 설치되지 않고, 그 상태에서 numpy 빌드도 실패해 pip install이 통째로
 # 중단되는 사고로 이어졌다(2026-08-17 aot-gw-001 재설치 검증에서 재현).
-APT_PKGS="build-essential gcc g++ git jq libffi-dev libgeos-dev libheif-dev libi2c-dev liblgpio-dev libopenblas-dev logrotate mawk moreutils netcat-openbsd nginx pkg-config python3 python3-dev python3-pip python3-setuptools python3-venv rng-tools sqlite3 swig unzip wget"
+APT_PKGS="build-essential gcc g++ git jq libffi-dev libgeos-dev libheif-dev libi2c-dev libopenblas-dev logrotate mawk moreutils netcat-openbsd nginx pkg-config python3 python3-dev python3-pip python3-setuptools python3-venv rng-tools sqlite3 unzip wget"
+
+# 선택 패키지(라즈베리파이 lgpio 전용): 저장소에 없는 아키텍처/배포판에서는 건너뛴다.
+# liblgpio-dev는 x86_64 Debian 13(amd64)에 없어 필수 목록에 두면 apt가 배치 전체를
+# 거부했다 - gcc/python3-venv/python3-dev가 안 깔려 venv에 pip가 없고 aotflask가
+# 기동 못 하는 사고(2026-11-28 Ryzen 서버 설치). 그래서 따로, 실패해도 계속 진행한다.
+APT_OPTIONAL_PKGS="liblgpio-dev swig"
 
 UNAME_TYPE=$(uname -m)
 MACHINE_TYPE=$(dpkg --print-architecture)
@@ -127,7 +133,6 @@ Options:
   stamp-alembic                 Stamp aot.db alembic version without running DDL (fresh installs)
   uninstall-apt-pip             Uninstall the apt version of pip
   update-alembic                Use alembic to upgrade the aot.db settings database
-  update-alembic-post           Execute script following all alembic upgrades
   update-apt                    Update apt sources
   update-dependencies           Check for updates to dependencies and update
   install-bcm2835               Install bcm2835
@@ -436,10 +441,6 @@ case "${1:-''}" in
         # 부딪혀 "already exists" 로 실패한다(alembic_upgrade_db() 참조). 그래서
         # DDL 을 다시 실행하지 않고 버전 포인터만 목표로 찍는다.
         "${ALEMBIC_BIN}" stamp "${2:-head}"
-    ;;
-    'update-alembic-post')
-        printf "\n#### Executing post-alembic script\n"
-        "${AOT_PATH}"/env/bin/python "${AOT_PATH}"/alembic_db/alembic_post.py
     ;;
     'update-apt')
         printf "\n#### Updating apt repositories\n"
@@ -880,7 +881,20 @@ case "${1:-''}" in
         printf "\n#### Installing prerequisite apt packages and update pip\n"
         apt remove -y apache2 || true
         apt install -y ${APT_PKGS}
-        
+
+        # 선택 패키지: 저장소에 후보가 있는 것만 설치하고, 실패해도 설치를 멈추지 않는다.
+        _opt_avail=""
+        for _p in ${APT_OPTIONAL_PKGS}; do
+            if apt-cache policy "${_p}" 2>/dev/null | grep -q 'Candidate: [^(]'; then
+                _opt_avail="${_opt_avail} ${_p}"
+            else
+                printf "#### Skipping optional apt package (not in repositories): %s\n" "${_p}"
+            fi
+        done
+        if [[ -n "${_opt_avail}" ]]; then
+            apt install -y ${_opt_avail} || printf "#### WARNING: optional apt packages failed:%s\n" "${_opt_avail}"
+        fi
+
         if [[ ! -f /etc/nginx/nginx.conf ]]; then
             printf "#### WARNING: /etc/nginx/nginx.conf missing. Reinstalling nginx-common to restore defaults...\n"
             apt-get install -o Dpkg::Options::='--force-confmiss' --reinstall -y nginx-common

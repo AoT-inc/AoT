@@ -1,7 +1,7 @@
 {#- PTZ 컨트롤러 — 전역 부품 하나를 두 크기로 그린다(docs/design/ui-guide.md 「PTZ 컨트롤러」).
     CSS: static/css/components/aot-ptz.css · JS: static/js/common/aot-ptz.js (app-shell 번들)
 
-    ptz_controller(uid, variant, features)
+    ptz_controller(uid, variant, features)   — 겹침판은 {% call %} 블록으로 왼쪽 위 줄에 동작 하나를 더 받는다
       variant  'full'    설정 측 전체판 — 방향·줌·프리셋(편집 포함)·주야·수동 경보
                'overlay' 위젯 측 간결판 — 방향·줌·프리셋 이동만, 영상 위에 겹친다
       features None 이면 줄을 전부 그리고 JS(AoTPtz.applyFeatures)가 능력에 맞춰 숨긴다(카메라 페이지).
@@ -62,7 +62,7 @@
   <div class="aot-option-tip"{% if mk %} data-ptz-feature="ptz.pan_tilt"{% endif %}>{{ _('Hold to move. It stops when you let go.') }}</div>
   {% endif %}
 
-  {% if f_preset %}
+  {% if f_preset or not full %}
   {% set chips %}
     <div class="aot-ptz-presets" role="group" aria-label="{{ _('Presets') }}">
       {% for n in range(1, 9) %}
@@ -90,7 +90,11 @@
     </div>
   </div>
   {% else %}
-  {{ chips }}
+  {#- 겹침판: 왼쪽 위 한 줄 — 프리셋 칩, 이어서 부른 쪽이 준 동작(call 블록, 예: 위젯의 「녹화」) -#}
+  <div class="aot-ptz-top">
+    {% if f_preset %}{{ chips }}{% endif %}
+    {% if caller is defined %}{{ caller() }}{% endif %}
+  </div>
   {% endif %}
   {% endif %}
 

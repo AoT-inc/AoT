@@ -1,0 +1,77 @@
+{
+  "v": 2,
+  "basic": {
+    "id": "3c35b903bfed4bedb3fcc3c2e0a79121",
+    "aot_version": "26.12.1",
+    "alembic_version": "p7_15_misc_stats_areas_20261201",
+    "platform": "docker",
+    "os_family": "linux",
+    "uptime_days": 12.345,
+    "country": "KR",
+    "timezone": "Asia/Seoul",
+    "counts": {
+      "inputs": {
+        "total": 37,
+        "active": 29
+      },
+      "outputs": {
+        "total": 108
+      },
+      "pids": {
+        "total": 0,
+        "active": 0
+      },
+      "conditionals": {
+        "total": 0,
+        "active": 0
+      },
+      "triggers": {
+        "total": 5,
+        "active": 1
+      },
+      "functions": {
+        "total": 17,
+        "active": 3
+      }
+    },
+    "areas": [
+      {
+        "cell": "wydm9",
+        "sites": 2
+      },
+      {
+        "cell": "wy67v",
+        "sites": 1
+      }
+    ]
+  },
+  "detailed": {
+    "input_types": {
+      "chirpstack_mqtt_jmespath": 15,
+      "MQTT_PAHO_JSON": 9,
+      "custom": 2
+    },
+    "output_types": {
+      "virtual_on_off_single": 66,
+      "chirpstack_downlink": 20
+    },
+    "function_types": {
+      "bang_bang": 1,
+      "custom": 6
+    },
+    "pages": {
+      "main.index": 10,
+      "geo.map": 4
+    },
+    "mcp_calls_24h": {
+      "list_plots": 4,
+      "other": 19
+    },
+    "errors": {
+      "aot.inputs.mqtt": {
+        "OSError": 2
+      }
+    },
+    "failed_scheduler_jobs": 3
+  }
+}

@@ -1,0 +1,81 @@
+{# Camera of a child AoT (library remote_aot). Hardware, storage and capture-card fields belong to the
+   child, so none are drawn here. Buttons show only when the child shares that ability and control.
+   Host and API key never reach this page. #}
+{% set uid = each_camera.unique_id %}
+{% set ri = (remote_info or {}).get(uid, {}) %}
+{% set rcaps = ri.get('caps', []) %}
+{% set can_ctl = ri.get('control') and not ri.get('missing') %}
+<div class="aot-modal-group-title">{{_('Camera of a child AoT')}}</div>
+<div class="aot-modal-container">
+  {% if can_ctl and 'timelapse' in rcaps %}
+  <div class="aot-modal-option-row">
+    <label class="aot-modal-option-label">{{_('Timelapse')}}</label>
+    <div class="aot-modal-option-control">
+      <button type="button" class="btn aot-pill-btn aot-pill-btn-primary"
+              onclick="cameraCaptureStart('{{uid}}', 'timelapse')">{{_('Start')}}</button>
+      <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary"
+              onclick="cameraCaptureStop('{{uid}}', 'timelapse')">{{_('Stop')}}</button>
+    </div>
+  </div>
+  {% endif %}
+  {% if can_ctl and 'record' in rcaps %}
+  <div class="aot-modal-option-row">
+    <label class="aot-modal-option-label">{{_('Recording')}}</label>
+    <div class="aot-modal-option-control">
+      <button type="button" class="btn aot-pill-btn aot-pill-btn-primary"
+              onclick="cameraCaptureStart('{{uid}}', 'video')">{{_('Start')}}</button>
+      <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary"
+              onclick="cameraCaptureStop('{{uid}}', 'video')">{{_('Stop')}}</button>
+    </div>
+  </div>
+  {% endif %}
+  {% if not can_ctl %}
+  <div class="aot-option-tip">{{_('This server can only view this camera.')}}</div>
+  {% endif %}
+</div>
+<script type="application/json" id="remote_init_{{uid}}">{{ {'caps': rcaps, 'control': can_ctl and true or false}|tojson }}</script>
+<script>
+  (function () {
+    var uid = '{{uid}}';
+    var T = {
+      ok: {{ _('Connected')|tojson }},
+      offline: {{ _('Offline')|tojson }},
+      missing: {{ _('No longer shared')|tojson }},
+      auth: {{ _('The child AoT refused the key')|tojson }},
+      link: {{ _('The child AoT link is missing')|tojson }},
+      since: {{ _('since')|tojson }},
+      ago: {{ _('s old')|tojson }}
+    };
+    var init = JSON.parse(document.getElementById('remote_init_' + uid).textContent);
+    var feats = [];
+    if (init.control && init.caps.indexOf('ptz') >= 0) {
+      feats = ['ptz.pan_tilt', 'ptz.zoom'];
+      if (init.caps.indexOf('presets') >= 0) feats.push('ptz.preset');
+    }
+    var wrap = document.getElementById('vigi_ptz_' + uid);
+    if (wrap && window.AoTPtz) {
+      var root = wrap.querySelector('.aot-ptz');
+      window.AoTPtz.applyFeatures(root, feats);
+      wrap.hidden = root.hidden;
+    }
+    function render(r) {
+      var el = document.getElementById('remote_state_' + uid);
+      if (!el) return;
+      var text = T[r.state] || r.state;
+      if (r.state === 'offline' && r.offline_since) {
+        text += ' ' + T.since + ' ' + new Date(r.offline_since * 1000).toLocaleTimeString();
+      } else if (r.age != null) {
+        text += ' · ' + r.age + T.ago;
+      }
+      el.textContent = text;
+    }
+    function poll() {
+      if (!document.getElementById('remote_state_' + uid)) return;
+      $.getJSON('/camera/remote/' + uid + '/status', function (d) { render(d.remote || {}); })
+        .fail(function () { render({state: 'offline'}); });
+    }
+    $(document).on('shown.bs.modal', function () { poll(); });
+    poll();
+    setInterval(function () { if (!document.hidden) poll(); }, 5000);
+  })();
+</script>

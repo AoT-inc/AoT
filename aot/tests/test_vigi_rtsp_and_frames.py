@@ -91,25 +91,69 @@ def test_verified_credential_opens_without_probe(rtsp):
     assert p.kind == AG.REAUTH and rtsp.credential_attempts == 1 and rtsp.unauth_requests == 1
 
 
-def test_open_failure_after_password_rotation_is_diagnosed_once_and_latched(rtsp):
+class _ClosedCap(object):
+    def isOpened(self):
+        return False
+
+    def release(self):
+        pass
+
+
+def _src(g, rtsp):
+    return RtspCv2Source(g, 'cam1', Credential('admin', GOOD), '127.0.0.1', rtsp.port, KEY,
+                         cv2_module=object(), capture_opener=lambda url, cv2: _ClosedCap())
+
+
+def test_first_401_after_a_failed_open_is_camera_busy_not_a_latch(rtsp):
+    """PLAY 429 (session limit) is followed by a DESCRIBE 401: that must not latch (experiment 2026-11-29)."""
+    rtsp_access._busy.clear()
     g = _guard()
     _auth(g, rtsp, GOOD)
-    rtsp.password = 'rotated'                  # 카메라 쪽 비밀번호가 바뀜
-
-    class Cap:
-        def isOpened(self):
-            return False
-
-        def release(self):
-            pass
-    src = RtspCv2Source(g, 'cam1', Credential('admin', GOOD), '127.0.0.1', rtsp.port, KEY,
-                        cv2_module=object(), capture_opener=lambda url, cv2: Cap())
+    rtsp.password = 'rotated'                  # the camera answers 401 to every credential
+    src = _src(g, rtsp)
     with pytest.raises(F.SourceError) as e:
         src.open()
-    assert e.value.fatal and rtsp.failed_attempts == 1
+    assert not e.value.fatal and e.value.reason == 'auth:camera_busy'
+    assert g.store.load('cam1').auth_state not in AG.LATCHED_STATES
+    assert rtsp_access.busy_since('cam1') is not None
+    before = rtsp.failed_attempts
     with pytest.raises(F.SourceError) as e2:
+        src.open()                             # inside the recheck window: nothing is sent to the camera
+    assert not e2.value.fatal and rtsp.failed_attempts == before
+
+
+def test_a_second_401_after_the_recheck_window_latches_for_real(rtsp):
+    rtsp_access._busy.clear()
+    g = _guard()
+    _auth(g, rtsp, GOOD)
+    rtsp.password = 'rotated'
+    src = _src(g, rtsp)
+    with pytest.raises(F.SourceError):
         src.open()
-    assert e2.value.fatal and rtsp.failed_attempts == 1       # 두 번째 열기는 카메라에 가지 않았다
+    rtsp_access._busy['cam1'] -= rtsp_access.BUSY_RECHECK_S + 1      # the window has passed
+    with pytest.raises(F.SourceError) as e:
+        src.open()
+    assert e.value.fatal and g.store.load('cam1').auth_state in AG.LATCHED_STATES
+    assert rtsp_access.busy_since('cam1') is None
+    failed = rtsp.failed_attempts
+    with pytest.raises(F.SourceError) as e3:
+        src.open()
+    assert e3.value.fatal and rtsp.failed_attempts == failed          # latched: no more attempts
+
+
+def test_busy_clears_when_the_stream_opens(rtsp):
+    rtsp_access._busy.clear()
+    rtsp_access._busy['cam1'] = time.monotonic() - 100
+
+    class Cap(object):
+        def isOpened(self):
+            return True
+    g = _guard()
+    _auth(g, rtsp, GOOD)
+    src = RtspCv2Source(g, 'cam1', Credential('admin', GOOD), '127.0.0.1', rtsp.port, KEY,
+                        cv2_module=object(), capture_opener=lambda url, cv2: Cap())
+    src.open()
+    assert rtsp_access.busy_since('cam1') is None
 
 
 def test_network_failure_is_not_fatal_and_does_not_latch():

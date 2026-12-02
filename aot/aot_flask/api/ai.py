@@ -1,15 +1,23 @@
-from flask_restx import Resource, fields
+import flask_login
+from flask_restx import Resource, abort, fields
 from aot.aot_flask.api import api, default_responses
+from aot.aot_flask.utils import utils_general
 from aot.config import AI_AGENT_ENABLED, LANGUAGES
 from aot.databases.models import Input, Output, Function, CustomController, PID, Trigger, Conditional
 
 ns_ai = api.namespace('ai', description='AI Agent operations', path='/v1/ai')
 
 @ns_ai.route('/discovery')
+@ns_ai.doc(security='apikey', responses=default_responses)
 class AIDiscovery(Resource):
-    @ns_ai.doc(responses=default_responses)
+    # Lists every input/output/function name and id, so it needs the same
+    # login + view_settings as the other settings reads. It had no check at all
+    # and answered anonymous callers on every install (2026-11-22 audit).
+    @flask_login.login_required
     def get(self):
         """Discovers system entities for the AI agent"""
+        if not utils_general.user_has_permission('view_settings', silent=True):
+            abort(403)
         if not AI_AGENT_ENABLED:
             return {'error': 'AI Agent feature is disabled'}, 403
 

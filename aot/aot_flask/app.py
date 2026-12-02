@@ -279,6 +279,8 @@ def create_app(config=ProdConfig, run_scheduler=False):
 
     register_response_guards(app)
     register_web_presence(app)
+    from aot.utils.stats_usage import register_flask_hook
+    register_flask_hook(app)
     register_web_latency(app)
     register_poll_scale(app)
     register_heavy_guard(app)
@@ -944,6 +946,13 @@ def register_extensions(app, run_scheduler=False):
              session_cookie_http_only=True,
              frame_options='SAMEORIGIN')
 
+    # The policy above blocks nothing that matters (`*` + unsafe-inline/eval).
+    # Send the strict target policy as report-only and log what it would block,
+    # so it can be enforced later without breaking pages (aot_flask/csp_report.py).
+    from aot.aot_flask import csp_report
+    from aot.aot_flask.extensions import csrf
+    csp_report.install(app, csrf=csrf)
+
 
 def register_blueprints(app):
     """register blueprints to the app."""
@@ -1260,6 +1269,9 @@ def _raw_api_keys_from_request(req):
 def register_api_key_scope_guard(app):
     """readonly 키로 들어온 요청에서 상태 변경을 막는다.
 
+    장치 연결 키(`device`)도 읽기 전용으로 시작하고, `device_scope_allows()` 가
+    허락한 출력 조작 요청만 통과시킨다(user_api_key.SCOPE_DEVICE).
+
     **역할(role) 권한 검사보다 앞단에서 막는 이유**: `user_has_permission()` 은
     라우트가 스스로 불러야 효력이 있다. 부르지 않는 라우트가 하나라도 있으면
     그 경로로 스코프가 뚫린다. 게다가 API 키 인증은 `/api/` 뿐 아니라
@@ -1269,6 +1281,10 @@ def register_api_key_scope_guard(app):
 
     세션(쿠키)으로 로그인한 사용자는 영향을 받지 않는다 — 요청에 API 키가 없으면
     가드는 아무 일도 하지 않는다.
+
+    GET 은 여기서 키 행을 찾지 않는다(측정값 폴링마다 쿼리 한 번이 늘기 때문).
+    카메라 읽기 경로는 `access.camera_share` 가 필요할 때만 찾고 요청 안에서 한 번만
+    조회한다.
     """
     @app.before_request
     def _enforce_api_key_scope():
@@ -1278,13 +1294,19 @@ def register_api_key_scope_guard(app):
             return None
 
         try:
-            from aot.databases.models.user_api_key import UserAPIKey
+            from aot.databases.models.user_api_key import UserAPIKey, device_scope_allows
             for raw_key in _raw_api_keys_from_request(request):
                 row = UserAPIKey.find_active(raw_key)
                 if row is None:
                     continue
+                # 라우트가 키 범위를 볼 수 있게 이 요청 한 번만 담는다(camera_share).
+                from aot.aot_flask.access import camera_share
+                camera_share.remember_key_row(row)
                 if not row.is_readonly:
                     return None          # 정상 권한 키 — 통과
+                if row.is_device_link and device_scope_allows(
+                        request.method, request.path):
+                    return None          # 장치 연결 키의 출력 조작 — 통과(역할·그룹 검사는 라우트가 한다)
                 logger.warning(
                     "Read-only API key '%s' (user_id=%s) attempted %s %s",
                     row.name or row.unique_id[:8], row.user_id,
@@ -1383,7 +1405,8 @@ def register_slow_request_log(app):
     def _slow_request_log(response):
         try:
             t0 = request.environ.get('aot.request_t0')
-            if t0 is None or request.path.startswith('/static/'):
+            if t0 is None or request.path.startswith(('/static/', '/video_feed')) or (
+                    request.path.startswith('/api/cameras/shared/') and request.path.endswith('/stream')):
                 return response
             elapsed_ms = (time.monotonic() - t0) * 1000.0
             if elapsed_ms >= threshold_ms:

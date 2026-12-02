@@ -19,12 +19,12 @@ AoT 는 GPLv3 로 배포되며(`LICENSE.txt`), 오픈소스 [Mycodo](https://git
 
 | 라이브러리 | 버전 | 라이선스 | 경로 |
 |---|---|---|---|
-| jQuery | 3.4.1 | MIT | `js/vendor/jquery-3.4.1.min.js` |
+| jQuery | 3.7.1 | MIT | `js/vendor/jquery-3.7.1.min.js` |
 | jQuery UI Touch Punch | — | MIT / GPL 이중 | `js/vendor/jquery.ui.touch-punch.min.js` |
 | Bootstrap | 4.6.0 | MIT | `js/vendor/bootstrap.min.js` |
 | ClockPicker | 0.0.7 | MIT | `js/vendor/bootstrap-clockpicker.min.js` |
 | Popper.js | 2017 판 | MIT | `js/vendor/popper.min.js` |
-| Moment.js | 2.17.1 | MIT | `js/vendor/moment.min.js` |
+| Moment.js | 2.30.1 | MIT | `js/vendor/moment.min.js` |
 | daterangepicker | 2012–2016 판 | MIT | `js/vendor/daterangepicker.js` |
 | multiselect | 2.5.5 | MIT | `js/vendor/multiselect.min.js` |
 | toastr | 2.1.3 | MIT | `js/vendor/toastr.min.js` |

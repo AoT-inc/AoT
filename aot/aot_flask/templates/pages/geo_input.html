@@ -1,4 +1,5 @@
 {% extends "layout.html" %}
+{% from 'macros/aot_device_picker.html' import device_picker, device_picker_assets with context %}
 {% set active_page = "geo_input" %}
 {% set help_page = [manual_url("geo/overview/"), _('GIS Input Manager')] %}
 
@@ -27,6 +28,7 @@
     map.css 318 규칙이 두 벌이었다). -#}
 <!-- [GIS Vector Migration] aot-maplibre-loader.js is already loaded in layout.html head -->
 <script src="{{ asset('page-geo-input') }}"></script>
+{{ device_picker_assets() }}
 
 <script>
     // Inject Global Geo Config
@@ -49,12 +51,12 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="row aot-main-selection-row">
             <div class="col-auto">
-                {{ form_add_gis.input_type(class_="selectpicker aot-standard-select", data_style="btn aot-pill-btn aot-pill-btn-primary",
-                data_live_search="true", title=_('Select GIS Service')) }}
-            </div>
-            <div class="col-auto">
-                <input onclick="return $(this).processRequest(this, 'input_add');" name="input_add" value="{{_('Add')}}"
-                    class="btn aot-pill-btn aot-pill-btn-primary" type="button" />
+                {# [추가] 하나 → 고르는 창(macros/aot_device_picker.html, 역할·지역·API 키 칩 + 검색).
+                   숨긴 select·단추에 값을 넣어 누르므로 저장 경로는 그대로다. #}
+                {{ form_add_gis.input_type(class_="d-none", **{'aria-hidden': 'true', 'tabindex': '-1'}) }}
+                <input id="gis_add_submit" onclick="return $(this).processRequest(this, 'input_add');" name="input_add" value="{{_('Add')}}"
+                    class="d-none" type="button" tabindex="-1" aria-hidden="true" />
+                {{ device_picker('gis', gis_picker, 'input_type', 'gis_add_submit') }}
             </div>
         </div>
     </form>

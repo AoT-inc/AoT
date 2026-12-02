@@ -25,7 +25,6 @@ from aot.aot_flask.forms import forms_dashboard
 from aot.aot_flask.routes_static import inject_variables
 from aot.aot_flask.utils import utils_dashboard, utils_general
 from aot.utils.outputs import output_types, parse_output_information
-from aot.utils.service_control import reload_frontend
 from aot.utils.system_pi import (
     add_custom_measurements, add_custom_units, parse_custom_option_values_json,
     parse_custom_option_values_output_channels_json, return_measurement_info)
@@ -430,11 +429,7 @@ def page_dashboard(dashboard_id):
 
         # Widget
         elif form_base.widget_add.data:
-            unmet_dependencies, reload_flask = utils_dashboard.widget_add(form_base, request.form)
-            if not unmet_dependencies and reload_flask:
-                return redirect(url_for(
-                    'routes_dashboard.restart_flask_auto_advance_page',
-                    dashboard_id=this_dashboard.unique_id))
+            unmet_dependencies = utils_dashboard.widget_add(form_base, request.form)
         elif form_base.widget_mod.data:
             utils_dashboard.widget_mod(form_base, request.form)
             # Live save: return the freshly-rendered widget body instead of a full
@@ -837,13 +832,3 @@ def preview_widget_options(dashboard_id, widget_id):
         options_values, dict_widgets, form_base, form_dashboard)
     return jsonify({'html': html, 'js_ready_end': js_ready_end})
 
-
-@blueprint.route('/reload_flask/<dashboard_id>')
-@flask_login.login_required
-def restart_flask_auto_advance_page(dashboard_id=""):
-    """Wait then automatically load next page"""
-    logger.info("Reloading frontend in 10 seconds")
-    reload_frontend(delay_sec=10, logger=logger)
-
-    return render_template('pages/wait_and_autoload.html',
-                           dashboard_id=dashboard_id)

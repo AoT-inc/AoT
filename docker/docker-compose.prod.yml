@@ -35,6 +35,8 @@ services:
       # reason and same location as model_assets; without it every uploaded
       # overlay image 404s after the next image swap.
       - aot_geo_overlays:/app/aot/aot_flask/static/uploads/geo_overlays
+      # Equipment product photos (same reason as model_assets).
+      - aot_equipment_products:/app/aot/aot_flask/static/uploads/equipment_products
       # admin/backup snapshots (see aot/utils/docker_backup.py) — must persist
       # independently of aot_data, since a backup exists precisely so it can
       # outlive a bad restore or a corrupted live DB.
@@ -332,6 +334,7 @@ volumes:
   aot_uploads:
   aot_model_assets:
   aot_geo_overlays:
+  aot_equipment_products:
   aot_backups:
   aot_user_scripts:
   matter_data:

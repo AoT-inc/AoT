@@ -179,7 +179,7 @@
 
     <div class="aot-code-block-group">
       <div class="aot-code-block-label">
-        I<sup>2</sup>C Bus {{each_i2c_dev}}: i2cdetect -y {{each_i2c_dev}}
+        I<sup>2</sup>C Bus {{each_i2c_dev}}: i2cdetect -y -a {{each_i2c_dev}} 0x08 0x7f
       </div>
       <div>
         <pre class="aot-code-block">{{i2c_devices_sorted[each_i2c_dev]}}</pre>

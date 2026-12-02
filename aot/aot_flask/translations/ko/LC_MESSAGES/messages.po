@@ -39179,3 +39179,704 @@ msgstr "PID: %(state)s"
 #, python-format
 msgid "Control variable: %(total)s = %(p)s (P), %(i)s (I), %(d)s (D)"
 msgstr "제어 변수: %(total)s = %(p)s (P), %(i)s (I), %(d)s (D)"
+
+#: aot/aot_flask/forms/forms_settings.py
+msgid "Device link (read + output control)"
+msgstr "장치 연결 (읽기 + 출력 제어)"
+
+#: aot/outputs/remote_output_on_off.py
+msgid "Turn off when the deadline passes"
+msgstr "기한이 지나면 끔"
+
+#: aot/outputs/remote_output_on_off.py
+msgid "Keep the last state"
+msgstr "마지막 상태 유지"
+
+#: aot/outputs/remote_output_on_off.py
+msgid "If the Connection Is Lost"
+msgstr "연결이 끊기면"
+
+#: aot/outputs/remote_output_on_off.py
+msgid "An On without a duration is sent with a deadline that this server keeps extending while it can reach the remote AoT. If the connection is lost, the remote turns the output off when the deadline passes. \"Keep the last state\" sends no deadline, so the remote output stays on until it is told otherwise."
+msgstr "시간을 정하지 않은 켜기에도 기한을 붙여 보내고, 이 서버가 원격 AoT 에 닿는 동안 기한을 계속 늘립니다. 연결이 끊기면 기한이 지난 뒤 원격이 출력을 끕니다. \"마지막 상태 유지\" 는 기한을 붙이지 않으므로, 다른 명령이 올 때까지 원격 출력이 켜진 채로 남습니다."
+
+msgid "Antenna mast"
+msgstr "안테나 마스트"
+
+msgid "Battery bank"
+msgstr "배터리 뱅크"
+
+msgid "Bin / silo"
+msgstr "저장통 / 사일로"
+
+msgid "Building"
+msgstr "건물"
+
+msgid "Communication"
+msgstr "통신"
+
+msgid "Control room"
+msgstr "제어실"
+
+msgid "Cooling capacity"
+msgstr "냉각 용량"
+
+msgid "Curtain motor"
+msgstr "커튼 모터"
+
+msgid "Dehumidifying capacity"
+msgstr "제습 용량"
+
+msgid "Distribution"
+msgstr "배전"
+
+msgid "Dosing unit"
+msgstr "주입기"
+
+msgid "Draws small parts at least 24 px long so they stay visible. Turn off to check real sizes."
+msgstr "작은 부품도 보이도록 가장 긴 변을 최소 24px 로 그립니다. 실제 크기를 확인하려면 끄세요."
+
+msgid "Energy capacity"
+msgstr "에너지 용량"
+
+msgid "Enlarge small items"
+msgstr "작은 부품 키우기"
+
+msgid "Equipment pad"
+msgstr "설비 받침"
+
+msgid "Flow meter"
+msgstr "유량계"
+
+msgid "Force"
+msgstr "힘"
+
+msgid "From product"
+msgstr "제품 기본값"
+
+msgid "Fuel capacity"
+msgstr "연료 용량"
+
+msgid "Gateway"
+msgstr "게이트웨이"
+
+msgid "Generator"
+msgstr "발전기"
+
+msgid "Heating and cooling"
+msgstr "난방·냉방"
+
+msgid "Heating capacity"
+msgstr "난방 용량"
+
+msgid "Inverter"
+msgstr "인버터"
+
+msgid "Junction box"
+msgstr "접속함"
+
+msgid "Manifold"
+msgstr "매니폴드"
+
+msgid "Max flow (hourly)"
+msgstr "최대 유량(시간당)"
+
+msgid "Metering"
+msgstr "계측"
+
+msgid "Mounting height"
+msgstr "설치 높이"
+
+msgid "No product"
+msgstr "제품 없음"
+
+msgid "Operating pressure"
+msgstr "작동 압력"
+
+msgid "Optional. Ratings and size come from the product."
+msgstr "선택 사항입니다. 정격과 크기를 제품에서 가져옵니다."
+
+msgid "Peak power"
+msgstr "최대 출력"
+
+msgid "Place"
+msgstr "놓기"
+
+msgid "Power pole"
+msgstr "전신주"
+
+msgid "Power source"
+msgstr "전원"
+
+msgid "Probe"
+msgstr "탐침"
+
+msgid "Probe depth"
+msgstr "탐침 깊이"
+
+msgid "Product page"
+msgstr "제품 페이지"
+
+msgid "Rain gauge"
+msgstr "우량계"
+
+msgid "Rated apparent power"
+msgstr "정격 피상전력"
+
+msgid "Rated current"
+msgstr "정격 전류"
+
+msgid "Rated power"
+msgstr "정격 출력"
+
+msgid "Rated voltage"
+msgstr "정격 전압"
+
+msgid "Rotates the 3D model on the map. 0 faces north."
+msgstr "지도의 3D 모형을 돌립니다. 0 은 북쪽입니다."
+
+msgid "Sensor and communication"
+msgstr "센서·통신"
+
+msgid "Sensor node"
+msgstr "센서 노드"
+
+msgid "Soil probe"
+msgstr "토양 탐침"
+
+msgid "Solar array"
+msgstr "태양광 패널"
+
+msgid "Solenoid valve"
+msgstr "솔레노이드 밸브"
+
+msgid "Storage shed"
+msgstr "창고"
+
+msgid "Switchboard"
+msgstr "배전반"
+
+msgid "Torque"
+msgstr "토크"
+
+msgid "Transformer"
+msgstr "변압기"
+
+msgid "Treatment"
+msgstr "처리"
+
+msgid "Vent motor"
+msgstr "환기 모터"
+
+msgid "Vision"
+msgstr "영상"
+
+msgid "Facing direction"
+msgstr "방향각"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "%(n)s products"
+msgstr "제품 %(n)s개"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "%(n)s skipped (unknown kind, missing name, or built-in)."
+msgstr "%(n)s개 건너뜀(알 수 없는 종류, 이름 없음, 기본 제공품)."
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "3D Models"
+msgstr "3D 모형"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "3D asset"
+msgstr "3D 자산"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "3D model"
+msgstr "3D 모형"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Add link"
+msgstr "링크 추가"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Add photo"
+msgstr "사진 추가"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Add product"
+msgstr "제품 추가"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Add spec row"
+msgstr "사양 줄 추가"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "All kinds"
+msgstr "모든 종류"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Browse equipment kinds and manage the products placed on the map."
+msgstr "설비 종류를 둘러보고 지도에 놓는 제품을 관리합니다."
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Built-in"
+msgstr "기본 제공"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Delete this product? This cannot be undone."
+msgstr "이 제품을 삭제할까요? 되돌릴 수 없습니다."
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Enter all three sizes, or leave them empty."
+msgstr "크기 세 값을 모두 입력하거나 모두 비워 두세요."
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Equipment Library"
+msgstr "설비 라이브러리"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Equipment kinds"
+msgstr "설비 종류"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Export pack"
+msgstr "팩 내보내기"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Import pack"
+msgstr "팩 가져오기"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Imported"
+msgstr "가져옴"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Kind model"
+msgstr "종류 모형"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Leave empty to use the kind default."
+msgstr "비우면 종류 기본값을 씁니다."
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Links"
+msgstr "링크"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Links must start with http:// or https://."
+msgstr "링크는 http:// 또는 https:// 로 시작해야 합니다."
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Model name"
+msgstr "모델명"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Model name is required."
+msgstr "모델명을 입력하세요."
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "No photos. The kind model is shown instead."
+msgstr "사진이 없습니다. 대신 종류 모형을 보여 줍니다."
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "No products match."
+msgstr "조건에 맞는 제품이 없습니다."
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "No products yet."
+msgstr "아직 제품이 없습니다."
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Optional. Without one, the simple model for the kind is drawn."
+msgstr "선택 사항입니다. 없으면 종류의 간단한 모형으로 그립니다."
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Photos"
+msgstr "사진"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Products"
+msgstr "제품"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Review before applying. Built-in products are never overwritten."
+msgstr "적용하기 전에 확인하세요. 기본 제공 제품은 덮어쓰지 않습니다."
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Search products"
+msgstr "제품 검색"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Size (m)"
+msgstr "크기(m)"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Specifications"
+msgstr "사양"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "The file is not valid JSON."
+msgstr "올바른 JSON 파일이 아닙니다."
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "This is not an equipment pack."
+msgstr "설비 팩이 아닙니다."
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "This kind has no standard ratings."
+msgstr "이 종류에는 표준 정격이 없습니다."
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Use cases"
+msgstr "활용 사례"
+
+msgid "Newly added"
+msgstr "새로 추가"
+
+msgid "Send Detailed Statistics"
+msgstr "상세 통계 보내기"
+
+msgid "Adds the types of devices in use, which screens are opened, AI tool call counts and error kinds. Names, measured values and message text are never sent. Has no effect while statistics are opted out."
+msgstr "사용 중인 장치 종류, 열어 본 화면, AI 도구 호출 횟수, 오류 종류를 더합니다. 이름, 측정값, 메시지 내용은 보내지 않습니다. 통계 수집을 거부한 동안에는 적용되지 않습니다."
+
+msgid "Send Approximate Site Areas"
+msgstr "대략적인 대지 위치 보내기"
+
+msgid "Sends the approximate area (about 5 km) of each site that has inputs or outputs, so the map of AoT users can show where AoT is used. Exact coordinates, site names and addresses are never sent. Has no effect while statistics are opted out."
+msgstr "입력이나 출력이 있는 대지마다 대략적인 지역(약 5km)을 보내, AoT 사용자 지도에 사용 지역이 표시되게 합니다. 정확한 좌표, 대지 이름, 주소는 보내지 않습니다. 통계 수집을 거부한 동안에는 적용되지 않습니다."
+
+msgid "Approximate site areas (about 5 km)"
+msgstr "대략적인 대지 지역(약 5km)"
+
+msgid "Statistics That Will Be Sent"
+msgstr "전송될 통계"
+
+msgid "Statistics are opted out. Nothing is sent."
+msgstr "통계 수집을 거부했습니다. 아무것도 전송되지 않습니다."
+
+msgid "Detailed"
+msgstr "상세"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr "AI가 봐도 됨"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr "켜면 연결된 AI가 이 카메라의 사진과 타임랩스 장면을 볼 수 있습니다."
+
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr "하루 약 %(n)s장. 크기는 첫 장을 찍은 뒤에 보입니다."
+
+msgid "About %(n)s frames and %(size)s a day."
+msgstr "하루 약 %(n)s장, 약 %(size)s."
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr "한도를 넘으면 오래된 파일부터 지웁니다: 타임랩스 프레임, 사진, 영상 순서입니다. 비워 두면 한도가 없습니다."
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr "비워 두면 기본 폴더를 씁니다. 정리는 이 카메라가 만든 파일만 지우므로 폴더 안의 다른 파일은 안전합니다."
+
+msgid "Camera stream recording"
+msgstr "카메라 스트림 녹화"
+
+msgid "Check the connection settings, then save."
+msgstr "연결 설정을 확인한 뒤 저장하세요."
+
+msgid "Commands Before and After Capture"
+msgstr "촬영 전후 명령"
+
+msgid "Custom folder"
+msgstr "직접 지정"
+
+msgid "Default folder"
+msgstr "기본 폴더"
+
+msgid "Delete saved files with the camera"
+msgstr "카메라를 지울 때 저장된 파일도 지우기"
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr "삭제된 카메라의 파일을 지울까요? 되돌릴 수 없습니다."
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr "비워 두면 자동으로 찍지 않습니다. 사진은 캡처 단추, 자동화, AI 요청 때도 찍힙니다."
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr "녹화하려면 위에 RTSP 또는 HTTP 스트림 URL 을 넣으세요."
+
+msgid "Files left by deleted cameras: %(s)s"
+msgstr "삭제된 카메라가 남긴 파일: %(s)s"
+
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr "삭제된 카메라의 파일을 지웠습니다: %(n)d개"
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr "보관 기간이 지난 파일은 매시간 지웁니다. 가장 최근 사진과 프레임은 늘 남깁니다."
+
+msgid "Free space on this device"
+msgstr "이 기기의 남은 공간"
+
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr "남은 공간이 %(s)s 또는 5%% 아래로 내려가면 공간이 생길 때까지 새 사진을 찍지 않습니다. 이것 때문에 파일을 지우지는 않습니다."
+
+msgid "Keep all"
+msgstr "모두 보관"
+
+msgid "Keep frames for"
+msgstr "프레임 보관 기간"
+
+msgid "Keep photos for"
+msgstr "사진 보관 기간"
+
+msgid "Keep recordings for"
+msgstr "녹화 보관 기간"
+
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr "마지막 정리: %(d)s · %(n)s개 지움"
+
+msgid "Length of one file (min)"
+msgstr "파일 하나의 길이 (분)"
+
+msgid "Live FPS"
+msgstr "실시간 FPS"
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr "디스크가 거의 차서 새 사진을 멈췄습니다. 아래 보관 기간을 줄이거나 공간을 비우세요."
+
+msgid "No limit"
+msgstr "한도 없음"
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr "끄면 가장 최근 사진 1장만 남깁니다(위젯·AI용)."
+
+msgid "Oldest file: %(d)s"
+msgstr "가장 오래된 파일: %(d)s"
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr "켜면 스트림을 다시 인코딩하지 않고 영상 파일로 계속 저장합니다."
+
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr "삭제 단추를 누를 때만 씁니다. 끄면 파일이 남습니다(%(s)s)."
+
+msgid "Photo folder"
+msgstr "사진 폴더"
+
+msgid "Recording failed: %(e)s."
+msgstr "녹화 실패: %(e)s."
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr "녹화에는 ffmpeg 가 필요한데 설치되어 있지 않습니다."
+
+msgid "Recording quality"
+msgstr "녹화 화질"
+
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr "%(d)s부터 녹화 중. %(m)s분마다 새 파일을 만듭니다."
+
+msgid "Retrying automatically."
+msgstr "자동으로 다시 시도합니다."
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr "대략 보조 스트림은 하루 5~10 GB, 주 스트림은 20~40 GB 입니다. 보관 기간과 공간 한도를 정하세요."
+
+msgid "Save location"
+msgstr "저장 위치"
+
+msgid "Save photos"
+msgstr "사진 저장"
+
+msgid "Save recordings"
+msgstr "녹화 저장"
+
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr "지금 저장됨: %(n)s개, %(s)s. 비워 두면 모두 보관합니다."
+
+msgid "Snapshot URL (JPEG)"
+msgstr "스냅샷 URL (JPEG)"
+
+msgid "Space limit for this camera (GB)"
+msgstr "이 카메라의 공간 한도 (GB)"
+
+msgid "Space used"
+msgstr "쓰고 있는 공간"
+
+msgid "Starts when the camera is activated."
+msgstr "카메라를 활성화하면 시작합니다."
+
+msgid "Stopped: the disk is nearly full."
+msgstr "멈춤: 디스크가 거의 찼습니다."
+
+msgid "Storage"
+msgstr "저장 공간"
+
+msgid "Streaming"
+msgstr "스트리밍"
+
+
+msgid "Take a frame every"
+msgstr "프레임 촬영 간격"
+
+msgid "Take a photo every"
+msgstr "사진 자동 촬영 간격"
+
+msgid "Take a photo now"
+msgstr "지금 사진 찍기"
+
+msgid "Take timelapse frames"
+msgstr "타임랩스 촬영"
+
+msgid "The live view connects only while someone is watching."
+msgstr "실시간 화면은 누군가 볼 때만 연결됩니다."
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr "이 카메라 종류는 녹화할 수 없습니다. 녹화는 VIGI, ONVIF, IP(RTSP/HTTP) 카메라에서 됩니다."
+
+msgid "Timelapse folder"
+msgstr "타임랩스 폴더"
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr "켜고 저장하면 시작합니다. 끌 때까지 계속 찍습니다."
+
+msgid "URL that returns one JPEG image"
+msgstr "JPEG 이미지 한 장을 돌려주는 URL"
+
+msgid "Video folder"
+msgstr "영상 폴더"
+
+msgid "Videos"
+msgstr "영상"
+
+msgid "minutes"
+msgstr "분"
+
+msgid "%(m)s min %(s)s s"
+msgstr "%(m)s분 %(s)s초"
+
+msgid "%(n)s files"
+msgstr "파일 %(n)s개"
+
+msgid "%(s)s s"
+msgstr "%(s)s초"
+
+msgid "Could not read the saved files."
+msgstr "저장된 파일을 읽지 못했습니다."
+
+msgid "Live view"
+msgstr "실시간 보기"
+
+msgid "Nothing saved yet."
+msgstr "아직 저장된 것이 없습니다."
+
+msgid "Only the newest %(n)s of this day are listed."
+msgstr "이날의 최근 %(n)s개만 보여 줍니다."
+
+msgid "Recording"
+msgstr "녹화"
+
+msgid "Recording now"
+msgstr "녹화 중"
+
+msgid "Recordings"
+msgstr "녹화"
+
+msgid "This browser cannot play this video. Download it to watch."
+msgstr "이 브라우저는 이 영상을 재생할 수 없습니다. 내려받아서 보세요."
+
+msgid "You are not allowed to see this camera."
+msgstr "이 카메라를 볼 권한이 없습니다."
+
+msgid "Saving"
+msgstr "저장"
+
+msgid "Playing"
+msgstr "재생 중"
+
+#: aot/aot_flask/templates/tools/notes.html
+msgid "Photo description"
+msgstr "사진 설명"
+
+#: aot/aot_flask/routes_notes_api.py
+msgid "That file is not attached to this note."
+msgstr "이 노트에 첨부된 파일이 아닙니다."
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr "범용(직접 설정)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr "지역"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr "수질"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr "거리·움직임"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr "신호·아날로그 입력"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr "시스템 상태"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr "릴레이·GPIO"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr "스마트 플러그·와이파이"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr "펌프·모터·밸브"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr "아날로그 출력(DAC)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr "원격·프로토콜"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr "스크립트·가상"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr "트리거·일정"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr "계산"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr "통신·시스템"
+
+msgid "Equal areas"
+msgstr "같은 면적으로 나누기"
+
+msgid "Area per piece"
+msgstr "조각당 면적"
+
+msgid "Area per piece (m²)"
+msgstr "조각당 면적 (㎡)"
+
+msgid "Gap between pieces (cm)"
+msgstr "조각 사이 통로 (cm)"
+
+msgid "The gap is a walkway between neighbouring pieces; it belongs to no plot."
+msgstr "통로는 이웃한 조각 사이의 빈 길이며 어느 구획에도 속하지 않습니다."
+
+msgid "Gap area"
+msgstr "통로 면적"
+
+msgid "Left unused"
+msgstr "남는 면적"

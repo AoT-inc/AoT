@@ -33816,3 +33816,603 @@ msgstr "Không có địa hình nào đang bật."
 
 msgid "Could not change the terrain. Try again."
 msgstr "Không đổi được địa hình. Hãy thử lại."
+
+msgid "Antenna mast"
+msgstr "Cột ăng-ten"
+
+msgid "Battery bank"
+msgstr "Bộ pin"
+
+msgid "Bin / silo"
+msgstr "Thùng chứa / silo"
+
+msgid "Building"
+msgstr "Tòa nhà"
+
+msgid "Communication"
+msgstr "Truyền thông"
+
+msgid "Control room"
+msgstr "Phòng điều khiển"
+
+msgid "Cooling capacity"
+msgstr "Công suất làm lạnh"
+
+msgid "Curtain motor"
+msgstr "Động cơ rèm"
+
+msgid "Dehumidifying capacity"
+msgstr "Công suất hút ẩm"
+
+msgid "Distribution"
+msgstr "Phân phối điện"
+
+msgid "Dosing unit"
+msgstr "Bộ định lượng"
+
+msgid "Draws small parts at least 24 px long so they stay visible. Turn off to check real sizes."
+msgstr "Vẽ các chi tiết nhỏ với cạnh dài nhất tối thiểu 24 px để vẫn nhìn thấy. Tắt để xem kích thước thực."
+
+msgid "Energy capacity"
+msgstr "Dung lượng năng lượng"
+
+msgid "Enlarge small items"
+msgstr "Phóng to chi tiết nhỏ"
+
+msgid "Equipment pad"
+msgstr "Bệ thiết bị"
+
+msgid "Flow meter"
+msgstr "Lưu lượng kế"
+
+msgid "Force"
+msgstr "Lực"
+
+msgid "From product"
+msgstr "Từ sản phẩm"
+
+msgid "Fuel capacity"
+msgstr "Dung tích nhiên liệu"
+
+msgid "Gateway"
+msgstr "Cổng kết nối"
+
+msgid "Generator"
+msgstr "Máy phát điện"
+
+msgid "Heating and cooling"
+msgstr "Sưởi và làm mát"
+
+msgid "Heating capacity"
+msgstr "Công suất sưởi"
+
+msgid "Inverter"
+msgstr "Bộ biến tần"
+
+msgid "Junction box"
+msgstr "Hộp nối"
+
+msgid "Manifold"
+msgstr "Ống góp"
+
+msgid "Max flow (hourly)"
+msgstr "Lưu lượng tối đa (theo giờ)"
+
+msgid "Metering"
+msgstr "Đo lường"
+
+msgid "Mounting height"
+msgstr "Độ cao lắp đặt"
+
+msgid "No product"
+msgstr "Không có sản phẩm"
+
+msgid "Operating pressure"
+msgstr "Áp suất làm việc"
+
+msgid "Optional. Ratings and size come from the product."
+msgstr "Tùy chọn. Thông số định mức và kích thước lấy từ sản phẩm."
+
+msgid "Peak power"
+msgstr "Công suất đỉnh"
+
+msgid "Place"
+msgstr "Đặt"
+
+msgid "Power pole"
+msgstr "Cột điện"
+
+msgid "Power source"
+msgstr "Nguồn điện"
+
+msgid "Probe"
+msgstr "Đầu dò"
+
+msgid "Probe depth"
+msgstr "Độ sâu đầu dò"
+
+msgid "Product page"
+msgstr "Trang sản phẩm"
+
+msgid "Rain gauge"
+msgstr "Thiết bị đo mưa"
+
+msgid "Rated apparent power"
+msgstr "Công suất biểu kiến định mức"
+
+msgid "Rated current"
+msgstr "Dòng điện định mức"
+
+msgid "Rated power"
+msgstr "Công suất định mức"
+
+msgid "Rated voltage"
+msgstr "Điện áp định mức"
+
+msgid "Rotates the 3D model on the map. 0 faces north."
+msgstr "Xoay mô hình 3D trên bản đồ. 0 hướng về phía bắc."
+
+msgid "Sensor and communication"
+msgstr "Cảm biến và truyền thông"
+
+msgid "Sensor node"
+msgstr "Nút cảm biến"
+
+msgid "Soil probe"
+msgstr "Đầu dò đất"
+
+msgid "Solar array"
+msgstr "Dàn pin mặt trời"
+
+msgid "Solenoid valve"
+msgstr "Van điện từ"
+
+msgid "Storage shed"
+msgstr "Nhà kho"
+
+msgid "Switchboard"
+msgstr "Tủ phân phối điện"
+
+msgid "Torque"
+msgstr "Mô-men xoắn"
+
+msgid "Transformer"
+msgstr "Máy biến áp"
+
+msgid "Treatment"
+msgstr "Xử lý"
+
+msgid "Vent motor"
+msgstr "Động cơ thông gió"
+
+msgid "Vision"
+msgstr "Hình ảnh"
+
+msgid "Facing direction"
+msgstr "Hướng quay mặt"
+
+msgid "%(n)s products"
+msgstr "%(n)s sản phẩm"
+
+msgid "%(n)s skipped (unknown kind, missing name, or built-in)."
+msgstr "Đã bỏ qua %(n)s (loại không xác định, thiếu tên hoặc là mục tích hợp sẵn)."
+
+msgid "3D Models"
+msgstr "Mô hình 3D"
+
+msgid "3D asset"
+msgstr "Tài nguyên 3D"
+
+msgid "3D model"
+msgstr "Mô hình 3D"
+
+msgid "Add link"
+msgstr "Thêm liên kết"
+
+msgid "Add photo"
+msgstr "Thêm ảnh"
+
+msgid "Add product"
+msgstr "Thêm sản phẩm"
+
+msgid "Add spec row"
+msgstr "Thêm dòng thông số"
+
+msgid "All kinds"
+msgstr "Tất cả loại"
+
+msgid "Browse equipment kinds and manage the products placed on the map."
+msgstr "Duyệt các loại thiết bị và quản lý sản phẩm đặt trên bản đồ."
+
+msgid "Built-in"
+msgstr "Tích hợp sẵn"
+
+msgid "Delete this product? This cannot be undone."
+msgstr "Xóa sản phẩm này? Không thể hoàn tác."
+
+msgid "Enter all three sizes, or leave them empty."
+msgstr "Nhập đủ cả ba kích thước hoặc để trống tất cả."
+
+msgid "Equipment Library"
+msgstr "Thư viện thiết bị"
+
+msgid "Equipment kinds"
+msgstr "Loại thiết bị"
+
+msgid "Export pack"
+msgstr "Xuất gói"
+
+msgid "Import pack"
+msgstr "Nhập gói"
+
+msgid "Imported"
+msgstr "Đã nhập"
+
+msgid "Kind model"
+msgstr "Mô hình loại"
+
+msgid "Leave empty to use the kind default."
+msgstr "Để trống để dùng mặc định của loại."
+
+msgid "Links"
+msgstr "Liên kết"
+
+msgid "Links must start with http:// or https://."
+msgstr "Liên kết phải bắt đầu bằng http:// hoặc https://."
+
+msgid "Model name"
+msgstr "Tên mẫu"
+
+msgid "Model name is required."
+msgstr "Cần nhập tên mẫu."
+
+msgid "No photos. The kind model is shown instead."
+msgstr "Không có ảnh. Mô hình loại sẽ được hiển thị thay thế."
+
+msgid "No products match."
+msgstr "Không có sản phẩm phù hợp."
+
+msgid "No products yet."
+msgstr "Chưa có sản phẩm."
+
+msgid "Optional. Without one, the simple model for the kind is drawn."
+msgstr "Tùy chọn. Nếu không có, mô hình đơn giản của loại sẽ được vẽ."
+
+msgid "Photos"
+msgstr "Ảnh"
+
+msgid "Products"
+msgstr "Sản phẩm"
+
+msgid "Review before applying. Built-in products are never overwritten."
+msgstr "Xem lại trước khi áp dụng. Sản phẩm tích hợp sẵn không bao giờ bị ghi đè."
+
+msgid "Search products"
+msgstr "Tìm sản phẩm"
+
+msgid "Size (m)"
+msgstr "Kích thước (m)"
+
+msgid "Specifications"
+msgstr "Thông số kỹ thuật"
+
+msgid "The file is not valid JSON."
+msgstr "Tệp không phải JSON hợp lệ."
+
+msgid "This is not an equipment pack."
+msgstr "Đây không phải là gói thiết bị."
+
+msgid "This kind has no standard ratings."
+msgstr "Loại này không có thông số định mức tiêu chuẩn."
+
+msgid "Use cases"
+msgstr "Trường hợp sử dụng"
+
+msgid "Newly added"
+msgstr "Mới thêm"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr "Cho phép AI xem"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr "Khi bật, AI được kết nối có thể xem ảnh và khung hình timelapse của camera này."
+
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr "Khoảng %(n)s khung hình mỗi ngày. Dung lượng hiện sau khung hình đầu tiên."
+
+msgid "About %(n)s frames and %(size)s a day."
+msgstr "Khoảng %(n)s khung hình và %(size)s mỗi ngày."
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr "Vượt giới hạn thì tệp cũ nhất bị xóa trước: khung hình timelapse, rồi ảnh, rồi video. Để trống nếu không giới hạn."
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr "Để trống thì dùng thư mục mặc định. Dọn dẹp chỉ xóa tệp do camera này tạo, nên các tệp khác trong thư mục vẫn an toàn."
+
+msgid "Camera stream recording"
+msgstr "Ghi luồng camera"
+
+msgid "Check the connection settings, then save."
+msgstr "Kiểm tra cài đặt kết nối rồi lưu."
+
+msgid "Commands Before and After Capture"
+msgstr "Lệnh trước và sau khi chụp"
+
+msgid "Custom folder"
+msgstr "Thư mục tùy chọn"
+
+msgid "Default folder"
+msgstr "Thư mục mặc định"
+
+msgid "Delete saved files with the camera"
+msgstr "Xóa tệp đã lưu cùng camera"
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr "Xóa tệp của các camera đã xóa? Không thể hoàn tác."
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr "Để trống: không chụp tự động. Ảnh cũng được chụp bằng nút, bởi tự động hóa và khi AI yêu cầu."
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr "Nhập URL luồng RTSP hoặc HTTP ở trên để ghi."
+
+msgid "Files left by deleted cameras: %(s)s"
+msgstr "Tệp của camera đã xóa: %(s)s"
+
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr "Đã xóa tệp của camera đã xóa: %(n)d"
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr "Tệp quá thời gian lưu sẽ bị xóa mỗi giờ. Ảnh và khung hình mới nhất luôn được giữ."
+
+msgid "Free space on this device"
+msgstr "Dung lượng trống trên thiết bị này"
+
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr "Nếu còn dưới %(s)s hoặc 5%%, ảnh mới sẽ dừng cho đến khi có chỗ trống. Không xóa gì vì việc này."
+
+msgid "Keep all"
+msgstr "Giữ tất cả"
+
+msgid "Keep frames for"
+msgstr "Giữ khung hình trong"
+
+msgid "Keep photos for"
+msgstr "Giữ ảnh trong"
+
+msgid "Keep recordings for"
+msgstr "Giữ bản ghi trong"
+
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr "Lần dọn gần nhất: %(d)s · đã xóa %(n)s"
+
+msgid "Length of one file (min)"
+msgstr "Độ dài một tệp (phút)"
+
+msgid "Live FPS"
+msgstr "FPS trực tiếp"
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr "Đã dừng ảnh mới: ổ đĩa gần đầy. Rút ngắn thời gian lưu bên dưới hoặc giải phóng dung lượng."
+
+msgid "No limit"
+msgstr "Không giới hạn"
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr "Tắt: chỉ giữ ảnh mới nhất, cho widget và AI."
+
+msgid "Oldest file: %(d)s"
+msgstr "Tệp cũ nhất: %(d)s"
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr "Bật: luồng được lưu liên tục thành tệp video, không mã hóa lại."
+
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr "Chỉ dùng khi bạn nhấn Xóa. Tắt: tệp vẫn còn (%(s)s)."
+
+msgid "Photo folder"
+msgstr "Thư mục ảnh"
+
+msgid "Recording failed: %(e)s."
+msgstr "Ghi thất bại: %(e)s."
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr "Ghi hình cần ffmpeg nhưng chưa được cài."
+
+msgid "Recording quality"
+msgstr "Chất lượng ghi"
+
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr "Đang ghi từ %(d)s. Cứ %(m)s phút bắt đầu một tệp mới."
+
+msgid "Retrying automatically."
+msgstr "Sẽ tự động thử lại."
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr "Khoảng 5-10 GB mỗi ngày với luồng phụ, 20-40 GB với luồng chính. Hãy đặt thời gian lưu và giới hạn dung lượng."
+
+msgid "Save location"
+msgstr "Vị trí lưu"
+
+msgid "Save photos"
+msgstr "Lưu ảnh"
+
+msgid "Save recordings"
+msgstr "Lưu bản ghi"
+
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr "Đang lưu: %(n)s, %(s)s. Để trống: giữ tất cả."
+
+msgid "Snapshot URL (JPEG)"
+msgstr "URL ảnh chụp (JPEG)"
+
+msgid "Space limit for this camera (GB)"
+msgstr "Giới hạn dung lượng cho camera này (GB)"
+
+msgid "Space used"
+msgstr "Dung lượng đã dùng"
+
+msgid "Starts when the camera is activated."
+msgstr "Bắt đầu khi camera được kích hoạt."
+
+msgid "Stopped: the disk is nearly full."
+msgstr "Đã dừng: ổ đĩa gần đầy."
+
+msgid "Storage"
+msgstr "Lưu trữ"
+
+msgid "Streaming"
+msgstr "Phát trực tiếp"
+
+
+msgid "Take a frame every"
+msgstr "Chụp một khung hình mỗi"
+
+msgid "Take a photo every"
+msgstr "Chụp một ảnh mỗi"
+
+msgid "Take a photo now"
+msgstr "Chụp ảnh ngay"
+
+msgid "Take timelapse frames"
+msgstr "Chụp khung hình timelapse"
+
+msgid "The live view connects only while someone is watching."
+msgstr "Hình trực tiếp chỉ kết nối khi có người xem."
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr "Loại camera này không ghi được. Ghi hình hoạt động với camera VIGI, ONVIF và IP (RTSP/HTTP)."
+
+msgid "Timelapse folder"
+msgstr "Thư mục timelapse"
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr "Bật và lưu để bắt đầu. Chạy cho đến khi bạn tắt."
+
+msgid "URL that returns one JPEG image"
+msgstr "URL trả về một ảnh JPEG"
+
+msgid "Video folder"
+msgstr "Thư mục video"
+
+msgid "Videos"
+msgstr "Video"
+
+msgid "minutes"
+msgstr "phút"
+
+msgid "days"
+msgstr "ngày"
+
+msgid "%(m)s min %(s)s s"
+msgstr "%(m)s phút %(s)s giây"
+
+msgid "%(n)s files"
+msgstr "%(n)s tệp"
+
+msgid "%(s)s s"
+msgstr "%(s)s giây"
+
+msgid "Could not read the saved files."
+msgstr "Không thể đọc các tệp đã lưu."
+
+msgid "Live view"
+msgstr "Xem trực tiếp"
+
+msgid "Nothing saved yet."
+msgstr "Chưa có gì được lưu."
+
+msgid "Only the newest %(n)s of this day are listed."
+msgstr "Chỉ liệt kê %(n)s mục mới nhất của ngày này."
+
+msgid "Recording"
+msgstr "Ghi hình"
+
+msgid "Recording now"
+msgstr "Đang ghi hình"
+
+msgid "Recordings"
+msgstr "Bản ghi hình"
+
+msgid "This browser cannot play this video. Download it to watch."
+msgstr "Trình duyệt này không thể phát video này. Hãy tải xuống để xem."
+
+msgid "You are not allowed to see this camera."
+msgstr "Bạn không được phép xem camera này."
+
+msgid "Saving"
+msgstr "Lưu trữ"
+
+msgid "Playing"
+msgstr "Đang phát"
+
+#: aot/aot_flask/templates/tools/notes.html
+msgid "Photo description"
+msgstr "Mô tả ảnh"
+
+#: aot/aot_flask/routes_notes_api.py
+msgid "That file is not attached to this note."
+msgstr "Tệp đó không được đính kèm vào ghi chú này."
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr "Đa dụng (tự cấu hình)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr "Khu vực"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr "Chất lượng nước"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr "Khoảng cách & chuyển động"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr "Tín hiệu & đầu vào analog"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr "Trạng thái hệ thống"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr "Rơ-le & GPIO"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr "Ổ cắm thông minh & Wi-Fi"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr "Bơm, động cơ & van"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr "Đầu ra analog (DAC)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr "Từ xa & giao thức"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr "Script & ảo"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr "Kích hoạt & lịch"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr "Tính toán"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr "Truyền thông & hệ thống"

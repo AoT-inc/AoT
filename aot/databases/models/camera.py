@@ -73,6 +73,17 @@ class Camera(CRUDMixin, db.Model):
     still_last_file = db.Column(db.Text, default=None)
     still_last_ts = db.Column(db.Float, default=None)
 
+    # AI may view this camera's pictures (MCP records.camera_image). Default off:
+    # frames can show people, so someone turns it on per camera.
+    is_ai_view_enabled = db.Column(db.Boolean, default=False)
+
+    # Sharing with a parent AoT instance (device-link API key). Default off.
+    # share_view: the parent may see status, stills, media, events and the relayed
+    # stream. share_control: the parent may also capture, move PTZ and switch
+    # timelapse / recording. Control is only meaningful with view on.
+    share_view = db.Column(db.Boolean, default=False)
+    share_control = db.Column(db.Boolean, default=False)
+
     # Paths
     path_still = db.Column(db.Text, default='')
     path_timelapse = db.Column(db.Text, default='')

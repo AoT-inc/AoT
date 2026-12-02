@@ -48,7 +48,7 @@ from aot.aot_flask.utils.utils_trace import trace_modal
 from aot.aot_flask.utils.utils_lazy import Lazy, val
 from aot.aot_flask.forms import forms_output
 from aot.aot_flask.routes_static import inject_variables
-from aot.aot_flask.utils import utils_general, utils_output
+from aot.aot_flask.utils import utils_device_catalog, utils_general, utils_output
 from aot.space.device_membership import map_for_device
 from aot.utils.device_blueprint import member_device_map, parent_device_names
 from aot.utils.outputs import output_types, parse_output_information
@@ -388,6 +388,7 @@ def page_output():
 
     if not output_type:
         return render_template('pages/output.html',
+                               output_picker=utils_device_catalog.output_picker_data(),
                                # ===== TAB PARAMETERS =====
                                tabs=tabs,
                                current_tab=current_tab,

@@ -12,6 +12,7 @@ from aot.outputs.base_output import AbstractOutput
 from aot.utils.database import db_retrieve_table_daemon
 from aot.utils.remote_aot_client import RemoteAoTClient, RemoteAoTError
 from aot.utils.lazy_text import lazy_format
+from aot.utils.timekit import utc_now
 
 measurements_dict = {
     0: {
@@ -26,6 +27,12 @@ channels_dict = {
         'measurements': [0]
     }
 }
+
+#: 기한 없는 켜짐에 붙이는 기한(초)의 하한. 실제 기한은 상태 조회 주기의 3배다 —
+#: 조회 한두 번을 놓쳐도 꺼지지 않고, 연결이 끊기면 그만큼 뒤에 꺼진다.
+LEASE_MIN_S = 60
+#: 상태 조회 주기를 꺼 둔(0) 출력이 기한을 연장할 때 쓰는 주기(초).
+LEASE_FALLBACK_PERIOD_S = 120
 
 # Output information
 OUTPUT_INFORMATION = {
@@ -150,6 +157,21 @@ OUTPUT_INFORMATION = {
             'phrase': lazy_gettext('Set the state when AoT shuts down')
         },
         {
+            'id': 'on_link_loss',
+            'type': 'select',
+            'default_value': 'off_at_deadline',
+            'options_select': [
+                ('off_at_deadline', lazy_gettext('Turn off when the deadline passes')),
+                ('keep', lazy_gettext('Keep the last state'))
+            ],
+            'name': lazy_gettext('If the Connection Is Lost'),
+            'phrase': lazy_gettext(
+                'An On without a duration is sent with a deadline that this server keeps '
+                'extending while it can reach the remote AoT. If the connection is lost, the '
+                'remote turns the output off when the deadline passes. "Keep the last state" '
+                'sends no deadline, so the remote output stays on until it is told otherwise.')
+        },
+        {
             'id': 'command_force',
             'type': 'bool',
             'default_value': False,
@@ -207,6 +229,11 @@ class OutputModule(AbstractOutput):
         #                          being flattened into on/off.
         self._remote_reachable = None
         self._remote_device_fault = set()
+        # 원격에 닿지만 고른 채널이 원격 목록에서 사라진 채널(parse_output_state_info).
+        self._remote_missing = set()
+        # 기한(lease)을 붙여 켠 채널 — 기한 없는 켜짐을 "끊기면 기한 끝에 끔" 으로
+        # 보낸 것. 상태 조회 때마다 연장한다(_renew_leases, 장치화 계획 D4b).
+        self._leased = set()
 
         self.setup_custom_options(
             OUTPUT_INFORMATION['custom_options'], output)
@@ -266,7 +293,11 @@ class OutputModule(AbstractOutput):
         while self.running:
             now = time.time()
 
-            if self.state_query_period and self.query_timer < now:
+            period = self.state_query_period
+            if not period and self._leased:
+                # 조회를 꺼 두었어도 기한을 붙인 켜짐은 연장해야 한다.
+                period = self._lease_seconds() / 3.0
+            if period and self.query_timer < now:
                 # allow_clear=False: keep last good api_output on transient failure
                 # so send_remote_output can still resolve channel ids.
                 self.get_remote_output_information(allow_clear=False)
@@ -282,7 +313,8 @@ class OutputModule(AbstractOutput):
                 # 보고하므로 화면에도 "모름"으로 드러난다.
                 if self._remote_reachable:
                     self.parse_output_state_info()
-                self.query_timer = now + self.state_query_period
+                    self._renew_leases()
+                self.query_timer = now + period
 
             time.sleep(1)
 
@@ -353,7 +385,16 @@ class OutputModule(AbstractOutput):
 
                 device_channel = self.get_channel_entry_from_id(channel_unique_id)
                 if device_channel is None:
+                    # 원격에 닿았는데 고른 채널이 목록에 없다 = 원격에서 지워졌다.
+                    # 마지막 상태를 계속 보이면 없는 장치를 켜져/꺼져 있다고 말하게
+                    # 된다 — "모름"(fault)으로 보고한다(장치화 계획 D4).
+                    if each_chan not in self._remote_missing:
+                        self.logger.warning(
+                            "Remote output channel %s no longer exists on the remote "
+                            "AoT; reporting its state as unknown", channel_unique_id)
+                    self._remote_missing.add(each_chan)
                     continue
+                self._remote_missing.discard(each_chan)
 
                 if (output_unique_id in self.api_output['output states'] and
                         str(device_channel) in self.api_output['output states'][output_unique_id]):
@@ -379,7 +420,7 @@ class OutputModule(AbstractOutput):
                     # and resolves to on/off/fault on a later poll — left alone
                     # so a normal command round-trip does not flap the display.
 
-    def send_remote_output(self, channel, state):
+    def send_remote_output(self, channel, state, duration=None, renew_session=False):
         if not self._client:
             raise RuntimeError("Remote AoT host or API key is not configured")
 
@@ -403,7 +444,8 @@ class OutputModule(AbstractOutput):
             # non-success body must not be read as an applied command.
             self._client.set_output_state(
                 output_unique_id, device_channel, state,
-                read_timeout=read_timeout)
+                read_timeout=read_timeout,
+                duration=duration, renew_session=renew_session)
         except RemoteAoTError as err:
             self.logger.error(f"Remote output request failed: {err}")
             raise RuntimeError(str(err))
@@ -450,14 +492,101 @@ class OutputModule(AbstractOutput):
             return True
         if output_channel in self._remote_device_fault:
             return True
+        if output_channel in self._remote_missing:
+            return True
         return super().comm_is_fault(output_channel)
+
+    def _lease_seconds(self):
+        period = self.state_query_period or LEASE_FALLBACK_PERIOD_S
+        try:
+            period = float(period)
+        except (TypeError, ValueError):
+            period = LEASE_FALLBACK_PERIOD_S
+        return max(LEASE_MIN_S, 3 * period)
+
+    def _keeps_on_link_loss(self, output_channel):
+        try:
+            return self.options_channels['on_link_loss'][output_channel] == 'keep'
+        except Exception:
+            return False   # 설정이 없으면 기본값(기한 끝에 끔) — 더 안전한 쪽
+
+    def _deadline_for(self, output_channel, seconds):
+        """원격에 실을 켜짐 기한. 기한이 있는 켜짐은 그대로, 없으면 lease 를 붙인다.
+
+        상위 연결이 끊겼을 때 하위 출력의 기본 동작은 "기한이 끝나면 끈다" 다
+        (사용자 결정 26-11-14). 기한 없는 켜짐도 lease 를 붙여 보내고 상태 조회
+        때마다 연장한다. 출력마다 "유지" 를 고르면 예전처럼 기한 없이 보낸다.
+        """
+        if seconds and seconds > 0:
+            self._leased.discard(output_channel)
+            return seconds
+        if self._keeps_on_link_loss(output_channel):
+            self._leased.discard(output_channel)
+            return None
+        self._leased.add(output_channel)
+        return self._lease_seconds()
+
+    def _remote_state(self, output_channel):
+        """마지막 조회에서 원격이 보고한 상태('on'/'off'/'fault'/'pending'). 모르면 None."""
+        try:
+            link = self.options_channels['remote_output'][output_channel]
+            out_id, chan_id = link.split(',')[:2]
+            device_channel = self.get_channel_entry_from_id(chan_id)
+            return self.api_output['output states'][out_id][str(device_channel)]
+        except Exception:
+            return None
+
+    def _renew_leases(self):
+        """기한을 붙여 켠 채널의 기한을 다시 늘린다(상태 조회 직후, 원격에 닿을 때만).
+
+        원격이 이미 꺼졌다고 보고하면 연장하지 않는다 — 하위의 안전 규칙이나 다른
+        명령이 끈 것을 연장 요청이 다시 켜면 "마지막 명령을 따른다" 가 깨진다.
+        끈 사실은 같은 조회의 parse_output_state_info() 가 이 서버 상태에 반영한다.
+        """
+        for ch in list(self._leased):
+            if not self.output_states.get(ch):
+                self._leased.discard(ch)
+                continue
+            if self._remote_state(ch) != 'on':
+                continue
+            try:
+                self.send_remote_output(
+                    ch, True, duration=self._lease_seconds(), renew_session=True)
+            except Exception as err:
+                # 다음 조회에서 다시 시도한다. 그 사이 기한이 끝나면 원격이 끈다.
+                self.logger.warning("Could not extend the remote deadline: %s", err)
+
+    def _remaining_seconds(self, output_channel):
+        """지금 켜져 있어야 할 남은 시간(초). 기한 없는 켜짐이면 None."""
+        until = (getattr(self, 'output_on_until', None) or {}).get(output_channel)
+        if until is not None and (getattr(self, 'output_on_duration', None) or {}).get(output_channel):
+            left = (until - utc_now()).total_seconds()
+            return left if left > 0 else None
+        pending = (getattr(self, '_cmd_duration', None) or {}).get(output_channel)
+        return pending if pending else None
 
     def _resend_command(self, output_channel, intent_state):
         try:
-            self.send_remote_output(output_channel, intent_state == 'on')
+            on = intent_state == 'on'
+            self.send_remote_output(
+                output_channel, on,
+                duration=(self._deadline_for(output_channel, self._remaining_seconds(output_channel))
+                          if on else None))
             return True
         except Exception:
             return False
+
+    def on_timer_retargeted(self, output_channel, seconds, renew=False):
+        """이 서버의 타이머가 연장·이어받기로 바뀌면 원격 타이머도 맞춘다.
+
+        원격은 켤 때 받은 길이로 스스로 끄므로(output_switch 참조), 여기서
+        알리지 않으면 이 서버는 켜져 있다고 믿는데 원격은 옛 끝 시각에 꺼진다.
+        """
+        if not seconds or seconds <= 0:
+            return
+        self._leased.discard(output_channel)   # 이제 기한 있는 켜짐이다
+        self.send_remote_output(
+            output_channel, True, duration=seconds, renew_session=renew)
 
     def output_switch(self, state, output_type=None, amount=None, output_channel=0):
         # Returns an opt-in (code, msg) tuple: code 0 = success, 1 = failure.
@@ -467,8 +596,17 @@ class OutputModule(AbstractOutput):
         prev_state = bool(self.output_states.get(output_channel) or False)
         try:
             if state == 'on':
-                self.send_remote_output(output_channel, True)
+                # 켜짐 시간은 원격에도 실어 보낸다. 끄는 명령은 이 서버도 끝에
+                # 보내지만(이중 OFF 는 무해), 그 사이 연결이 끊기면 원격이 자기
+                # 타이머로 끈다 — 예전에는 state 만 보내서 켜진 채 남았다.
+                duration = None
+                if output_type in ('sec', None) and amount:
+                    duration = abs(float(amount))
+                self.send_remote_output(
+                    output_channel, True,
+                    duration=self._deadline_for(output_channel, duration))
             elif state == 'off':
+                self._leased.discard(output_channel)
                 self.send_remote_output(output_channel, False)
             # POST succeeded -> the remote applied it. Arm the state machine and
             # confirm synchronously (the status poll later corrects any drift).

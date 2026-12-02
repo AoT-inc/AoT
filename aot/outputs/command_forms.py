@@ -145,16 +145,41 @@ def run_time_text(seconds):
     return f"{minutes} min" + (f" {rest} s" if rest else "")
 
 
+def timed_value_revert(output_type):
+    """Where a set_value with a run time goes back to: {'state'} or {'error'}.
+
+    The same rule as a timed run ('on' for N seconds, then off by itself — not
+    back to whatever it was before): the output returns to its rest state, not
+    to the level read before the command. A position output (side vent,
+    curtain, covering) closes (position 0); a PWM output switches off. Other
+    value outputs (setpoints, MQTT values) have no rest state — refuse instead
+    of leaving the value set when a return was asked for.
+    """
+    types, is_position = _output_module_traits(output_type)
+    if is_position:
+        return {'state': 'close'}
+    if 'pwm' in types:
+        return {'state': 'off'}
+    return {'error': (f"This output ({output_type}) has no rest state to return to; set_value "
+                      "with a run time only works on PWM and position outputs. Set the value "
+                      "without a run time and change it back yourself.")}
+
+
 def timed_run_refusal(state, output_type):
     """Why this state/output cannot take a timed run, or None.
 
-    A run time means "on, then off by itself". Off, set_value and the position or
-    PWM outputs have no timer; the daemon would drop the number and the output would
-    stay as commanded. Checked before approval, for direct requests only - the
-    scheduler replays old jobs that carry a default duration for any output.
+    A run time means "on, then off by itself"; for set_value it means "this value,
+    then back to rest" (timed_value_revert). Off and close have no timer; the daemon
+    would drop the number and the output would stay as commanded. Checked before
+    approval, for direct requests only - the scheduler replays old jobs that carry
+    a default duration for any output.
     """
-    if str(state or '').lower() != 'on':
-        return "A run time only applies to state 'on' (it switches itself off afterwards)."
+    state = str(state or '').lower()
+    if state == 'set_value':
+        return timed_value_revert(output_type).get('error')
+    if state != 'on':
+        return ("A run time only applies to state 'on' (it switches itself off afterwards) "
+                "or 'set_value' (it returns to rest afterwards).")
     plan = plan_output_command('on', output_type, None, 1)
     if 'error' in plan or plan['output_type'] != 'sec':
         return (f"This output ({output_type}) has no timed run; switch it with on/off or "

@@ -40,6 +40,8 @@ measurements_dict = {
 # Input information
 INPUT_INFORMATION = {
     'input_name_unique': 'OPENWEATHERMAP_CALL_WEATHER',
+    # 인터넷 기상 서비스 — 현장에 설치한 기상대가 아니다(`utils.inputs.service_input_drivers`).
+    'data_source': 'service',
     'input_manufacturer': 'OpenWeather',
     'input_name': 'OpenWeatherMap (City/Coords, Current)',
     'input_name_short': 'OpenWeather',

@@ -1678,6 +1678,57 @@ label.btn.aot-pill-btn { cursor: pointer; }
     }
 }
 
+/* Camera records viewer (macros/aot_camera_records.html · common/aot-camera-records.js).
+   Same backdrop token as the preview above; the picture keeps its own aspect ratio. */
+.aot-cam-records-stage {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--aot-radius-md);
+    overflow: hidden;
+    background: var(--camera-preview-bg);
+}
+
+.aot-cam-records-stage video,
+.aot-cam-records-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* Photo / timelapse grid of the records viewer: small pictures, time under each. */
+.aot-cam-records-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: var(--aot-space-2);
+}
+
+.aot-cam-records-cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--aot-space-1);
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--aot-radius-md);
+    background: none;
+    color: inherit;
+    font-size: var(--aot-font-size-xs);
+    text-align: center;
+    cursor: pointer;
+}
+
+.aot-cam-records-cell img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--aot-radius-md);
+    background: var(--camera-preview-bg);
+}
+
+.aot-cam-records-cell.active {
+    border-color: currentColor;
+}
+
 /* 셀렉트 목록(드롭다운) 규칙은 components/aot-select.css 로 모았다.
    목록은 이제 항상 <body> 로 빠지고(layout 의 selectpicker 기본값), 폭·정렬은
    그 파일의 규칙 하나와 layout 의 배치 훅이 정한다. 자리별 무력화 규칙
@@ -2164,6 +2215,11 @@ body.modal-open {
         padding-bottom: max(9px, env(safe-area-inset-bottom, 9px));
     }
 }
+
+/* Number + unit in one control (camera intervals and keep periods): the number takes the
+   rest of the row, the unit pill keeps its text width and does not shrink. */
+.aot-modal-option-control > .aot-dur-value { flex: 1 1 auto; min-width: 3rem; }
+.aot-modal-option-control > .aot-dur-value + .bootstrap-select { flex: 0 0 auto; }
 
 /* SECTION: OPTION TOOLTIP ICON */
 .aot-option-tip {

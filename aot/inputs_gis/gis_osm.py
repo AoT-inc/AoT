@@ -24,6 +24,7 @@ INPUT_INFORMATION = {
     'attribution': '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     'options_enabled': [],
     'options_disabled': ['period', 'measurements_delay'],
+    'layer_role': 'base',
     'dependencies_module': [],
     'default_url': 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     'layer_type': 'xyz',

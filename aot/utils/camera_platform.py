@@ -4,8 +4,71 @@
 옛 `aot/camera` 패키지에서 화면이 실제로 쓰던 부분만 남긴 것이다(26-11 처분).
 """
 import os
+import shutil
 import subprocess
-from typing import List, Dict
+from typing import List, Dict, Optional
+
+from flask_babel import lazy_gettext as lg
+
+# 현재 파이 OS 는 `rpicam-*` 이고 `libcamera-*` 는 예전 이름(별칭)이다. 둘 다 찾는다.
+CAMERA_BINARY_CANDIDATES = {
+    'still': ('rpicam-still', 'libcamera-still'),
+    'vid': ('rpicam-vid', 'libcamera-vid'),
+    'hello': ('rpicam-hello', 'libcamera-hello'),
+}
+_EXTRA_PATHS = ('/usr/bin', '/usr/local/bin')
+
+
+def apply_capture_props(capture, props):
+    """`(cv2 속성 번호, 값)` 목록을 VideoCapture 에 적용한다. 값이 None 인 것은 건너뛴다.
+
+    모델 기본값이 None 인 노출·게인·색조를 그대로 넘기면 TypeError 가 난다.
+    """
+    for prop, value in props:
+        if value is None:
+            continue
+        capture.set(prop, value)
+
+
+# rpicam 이 받는 --awb 값. 옛 raspistill 용 이름(sun·cloud)은 대응값으로 바꾸고,
+# 대응이 없는 것(shade·flash·horizon)은 None(옵션을 넘기지 않음).
+_RPICAM_AWB_VALID = ('auto', 'incandescent', 'tungsten', 'fluorescent', 'indoor',
+                     'daylight', 'cloudy')
+_RPICAM_AWB_LEGACY = {'sun': 'daylight', 'sunlight': 'daylight', 'cloud': 'cloudy'}
+
+
+def rpicam_awb(value):
+    """저장된 화이트밸런스 값을 rpicam `--awb` 인자로. 쓸 수 없으면 None."""
+    value = _RPICAM_AWB_LEGACY.get(value, value)
+    return value if value in _RPICAM_AWB_VALID else None
+
+
+class CameraBinaryMissing(RuntimeError):
+    """CSI 카메라 명령(rpicam-*/libcamera-*)이 이 장치에 없다."""
+
+
+def resolve_camera_binary(kind: str) -> Optional[str]:
+    """`still`|`vid`|`hello` 에 해당하는 실행 파일의 전체 경로. 없으면 None.
+
+    rpicam-* 를 먼저, 없으면 libcamera-* 를 쓴다. 서비스의 PATH 가 짧아도
+    /usr/bin·/usr/local/bin 은 본다.
+    """
+    search = os.pathsep.join([os.environ.get('PATH', '')] + list(_EXTRA_PATHS))
+    for name in CAMERA_BINARY_CANDIDATES[kind]:
+        found = shutil.which(name, path=search)
+        if found:
+            return found
+    return None
+
+
+def require_camera_binary(kind: str) -> str:
+    """resolve_camera_binary 와 같지만 없으면 읽기 쉬운 (번역된) 오류를 던진다."""
+    found = resolve_camera_binary(kind)
+    if found is None:
+        raise CameraBinaryMissing(str(lg(
+            'Camera command not found: install rpicam-apps (%(names)s).',
+            names=' / '.join(CAMERA_BINARY_CANDIDATES[kind]))))
+    return found
 
 class PlatformDetector:
     """Detect hardware platform and manage available camera type listings.
@@ -92,8 +155,11 @@ class PlatformDetector:
 
         # Raspberry Pi CSI 카메라 감지
         try:
+            hello = resolve_camera_binary('hello')
+            if hello is None:
+                raise FileNotFoundError('rpicam-hello')
             result = subprocess.run(
-                ['libcamera-hello', '--list-cameras'],
+                [hello, '--list-cameras'],
                 capture_output=True, text=True, timeout=5
             )
             if result.returncode == 0 and 'Available cameras' in result.stdout:

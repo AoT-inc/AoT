@@ -151,13 +151,22 @@ class TestOtherKeysMeasuredFirst:
         od = env(vals, self._SENSORS)
         assert (od['T_ext'], od['RH_ext'], od['wind_ms']) == (19.5, 79.0, 3.0)
 
-    def test_사용자가_적은_순위가_먼저다(self, env):
-        """메인 예보 + 백업 기상대 — 온습도는 순위를 따른다(강우만 순위를 넘는다)."""
+    def test_실측이_순위보다_먼저다(self, env):
+        """메인 예보 + 백업 기상대 — 지금 기상은 기상대 기준이다(2026-11-18 결정 D3, 강우와 같은 규칙)."""
         sensors = [_s('om', 'oT', 'temperature'), _s('om', 'oRH', 'humidity'),
                    _s('station', 'sT', 'temperature', 'backup'),
                    _s('station', 'sRH', 'humidity', 'backup')]
         od = env(self._ALL, sensors)
+        assert (od['T_ext'], od['RH_ext']) == (22.9, 62.0)
+        assert sorted(od['backup_keys']) == ['RH', 'T']
+        # 기상대가 끊기면 메인 예보로 넘어간다.
+        od = env({k: v for k, v in self._ALL.items() if k[0] == 'om'}, sensors)
         assert (od['T_ext'], od['RH_ext']) == (19.5, 79.0)
+
+    def test_같은_출처_안에서는_사용자가_적은_순위가_먼저다(self, env):
+        sensors = [_s('a', 'aT', 'temperature'), _s('b', 'bT', 'temperature', 'backup')]
+        od = env({('a', 'aT'): 20.0, ('b', 'bT'): 22.0}, sensors)
+        assert od['T_ext'] == 20.0
 
     def test_실측끼리는_예전처럼_평균(self, env):
         sensors = [_s('a', 'aT', 'temperature'), _s('b', 'bT', 'temperature')]

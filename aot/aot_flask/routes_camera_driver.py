@@ -6,10 +6,10 @@ Open API 인증은 데몬만 한다. 여기서는 데몬 RPC 로 부탁하고 �
 연결 확인은 사용자가 누를 때만 일어난다(자동 호출 없음).
 """
 from flask import Blueprint, jsonify, request
-from flask_babel import gettext
+from flask_babel import gettext, lazy_gettext
 from flask_login import current_user, login_required
 
-from aot.aot_flask.access import scope
+from aot.aot_flask.access import camera_share, scope
 from aot.aot_flask.utils import utils_general
 from aot.camera_drivers.status import build_status
 from aot.databases.models import Camera, CameraDriver
@@ -43,7 +43,8 @@ def _camera_or_404(camera_id):
 def driver_status(camera_id):
     if not utils_general.user_has_permission('view_camera', silent=True):
         return jsonify({'status': 'error', 'message': gettext('Insufficient permission: view_camera')}), 403
-    if _camera_or_404(camera_id) is None:
+    cam = _camera_or_404(camera_id)
+    if cam is None or camera_share.device_link_denies(cam, 'view'):
         return jsonify({'status': 'error', 'message': 'Camera not found'}), 404
     row = CameraDriver.query.filter_by(camera_id=camera_id).first()
     return jsonify({'status': 'success', 'driver': _status_of(camera_id, row)})
@@ -85,6 +86,15 @@ _CONTROL_OPS = {
 }
 
 
+#: 원격 카메라 거절 문구(번역 추출용 — gettext 는 정적 문자열만 뽑는다).
+_REMOTE_REASONS = {
+    'Not available for a shared camera': lazy_gettext('Not available for a shared camera'),
+    'Not allowed to control this camera': lazy_gettext('Not allowed to control this camera'),
+    'Not allowed on the child AoT': lazy_gettext('Not allowed on the child AoT'),
+    'No longer shared': lazy_gettext('No longer shared'),
+}
+
+
 @blueprint.route('/camera/driver/<camera_id>/control/<op>', methods=['POST'])
 @login_required
 def driver_control(camera_id, op):
@@ -96,6 +106,18 @@ def driver_control(camera_id, op):
         return jsonify({'status': 'error', 'message': scope.deny_message()}), 403
     if op not in _CONTROL_OPS:
         return jsonify({'status': 'error', 'message': 'Unknown operation'}), 404
+    remote = Camera.query.filter_by(unique_id=camera_id, library='remote_aot').first()
+    if remote is not None:
+        # A camera of a child AoT: PTZ move/stop/keepalive/goto go to the child (its safety rules win).
+        from aot.aot_flask.camera import camera_remote_aot
+        body = request.get_json(silent=True) or {}
+        arg = {k: body[k] for k in ('vector', 'speed', 'preset') if k in body}
+        result = camera_remote_aot.ptz(remote, op, arg)
+        if result.get('reason') == 'taken_over':
+            result['reason'] = gettext('Taken over on the child AoT')
+        elif result.get('reason'):
+            result['reason'] = str(_REMOTE_REASONS.get(result['reason'], result['reason']))
+        return jsonify({'status': 'success' if result.get('ok') else 'error', 'result': result})
     if _camera_or_404(camera_id) is None:
         return jsonify({'status': 'error', 'message': 'Camera not found'}), 404
 
@@ -174,6 +196,8 @@ def _scan_error_message(code, retry_after=None):
 
 
 def _scan_gate():
+    if camera_share.is_device_link_request():
+        return jsonify({'status': 'error', 'message': 'Not found'}), 404   # LAN details: not for a parent key
     if not utils_general.user_has_permission('edit_controllers', silent=True):
         return jsonify({'status': 'error',
                         'message': gettext('Insufficient permission: edit_controllers')}), 403

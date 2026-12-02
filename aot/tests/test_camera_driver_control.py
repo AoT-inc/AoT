@@ -37,11 +37,11 @@ def _names(mock, skip=('getDeviceInfo',)):
 
 def test_press_then_release_sends_move_then_stop(mock, svc):
     cid = _ready(svc, mock)
-    r = svc.call('ptz_move', cid, {'vector': [1, 0, 0], 'speed': 3}, control=True)
+    r = svc.call('ptz_move', cid, {'vector': [1, 0, 0], 'speed': 0.5}, control=True)
     assert r['ok'] and r['state'] == 'accepted'
     assert svc.call('ptz_stop', cid, None, control=True)['ok']
     assert _names(mock) == ['cruiseMove', 'stopMove']
-    assert mock.commands[0][1]['pan'] == 1 and mock.commands[0][1]['speed'] == 3
+    assert mock.commands[0][1] == {'coord': 'x', 'coord_speed': '0.500000'}
     time.sleep(0.5)
     assert _names(mock) == ['cruiseMove', 'stopMove']        # 정지 뒤 데드맨이 또 보내지 않는다
 
@@ -195,3 +195,31 @@ def test_client_limit_is_reported_as_such_and_never_latches(mock4, svc):
     assert _row(cid)['auth_state'] != 'failed' and _row(cid)['auth_state'] != 'locked'
     mock4._stoks.clear()                     # 자리가 나면 곧바로 다시 된다(래치 없음)
     assert svc.verify(cid)['ok']
+
+
+def test_ptz_move_documented_shape_per_axis_and_speed_clamp(mock, svc):
+    cid = _ready(svc, mock)
+    for vec, coord in (([1, 0, 0], 'x'), ([-1, 0, 0], '-x'), ([0, 1, 0], 'y'),
+                       ([0, -1, 0], '-y'), ([0, 0, 1], 'z'), ([0, 0, -1], '-z')):
+        mock.commands.clear()
+        assert svc.call('ptz_move', cid, {'vector': vec}, control=True)['state'] == 'accepted'
+        assert mock.commands[0] == ('cruiseMove', {'coord': coord})
+    mock.commands.clear()
+    assert svc.call('ptz_move', cid, {'vector': [0, 1, 0], 'speed': 9}, control=True)['ok']
+    assert mock.commands[0][1] == {'coord': 'y', 'coord_speed': '1.000000'}   # 축 최대로 깎는다
+
+
+def test_ptz_move_refuses_multi_axis_without_sending(mock, svc):
+    cid = _ready(svc, mock)
+    r = svc.call('ptz_move', cid, {'vector': [1, 1, 0]}, control=True)
+    assert not r['ok']
+    assert _names(mock) == []
+
+
+def test_mock_rejects_old_ptz_shape(mock, svc):
+    """실카메라는 옛 pan/tilt/zoom/speed 모양에 -10010 을 낸다 — 모의 서버도 같아야 이 회귀를 잡는다."""
+    cid = _ready(svc, mock)
+    svc.call('ptz_move', cid, {'vector': [1, 0, 0]}, control=True)
+    api = svc._ctl[cid].api
+    assert not api.call('cruiseMove', {'pan': 1, 'tilt': 0, 'zoom': 0, 'speed': 3}).accepted
+    assert api.call('cruiseMove', {'coord': 'x'}).accepted

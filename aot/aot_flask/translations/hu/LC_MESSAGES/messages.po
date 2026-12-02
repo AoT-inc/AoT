@@ -32709,3 +32709,603 @@ msgstr "Nincs aktív domborzat."
 
 msgid "Could not change the terrain. Try again."
 msgstr "A domborzatot nem sikerült megváltoztatni. Próbálja újra."
+
+msgid "Antenna mast"
+msgstr "Antennaárboc"
+
+msgid "Battery bank"
+msgstr "Akkumulátortelep"
+
+msgid "Bin / silo"
+msgstr "Tároló / siló"
+
+msgid "Building"
+msgstr "Épület"
+
+msgid "Communication"
+msgstr "Kommunikáció"
+
+msgid "Control room"
+msgstr "Vezérlőterem"
+
+msgid "Cooling capacity"
+msgstr "Hűtési teljesítmény"
+
+msgid "Curtain motor"
+msgstr "Függönymotor"
+
+msgid "Dehumidifying capacity"
+msgstr "Páramentesítési teljesítmény"
+
+msgid "Distribution"
+msgstr "Elosztás"
+
+msgid "Dosing unit"
+msgstr "Adagoló"
+
+msgid "Draws small parts at least 24 px long so they stay visible. Turn off to check real sizes."
+msgstr "A kis alkatrészeket legalább 24 px hosszúra rajzolja, hogy láthatók maradjanak. Kapcsolja ki a valós méretek ellenőrzéséhez."
+
+msgid "Energy capacity"
+msgstr "Energiakapacitás"
+
+msgid "Enlarge small items"
+msgstr "Kis elemek nagyítása"
+
+msgid "Equipment pad"
+msgstr "Berendezés alapja"
+
+msgid "Flow meter"
+msgstr "Átfolyásmérő"
+
+msgid "Force"
+msgstr "Erő"
+
+msgid "From product"
+msgstr "Terméktől"
+
+msgid "Fuel capacity"
+msgstr "Üzemanyag-kapacitás"
+
+msgid "Gateway"
+msgstr "Átjáró"
+
+msgid "Generator"
+msgstr "Generátor"
+
+msgid "Heating and cooling"
+msgstr "Fűtés és hűtés"
+
+msgid "Heating capacity"
+msgstr "Fűtési teljesítmény"
+
+msgid "Inverter"
+msgstr "Inverter"
+
+msgid "Junction box"
+msgstr "Csatlakozódoboz"
+
+msgid "Manifold"
+msgstr "Elosztócső"
+
+msgid "Max flow (hourly)"
+msgstr "Max. átfolyás (óránként)"
+
+msgid "Metering"
+msgstr "Mérés"
+
+msgid "Mounting height"
+msgstr "Szerelési magasság"
+
+msgid "No product"
+msgstr "Nincs termék"
+
+msgid "Operating pressure"
+msgstr "Üzemi nyomás"
+
+msgid "Optional. Ratings and size come from the product."
+msgstr "Opcionális. A névleges adatok és a méret a termékből származnak."
+
+msgid "Peak power"
+msgstr "Csúcsteljesítmény"
+
+msgid "Place"
+msgstr "Elhelyezés"
+
+msgid "Power pole"
+msgstr "Villanyoszlop"
+
+msgid "Power source"
+msgstr "Tápforrás"
+
+msgid "Probe"
+msgstr "Szonda"
+
+msgid "Probe depth"
+msgstr "Szondamélység"
+
+msgid "Product page"
+msgstr "Termékoldal"
+
+msgid "Rain gauge"
+msgstr "Esőmérő"
+
+msgid "Rated apparent power"
+msgstr "Névleges látszólagos teljesítmény"
+
+msgid "Rated current"
+msgstr "Névleges áram"
+
+msgid "Rated power"
+msgstr "Névleges teljesítmény"
+
+msgid "Rated voltage"
+msgstr "Névleges feszültség"
+
+msgid "Rotates the 3D model on the map. 0 faces north."
+msgstr "Elforgatja a 3D modellt a térképen. A 0 észak felé néz."
+
+msgid "Sensor and communication"
+msgstr "Érzékelők és kommunikáció"
+
+msgid "Sensor node"
+msgstr "Érzékelőcsomópont"
+
+msgid "Soil probe"
+msgstr "Talajszonda"
+
+msgid "Solar array"
+msgstr "Napelemmező"
+
+msgid "Solenoid valve"
+msgstr "Mágnesszelep"
+
+msgid "Storage shed"
+msgstr "Raktár"
+
+msgid "Switchboard"
+msgstr "Elosztószekrény"
+
+msgid "Torque"
+msgstr "Forgatónyomaték"
+
+msgid "Transformer"
+msgstr "Transzformátor"
+
+msgid "Treatment"
+msgstr "Kezelés"
+
+msgid "Vent motor"
+msgstr "Szellőzőmotor"
+
+msgid "Vision"
+msgstr "Látás"
+
+msgid "Facing direction"
+msgstr "Irány"
+
+msgid "%(n)s products"
+msgstr "%(n)s termék"
+
+msgid "%(n)s skipped (unknown kind, missing name, or built-in)."
+msgstr "%(n)s kihagyva (ismeretlen típus, hiányzó név vagy beépített)."
+
+msgid "3D Models"
+msgstr "3D modellek"
+
+msgid "3D asset"
+msgstr "3D eszköz"
+
+msgid "3D model"
+msgstr "3D modell"
+
+msgid "Add link"
+msgstr "Hivatkozás hozzáadása"
+
+msgid "Add photo"
+msgstr "Fotó hozzáadása"
+
+msgid "Add product"
+msgstr "Termék hozzáadása"
+
+msgid "Add spec row"
+msgstr "Specifikációs sor hozzáadása"
+
+msgid "All kinds"
+msgstr "Minden típus"
+
+msgid "Browse equipment kinds and manage the products placed on the map."
+msgstr "Böngésszen a berendezéstípusok között, és kezelje a térképre helyezett termékeket."
+
+msgid "Built-in"
+msgstr "Beépített"
+
+msgid "Delete this product? This cannot be undone."
+msgstr "Törli ezt a terméket? Ez nem vonható vissza."
+
+msgid "Enter all three sizes, or leave them empty."
+msgstr "Adja meg mind a három méretet, vagy hagyja üresen őket."
+
+msgid "Equipment Library"
+msgstr "Berendezéskönyvtár"
+
+msgid "Equipment kinds"
+msgstr "Berendezéstípusok"
+
+msgid "Export pack"
+msgstr "Csomag exportálása"
+
+msgid "Import pack"
+msgstr "Csomag importálása"
+
+msgid "Imported"
+msgstr "Importált"
+
+msgid "Kind model"
+msgstr "Típusmodell"
+
+msgid "Leave empty to use the kind default."
+msgstr "Hagyja üresen a típus alapértékének használatához."
+
+msgid "Links"
+msgstr "Hivatkozások"
+
+msgid "Links must start with http:// or https://."
+msgstr "A hivatkozásnak http:// vagy https:// előtaggal kell kezdődnie."
+
+msgid "Model name"
+msgstr "Modellnév"
+
+msgid "Model name is required."
+msgstr "A modellnév megadása kötelező."
+
+msgid "No photos. The kind model is shown instead."
+msgstr "Nincs fotó. Helyette a típusmodell látható."
+
+msgid "No products match."
+msgstr "Nincs egyező termék."
+
+msgid "No products yet."
+msgstr "Még nincs termék."
+
+msgid "Optional. Without one, the simple model for the kind is drawn."
+msgstr "Opcionális. Nélküle a típus egyszerű modellje jelenik meg."
+
+msgid "Photos"
+msgstr "Fotók"
+
+msgid "Products"
+msgstr "Termékek"
+
+msgid "Review before applying. Built-in products are never overwritten."
+msgstr "Alkalmazás előtt ellenőrizze. A beépített termékeket soha nem írja felül."
+
+msgid "Search products"
+msgstr "Termékek keresése"
+
+msgid "Size (m)"
+msgstr "Méret (m)"
+
+msgid "Specifications"
+msgstr "Specifikációk"
+
+msgid "The file is not valid JSON."
+msgstr "A fájl nem érvényes JSON."
+
+msgid "This is not an equipment pack."
+msgstr "Ez nem berendezéscsomag."
+
+msgid "This kind has no standard ratings."
+msgstr "Ennek a típusnak nincsenek szabványos névleges adatai."
+
+msgid "Use cases"
+msgstr "Felhasználási esetek"
+
+msgid "Newly added"
+msgstr "Újonnan hozzáadott"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr "MI megtekintheti"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr "Ha be van kapcsolva, a csatlakoztatott MI láthatja a kamera fotóit és timelapse-képkockáit."
+
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr "Naponta kb. %(n)s kép. A méret az első kép után jelenik meg."
+
+msgid "About %(n)s frames and %(size)s a day."
+msgstr "Naponta kb. %(n)s kép és %(size)s."
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr "A korlát felett a legrégebbi fájlok törlődnek először: időköz-felvétel képei, majd fotók, majd videók. Hagyja üresen, ha nincs korlát."
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr "Üres mappa esetén az alapértelmezett mappa lesz használva. A takarítás csak a kamera saját fájljait törli, a mappa többi fájlja biztonságban van."
+
+msgid "Camera stream recording"
+msgstr "Kamerastream rögzítése"
+
+msgid "Check the connection settings, then save."
+msgstr "Ellenőrizze a kapcsolati beállításokat, majd mentsen."
+
+msgid "Commands Before and After Capture"
+msgstr "Parancsok a felvétel előtt és után"
+
+msgid "Custom folder"
+msgstr "Egyéni mappa"
+
+msgid "Default folder"
+msgstr "Alapértelmezett mappa"
+
+msgid "Delete saved files with the camera"
+msgstr "Mentett fájlok törlése a kamerával együtt"
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr "Törli a törölt kamerák fájljait? Ez nem vonható vissza."
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr "Üres: nincs automatikus fotó. Fotók a gombbal, automatizálásokkal és az MI kérésére is készülnek."
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr "A rögzítéshez adjon meg fent egy RTSP vagy HTTP stream URL-t."
+
+msgid "Files left by deleted cameras: %(s)s"
+msgstr "Törölt kamerák fájljai: %(s)s"
+
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr "Törölt kamerák fájljai eltávolítva: %(n)d"
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr "A megőrzési időn túli fájlok óránként törlődnek. A legújabb fotó és kép mindig megmarad."
+
+msgid "Free space on this device"
+msgstr "Szabad hely ezen az eszközön"
+
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr "Ha kevesebb mint %(s)s vagy 5%% szabad, az új képek leállnak, amíg nem lesz hely. Emiatt semmi sem törlődik."
+
+msgid "Keep all"
+msgstr "Mindent megtart"
+
+msgid "Keep frames for"
+msgstr "Képek megőrzése"
+
+msgid "Keep photos for"
+msgstr "Fotók megőrzése"
+
+msgid "Keep recordings for"
+msgstr "Felvételek megőrzése"
+
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr "Utolsó takarítás: %(d)s · %(n)s törölve"
+
+msgid "Length of one file (min)"
+msgstr "Egy fájl hossza (perc)"
+
+msgid "Live FPS"
+msgstr "Élő FPS"
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr "Az új képek leálltak: a lemez majdnem megtelt. Rövidítse a megőrzési időt vagy szabadítson fel helyet."
+
+msgid "No limit"
+msgstr "Nincs korlát"
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr "Ki: csak a legújabb fotó marad meg, a widgethez és az MI-hez."
+
+msgid "Oldest file: %(d)s"
+msgstr "Legrégebbi fájl: %(d)s"
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr "Be: a stream folyamatosan videofájlokba kerül, újrakódolás nélkül."
+
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr "Csak a Törlés gomb megnyomásakor számít. Ki: a fájlok megmaradnak (%(s)s)."
+
+msgid "Photo folder"
+msgstr "Fotómappa"
+
+msgid "Recording failed: %(e)s."
+msgstr "A rögzítés nem sikerült: %(e)s."
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr "A rögzítéshez ffmpeg kell, ami nincs telepítve."
+
+msgid "Recording quality"
+msgstr "Felvétel minősége"
+
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr "Rögzítés %(d)s óta. %(m)s percenként új fájl indul."
+
+msgid "Retrying automatically."
+msgstr "Automatikus újrapróbálás."
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr "Nagyjából napi 5–10 GB a mellék-, 20–40 GB a fő streamen. Állítson be megőrzési időt és helykorlátot."
+
+msgid "Save location"
+msgstr "Mentési hely"
+
+msgid "Save photos"
+msgstr "Fotók mentése"
+
+msgid "Save recordings"
+msgstr "Felvételek mentése"
+
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr "Most mentve: %(n)s, %(s)s. Üres: mindent megtart."
+
+msgid "Snapshot URL (JPEG)"
+msgstr "Pillanatkép URL (JPEG)"
+
+msgid "Space limit for this camera (GB)"
+msgstr "A kamera helykorlátja (GB)"
+
+msgid "Space used"
+msgstr "Foglalt hely"
+
+msgid "Starts when the camera is activated."
+msgstr "A kamera aktiválásakor indul."
+
+msgid "Stopped: the disk is nearly full."
+msgstr "Leállítva: a lemez majdnem megtelt."
+
+msgid "Storage"
+msgstr "Tárolás"
+
+msgid "Streaming"
+msgstr "Streamelés"
+
+
+msgid "Take a frame every"
+msgstr "Kép ennyi időnként"
+
+msgid "Take a photo every"
+msgstr "Fotó ennyi időnként"
+
+msgid "Take a photo now"
+msgstr "Fotó készítése most"
+
+msgid "Take timelapse frames"
+msgstr "Időköz-felvétel képeinek készítése"
+
+msgid "The live view connects only while someone is watching."
+msgstr "Az élő kép csak akkor kapcsolódik, amikor valaki nézi."
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr "Ez a kameratípus nem tud rögzíteni. A rögzítés VIGI, ONVIF és IP (RTSP/HTTP) kamerákkal működik."
+
+msgid "Timelapse folder"
+msgstr "Időköz-felvétel mappája"
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr "Kapcsolja be és mentse az indításhoz. Addig fut, amíg ki nem kapcsolja."
+
+msgid "URL that returns one JPEG image"
+msgstr "Egy JPEG képet visszaadó URL"
+
+msgid "Video folder"
+msgstr "Videómappa"
+
+msgid "Videos"
+msgstr "Videók"
+
+msgid "minutes"
+msgstr "perc"
+
+msgid "days"
+msgstr "nap"
+
+msgid "%(m)s min %(s)s s"
+msgstr "%(m)s perc %(s)s mp"
+
+msgid "%(n)s files"
+msgstr "%(n)s fájl"
+
+msgid "%(s)s s"
+msgstr "%(s)s mp"
+
+msgid "Could not read the saved files."
+msgstr "A mentett fájlokat nem sikerült beolvasni."
+
+msgid "Live view"
+msgstr "Élő kép"
+
+msgid "Nothing saved yet."
+msgstr "Még nincs semmi mentve."
+
+msgid "Only the newest %(n)s of this day are listed."
+msgstr "Csak a nap legújabb %(n)s eleme látható."
+
+msgid "Recording"
+msgstr "Felvétel"
+
+msgid "Recording now"
+msgstr "Felvétel folyamatban"
+
+msgid "Recordings"
+msgstr "Felvételek"
+
+msgid "This browser cannot play this video. Download it to watch."
+msgstr "Ez a böngésző nem tudja lejátszani ezt a videót. Töltse le a megtekintéshez."
+
+msgid "You are not allowed to see this camera."
+msgstr "Nincs jogosultsága a kamera megtekintéséhez."
+
+msgid "Saving"
+msgstr "Mentés"
+
+msgid "Playing"
+msgstr "Lejátszás"
+
+#: aot/aot_flask/templates/tools/notes.html
+msgid "Photo description"
+msgstr "Fotó leírása"
+
+#: aot/aot_flask/routes_notes_api.py
+msgid "That file is not attached to this note."
+msgstr "Ez a fájl nincs csatolva ehhez a jegyzethez."
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr "Általános célú (konfigurálható)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr "Régió"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr "Vízminőség"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr "Távolság és mozgás"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr "Jel és analóg bemenet"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr "Rendszerállapot"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr "Relé és GPIO"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr "Okoskonnektor és Wi-Fi"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr "Szivattyú, motor és szelep"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr "Analóg kimenet (DAC)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr "Távoli és protokoll"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr "Szkript és virtuális"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr "Indítók és ütemezés"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr "Számítás"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr "Kommunikáció és rendszer"

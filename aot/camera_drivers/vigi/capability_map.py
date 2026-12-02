@@ -112,6 +112,18 @@ def _find_int(d, *keys):
     return None
 
 
+def _find_float(d, *keys):
+    """숫자 또는 숫자 문자열("1.000000")을 float 로. 없거나 0 이하면 None. [실측] getPTZCapability."""
+    v = _first(d, *keys)
+    if isinstance(v, bool):
+        return None
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return f if f > 0 else None
+
+
 def build_capabilities(modules, ptz_cap=None, enhance_cap=None):
     features, attrs = set(), {}
     for m in modules:
@@ -125,9 +137,11 @@ def build_capabilities(modules, ptz_cap=None, enhance_cap=None):
         features.add(C.ALARM_MANUAL)
     if C.PTZ_PRESET in features:
         attrs['ptz.preset_max'] = PTZ_PRESET_MAX
-    speed = _find_int(ptz_cap, 'speed_max', 'max_speed', 'maxSpeed')
-    if speed is not None and C.PTZ_PAN_TILT in features:
-        attrs['ptz.speed_max'] = speed
+    # [실측] speed_x_max / speed_y_max / speed_z_max 는 문자열 실수("1.000000")다.
+    for axis in ('x', 'y', 'z'):
+        sp = _find_float(ptz_cap, 'speed_%s_max' % axis)
+        if sp is not None:
+            attrs['ptz.speed_%s_max' % axis] = sp
     mask = _find_int(enhance_cap, 'mask', 'capability', 'enhance_capability', 'value')
     if mask is not None:
         if mask & 1:

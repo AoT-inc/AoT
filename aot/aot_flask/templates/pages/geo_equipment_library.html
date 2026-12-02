@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% set active_page = "geo_equipment_library" %}
+
+{% block title %} - {{ _('Equipment Library') }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/aot-settings.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/geo-equipment-library.css') }}" />
+<script src="/static/js/widgets/AoT_facility/three.min.js?v=2"></script>
+<script src="{{ asset('equip-models') }}"></script>
+<script src="{{ asset('page-equip-library') }}" defer></script>
+{% endblock %}
+
+{%- block body %}
+<main role="main" class="container py-4 eq-lib-page">
+  {% include 'flash_messages.html' %}
+
+  <div class="aot-settings-title">
+    <h3>{{ _('Equipment Library') }}</h3>
+    <div class="aot-action-group">
+      <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary" id="eq-export">{{ _('Export pack') }}</button>
+      {% if can_write %}
+      <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary" id="eq-import">{{ _('Import pack') }}</button>
+      <button type="button" class="btn aot-pill-btn aot-pill-btn-primary" id="eq-add">{{ _('Add product') }}</button>
+      {% endif %}
+    </div>
+  </div>
+  <p>{{ _('Browse equipment kinds and manage the products placed on the map.') }}</p>
+
+  {% set library_tab = 'products' %}
+  {% include 'partials/geo_library_tabs.html' %}
+
+  <div class="eq-lib-layout">
+    <aside class="eq-lib-side">
+      <input type="search" class="aot-modern-input eq-lib-search" id="eq-search"
+             placeholder="{{ _('Search products') }}" aria-label="{{ _('Search products') }}">
+      <select class="aot-modern-select eq-lib-source" id="eq-source" aria-label="{{ _('Source') }}">
+        <option value="">{{ _('All sources') }}</option>
+        <option value="builtin">{{ _('Built-in') }}</option>
+        <option value="user">{{ _('User') }}</option>
+        <option value="imported">{{ _('Imported') }}</option>
+      </select>
+      <nav class="eq-lib-tree" id="eq-tree" aria-label="{{ _('Equipment kinds') }}"></nav>
+    </aside>
+    <section class="eq-lib-main">
+      <div class="eq-lib-status" id="eq-status" role="status"></div>
+      <div class="eq-lib-grid" id="eq-grid"></div>
+    </section>
+  </div>
+  <input type="file" id="eq-import-file" accept="application/json,.json" hidden>
+</main>
+
+<script type="application/json" id="eq-boot">{{ {'catalog': catalog, 'canWrite': can_write}|tojson }}</script>
+{% endblock %}

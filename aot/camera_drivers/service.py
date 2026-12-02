@@ -193,7 +193,8 @@ class CameraDriverService:
     #: 카메라를 움직이거나 울리거나 설정을 쓰는 op. `check_scope_gates.DAEMON_CONTROL_CALLS` 의
     #: `camera_control_call` 로만 들어오며, 호출하는 Flask 뷰가 스코프를 먼저 묻는다.
     CONTROL_OPS = ('ptz_move', 'ptz_keepalive', 'ptz_stop', 'ptz_goto', 'ptz_set_preset',
-                   'ptz_remove_preset', 'day_night_get', 'day_night_set', 'alarm', 'msg_push_on')
+                   'ptz_remove_preset', 'ptz_presets', 'ptz_status',
+                   'day_night_get', 'day_night_set', 'alarm', 'msg_push_on')
     OPS = READ_OPS + CONTROL_OPS
 
     def call(self, op, camera_id, arg=None, control=False):
@@ -301,6 +302,10 @@ class CameraDriverService:
                 return self._res(drv.ptz_set_preset(arg.get('preset'), arg.get('name', '')))
             if op == 'ptz_remove_preset':
                 return self._res(drv.ptz_remove_preset(arg.get('preset')))
+            if op == 'ptz_presets':
+                return self._res(drv.ptz_presets())
+            if op == 'ptz_status':
+                return self._res(drv.ptz_status())
             if op == 'day_night_get':
                 return self._res(drv.get_day_night())
             if op == 'day_night_set':

@@ -131,6 +131,11 @@ class MockOnvifServer:
         self.locked = False
         self._nonces = {}
         self.ops_seen = []
+        # PTZ 상태(O3): 프리셋 {token: name}, 받은 PTZ 명령 [(op, {인자})], GetStatus 가 차례로 내는 MoveStatus
+        self.presets = {}
+        self.ptz_log = []
+        self.assign_tokens = False            # True: 모르는 PresetToken 을 거절하고 토큰을 카메라가 정한다
+        self.move_status = []                 # 예: ['MOVING', 'IDLE'] — 다 쓰면 마지막 값을 되풀이, 비면 MoveStatus 없음
         self.wire = []                        # 받은 요청 원문 + 헤더 (비밀 비노출 시험용)
         self._httpd = ThreadingHTTPServer(('127.0.0.1', 0), _Handler)
         self._httpd.mock = self
@@ -315,6 +320,51 @@ class MockOnvifServer:
                         '<tt:MaximumNumberOfPresets>%d</tt:MaximumNumberOfPresets>'
                         '<tt:HomeSupported>true</tt:HomeSupported></tptz:PTZNode></tptz:GetNodesResponse>'
                         % (sp, c['presets']))
+        if op in ('ContinuousMove', 'Stop', 'GotoPreset', 'SetPreset', 'RemovePreset', 'GetPresets',
+                  'GetStatus'):
+            if 'ptz' not in c['services']:
+                return fault('ter:ActionNotSupported', 'no ptz')
+            if S.text_of(el, 'ProfileToken') not in ('sub', 'main'):
+                return fault('ter:NoProfile', 'no such profile')
+            tok = S.text_of(el, 'PresetToken')
+            if op == 'ContinuousMove':
+                pt, zm = S.first(el, 'PanTilt'), S.first(el, 'Zoom')
+                self.ptz_log.append((op, {'pan': float(pt.get('x')) if pt is not None else 0.0,
+                                          'tilt': float(pt.get('y')) if pt is not None else 0.0,
+                                          'zoom': float(zm.get('x')) if zm is not None else 0.0}))
+                return _env('<tptz:ContinuousMoveResponse/>')
+            if op == 'Stop':
+                self.ptz_log.append((op, {}))
+                return _env('<tptz:StopResponse/>')
+            if op == 'GetPresets':
+                items = ''.join('<tptz:Preset token="%s"><tt:Name>%s</tt:Name></tptz:Preset>' % (t, n)
+                                for t, n in self.presets.items())
+                return _env('<tptz:GetPresetsResponse>%s</tptz:GetPresetsResponse>' % items)
+            if op == 'GetStatus':
+                st = ''
+                if self.move_status:
+                    v = self.move_status.pop(0) if len(self.move_status) > 1 else self.move_status[0]
+                    st = ('<tt:MoveStatus><tt:PanTilt>%s</tt:PanTilt><tt:Zoom>%s</tt:Zoom></tt:MoveStatus>'
+                          % (v, v))
+                return _env('<tptz:GetStatusResponse><tptz:PTZStatus><tt:Position>'
+                            '<tt:PanTilt x="0.1" y="-0.2"/><tt:Zoom x="0.25"/></tt:Position>%s'
+                            '</tptz:PTZStatus></tptz:GetStatusResponse>' % st)
+            if op == 'SetPreset':
+                name = S.text_of(el, 'PresetName')
+                if tok and tok not in self.presets and self.assign_tokens:
+                    return fault('ter:NoToken', 'no such preset token')
+                if not tok:
+                    tok = 'p%d' % (len(self.presets) + 1)
+                self.presets[tok] = name
+                self.ptz_log.append((op, {'token': tok, 'name': name}))
+                return _env('<tptz:SetPresetResponse><tptz:PresetToken>%s</tptz:PresetToken>'
+                            '</tptz:SetPresetResponse>' % tok)
+            if tok not in self.presets:
+                return fault('ter:NoToken', 'no such preset token')
+            self.ptz_log.append((op, {'token': tok}))
+            if op == 'RemovePreset':
+                del self.presets[tok]
+            return _env('<tptz:%sResponse/>' % op)
         if op == 'GetOptions':
             modes = ''.join('<tt:IrCutFilterModes>%s</tt:IrCutFilterModes>' % m for m in c['ircut'])
             return _env('<timg:GetOptionsResponse><timg:ImagingOptions>%s</timg:ImagingOptions>'

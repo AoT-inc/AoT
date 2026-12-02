@@ -57,8 +57,12 @@ logger = logging.getLogger(__name__)
 # 닫는다 — 물리적 결과가 크고 빈도는 시간당 몇 건이라 관계형 테이블을 잠글
 # 이유가 없다. 이게 없으면 타이머 명령은 배경 스레드라 `unknown` 으로 남아
 # 진짜 우회 경로와 구분되지 않는다(2026-09-14 현장 감사로그가 그랬다).
+#
+# `parent` 는 이 서버를 하위 장치로 붙인 다른 AoT(상위)가 API 로 보낸 명령이다
+# (장치화 계획 D4b). 하위 자동화와 상위 명령이 부딪칠 때 "마지막 명령을 따른다" 는
+# 규칙이 맞게 돌았는지는 누가 마지막에 명령했는지가 남아 있어야 확인할 수 있다.
 AUDITED_TYPES = frozenset({'user', 'api', 'ai', 'unknown', 'lifecycle', 'sequence', 'timer',
-                           'env_coordinator'})
+                           'env_coordinator', 'parent'})
 
 TYPE_UNKNOWN = 'unknown'
 TYPE_AUTOMATION = 'automation'
@@ -68,6 +72,19 @@ TYPE_AI = 'ai'
 TYPE_SEQUENCE = 'sequence'
 TYPE_TIMER = 'timer'
 TYPE_ENV_COORDINATOR = 'env_coordinator'
+TYPE_PARENT = 'parent'
+
+#: 상위 AoT 가 싣는 설치 ID 헤더(`remote_aot_client.PARENT_INSTANCE_HEADER` 와 같은 값).
+PARENT_INSTANCE_HEADER = 'X-AoT-Parent-Instance'
+_INSTANCE_ID_CHARS = frozenset('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-')
+
+
+def _parent_instance(request):
+    """요청 헤더의 상위 설치 ID. 형식이 맞지 않으면 None(이름표일 뿐이라 버린다)."""
+    value = (request.headers.get(PARENT_INSTANCE_HEADER) or '').strip()
+    if 8 <= len(value) <= 64 and set(value) <= _INSTANCE_ID_CHARS:
+        return value
+    return None
 
 ROLE_DAEMON = 'daemon'
 ROLE_WEB = 'web'
@@ -108,6 +125,17 @@ def _from_request_context():
 
         user = getattr(flask_login, 'current_user', None)
         if user is not None and getattr(user, 'is_authenticated', False):
+            parent = _parent_instance(request)
+            if parent:
+                # 상위 AoT 의 명령. id 는 상위 설치 ID, 사람 계정은 user_id 로 따로 둔다
+                # (감사 기록의 사용자 칸은 그 키의 주인으로 남는다).
+                return {
+                    'type': TYPE_PARENT,
+                    'id': parent,
+                    'name': getattr(user, 'name', None),
+                    'user_id': getattr(user, 'id', None),
+                    'ip': ip,
+                }
             return {
                 'type': TYPE_USER,
                 'id': getattr(user, 'id', None),

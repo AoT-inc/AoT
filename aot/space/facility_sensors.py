@@ -1232,20 +1232,21 @@ def read_outdoor_sensors(
     # (`rain_origin_of` 는 전부 모델일 때만 'model') 라 한낮에 창을 **전부** 닫았다(폐루프
     # `rain_gauge_vs_forecast_primary`, 실내 47.6 °C). 출처(`data_origin`)는 순위 안에서
     # 한 번 더 가른다:
-    #   온도·습도·풍속·풍향·일사·CO₂  메인 실측 > 메인 모델 > 백업 실측 > 백업 모델
-    #                                (사용자가 적은 순위가 먼저 — 그 안에서 실측 먼저)
-    #   강우                         메인 실측 > 백업 실측 > 메인 모델 > 백업 모델
+    #   모든 값(온도·습도·풍속·풍향·일사·CO₂·강우)
+    #                                메인 실측 > 백업 실측 > 메인 모델 > 백업 모델
     #                                (신선한 실측이 하나라도 있으면 실측만 — 순위보다 앞선다)
-    # 강우만 순위를 넘는 이유: 실측 강우가 게이트를 더 엄격하게 쓴다(전부 닫음). 예보가 메인이고
-    # 강우계가 백업인 설치에서 예보를 따르면 지금 오는 비를 모델의 "약한 비" 로 깎는다.
+    # 강우가 먼저 순위를 넘었다(실측 강우가 게이트를 더 엄격하게 쓴다 — 예보가 메인이고 강우계가
+    # 백업인 설치에서 예보를 따르면 지금 오는 비를 모델의 "약한 비" 로 깎는다).
+    # 2026-11-18(결정 D3): 나머지 값도 같다 — **지금 기상은 기상대 기준**이다. 예전에는 메인 모델이
+    # 백업 기상대를 이겨, Open-Meteo 를 메인으로 둔 설치는 멀쩡한 기상대가 있어도 모델 기온으로
+    # 창을 움직였다(위 2026-09-14 실측의 3.4 °C 차). 사용자가 적은 순위는 같은 출처 안에서만 뜻이 있다.
     # 같은 묶음 안에서 강우는 **최댓값**이다(나머지는 예전처럼 평균): 감우기(0/1)와 강우율을
     # 평균하면 뜻이 없는 숫자가 되고, 한 강우계만 비를 볼 때(막힘·국지 소나기) 평균은 비를
     # 반으로 깎는다 — 닫는 쪽으로 틀리는 편이 안전하다.
     _KEYS = ('T', 'RH', 'CO2', 'wind_ms', 'wind_deg', 'wind_gust_ms', 'light', 'rain_mm')
-    _ORDER = (('primary', 'measured'), ('primary', 'model'),
-              ('backup', 'measured'), ('backup', 'model'))
-    _RAIN_ORDER = (('primary', 'measured'), ('backup', 'measured'),
-                   ('primary', 'model'), ('backup', 'model'))
+    _ORDER = (('primary', 'measured'), ('backup', 'measured'),
+              ('primary', 'model'), ('backup', 'model'))
+    _RAIN_ORDER = _ORDER
     total = 0
     outdoor_device_ids: List[str] = []
     device_tier: Dict[str, str] = {}

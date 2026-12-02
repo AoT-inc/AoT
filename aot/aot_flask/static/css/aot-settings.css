@@ -865,3 +865,47 @@ select.aot-settings-select:focus {
 .aot-code-block::-webkit-scrollbar {
     display: none;
 }
+
+
+/* Camera overview page (templates/pages/camera_grid.html): one small picture per camera. */
+.aot-camera-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--aot-space-3);
+}
+
+.aot-camera-grid-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--aot-space-1);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.aot-camera-grid-frame {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--aot-radius-md);
+    background: var(--camera-preview-bg);
+}
+
+.aot-camera-grid-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.aot-camera-grid-name {
+    font-size: var(--aot-font-size-sm);
+}
+
+.aot-camera-grid-state {
+    font-size: var(--aot-font-size-xs);
+    opacity: 0.7;
+}

@@ -468,11 +468,12 @@ def dli_accumulated(plot, program_row=None, on=None):
         if not answered:
             continue
         cand = {'tier': src['tier'], 'rank': src['rank'], 'value': value,
-                'samples': samples, 'assumed': is_assumed}
+                'samples': samples, 'assumed': is_assumed, 'origin': src.get('origin')}
         (outdoor if src['scope'] == 'outdoor' else indoor).append(cand)
 
+    # 실외는 실측 기상대가 먼저 — 기상대와 예보 모델을 함께 지정해도 둘을 더하지 않는다(2026-11-18).
     chosen = (plot_sources.choose(indoor, lambda c: c['samples'] > 0)
-              + outdoor)
+              + plot_sources.choose_outdoor(outdoor, lambda c: c['samples'] > 0))
     if not chosen:
         return dict(info, reason='unknown-light-unit')
 

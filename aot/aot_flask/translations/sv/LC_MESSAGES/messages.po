@@ -32396,3 +32396,603 @@ msgstr "Ingen terräng är på."
 
 msgid "Could not change the terrain. Try again."
 msgstr "Det gick inte att ändra terrängen. Försök igen."
+
+msgid "Antenna mast"
+msgstr "Antennmast"
+
+msgid "Battery bank"
+msgstr "Batteribank"
+
+msgid "Bin / silo"
+msgstr "Behållare / silo"
+
+msgid "Building"
+msgstr "Byggnad"
+
+msgid "Communication"
+msgstr "Kommunikation"
+
+msgid "Control room"
+msgstr "Kontrollrum"
+
+msgid "Cooling capacity"
+msgstr "Kylkapacitet"
+
+msgid "Curtain motor"
+msgstr "Gardinmotor"
+
+msgid "Dehumidifying capacity"
+msgstr "Avfuktningskapacitet"
+
+msgid "Distribution"
+msgstr "Distribution"
+
+msgid "Dosing unit"
+msgstr "Doseringsenhet"
+
+msgid "Draws small parts at least 24 px long so they stay visible. Turn off to check real sizes."
+msgstr "Ritar små delar minst 24 px långa så att de förblir synliga. Stäng av för att se verkliga storlekar."
+
+msgid "Energy capacity"
+msgstr "Energikapacitet"
+
+msgid "Enlarge small items"
+msgstr "Förstora små objekt"
+
+msgid "Equipment pad"
+msgstr "Utrustningssockel"
+
+msgid "Flow meter"
+msgstr "Flödesmätare"
+
+msgid "Force"
+msgstr "Kraft"
+
+msgid "From product"
+msgstr "Från produkt"
+
+msgid "Fuel capacity"
+msgstr "Bränslekapacitet"
+
+msgid "Gateway"
+msgstr "Gateway"
+
+msgid "Generator"
+msgstr "Generator"
+
+msgid "Heating and cooling"
+msgstr "Värme och kyla"
+
+msgid "Heating capacity"
+msgstr "Värmekapacitet"
+
+msgid "Inverter"
+msgstr "Växelriktare"
+
+msgid "Junction box"
+msgstr "Kopplingsbox"
+
+msgid "Manifold"
+msgstr "Manifold"
+
+msgid "Max flow (hourly)"
+msgstr "Maxflöde (per timme)"
+
+msgid "Metering"
+msgstr "Mätning"
+
+msgid "Mounting height"
+msgstr "Monteringshöjd"
+
+msgid "No product"
+msgstr "Ingen produkt"
+
+msgid "Operating pressure"
+msgstr "Driftstryck"
+
+msgid "Optional. Ratings and size come from the product."
+msgstr "Valfritt. Märkdata och storlek hämtas från produkten."
+
+msgid "Peak power"
+msgstr "Toppeffekt"
+
+msgid "Place"
+msgstr "Placera"
+
+msgid "Power pole"
+msgstr "Telefonstolpe"
+
+msgid "Power source"
+msgstr "Strömkälla"
+
+msgid "Probe"
+msgstr "Givare"
+
+msgid "Probe depth"
+msgstr "Givardjup"
+
+msgid "Product page"
+msgstr "Produktsida"
+
+msgid "Rain gauge"
+msgstr "Regnmätare"
+
+msgid "Rated apparent power"
+msgstr "Märkskenbar effekt"
+
+msgid "Rated current"
+msgstr "Märkström"
+
+msgid "Rated power"
+msgstr "Märkeffekt"
+
+msgid "Rated voltage"
+msgstr "Märkspänning"
+
+msgid "Rotates the 3D model on the map. 0 faces north."
+msgstr "Roterar 3D-modellen på kartan. 0 pekar mot norr."
+
+msgid "Sensor and communication"
+msgstr "Sensor och kommunikation"
+
+msgid "Sensor node"
+msgstr "Sensornod"
+
+msgid "Soil probe"
+msgstr "Jordgivare"
+
+msgid "Solar array"
+msgstr "Solcellsfält"
+
+msgid "Solenoid valve"
+msgstr "Magnetventil"
+
+msgid "Storage shed"
+msgstr "Förråd"
+
+msgid "Switchboard"
+msgstr "Ställverk"
+
+msgid "Torque"
+msgstr "Vridmoment"
+
+msgid "Transformer"
+msgstr "Transformator"
+
+msgid "Treatment"
+msgstr "Behandling"
+
+msgid "Vent motor"
+msgstr "Ventilationsmotor"
+
+msgid "Vision"
+msgstr "Bild"
+
+msgid "Facing direction"
+msgstr "Riktning"
+
+msgid "%(n)s products"
+msgstr "%(n)s produkter"
+
+msgid "%(n)s skipped (unknown kind, missing name, or built-in)."
+msgstr "%(n)s hoppades över (okänd typ, saknat namn eller inbyggd)."
+
+msgid "3D Models"
+msgstr "3D-modeller"
+
+msgid "3D asset"
+msgstr "3D-tillgång"
+
+msgid "3D model"
+msgstr "3D-modell"
+
+msgid "Add link"
+msgstr "Lägg till länk"
+
+msgid "Add photo"
+msgstr "Lägg till foto"
+
+msgid "Add product"
+msgstr "Lägg till produkt"
+
+msgid "Add spec row"
+msgstr "Lägg till specifikationsrad"
+
+msgid "All kinds"
+msgstr "Alla typer"
+
+msgid "Browse equipment kinds and manage the products placed on the map."
+msgstr "Bläddra bland utrustningstyper och hantera produkterna som placeras på kartan."
+
+msgid "Built-in"
+msgstr "Inbyggd"
+
+msgid "Delete this product? This cannot be undone."
+msgstr "Ta bort den här produkten? Det går inte att ångra."
+
+msgid "Enter all three sizes, or leave them empty."
+msgstr "Ange alla tre mått eller lämna dem tomma."
+
+msgid "Equipment Library"
+msgstr "Utrustningsbibliotek"
+
+msgid "Equipment kinds"
+msgstr "Utrustningstyper"
+
+msgid "Export pack"
+msgstr "Exportera paket"
+
+msgid "Import pack"
+msgstr "Importera paket"
+
+msgid "Imported"
+msgstr "Importerad"
+
+msgid "Kind model"
+msgstr "Typmodell"
+
+msgid "Leave empty to use the kind default."
+msgstr "Lämna tomt för att använda typens standardvärde."
+
+msgid "Links"
+msgstr "Länkar"
+
+msgid "Links must start with http:// or https://."
+msgstr "Länkar måste börja med http:// eller https://."
+
+msgid "Model name"
+msgstr "Modellnamn"
+
+msgid "Model name is required."
+msgstr "Modellnamn krävs."
+
+msgid "No photos. The kind model is shown instead."
+msgstr "Inga foton. Typmodellen visas i stället."
+
+msgid "No products match."
+msgstr "Inga produkter matchar."
+
+msgid "No products yet."
+msgstr "Inga produkter ännu."
+
+msgid "Optional. Without one, the simple model for the kind is drawn."
+msgstr "Valfritt. Utan en ritas den enkla modellen för typen."
+
+msgid "Photos"
+msgstr "Foton"
+
+msgid "Products"
+msgstr "Produkter"
+
+msgid "Review before applying. Built-in products are never overwritten."
+msgstr "Granska innan du tillämpar. Inbyggda produkter skrivs aldrig över."
+
+msgid "Search products"
+msgstr "Sök produkter"
+
+msgid "Size (m)"
+msgstr "Storlek (m)"
+
+msgid "Specifications"
+msgstr "Specifikationer"
+
+msgid "The file is not valid JSON."
+msgstr "Filen är inte giltig JSON."
+
+msgid "This is not an equipment pack."
+msgstr "Det här är inte ett utrustningspaket."
+
+msgid "This kind has no standard ratings."
+msgstr "Den här typen har inga standardmärkdata."
+
+msgid "Use cases"
+msgstr "Användningsfall"
+
+msgid "Newly added"
+msgstr "Nytt"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr "Tillåt AI att se"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr "När detta är på kan en ansluten AI se kamerans foton och timelapse-bilder."
+
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr "Cirka %(n)s bilder per dag. Storleken visas efter första bilden."
+
+msgid "About %(n)s frames and %(size)s a day."
+msgstr "Cirka %(n)s bilder och %(size)s per dag."
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr "Över gränsen tas de äldsta filerna bort först: timelapsebilder, sedan foton, sedan videor. Lämna tomt för ingen gräns."
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr "En tom mapp använder standardmappen. Rensningen tar bara bort filer som den här kameran skapat, så andra filer i mappen är säkra."
+
+msgid "Camera stream recording"
+msgstr "Inspelning av kameraström"
+
+msgid "Check the connection settings, then save."
+msgstr "Kontrollera anslutningsinställningarna och spara."
+
+msgid "Commands Before and After Capture"
+msgstr "Kommandon före och efter tagning"
+
+msgid "Custom folder"
+msgstr "Egen mapp"
+
+msgid "Default folder"
+msgstr "Standardmapp"
+
+msgid "Delete saved files with the camera"
+msgstr "Ta bort sparade filer med kameran"
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr "Ta bort filerna från borttagna kameror? Det går inte att ångra."
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr "Tomt: inga automatiska foton. Foton tas också med knappen, av automatiseringar och när AI:n ber om det."
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr "Ange en RTSP- eller HTTP-ström-URL ovan för att spela in."
+
+msgid "Files left by deleted cameras: %(s)s"
+msgstr "Filer från borttagna kameror: %(s)s"
+
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr "Filer från borttagna kameror borttagna: %(n)d"
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr "Filer äldre än sparperioden tas bort varje timme. Det senaste fotot och bilden sparas alltid."
+
+msgid "Free space on this device"
+msgstr "Ledigt utrymme på den här enheten"
+
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr "Om mindre än %(s)s eller 5%% är ledigt stoppas nya bilder tills det finns plats. Inget tas bort för detta."
+
+msgid "Keep all"
+msgstr "Behåll allt"
+
+msgid "Keep frames for"
+msgstr "Spara bilder i"
+
+msgid "Keep photos for"
+msgstr "Spara foton i"
+
+msgid "Keep recordings for"
+msgstr "Spara inspelningar i"
+
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr "Senaste rensning: %(d)s · %(n)s borttagna"
+
+msgid "Length of one file (min)"
+msgstr "Längd på en fil (min)"
+
+msgid "Live FPS"
+msgstr "Live-FPS"
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr "Nya bilder är stoppade: disken är nästan full. Korta en sparperiod nedan eller frigör utrymme."
+
+msgid "No limit"
+msgstr "Ingen gräns"
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr "Av: bara det senaste fotot sparas, för widgeten och AI:n."
+
+msgid "Oldest file: %(d)s"
+msgstr "Äldsta fil: %(d)s"
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr "På: strömmen sparas hela tiden som videofiler, utan omkodning."
+
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr "Används bara när du trycker på Ta bort. Av: filerna finns kvar (%(s)s)."
+
+msgid "Photo folder"
+msgstr "Fotomapp"
+
+msgid "Recording failed: %(e)s."
+msgstr "Inspelningen misslyckades: %(e)s."
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr "Inspelning kräver ffmpeg, som inte är installerat."
+
+msgid "Recording quality"
+msgstr "Inspelningskvalitet"
+
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr "Spelar in sedan %(d)s. En ny fil börjar var %(m)s:e minut."
+
+msgid "Retrying automatically."
+msgstr "Försöker igen automatiskt."
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr "Ungefär 5–10 GB per dag med underströmmen, 20–40 GB med huvudströmmen. Ange en sparperiod och en utrymmesgräns."
+
+msgid "Save location"
+msgstr "Sparplats"
+
+msgid "Save photos"
+msgstr "Spara foton"
+
+msgid "Save recordings"
+msgstr "Spara inspelningar"
+
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr "Sparat nu: %(n)s, %(s)s. Tomt: behåll allt."
+
+msgid "Snapshot URL (JPEG)"
+msgstr "Snapshot-URL (JPEG)"
+
+msgid "Space limit for this camera (GB)"
+msgstr "Utrymmesgräns för den här kameran (GB)"
+
+msgid "Space used"
+msgstr "Använt utrymme"
+
+msgid "Starts when the camera is activated."
+msgstr "Startar när kameran aktiveras."
+
+msgid "Stopped: the disk is nearly full."
+msgstr "Stoppad: disken är nästan full."
+
+msgid "Storage"
+msgstr "Lagring"
+
+msgid "Streaming"
+msgstr "Strömning"
+
+
+msgid "Take a frame every"
+msgstr "Ta en bild var"
+
+msgid "Take a photo every"
+msgstr "Ta ett foto var"
+
+msgid "Take a photo now"
+msgstr "Ta ett foto nu"
+
+msgid "Take timelapse frames"
+msgstr "Ta timelapsebilder"
+
+msgid "The live view connects only while someone is watching."
+msgstr "Livebilden ansluter bara medan någon tittar."
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr "Den här kameratypen kan inte spela in. Inspelning fungerar med VIGI-, ONVIF- och IP-kameror (RTSP/HTTP)."
+
+msgid "Timelapse folder"
+msgstr "Timelapsemapp"
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr "Slå på och spara för att starta. Pågår tills du stänger av."
+
+msgid "URL that returns one JPEG image"
+msgstr "URL som returnerar en JPEG-bild"
+
+msgid "Video folder"
+msgstr "Videomapp"
+
+msgid "Videos"
+msgstr "Videor"
+
+msgid "minutes"
+msgstr "minuter"
+
+msgid "days"
+msgstr "dagar"
+
+msgid "%(m)s min %(s)s s"
+msgstr "%(m)s min %(s)s s"
+
+msgid "%(n)s files"
+msgstr "%(n)s filer"
+
+msgid "%(s)s s"
+msgstr "%(s)s s"
+
+msgid "Could not read the saved files."
+msgstr "Det gick inte att läsa de sparade filerna."
+
+msgid "Live view"
+msgstr "Livevy"
+
+msgid "Nothing saved yet."
+msgstr "Inget har sparats än."
+
+msgid "Only the newest %(n)s of this day are listed."
+msgstr "Endast de %(n)s senaste från denna dag visas."
+
+msgid "Recording"
+msgstr "Inspelning"
+
+msgid "Recording now"
+msgstr "Spelar in nu"
+
+msgid "Recordings"
+msgstr "Inspelningar"
+
+msgid "This browser cannot play this video. Download it to watch."
+msgstr "Den här webbläsaren kan inte spela upp videon. Ladda ner den för att titta."
+
+msgid "You are not allowed to see this camera."
+msgstr "Du har inte behörighet att se den här kameran."
+
+msgid "Saving"
+msgstr "Sparande"
+
+msgid "Playing"
+msgstr "Spelas upp"
+
+#: aot/aot_flask/templates/tools/notes.html
+msgid "Photo description"
+msgstr "Fotobeskrivning"
+
+#: aot/aot_flask/routes_notes_api.py
+msgid "That file is not attached to this note."
+msgstr "Den filen är inte bifogad till den här anteckningen."
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr "Allmänt (konfigurerbart)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr "Region"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr "Vattenkvalitet"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr "Avstånd & rörelse"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr "Signal & analog ingång"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr "Systemstatus"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr "Relä & GPIO"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr "Smart kontakt & Wi-Fi"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr "Pump, motor & ventil"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr "Analog utgång (DAC)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr "Fjärr & protokoll"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr "Skript & virtuellt"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr "Utlösare & schema"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr "Beräkning"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr "Kommunikation & system"

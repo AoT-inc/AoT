@@ -5,11 +5,36 @@
 
 {% block title %} - {{_('Statistics')}}{% endblock %}
 
+{% macro rows(d) %}
+  {% for key, value in d.items() %}
+    {% if value is mapping %}
+      <tr><td colspan="2"><strong>{{ key }}</strong></td></tr>
+      {{ rows(value) }}
+    {% elif key == 'areas' %}
+      <tr><td colspan="2"><strong>{{_('Approximate site areas (about 5 km)')}}</strong></td></tr>
+      {% for a in value %}
+        <tr><td>{{ a.cell }}</td><td>{{ a.sites }}</td></tr>
+      {% endfor %}
+    {% else %}
+      <tr><td>{{ key }}</td><td>{{ value }}</td></tr>
+    {% endif %}
+  {% endfor %}
+{% endmacro %}
+
 {% block settings %}
   <!-- Path: /admin/statistics -->
-  <p><u>{{_('Collected Statistics')}}</u></p>
-  {% for key, value in statistics.items() if key != 'stat' %}
-    <div>{{ key }}: {{ value }}</div>
-  {% endfor %}
+  <p><u>{{_('Statistics That Will Be Sent')}}</u></p>
+  {% if opted_out %}
+    <p>{{_('Statistics are opted out. Nothing is sent.')}}</p>
+  {% elif payload %}
+    <table class="table">
+      <tr><td colspan="2"><strong>{{_('Basic')}}</strong></td></tr>
+      {{ rows(payload.get('basic', {})) }}
+      {% if detailed and payload.get('detailed') %}
+        <tr><td colspan="2"><strong>{{_('Detailed')}}</strong></td></tr>
+        {{ rows(payload.get('detailed', {})) }}
+      {% endif %}
+    </table>
+  {% endif %}
 
 {% endblock %}

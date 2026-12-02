@@ -27,11 +27,12 @@ class Camera(BaseCamera):
         if not camera.isOpened():
             raise RuntimeError('Could not start camera.')
 
-        wait_period = float(1 / settings.stream_fps)
-
         while True:
             # read current frame
             _, img = camera.read()
+            wait_period = Camera.stream_interval(settings.stream_fps)
+            img = Camera.fit_frame(img, settings.resolution_stream_width,
+                                   settings.resolution_stream_height)
 
             # encode as a jpeg image and return it
             time.sleep(wait_period)

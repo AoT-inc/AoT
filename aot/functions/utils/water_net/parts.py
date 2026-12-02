@@ -15,17 +15,13 @@
 """
 from typing import Callable, Dict, List, NamedTuple, Tuple
 
+from aot.functions.utils import equipment_kinds as _ek
+from aot.functions.utils.equipment_kinds import Rating  # noqa: F401  (다른 모듈이 여기서 import)
+
 
 def _(msgid):
     """번역 추출용 표시. 실제 번역은 `panel_catalog(translate)` 에서 한다."""
     return msgid
-
-
-class Rating(NamedTuple):
-    key: str      # feature.properties 키
-    unit: str
-    label: str    # msgid
-    step: str     # 입력 칸 step
 
 
 class Part(NamedTuple):
@@ -35,44 +31,24 @@ class Part(NamedTuple):
     ratings: Tuple[Rating, ...]
 
 
-# 패널 묶음 id → 제목 msgid (순서가 곧 화면 순서)
-GROUPS: Tuple[Tuple[str, str], ...] = (
-    ('supply', _('Water supply')),
-    ('filter', _('Filter')),
-    ('valve', _('Valve')),
-    ('conn', _('Connection')),
+# 물 회로 시뮬레이션이 이미 이해하는 종류. 종류 표(equipment_kinds)에는 더 있어도
+# 여기에 올리기 전에는 시뮬레이션이 보지 않는다.
+_SIM_KINDS: Tuple[str, ...] = (
+    'source_river', 'source_reservoir', 'source_well', 'source_tap', 'tank', 'pump',
+    'filter_disc', 'filter_screen', 'filter_sand',
+    'valve_union', 'valve_adapter', 'valve_inline',
+    'conn_suction', 'conn_elbow', 'conn_tee', 'conn_reducer',
 )
 
-_MAX_LPM = Rating('max_lpm', 'L/min', _('Max flow'), '1')
-_CAPACITY = Rating('capacity_l', 'L', _('Capacity'), '10')
-_BASE_H = Rating('base_height_m', 'm', _('Base height'), '0.1')
-# 저수지 수면 높이: 탱크 바닥 높이와 같은 키(`base_height_m`, 기준면에서 잰 m)를 쓰고 라벨만 다르다.
-_SURFACE_H = Rating('base_height_m', 'm', _('Surface height'), '0.1')
-_RATED = Rating('rated_lpm', 'L/min', _('Rated flow'), '1')
-_HEAD = Rating('head_m', 'm', _('Head'), '0.5')
-_POWER = Rating('power_kw', 'kW', _('Power'), '0.1')
-_LOSS = Rating('loss_kpa', 'kPa', _('Pressure loss'), '1')
-_SIZE = Rating('size_mm', 'mm', _('Size'), '1')
+# 패널 묶음 id → 제목 msgid (순서가 곧 화면 순서) — 시뮬레이션이 쓰는 묶음만
+GROUPS: Tuple[Tuple[str, str], ...] = tuple(
+    g for g in _ek.GROUPS['water'] if g[0] in ('supply', 'filter', 'valve', 'conn'))
+
 _DIAMETER = Rating('diameter_mm', 'mm', _('Pipe diameter'), '1')
 
-PARTS: Tuple[Part, ...] = (
-    Part('source_river', 'supply', _('River'), (_MAX_LPM,)),
-    Part('source_reservoir', 'supply', _('Reservoir'), (_MAX_LPM, _SURFACE_H)),
-    Part('source_well', 'supply', _('Well'), (_MAX_LPM,)),
-    Part('source_tap', 'supply', _('Tap water'), (_MAX_LPM,)),
-    Part('tank', 'supply', _('Water tank'), (_CAPACITY, _BASE_H)),
-    Part('pump', 'supply', _('Pump'), (_RATED, _HEAD, _POWER)),
-    Part('filter_disc', 'filter', _('Disc'), (_LOSS,)),
-    Part('filter_screen', 'filter', _('Screen'), (_LOSS,)),
-    Part('filter_sand', 'filter', _('Sand'), (_LOSS,)),
-    Part('valve_union', 'valve', _('Union valve'), (_SIZE,)),
-    Part('valve_adapter', 'valve', _('Adapter valve'), (_SIZE,)),
-    Part('valve_inline', 'valve', _('Inline valve'), (_SIZE,)),
-    Part('conn_suction', 'conn', _('Suction'), (_SIZE,)),
-    Part('conn_elbow', 'conn', _('Elbow'), (_SIZE,)),
-    Part('conn_tee', 'conn', _('Tee'), (_SIZE,)),
-    Part('conn_reducer', 'conn', _('Reducer'), (_SIZE,)),
-)
+PARTS: Tuple[Part, ...] = tuple(
+    Part(k.kind, k.group, k.label, k.ratings)
+    for k in _ek.KINDS if k.domain == 'water' and k.kind in _SIM_KINDS)
 
 # 배관은 부품이 아니라 선이다. 놓는 목록에는 없고 정격만 있다.
 PIPE_RATINGS: Dict[str, Tuple[Rating, ...]] = {

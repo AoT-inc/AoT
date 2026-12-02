@@ -8,7 +8,7 @@ J9(입력)와 같은 여정을 함수에서 한 번 더 한다. 같은 격자 �
 """
 import pytest
 
-from aot.tests.e2e.journeys import choose_option
+from aot.tests.e2e.journeys import pick_device
 
 pytestmark = pytest.mark.e2e
 
@@ -19,9 +19,14 @@ FUNCTION_KIND_VALUE = 'conditional_conditional'
 NEW_NAME = 'E2E Temp Function'
 
 
+
+def _is_form_post(r):
+    """A POST the page made — not the browser's own CSP report (`/csp-report`)."""
+    return r.request.method == 'POST' and '/csp-report' not in r.url
+
 def _open_functions(page, base_url):
     page.goto(f'{base_url}/function', wait_until='domcontentloaded')
-    page.wait_for_selector('#function_type', timeout=25000)
+    page.wait_for_selector('#function_picker_open', timeout=25000)
     page.wait_for_timeout(1500)
 
 
@@ -60,17 +65,9 @@ def _name_of(page, function_id):
 
 
 def _add_function(page):
-    kind = page.eval_on_selector(
-        '#function_type',
-        'el => { const o = Array.from(el.options).find('
-        f'o => o.value === "{FUNCTION_KIND_VALUE}");'
-        ' return o ? o.text.trim() : null; }')
-    assert kind, f'{FUNCTION_KIND_VALUE} 선택지를 찾지 못했습니다'
-
-    choose_option(page, 'function_type', kind)
     with page.expect_response(
-            lambda r: r.request.method == 'POST', timeout=40000) as added:
-        page.locator('[name="function_add"]').first.click()
+            lambda r: _is_form_post(r), timeout=40000) as added:
+        pick_device(page, 'function', FUNCTION_KIND_VALUE)
     assert added.value.status in (200, 302), (
         f'함수 추가가 HTTP {added.value.status} 로 끝났습니다')
     page.wait_for_timeout(3000)
@@ -86,7 +83,7 @@ def _rename(page, function_id, new_name):
     _open_settings(page, _card_by_id(page, function_id))
     page.fill('.aot-option-modal.show input[name="name"]', new_name)
     with page.expect_response(
-            lambda r: r.request.method == 'POST', timeout=40000) as saved:
+            lambda r: _is_form_post(r), timeout=40000) as saved:
         page.locator('.aot-option-modal.show [onclick*="function_mod"]'
                      ).first.click()
     assert saved.value.status in (200, 302), (
@@ -102,7 +99,7 @@ def _delete(page, function_id):
     page.wait_for_selector('#aotConfirmModal.show', timeout=15000)
     page.wait_for_timeout(500)
     with page.expect_response(
-            lambda r: r.request.method == 'POST', timeout=40000) as removed:
+            lambda r: _is_form_post(r), timeout=40000) as removed:
         page.locator('#aotConfirmModal.show .aot-confirm-ok').first.click()
     page.wait_for_timeout(3000)
     assert removed.value.status in (200, 302), (

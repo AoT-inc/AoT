@@ -30,6 +30,21 @@ data but any request that changes state is rejected with `403 Forbidden`). Choos
 the scope before generating — it cannot be changed on an existing key, only
 revoked and reissued.
 
+A third choice, **Device link (read + output control)**, is the key to give another
+AoT server that attaches this one as a sub-device. It reads like a read-only key and
+additionally allows only `POST /api/outputs/<output ID>` (switching one output). Any
+other state-changing request — settings included — is rejected with `403 Forbidden`,
+and MCP connections treat the key as read-only. Operating an output still needs the
+user role's **Edit Controllers** permission and group scope, so to limit which
+outputs the other server may touch, create a dedicated user, scope it with groups,
+and issue this key to that user.
+
+The other server reads this server's device manifest with `GET /api/device/manifest`:
+the installation ID, name, version and time zone, the outputs and channels (with the
+commands each channel accepts and whether this key may operate it), and the
+measurement channels. It contains no connection details or keys, and a read-only key
+can read it.
+
 Each key is a 128-byte random value, shown to you as a base64-encoded string
 **only once, at the moment it is generated** — AoT stores only a one-way hash of
 it, not the key itself, so it cannot be displayed again later. If it is lost,

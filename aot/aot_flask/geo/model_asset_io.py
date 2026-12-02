@@ -6,7 +6,8 @@ All create/update operations store dimension values in metres.
 The caller is responsible for converting user-input units before passing data.
 
 Deletion follows the 4-step confirmation protocol (Constitution Art.5).
-A hard delete is refused if the asset is referenced by any GeoFacility row.
+A hard delete is refused if the asset is referenced by any GeoFacility or
+EquipmentProduct row. An asset needs no facility to exist.
 
 @phase active
 """
@@ -17,7 +18,7 @@ from datetime import datetime
 
 from flask import current_app
 
-from aot.databases.models import GeoFacility, GeoModelAsset
+from aot.databases.models import EquipmentProduct, GeoFacility, GeoModelAsset
 from aot.aot_flask.extensions import db
 from aot.utils.timekit import naive_utc, utc_now
 
@@ -213,6 +214,12 @@ class ModelAssetManager:
             if refs:
                 ref_names = [r.name for r in refs]
                 return None, f'Asset is referenced by {len(refs)} facility/facilities', ref_names
+
+            # An asset may exist without any facility; equipment products also use it.
+            prod_refs = EquipmentProduct.query.filter_by(model_asset_uuid=asset_uuid).all()
+            if prod_refs:
+                ref_names = [r.model_name for r in prod_refs]
+                return None, f'Asset is referenced by {len(prod_refs)} equipment product(s)', ref_names
 
             # Remove uploaded file
             if row.source_file:

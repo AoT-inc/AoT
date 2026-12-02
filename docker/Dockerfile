@@ -61,11 +61,13 @@ WORKDIR /app
 # nodesource setup script one line down -- kept rather than stripped after,
 # since it costs single-digit MB and a second apt pass to remove it isn't
 # worth the extra layer.
+# ffmpeg: camera stream recording (aot/utils/camera_recorder.py) copies the RTSP stream into files.
 # libgl1/libosmesa6/libx11-6/libxext6/libxrender1: pyrender(trimesh)의 시설 3D 모델(.glb)
 # 미리보기 썸네일 헤드리스 렌더링(OSMesa 소프트웨어 렌더러)에 필요. 없으면 `import pyrender`
 # 시점에 ImportError가 나서 미리보기가 조용히 회색 placeholder로만 생성된다.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
+    ffmpeg \
     libgl1 \
     libosmesa6 \
     libx11-6 \

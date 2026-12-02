@@ -182,7 +182,7 @@ def test_modify_function_options_does_not_activate(app, daemon):
         db.session.add(cond)
         db.session.commit()
 
-        res = AoTDataToolService.modify_function_options(uid, {'period': 42})
+        res = AoTDataToolService.modify_function_options(uid, {'threshold': 42})
         row = Conditional.query.filter(Conditional.unique_id == uid).first()
 
         assert res.get('status') == 'modified', res      # 편집 자체는 되어야 한다
@@ -207,7 +207,7 @@ def test_modify_function_options_still_reloads_when_active(app, daemon):
         db.session.add(cond)
         db.session.commit()
 
-        res = AoTDataToolService.modify_function_options(uid, {'period': 7})
+        res = AoTDataToolService.modify_function_options(uid, {'threshold': 7})
         row = Conditional.query.filter(Conditional.unique_id == uid).first()
 
         assert res.get('reloaded') is True, res

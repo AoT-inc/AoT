@@ -519,11 +519,12 @@ def sweep_orphans(referenced, now_ts=None, referenced_thumbs=()):
 
 def _no_ref():
     return FileError("attach ref was not found. Use note:<note_id>/<file from "
-                     "search_notes files> or card:<card id>.")
+                     "search_notes files>, card:<card id> or the 'ref' that "
+                     "records.camera_image returned.")
 
 
 def read_ref(user, ref, user_id):
-    """`note:<note_id>/<files 항목>` 또는 `card:<id>` → (파일 이름, 바이트).
+    """`note:<note_id>/<files 항목>`·`card:<id>`·`camera:<카메라 id>/<이름>` → (파일 이름, 바이트).
 
     note: 노트의 files 목록에 **있는 값**으로만 경로를 만들고(get_note_attachment 와 같은
     대조), 키 주인이 그 노트의 대상을 볼 수 있어야 한다. card: 키 주인의 살아 있는 파일
@@ -533,6 +534,19 @@ def read_ref(user, ref, user_id):
         return _read_note_ref(user, ref[5:])
     if ref.startswith('card:'):
         return _read_card_ref(user_id, ref[5:])
+    if ref.startswith('camera:'):
+        # 카메라 사진 — 'AI가 봐도 됨' 과 역할 view_camera 를 쓰는 순간에 다시 본다.
+        from aot.tools.data_tools import camera_media as cm
+        try:
+            name, data = cm.read_ref(ref[len(cm.REF_PREFIX):], user)
+        except LookupError:
+            raise _no_ref()
+        except Exception:
+            logger.exception('[ai_card_files] 카메라 참조 읽기 실패 — 거부로 닫는다')
+            raise _no_ref()
+        if len(data) > MAX_FILE_BYTES:
+            raise FileError("attach is larger than %d MB." % (MAX_FILE_BYTES // 1024 // 1024))
+        return name, data
     raise _no_ref()
 
 

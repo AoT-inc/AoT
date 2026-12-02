@@ -2152,6 +2152,8 @@ def _run_gated_tool(tool_name, arguments, agent_id, role, reason, elicit_fn,
 #: 도구별 추가 검증 — AoTDataToolService 의 메서드 이름. (인자) → None | 오류 dict.
 _PRE_GATE_VALIDATORS = {
     'modify_function_options': 'validate_function_options',
+    # 구조화 Conditional 규칙 — 틀린 규칙을 승인 대기에 올리지 않는다(26-11-28).
+    'create_function': 'validate_create_function',
     # 입출력 옵션 키·값 — 정의 밖 키를 저장하고 성공하던 것(2026-10-28 점검).
     'modify_input': 'validate_device_options',
     'modify_output': 'validate_device_options',

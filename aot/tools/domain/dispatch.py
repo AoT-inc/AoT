@@ -1460,10 +1460,12 @@ def _overview_card(ops, off, ctx):
         if d:
             shut.setdefault(_off_label(d), []).append("%s.%s" % (x.tool, x.op))
     from aot.tools.domain.surface import VOCAB_HELP
+    from aot.utils import public_links, web_presence
     card = {"status": "success", "tools": tools,
             "next": "help(target='<tool>') for one tool's operations; "
                     "help(target='<tool>.<op>') for one operation's arguments",
-            "vocabulary": VOCAB_HELP}
+            "vocabulary": VOCAB_HELP,
+            "links": public_links.external_links(web_presence.fallback_origin())}
     if shut:
         card["off_here"] = shut
     here = _this_connection(ctx)
@@ -2467,7 +2469,8 @@ def _domain_arg_words(text):
 
 
 #: 이름을 바꾸지 않는 칸 — 대상·호출 기록·행 목록은 자료라 그대로 둔다.
-_NO_RENAME = frozenset({'target', 'read_as', 'read_for', 'results', 'plots', 'journals', 'notes'})
+# rule_format: 규칙의 동작 이름(create_note …)은 도구 이름이 아니라 동작 종류다 — 바꾸면 그 이름으로 거절된다(26-11-28).
+_NO_RENAME = frozenset({'target', 'read_as', 'read_for', 'results', 'plots', 'journals', 'notes', 'rule_format', 'rule_errors'})
 _TOOL_WORD = None
 
 

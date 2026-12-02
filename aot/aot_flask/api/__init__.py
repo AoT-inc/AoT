@@ -65,6 +65,7 @@ def init_api(app):
     import aot.aot_flask.api.consult
     import aot.aot_flask.api.controller
     import aot.aot_flask.api.daemon
+    import aot.aot_flask.api.device
     import aot.aot_flask.api.export_import
     import aot.aot_flask.api.function
     import aot.aot_flask.api.geo

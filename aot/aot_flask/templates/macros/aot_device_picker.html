@@ -1,0 +1,29 @@
+{#- 장치 추가 '고르는 창' — input · output · function · geo/layer 공용.
+    CSS: static/css/components/aot-device-picker.css · JS: static/js/common/aot-device-picker.js (app-device-picker 번들)
+    데이터: utils_device_catalog.*_picker_data()
+
+    device_picker_assets()                       — {% block head %} 안에서 한 번
+    device_picker(key, data, select_id, submit_id) — 기존 <select>·[추가] 단추와 같은 form 안에서.
+        select_id  숨긴 기존 select 의 id. 고른 값이 여기에 들어간다
+        submit_id  숨긴 기존 [추가] 단추의 id. 고르면 이 단추를 누른다(저장 경로 그대로)
+-#}
+{% macro device_picker_assets() -%}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components/aot-device-picker.css') }}" />
+<script src="{{ asset('app-device-picker') }}"></script>
+{%- endmacro %}
+
+{% macro device_picker(key, data, select_id, submit_id) -%}
+<button type="button" id="{{ key }}_picker_open" class="btn aot-pill-btn aot-pill-btn-primary"
+  aria-haspopup="dialog">{{ _('Add') }}</button>
+<script type="application/json" id="{{ key }}_picker_data">{{ data|tojson }}</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    window.AoTDevicePicker.mount({
+      data: '#{{ key }}_picker_data',
+      open: '#{{ key }}_picker_open',
+      select: '#{{ select_id }}',
+      submit: '#{{ submit_id }}'
+    });
+  });
+</script>
+{%- endmacro %}

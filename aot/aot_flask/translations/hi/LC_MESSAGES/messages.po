@@ -32376,3 +32376,603 @@ msgstr "कोई भू-आकृति चालू नहीं है।"
 
 msgid "Could not change the terrain. Try again."
 msgstr "भू-आकृति बदली नहीं जा सकी। फिर कोशिश करें।"
+
+msgid "Antenna mast"
+msgstr "एंटीना मास्ट"
+
+msgid "Battery bank"
+msgstr "बैटरी बैंक"
+
+msgid "Bin / silo"
+msgstr "भंडारण टंकी / साइलो"
+
+msgid "Building"
+msgstr "इमारत"
+
+msgid "Communication"
+msgstr "संचार"
+
+msgid "Control room"
+msgstr "नियंत्रण कक्ष"
+
+msgid "Cooling capacity"
+msgstr "शीतलन क्षमता"
+
+msgid "Curtain motor"
+msgstr "पर्दा मोटर"
+
+msgid "Dehumidifying capacity"
+msgstr "आर्द्रता-निवारण क्षमता"
+
+msgid "Distribution"
+msgstr "वितरण"
+
+msgid "Dosing unit"
+msgstr "डोज़िंग यूनिट"
+
+msgid "Draws small parts at least 24 px long so they stay visible. Turn off to check real sizes."
+msgstr "छोटे पुर्ज़ों को कम से कम 24 px लंबा बनाता है ताकि वे दिखते रहें। वास्तविक आकार जाँचने के लिए बंद करें।"
+
+msgid "Energy capacity"
+msgstr "ऊर्जा क्षमता"
+
+msgid "Enlarge small items"
+msgstr "छोटे पुर्ज़े बड़े करें"
+
+msgid "Equipment pad"
+msgstr "उपकरण आधार"
+
+msgid "Flow meter"
+msgstr "फ़्लो मीटर"
+
+msgid "Force"
+msgstr "बल"
+
+msgid "From product"
+msgstr "उत्पाद से"
+
+msgid "Fuel capacity"
+msgstr "ईंधन क्षमता"
+
+msgid "Gateway"
+msgstr "गेटवे"
+
+msgid "Generator"
+msgstr "जनरेटर"
+
+msgid "Heating and cooling"
+msgstr "तापन और शीतलन"
+
+msgid "Heating capacity"
+msgstr "तापन क्षमता"
+
+msgid "Inverter"
+msgstr "इन्वर्टर"
+
+msgid "Junction box"
+msgstr "जंक्शन बॉक्स"
+
+msgid "Manifold"
+msgstr "मैनिफ़ोल्ड"
+
+msgid "Max flow (hourly)"
+msgstr "अधिकतम प्रवाह (प्रति घंटा)"
+
+msgid "Metering"
+msgstr "मापन"
+
+msgid "Mounting height"
+msgstr "स्थापना ऊँचाई"
+
+msgid "No product"
+msgstr "कोई उत्पाद नहीं"
+
+msgid "Operating pressure"
+msgstr "संचालन दाब"
+
+msgid "Optional. Ratings and size come from the product."
+msgstr "वैकल्पिक। रेटिंग और आकार उत्पाद से लिए जाते हैं।"
+
+msgid "Peak power"
+msgstr "अधिकतम शक्ति"
+
+msgid "Place"
+msgstr "रखें"
+
+msgid "Power pole"
+msgstr "बिजली का खंभा"
+
+msgid "Power source"
+msgstr "शक्ति स्रोत"
+
+msgid "Probe"
+msgstr "प्रोब"
+
+msgid "Probe depth"
+msgstr "प्रोब गहराई"
+
+msgid "Product page"
+msgstr "उत्पाद पृष्ठ"
+
+msgid "Rain gauge"
+msgstr "वर्षामापी"
+
+msgid "Rated apparent power"
+msgstr "रेटेड आभासी शक्ति"
+
+msgid "Rated current"
+msgstr "रेटेड धारा"
+
+msgid "Rated power"
+msgstr "रेटेड शक्ति"
+
+msgid "Rated voltage"
+msgstr "रेटेड वोल्टेज"
+
+msgid "Rotates the 3D model on the map. 0 faces north."
+msgstr "नक्शे पर 3D मॉडल को घुमाता है। 0 उत्तर की ओर है।"
+
+msgid "Sensor and communication"
+msgstr "सेंसर और संचार"
+
+msgid "Sensor node"
+msgstr "सेंसर नोड"
+
+msgid "Soil probe"
+msgstr "मृदा प्रोब"
+
+msgid "Solar array"
+msgstr "सौर ऐरे"
+
+msgid "Solenoid valve"
+msgstr "सोलनॉइड वाल्व"
+
+msgid "Storage shed"
+msgstr "भंडारण शेड"
+
+msgid "Switchboard"
+msgstr "स्विचबोर्ड"
+
+msgid "Torque"
+msgstr "टॉर्क"
+
+msgid "Transformer"
+msgstr "ट्रांसफ़ॉर्मर"
+
+msgid "Treatment"
+msgstr "उपचार"
+
+msgid "Vent motor"
+msgstr "वेंट मोटर"
+
+msgid "Vision"
+msgstr "विज़न"
+
+msgid "Facing direction"
+msgstr "अभिमुखता"
+
+msgid "%(n)s products"
+msgstr "%(n)s उत्पाद"
+
+msgid "%(n)s skipped (unknown kind, missing name, or built-in)."
+msgstr "%(n)s छोड़े गए (अज्ञात प्रकार, नाम अनुपस्थित, या अंतर्निहित)।"
+
+msgid "3D Models"
+msgstr "3D मॉडल"
+
+msgid "3D asset"
+msgstr "3D संपत्ति"
+
+msgid "3D model"
+msgstr "3D मॉडल"
+
+msgid "Add link"
+msgstr "लिंक जोड़ें"
+
+msgid "Add photo"
+msgstr "फ़ोटो जोड़ें"
+
+msgid "Add product"
+msgstr "उत्पाद जोड़ें"
+
+msgid "Add spec row"
+msgstr "विनिर्देश पंक्ति जोड़ें"
+
+msgid "All kinds"
+msgstr "सभी प्रकार"
+
+msgid "Browse equipment kinds and manage the products placed on the map."
+msgstr "उपकरण प्रकार ब्राउज़ करें और नक्शे पर रखे उत्पादों को प्रबंधित करें।"
+
+msgid "Built-in"
+msgstr "अंतर्निहित"
+
+msgid "Delete this product? This cannot be undone."
+msgstr "यह उत्पाद हटाएँ? इसे पूर्ववत नहीं किया जा सकता।"
+
+msgid "Enter all three sizes, or leave them empty."
+msgstr "तीनों आकार दर्ज करें, या सभी खाली छोड़ें।"
+
+msgid "Equipment Library"
+msgstr "उपकरण लाइब्रेरी"
+
+msgid "Equipment kinds"
+msgstr "उपकरण प्रकार"
+
+msgid "Export pack"
+msgstr "पैक निर्यात करें"
+
+msgid "Import pack"
+msgstr "पैक आयात करें"
+
+msgid "Imported"
+msgstr "आयातित"
+
+msgid "Kind model"
+msgstr "प्रकार मॉडल"
+
+msgid "Leave empty to use the kind default."
+msgstr "प्रकार का डिफ़ॉल्ट उपयोग करने के लिए खाली छोड़ें।"
+
+msgid "Links"
+msgstr "लिंक"
+
+msgid "Links must start with http:// or https://."
+msgstr "लिंक http:// या https:// से शुरू होने चाहिए।"
+
+msgid "Model name"
+msgstr "मॉडल नाम"
+
+msgid "Model name is required."
+msgstr "मॉडल नाम आवश्यक है।"
+
+msgid "No photos. The kind model is shown instead."
+msgstr "कोई फ़ोटो नहीं। इसके बजाय प्रकार मॉडल दिखाया जाता है।"
+
+msgid "No products match."
+msgstr "कोई उत्पाद मेल नहीं खाता।"
+
+msgid "No products yet."
+msgstr "अभी तक कोई उत्पाद नहीं।"
+
+msgid "Optional. Without one, the simple model for the kind is drawn."
+msgstr "वैकल्पिक। न होने पर उस प्रकार का सरल मॉडल बनाया जाता है।"
+
+msgid "Photos"
+msgstr "फ़ोटो"
+
+msgid "Products"
+msgstr "उत्पाद"
+
+msgid "Review before applying. Built-in products are never overwritten."
+msgstr "लागू करने से पहले जाँच लें। अंतर्निहित उत्पाद कभी ओवरराइट नहीं होते।"
+
+msgid "Search products"
+msgstr "उत्पाद खोजें"
+
+msgid "Size (m)"
+msgstr "आकार (m)"
+
+msgid "Specifications"
+msgstr "विनिर्देश"
+
+msgid "The file is not valid JSON."
+msgstr "फ़ाइल मान्य JSON नहीं है।"
+
+msgid "This is not an equipment pack."
+msgstr "यह उपकरण पैक नहीं है।"
+
+msgid "This kind has no standard ratings."
+msgstr "इस प्रकार की कोई मानक रेटिंग नहीं है।"
+
+msgid "Use cases"
+msgstr "उपयोग के मामले"
+
+msgid "Newly added"
+msgstr "नया जोड़ा गया"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr "AI को देखने दें"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr "चालू होने पर, जुड़ा हुआ AI इस कैमरे की फ़ोटो और टाइमलैप्स फ़्रेम देख सकता है।"
+
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr "प्रतिदिन लगभग %(n)s फ़्रेम। आकार पहले फ़्रेम के बाद दिखेगा।"
+
+msgid "About %(n)s frames and %(size)s a day."
+msgstr "प्रतिदिन लगभग %(n)s फ़्रेम और %(size)s।"
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr "सीमा से ऊपर सबसे पुरानी फ़ाइलें पहले हटती हैं: टाइमलैप्स फ़्रेम, फिर फ़ोटो, फिर वीडियो। सीमा न हो तो खाली छोड़ें।"
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr "खाली फ़ोल्डर डिफ़ॉल्ट का उपयोग करता है। सफ़ाई केवल इस कैमरे की बनाई फ़ाइलें हटाती है, इसलिए फ़ोल्डर की अन्य फ़ाइलें सुरक्षित हैं।"
+
+msgid "Camera stream recording"
+msgstr "कैमरा स्ट्रीम रिकॉर्डिंग"
+
+msgid "Check the connection settings, then save."
+msgstr "कनेक्शन सेटिंग जाँचें, फिर सहेजें।"
+
+msgid "Commands Before and After Capture"
+msgstr "कैप्चर से पहले और बाद के कमांड"
+
+msgid "Custom folder"
+msgstr "कस्टम फ़ोल्डर"
+
+msgid "Default folder"
+msgstr "डिफ़ॉल्ट फ़ोल्डर"
+
+msgid "Delete saved files with the camera"
+msgstr "कैमरे के साथ सहेजी गई फ़ाइलें भी हटाएँ"
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr "हटाए गए कैमरों की फ़ाइलें हटाएँ? इसे पूर्ववत नहीं किया जा सकता।"
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr "खाली: कोई स्वचालित फ़ोटो नहीं। फ़ोटो बटन, स्वचालन और AI के अनुरोध पर भी ली जाती हैं।"
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr "रिकॉर्ड करने के लिए ऊपर RTSP या HTTP स्ट्रीम URL डालें।"
+
+msgid "Files left by deleted cameras: %(s)s"
+msgstr "हटाए गए कैमरों की फ़ाइलें: %(s)s"
+
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr "हटाए गए कैमरों की फ़ाइलें हटाई गईं: %(n)d"
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr "रखने की अवधि पार कर चुकी फ़ाइलें हर घंटे हटाई जाती हैं। सबसे नई फ़ोटो और फ़्रेम हमेशा रखे जाते हैं।"
+
+msgid "Free space on this device"
+msgstr "इस डिवाइस पर खाली जगह"
+
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr "%(s)s या 5%% से कम बचने पर जगह खाली होने तक नई तस्वीरें रुक जाती हैं। इसके लिए कुछ नहीं हटाया जाता।"
+
+msgid "Keep all"
+msgstr "सब रखें"
+
+msgid "Keep frames for"
+msgstr "फ़्रेम इतने समय रखें"
+
+msgid "Keep photos for"
+msgstr "फ़ोटो इतने समय रखें"
+
+msgid "Keep recordings for"
+msgstr "रिकॉर्डिंग इतने समय रखें"
+
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr "पिछली सफ़ाई: %(d)s · %(n)s हटाए"
+
+msgid "Length of one file (min)"
+msgstr "एक फ़ाइल की लंबाई (मिनट)"
+
+msgid "Live FPS"
+msgstr "लाइव FPS"
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr "नई तस्वीरें रुकी हैं: डिस्क लगभग भरी है। नीचे रखने की अवधि घटाएँ या जगह खाली करें।"
+
+msgid "No limit"
+msgstr "कोई सीमा नहीं"
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr "बंद: केवल सबसे नई फ़ोटो रखी जाती है, विजेट और AI के लिए।"
+
+msgid "Oldest file: %(d)s"
+msgstr "सबसे पुरानी फ़ाइल: %(d)s"
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr "चालू: स्ट्रीम बिना दोबारा एन्कोड किए लगातार वीडियो फ़ाइलों में सहेजी जाती है।"
+
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr "केवल हटाएँ दबाने पर लागू। बंद: फ़ाइलें बनी रहती हैं (%(s)s)।"
+
+msgid "Photo folder"
+msgstr "फ़ोटो फ़ोल्डर"
+
+msgid "Recording failed: %(e)s."
+msgstr "रिकॉर्डिंग विफल: %(e)s।"
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr "रिकॉर्डिंग के लिए ffmpeg चाहिए, जो इंस्टॉल नहीं है।"
+
+msgid "Recording quality"
+msgstr "रिकॉर्डिंग गुणवत्ता"
+
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr "%(d)s से रिकॉर्डिंग। हर %(m)s मिनट में नई फ़ाइल शुरू होती है।"
+
+msgid "Retrying automatically."
+msgstr "अपने आप फिर से कोशिश होगी।"
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr "सब स्ट्रीम पर लगभग 5-10 GB और मुख्य स्ट्रीम पर 20-40 GB प्रतिदिन। रखने की अवधि और जगह सीमा तय करें।"
+
+msgid "Save location"
+msgstr "सहेजने का स्थान"
+
+msgid "Save photos"
+msgstr "फ़ोटो सहेजें"
+
+msgid "Save recordings"
+msgstr "रिकॉर्डिंग सहेजें"
+
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr "अभी सहेजे गए: %(n)s, %(s)s। खाली: सब रखें।"
+
+msgid "Snapshot URL (JPEG)"
+msgstr "स्नैपशॉट URL (JPEG)"
+
+msgid "Space limit for this camera (GB)"
+msgstr "इस कैमरे की जगह सीमा (GB)"
+
+msgid "Space used"
+msgstr "उपयोग की गई जगह"
+
+msgid "Starts when the camera is activated."
+msgstr "कैमरा सक्रिय होने पर शुरू होगा।"
+
+msgid "Stopped: the disk is nearly full."
+msgstr "रुका: डिस्क लगभग भरी है।"
+
+msgid "Storage"
+msgstr "संग्रहण"
+
+msgid "Streaming"
+msgstr "स्ट्रीमिंग"
+
+
+msgid "Take a frame every"
+msgstr "हर इतने समय में फ़्रेम"
+
+msgid "Take a photo every"
+msgstr "हर इतने समय में फ़ोटो"
+
+msgid "Take a photo now"
+msgstr "अभी फ़ोटो लें"
+
+msgid "Take timelapse frames"
+msgstr "टाइमलैप्स फ़्रेम लें"
+
+msgid "The live view connects only while someone is watching."
+msgstr "लाइव दृश्य तभी जुड़ता है जब कोई देख रहा हो।"
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr "यह कैमरा प्रकार रिकॉर्ड नहीं कर सकता। रिकॉर्डिंग VIGI, ONVIF और IP (RTSP/HTTP) कैमरों के साथ काम करती है।"
+
+msgid "Timelapse folder"
+msgstr "टाइमलैप्स फ़ोल्डर"
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr "शुरू करने के लिए चालू करके सहेजें। बंद करने तक चलता है।"
+
+msgid "URL that returns one JPEG image"
+msgstr "एक JPEG छवि लौटाने वाला URL"
+
+msgid "Video folder"
+msgstr "वीडियो फ़ोल्डर"
+
+msgid "Videos"
+msgstr "वीडियो"
+
+msgid "minutes"
+msgstr "मिनट"
+
+msgid "days"
+msgstr "दिन"
+
+msgid "%(m)s min %(s)s s"
+msgstr "%(m)s मिनट %(s)s सेकंड"
+
+msgid "%(n)s files"
+msgstr "%(n)s फ़ाइलें"
+
+msgid "%(s)s s"
+msgstr "%(s)s सेकंड"
+
+msgid "Could not read the saved files."
+msgstr "सहेजी गई फ़ाइलें पढ़ी नहीं जा सकीं।"
+
+msgid "Live view"
+msgstr "लाइव दृश्य"
+
+msgid "Nothing saved yet."
+msgstr "अभी तक कुछ सहेजा नहीं गया।"
+
+msgid "Only the newest %(n)s of this day are listed."
+msgstr "इस दिन की केवल नवीनतम %(n)s दिखाई गई हैं।"
+
+msgid "Recording"
+msgstr "रिकॉर्डिंग"
+
+msgid "Recording now"
+msgstr "अभी रिकॉर्ड हो रहा है"
+
+msgid "Recordings"
+msgstr "रिकॉर्डिंग"
+
+msgid "This browser cannot play this video. Download it to watch."
+msgstr "यह ब्राउज़र यह वीडियो नहीं चला सकता। देखने के लिए इसे डाउनलोड करें।"
+
+msgid "You are not allowed to see this camera."
+msgstr "आपको यह कैमरा देखने की अनुमति नहीं है।"
+
+msgid "Saving"
+msgstr "सहेजना"
+
+msgid "Playing"
+msgstr "चल रहा है"
+
+#: aot/aot_flask/templates/tools/notes.html
+msgid "Photo description"
+msgstr "फ़ोटो विवरण"
+
+#: aot/aot_flask/routes_notes_api.py
+msgid "That file is not attached to this note."
+msgstr "यह फ़ाइल इस नोट से जुड़ी नहीं है।"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr "सामान्य उपयोग (कॉन्फ़िगर करने योग्य)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr "क्षेत्र"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr "जल गुणवत्ता"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr "दूरी और गति"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr "सिग्नल और एनालॉग इनपुट"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr "सिस्टम स्थिति"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr "रिले और GPIO"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr "स्मार्ट प्लग और Wi-Fi"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr "पंप, मोटर और वाल्व"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr "एनालॉग आउटपुट (DAC)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr "रिमोट और प्रोटोकॉल"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr "स्क्रिप्ट और वर्चुअल"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr "ट्रिगर और शेड्यूल"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr "गणना"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr "संचार और सिस्टम"

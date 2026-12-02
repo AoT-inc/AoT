@@ -65,8 +65,10 @@ def _make_cert():
 class MockVigiServer:
     def __init__(self, variant='pt', username='admin', password='correct-horse-battery',
                  fail_limit=3, stok_ttl=1800.0, max_clients=4, clock=time.monotonic,
-                 host='127.0.0.1', port=0):
+                 host='127.0.0.1', port=0, stok_top_level=False):
         self.variant = variant
+        # Real firmware (observed 2026-11-28) puts stok at the top level next to errCode.
+        self.stok_top_level = stok_top_level
         self._bind = (host, port)
         self.username = username
         self.password = password
@@ -185,6 +187,8 @@ class MockVigiServer:
                                   ).hexdigest()[:32]
             self._stoks[stok] = self.clock()
             self.auth_log.append({'step': 2, 'ok': True, 'code': 0})
+            if self.stok_top_level:
+                return {'method': 'doAuth', 'stok': stok, 'errCode': 0}
             return {'error_code': 0, 'result': {'stok': stok}}
 
     def handle_call(self, stok, method, params):
@@ -207,7 +211,18 @@ class MockVigiServer:
             return {'error_code': 0, 'result': {
                 'module_list': [{'name': m, 'version': '1'} for m in mods]}}
         if method == 'getPTZCapability':
-            return {'error_code': 0, 'result': {'speed_max': 7}}
+            return {'error_code': 0, 'result': {'speed_x_max': '1.000000', 'speed_y_max': '1.000000',
+                                                'speed_z_max': '1.000000'}}
+        if method == 'cruiseMove':
+            # [실측] 문서 철자만 받는다. 옛 pan/tilt/zoom/speed 모양은 실카메라처럼 -10010.
+            ok = (isinstance(params, dict) and params.get('coord') in ('x', '-x', 'y', '-y', 'z', '-z')
+                  and set(params) <= {'coord', 'coord_speed'})
+            if ok and 'coord_speed' in params:
+                try:
+                    ok = isinstance(params['coord_speed'], str) and 0 < float(params['coord_speed']) <= 1.0
+                except ValueError:
+                    ok = False
+            return {'error_code': 0, 'result': {}} if ok else {'error_code': -10010}
         if method == 'getAudioCapability':
             return {'error_code': 0, 'result': {'speaker': 1, 'microphone': 1}}
         if method == 'getVideoCapability':

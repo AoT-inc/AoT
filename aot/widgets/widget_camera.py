@@ -407,14 +407,20 @@ WIDGET_INFORMATION = {
             const stream_url = data.url_stream;
             const library = data.library;
             
-            if (stream_method === 'direct' || library === 'stream_direct') {
+            // The camera password never reaches the browser. A camera with a login is shown
+            // through the server (/video_feed); direct mode is only for cameras without one.
+            const wantsDirect = (stream_method === 'direct' || library === 'stream_direct');
+            const hasLogin = !!data.auth_username;
+            const needsRelay = wantsDirect && hasLogin;
+            if (needsRelay && (library === 'stream_direct' || (stream_url || '').indexOf('.m3u8') !== -1)) {
+              imgEl.style.display = 'none';
+              hrefEl.style.display = 'none';
+              videoEl.style.display = 'none';
+              if (document.getElementById(dashboard_id + "-error")) document.getElementById(dashboard_id + "-error").innerHTML = "{{_('Error: This camera needs a login, which the browser cannot use directly. Use the Relay method.')}}<br>";
+              return;
+            }
+            if (wantsDirect && !hasLogin) {
               if (stream_url) {
-                const user = data.auth_username;
-                const pass = data.auth_password;
-                let authHeader = null;
-                if (user && pass) {
-                  authHeader = 'Basic ' + btoa(user + ':' + pass);
-                }
 
                 if (stream_url.endsWith('.m3u8')) {
                   // HLS playback
@@ -423,11 +429,6 @@ WIDGET_INFORMATION = {
                   videoEl.style.display = 'block';
                   
                   const hlsConfig = {};
-                  if (authHeader) {
-                    hlsConfig.xhrSetup = function(xhr, url) {
-                      xhr.setRequestHeader('Authorization', authHeader);
-                    };
-                  }
 
                   if (window.Hls) {
                     var hls = new Hls(hlsConfig);
@@ -466,16 +467,8 @@ WIDGET_INFORMATION = {
                   hrefEl.style.display = 'block';
                   videoEl.style.display = 'none';
                   
-                  // For direct image/mjpeg, we can try to use URL credentials if headers aren't easily supported via <img>
-                  let finalUrl = stream_url;
-                  if (user && pass && stream_url.startsWith('http')) {
-                    const urlObj = new URL(stream_url);
-                    urlObj.username = user;
-                    urlObj.password = pass;
-                    finalUrl = urlObj.toString();
-                  }
-                  imgEl.src = finalUrl;
-                  hrefEl.href = finalUrl;
+                  imgEl.src = stream_url;
+                  hrefEl.href = stream_url;
                 }
               } else {
                  if (document.getElementById(dashboard_id + "-error")) document.getElementById(dashboard_id + "-error").innerHTML = "{{_('Error: No streaming URL configured')}}<br>";

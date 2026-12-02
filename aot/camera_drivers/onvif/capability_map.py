@@ -158,19 +158,77 @@ def negotiate(call, set_path=None) -> CamResult:
     return r
 
 
-def negotiate_full(call, set_path=None):
-    """(CamResult(data=Capabilities), profiles). 실패하면 (실패 결과, [])."""
+def read_services(call, set_path=None):
+    """(CamResult, {service_key: xaddr}). 서비스 목록을 읽고 경로를 맞춘다. 실패하면 (실패 결과, {})."""
     r = call('device', 'GetServices', '<x:IncludeCapability>false</x:IncludeCapability>')
     if not r.accepted and r.error_class in _AUTH_CLASSES:
-        return r, []
+        return r, {}
     if not r.accepted:
         r = call('device', 'GetCapabilities', '<x:Category>All</x:Category>')
         if not r.accepted:
-            return r, []
+            return r, {}
     services = parse_services(r.data)
     if set_path:
         for key, xaddr in services.items():
             set_path(key, xaddr)
+    return r, services
+
+
+def read_profiles(call, set_path=None):
+    """(CamResult, profiles) — 서비스 경로와 프로필만 읽는다(제어용 드라이버가 처음 한 번 쓴다)."""
+    r, services = read_services(call, set_path)
+    if not r.accepted:
+        return r, []
+    if 'media' not in services:
+        return CamResult.unsupported('media'), []
+    r = call('media', 'GetProfiles')
+    if not r.accepted:
+        return r, []
+    return r, parse_profiles(r.data)
+
+
+def parse_presets(root):
+    """GetPresetsResponse → [{token, name}] (카메라가 준 순서)."""
+    out = []
+    for p in S.descendants(root, 'Preset'):
+        token = (p.get('token') or '').strip()
+        if token:
+            out.append({'token': token, 'name': S.text_of(p, 'Name').strip()})
+    return out
+
+
+def parse_ptz_status(root):
+    """GetStatusResponse → {'moving': True|False|None, 'zoom': float|None}.
+
+    moving 은 카메라가 MoveStatus 를 줄 때만 True/False 다. 주지 않거나 UNKNOWN 이면 None(모름)."""
+    states = set()
+    ms = S.first(root, 'MoveStatus')
+    if ms is not None:
+        for tag in ('PanTilt', 'Zoom'):
+            v = S.text_of(ms, tag).strip().upper()
+            if v:
+                states.add(v)
+    moving = None
+    if 'MOVING' in states:
+        moving = True
+    elif states and states <= {'IDLE'}:
+        moving = False
+    zoom = None
+    pos = S.first(root, 'Position')
+    z = S.first(pos, 'Zoom') if pos is not None else None
+    if z is not None:
+        try:
+            zoom = float(z.get('x'))
+        except (TypeError, ValueError):
+            zoom = None
+    return {'moving': moving, 'zoom': zoom}
+
+
+def negotiate_full(call, set_path=None):
+    """(CamResult(data=Capabilities), profiles). 실패하면 (실패 결과, [])."""
+    r, services = read_services(call, set_path)
+    if not r.accepted:
+        return r, []
     partial = []
 
     def ask(service, op, inner=''):

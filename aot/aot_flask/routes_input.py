@@ -25,7 +25,7 @@ from aot.aot_flask.utils.utils_trace import trace_modal
 from aot.aot_flask.utils.utils_lazy import Lazy, val
 from aot.aot_flask.forms import forms_action, forms_input
 from aot.aot_flask.routes_static import inject_variables
-from aot.aot_flask.utils import utils_action, utils_general, utils_input
+from aot.aot_flask.utils import utils_action, utils_device_catalog, utils_general, utils_input
 from aot.space.device_membership import map_for_device
 from aot.aot_flask.utils.utils_general import generate_form_action_list
 from aot.utils.actions import parse_action_information
@@ -490,6 +490,7 @@ def page_input():
 
     if not input_type:
         return render_template('pages/input.html',
+                               input_picker=utils_device_catalog.input_picker_data(),
                                # ===== TAB PARAMETERS =====
                                tabs=tabs,
                                current_tab=current_tab,

@@ -938,6 +938,8 @@ def page_function():
         all_functions_sorted.sort(key=lambda x: (getattr(x, 'position_y', 0) or 0, getattr(x, 'id', 0) or 0))
 
         return render_template('pages/function.html',
+                               function_picker=utils_device_catalog.function_picker_data(
+                                   choices_functions_grouped),
                                # ===== TAB PARAMETERS =====
                                tabs=tabs,
                                current_tab=current_tab,

@@ -459,3 +459,30 @@ def test_should_audit_survives_a_non_dict_origin():
     # 판단이 안 서면 남기는 쪽 — 누락보다 과잉이 낫다.
     assert command_origin.should_audit('not-a-dict')
     assert command_origin.should_audit(None)
+
+
+def test_parent_lease_renewal_is_not_audited_but_real_commands_are():
+    """상위 AoT 의 기한 연장은 장치에 아무것도 보내지 않으므로 남기지 않는다.
+
+    D4b 실측: 상태 조회 주기마다 같은 켜짐이 다시 와서(dispatched=no) 감사
+    기록에 주기마다 한 줄씩 쌓였다. 장치에 닿은 켜기·끄기는 그대로 남긴다.
+    """
+    parent = {'type': 'parent', 'id': 'upstream-1', 'name': 'k', 'user_id': 7}
+
+    driver = _Driver()
+    driver.last_command_dispatched = lambda ch: False
+    _Gate(driver).output_on_off('out-1', 'on', origin=parent)
+    assert _drain() == []
+
+    driver.last_command_dispatched = lambda ch: True
+    gate = _Gate(driver)
+    gate.output_on_off('out-1', 'on', origin=parent)
+    gate.output_on_off('out-1', 'off', origin=parent)
+    assert [e['state'] for e in _drain()] == ['on', 'off']
+
+
+def test_a_users_absorbed_on_is_still_audited():
+    driver = _Driver()
+    driver.last_command_dispatched = lambda ch: False
+    _Gate(driver).output_on_off('out-1', 'on', origin={'type': 'user', 'id': 1})
+    assert len(_drain()) == 1

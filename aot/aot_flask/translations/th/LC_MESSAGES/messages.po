@@ -32430,3 +32430,603 @@ msgstr "ไม่มีภูมิประเทศที่เปิดอย
 
 msgid "Could not change the terrain. Try again."
 msgstr "เปลี่ยนภูมิประเทศไม่สำเร็จ ลองอีกครั้ง"
+
+msgid "Antenna mast"
+msgstr "เสาอากาศ"
+
+msgid "Battery bank"
+msgstr "ชุดแบตเตอรี่"
+
+msgid "Bin / silo"
+msgstr "ถัง / ไซโล"
+
+msgid "Building"
+msgstr "อาคาร"
+
+msgid "Communication"
+msgstr "การสื่อสาร"
+
+msgid "Control room"
+msgstr "ห้องควบคุม"
+
+msgid "Cooling capacity"
+msgstr "ความสามารถในการทำความเย็น"
+
+msgid "Curtain motor"
+msgstr "มอเตอร์ม่าน"
+
+msgid "Dehumidifying capacity"
+msgstr "ความสามารถในการลดความชื้น"
+
+msgid "Distribution"
+msgstr "การจ่ายไฟ"
+
+msgid "Dosing unit"
+msgstr "เครื่องจ่ายสารเติม"
+
+msgid "Draws small parts at least 24 px long so they stay visible. Turn off to check real sizes."
+msgstr "วาดชิ้นส่วนเล็กให้ด้านที่ยาวที่สุดอย่างน้อย 24 px เพื่อให้มองเห็นได้ ปิดเพื่อดูขนาดจริง"
+
+msgid "Energy capacity"
+msgstr "ความจุพลังงาน"
+
+msgid "Enlarge small items"
+msgstr "ขยายชิ้นส่วนขนาดเล็ก"
+
+msgid "Equipment pad"
+msgstr "ฐานอุปกรณ์"
+
+msgid "Flow meter"
+msgstr "เครื่องวัดอัตราการไหล"
+
+msgid "Force"
+msgstr "แรง"
+
+msgid "From product"
+msgstr "จากผลิตภัณฑ์"
+
+msgid "Fuel capacity"
+msgstr "ความจุเชื้อเพลิง"
+
+msgid "Gateway"
+msgstr "เกตเวย์"
+
+msgid "Generator"
+msgstr "เครื่องกำเนิดไฟฟ้า"
+
+msgid "Heating and cooling"
+msgstr "ทำความร้อนและความเย็น"
+
+msgid "Heating capacity"
+msgstr "ความสามารถในการทำความร้อน"
+
+msgid "Inverter"
+msgstr "อินเวอร์เตอร์"
+
+msgid "Junction box"
+msgstr "กล่องต่อสาย"
+
+msgid "Manifold"
+msgstr "แมนิโฟลด์"
+
+msgid "Max flow (hourly)"
+msgstr "อัตราการไหลสูงสุด (ต่อชั่วโมง)"
+
+msgid "Metering"
+msgstr "การวัด"
+
+msgid "Mounting height"
+msgstr "ความสูงในการติดตั้ง"
+
+msgid "No product"
+msgstr "ไม่มีผลิตภัณฑ์"
+
+msgid "Operating pressure"
+msgstr "ความดันใช้งาน"
+
+msgid "Optional. Ratings and size come from the product."
+msgstr "ไม่บังคับ ค่าพิกัดและขนาดจะมาจากผลิตภัณฑ์"
+
+msgid "Peak power"
+msgstr "กำลังไฟสูงสุด"
+
+msgid "Place"
+msgstr "วาง"
+
+msgid "Power pole"
+msgstr "เสาไฟฟ้า"
+
+msgid "Power source"
+msgstr "แหล่งจ่ายไฟ"
+
+msgid "Probe"
+msgstr "โพรบ"
+
+msgid "Probe depth"
+msgstr "ความลึกโพรบ"
+
+msgid "Product page"
+msgstr "หน้าผลิตภัณฑ์"
+
+msgid "Rain gauge"
+msgstr "เครื่องวัดปริมาณน้ำฝน"
+
+msgid "Rated apparent power"
+msgstr "กำลังไฟปรากฏพิกัด"
+
+msgid "Rated current"
+msgstr "กระแสพิกัด"
+
+msgid "Rated power"
+msgstr "กำลังไฟพิกัด"
+
+msgid "Rated voltage"
+msgstr "แรงดันพิกัด"
+
+msgid "Rotates the 3D model on the map. 0 faces north."
+msgstr "หมุนโมเดล 3D บนแผนที่ 0 หันไปทางทิศเหนือ"
+
+msgid "Sensor and communication"
+msgstr "เซนเซอร์และการสื่อสาร"
+
+msgid "Sensor node"
+msgstr "โหนดเซนเซอร์"
+
+msgid "Soil probe"
+msgstr "โพรบดิน"
+
+msgid "Solar array"
+msgstr "แผงโซลาร์"
+
+msgid "Solenoid valve"
+msgstr "โซลินอยด์วาล์ว"
+
+msgid "Storage shed"
+msgstr "โรงเก็บของ"
+
+msgid "Switchboard"
+msgstr "ตู้สวิตช์บอร์ด"
+
+msgid "Torque"
+msgstr "แรงบิด"
+
+msgid "Transformer"
+msgstr "หม้อแปลง"
+
+msgid "Treatment"
+msgstr "การบำบัด"
+
+msgid "Vent motor"
+msgstr "มอเตอร์ระบายอากาศ"
+
+msgid "Vision"
+msgstr "ภาพ"
+
+msgid "Facing direction"
+msgstr "ทิศที่หัน"
+
+msgid "%(n)s products"
+msgstr "%(n)s ผลิตภัณฑ์"
+
+msgid "%(n)s skipped (unknown kind, missing name, or built-in)."
+msgstr "ข้าม %(n)s รายการ (ไม่ทราบประเภท ไม่มีชื่อ หรือเป็นรายการในตัว)"
+
+msgid "3D Models"
+msgstr "โมเดล 3D"
+
+msgid "3D asset"
+msgstr "แอสเซต 3D"
+
+msgid "3D model"
+msgstr "โมเดล 3D"
+
+msgid "Add link"
+msgstr "เพิ่มลิงก์"
+
+msgid "Add photo"
+msgstr "เพิ่มรูปภาพ"
+
+msgid "Add product"
+msgstr "เพิ่มผลิตภัณฑ์"
+
+msgid "Add spec row"
+msgstr "เพิ่มแถวข้อมูลจำเพาะ"
+
+msgid "All kinds"
+msgstr "ทุกประเภท"
+
+msgid "Browse equipment kinds and manage the products placed on the map."
+msgstr "เรียกดูประเภทอุปกรณ์และจัดการผลิตภัณฑ์ที่วางบนแผนที่"
+
+msgid "Built-in"
+msgstr "ในตัว"
+
+msgid "Delete this product? This cannot be undone."
+msgstr "ลบผลิตภัณฑ์นี้หรือไม่ การดำเนินการนี้ไม่สามารถย้อนกลับได้"
+
+msgid "Enter all three sizes, or leave them empty."
+msgstr "กรอกขนาดทั้งสามค่า หรือเว้นว่างทั้งหมด"
+
+msgid "Equipment Library"
+msgstr "คลังอุปกรณ์"
+
+msgid "Equipment kinds"
+msgstr "ประเภทอุปกรณ์"
+
+msgid "Export pack"
+msgstr "ส่งออกแพ็ก"
+
+msgid "Import pack"
+msgstr "นำเข้าแพ็ก"
+
+msgid "Imported"
+msgstr "นำเข้าแล้ว"
+
+msgid "Kind model"
+msgstr "โมเดลประเภท"
+
+msgid "Leave empty to use the kind default."
+msgstr "เว้นว่างไว้เพื่อใช้ค่าเริ่มต้นของประเภท"
+
+msgid "Links"
+msgstr "ลิงก์"
+
+msgid "Links must start with http:// or https://."
+msgstr "ลิงก์ต้องขึ้นต้นด้วย http:// หรือ https://"
+
+msgid "Model name"
+msgstr "ชื่อรุ่น"
+
+msgid "Model name is required."
+msgstr "ต้องระบุชื่อรุ่น"
+
+msgid "No photos. The kind model is shown instead."
+msgstr "ไม่มีรูปภาพ จะแสดงโมเดลประเภทแทน"
+
+msgid "No products match."
+msgstr "ไม่มีผลิตภัณฑ์ที่ตรงกัน"
+
+msgid "No products yet."
+msgstr "ยังไม่มีผลิตภัณฑ์"
+
+msgid "Optional. Without one, the simple model for the kind is drawn."
+msgstr "ไม่บังคับ หากไม่มี จะวาดโมเดลอย่างง่ายของประเภทนั้น"
+
+msgid "Photos"
+msgstr "รูปภาพ"
+
+msgid "Products"
+msgstr "ผลิตภัณฑ์"
+
+msgid "Review before applying. Built-in products are never overwritten."
+msgstr "ตรวจสอบก่อนนำไปใช้ ผลิตภัณฑ์ในตัวจะไม่ถูกเขียนทับ"
+
+msgid "Search products"
+msgstr "ค้นหาผลิตภัณฑ์"
+
+msgid "Size (m)"
+msgstr "ขนาด (m)"
+
+msgid "Specifications"
+msgstr "ข้อมูลจำเพาะ"
+
+msgid "The file is not valid JSON."
+msgstr "ไฟล์ไม่ใช่ JSON ที่ถูกต้อง"
+
+msgid "This is not an equipment pack."
+msgstr "นี่ไม่ใช่แพ็กอุปกรณ์"
+
+msgid "This kind has no standard ratings."
+msgstr "ประเภทนี้ไม่มีค่าพิกัดมาตรฐาน"
+
+msgid "Use cases"
+msgstr "กรณีการใช้งาน"
+
+msgid "Newly added"
+msgstr "เพิ่มใหม่"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr "อนุญาตให้ AI ดู"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr "เมื่อเปิด AI ที่เชื่อมต่ออยู่จะดูรูปถ่ายและเฟรมไทม์แลปส์ของกล้องนี้ได้"
+
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr "ประมาณ %(n)s ภาพต่อวัน ขนาดจะแสดงหลังภาพแรก"
+
+msgid "About %(n)s frames and %(size)s a day."
+msgstr "ประมาณ %(n)s ภาพ และ %(size)s ต่อวัน"
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr "เมื่อเกินขีดจำกัด ไฟล์เก่าสุดจะถูกลบก่อน: ภาพไทม์แลปส์ แล้วรูปถ่าย แล้ววิดีโอ เว้นว่างไว้หากไม่จำกัด"
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr "ถ้าเว้นว่างจะใช้โฟลเดอร์เริ่มต้น การล้างจะลบเฉพาะไฟล์ที่กล้องนี้สร้าง ไฟล์อื่นในโฟลเดอร์จึงปลอดภัย"
+
+msgid "Camera stream recording"
+msgstr "การบันทึกสตรีมกล้อง"
+
+msgid "Check the connection settings, then save."
+msgstr "ตรวจสอบการตั้งค่าการเชื่อมต่อแล้วบันทึก"
+
+msgid "Commands Before and After Capture"
+msgstr "คำสั่งก่อนและหลังการถ่าย"
+
+msgid "Custom folder"
+msgstr "โฟลเดอร์ที่กำหนดเอง"
+
+msgid "Default folder"
+msgstr "โฟลเดอร์เริ่มต้น"
+
+msgid "Delete saved files with the camera"
+msgstr "ลบไฟล์ที่บันทึกไว้พร้อมกล้อง"
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr "ลบไฟล์ของกล้องที่ถูกลบหรือไม่? ไม่สามารถย้อนกลับได้"
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr "เว้นว่าง: ไม่ถ่ายอัตโนมัติ รูปถ่ายยังถูกถ่ายด้วยปุ่ม ระบบอัตโนมัติ และเมื่อ AI ขอ"
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr "ใส่ URL สตรีม RTSP หรือ HTTP ด้านบนเพื่อบันทึก"
+
+msgid "Files left by deleted cameras: %(s)s"
+msgstr "ไฟล์ของกล้องที่ถูกลบ: %(s)s"
+
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr "ลบไฟล์ของกล้องที่ถูกลบแล้ว: %(n)d"
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr "ไฟล์ที่เกินระยะเวลาเก็บจะถูกลบทุกชั่วโมง รูปถ่ายและภาพล่าสุดจะถูกเก็บไว้เสมอ"
+
+msgid "Free space on this device"
+msgstr "พื้นที่ว่างบนอุปกรณ์นี้"
+
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr "ถ้าเหลือน้อยกว่า %(s)s หรือ 5%% จะหยุดถ่ายภาพใหม่จนกว่าจะมีพื้นที่ว่าง จะไม่ลบอะไรเพราะเหตุนี้"
+
+msgid "Keep all"
+msgstr "เก็บทั้งหมด"
+
+msgid "Keep frames for"
+msgstr "เก็บภาพไว้"
+
+msgid "Keep photos for"
+msgstr "เก็บรูปถ่ายไว้"
+
+msgid "Keep recordings for"
+msgstr "เก็บวิดีโอที่บันทึกไว้"
+
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr "ล้างล่าสุด: %(d)s · ลบ %(n)s"
+
+msgid "Length of one file (min)"
+msgstr "ความยาวต่อไฟล์ (นาที)"
+
+msgid "Live FPS"
+msgstr "FPS สด"
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr "หยุดถ่ายภาพใหม่แล้ว: ดิสก์ใกล้เต็ม ลดระยะเวลาเก็บด้านล่างหรือเพิ่มพื้นที่ว่าง"
+
+msgid "No limit"
+msgstr "ไม่จำกัด"
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr "ปิด: เก็บเฉพาะรูปถ่ายล่าสุด สำหรับวิดเจ็ตและ AI"
+
+msgid "Oldest file: %(d)s"
+msgstr "ไฟล์เก่าสุด: %(d)s"
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr "เปิด: บันทึกสตรีมเป็นไฟล์วิดีโอตลอดเวลาโดยไม่เข้ารหัสใหม่"
+
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr "ใช้เฉพาะเมื่อกดลบ ปิด: ไฟล์ยังอยู่ (%(s)s)"
+
+msgid "Photo folder"
+msgstr "โฟลเดอร์รูปถ่าย"
+
+msgid "Recording failed: %(e)s."
+msgstr "บันทึกไม่สำเร็จ: %(e)s"
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr "การบันทึกต้องใช้ ffmpeg ซึ่งยังไม่ได้ติดตั้ง"
+
+msgid "Recording quality"
+msgstr "คุณภาพการบันทึก"
+
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr "กำลังบันทึกตั้งแต่ %(d)s เริ่มไฟล์ใหม่ทุก %(m)s นาที"
+
+msgid "Retrying automatically."
+msgstr "จะลองใหม่โดยอัตโนมัติ"
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr "ประมาณ 5-10 GB ต่อวันสำหรับสตรีมรอง และ 20-40 GB สำหรับสตรีมหลัก ตั้งระยะเวลาเก็บและขีดจำกัดพื้นที่"
+
+msgid "Save location"
+msgstr "ตำแหน่งบันทึก"
+
+msgid "Save photos"
+msgstr "บันทึกรูปถ่าย"
+
+msgid "Save recordings"
+msgstr "บันทึกวิดีโอ"
+
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr "บันทึกอยู่ตอนนี้: %(n)s, %(s)s เว้นว่าง: เก็บทั้งหมด"
+
+msgid "Snapshot URL (JPEG)"
+msgstr "URL ภาพนิ่ง (JPEG)"
+
+msgid "Space limit for this camera (GB)"
+msgstr "ขีดจำกัดพื้นที่ของกล้องนี้ (GB)"
+
+msgid "Space used"
+msgstr "พื้นที่ที่ใช้"
+
+msgid "Starts when the camera is activated."
+msgstr "เริ่มเมื่อเปิดใช้งานกล้อง"
+
+msgid "Stopped: the disk is nearly full."
+msgstr "หยุดแล้ว: ดิสก์ใกล้เต็ม"
+
+msgid "Storage"
+msgstr "พื้นที่จัดเก็บ"
+
+msgid "Streaming"
+msgstr "สตรีมมิ่ง"
+
+
+msgid "Take a frame every"
+msgstr "ถ่ายภาพทุก"
+
+msgid "Take a photo every"
+msgstr "ถ่ายรูปทุก"
+
+msgid "Take a photo now"
+msgstr "ถ่ายรูปตอนนี้"
+
+msgid "Take timelapse frames"
+msgstr "ถ่ายภาพไทม์แลปส์"
+
+msgid "The live view connects only while someone is watching."
+msgstr "ภาพสดจะเชื่อมต่อเฉพาะเมื่อมีคนดู"
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr "กล้องประเภทนี้บันทึกไม่ได้ การบันทึกใช้ได้กับกล้อง VIGI, ONVIF และ IP (RTSP/HTTP)"
+
+msgid "Timelapse folder"
+msgstr "โฟลเดอร์ไทม์แลปส์"
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr "เปิดแล้วบันทึกเพื่อเริ่ม ทำงานจนกว่าคุณจะปิด"
+
+msgid "URL that returns one JPEG image"
+msgstr "URL ที่ส่งภาพ JPEG หนึ่งภาพ"
+
+msgid "Video folder"
+msgstr "โฟลเดอร์วิดีโอ"
+
+msgid "Videos"
+msgstr "วิดีโอ"
+
+msgid "minutes"
+msgstr "นาที"
+
+msgid "days"
+msgstr "วัน"
+
+msgid "%(m)s min %(s)s s"
+msgstr "%(m)s นาที %(s)s วินาที"
+
+msgid "%(n)s files"
+msgstr "%(n)s ไฟล์"
+
+msgid "%(s)s s"
+msgstr "%(s)s วินาที"
+
+msgid "Could not read the saved files."
+msgstr "ไม่สามารถอ่านไฟล์ที่บันทึกไว้ได้"
+
+msgid "Live view"
+msgstr "มุมมองสด"
+
+msgid "Nothing saved yet."
+msgstr "ยังไม่มีสิ่งที่บันทึกไว้"
+
+msgid "Only the newest %(n)s of this day are listed."
+msgstr "แสดงเฉพาะ %(n)s รายการล่าสุดของวันนี้"
+
+msgid "Recording"
+msgstr "การบันทึก"
+
+msgid "Recording now"
+msgstr "กำลังบันทึก"
+
+msgid "Recordings"
+msgstr "การบันทึกวิดีโอ"
+
+msgid "This browser cannot play this video. Download it to watch."
+msgstr "เบราว์เซอร์นี้ไม่สามารถเล่นวิดีโอนี้ได้ โปรดดาวน์โหลดเพื่อดู"
+
+msgid "You are not allowed to see this camera."
+msgstr "คุณไม่ได้รับอนุญาตให้ดูกล้องนี้"
+
+msgid "Saving"
+msgstr "การบันทึก"
+
+msgid "Playing"
+msgstr "กำลังเล่น"
+
+#: aot/aot_flask/templates/tools/notes.html
+msgid "Photo description"
+msgstr "คำอธิบายรูปภาพ"
+
+#: aot/aot_flask/routes_notes_api.py
+msgid "That file is not attached to this note."
+msgstr "ไฟล์นั้นไม่ได้แนบอยู่กับบันทึกนี้"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr "อเนกประสงค์ (กำหนดค่าเอง)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr "ภูมิภาค"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr "คุณภาพน้ำ"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr "ระยะทางและการเคลื่อนที่"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr "สัญญาณและอินพุตแอนะล็อก"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr "สถานะระบบ"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr "รีเลย์และ GPIO"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr "ปลั๊กอัจฉริยะและ Wi-Fi"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr "ปั๊ม มอเตอร์ และวาล์ว"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr "เอาต์พุตแอนะล็อก (DAC)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr "ระยะไกลและโปรโตคอล"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr "สคริปต์และเสมือน"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr "ทริกเกอร์และกำหนดเวลา"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr "การคำนวณ"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr "การสื่อสารและระบบ"

@@ -592,70 +592,66 @@ class CustomModule(AbstractFunction):
 
             self.logger.debug(f"Capturing {record_type} to {path_file} at {now:.0f}")
 
-            if not os.path.exists("/usr/bin/libcamera-still"):
-                self.logger.error("/usr/bin/libcamera-still not found")
-                return None, None
-            elif not os.path.exists("/usr/bin/libcamera-vid"):
-                self.logger.error("/usr/bin/libcamera-vid not found")
+            from aot.devices.camera import split_custom_options
+            from aot.utils.camera_platform import CameraBinaryMissing, require_camera_binary
+            try:
+                still_bin = require_camera_binary('still')
+                vid_bin = require_camera_binary('vid')
+            except CameraBinaryMissing as err:
+                self.logger.error("%s", err)
                 return None, None
 
             if record_type in ['photo', 'timelapse']:
-                cmd = f"/usr/bin/libcamera-still " \
-                      f"--nopreview -o {path_file} " \
-                      f"--width {self.image_width} " \
-                      f"--height {self.image_height} "
+                cmd = [still_bin, "--nopreview", "-o", path_file,
+                       "--width", f"{self.image_width}",
+                       "--height", f"{self.image_height}"]
 
                 if self.image_brightness is not None:
-                    cmd += f" --brightness {self.image_brightness:.2f}"
+                    cmd += ["--brightness", f"{self.image_brightness:.2f}"]
                 if self.image_contrast is not None:
-                    cmd += f" --contrast {self.image_contrast:.2f}"
+                    cmd += ["--contrast", f"{self.image_contrast:.2f}"]
                 if self.image_saturation is not None:
-                    cmd += f" --saturation {self.image_saturation:.2f}"
+                    cmd += ["--saturation", f"{self.image_saturation:.2f}"]
                 if self.image_sharpness is not None:
-                    cmd += f" --sharpness {self.image_sharpness:.2f}"
+                    cmd += ["--sharpness", f"{self.image_sharpness:.2f}"]
                 if self.image_gain:
-                    cmd += f" --gain {self.image_gain:.2f}"
+                    cmd += ["--gain", f"{self.image_gain:.2f}"]
                 if self.image_awb:
-                    cmd += f" --awb {self.image_awb}"
+                    cmd += ["--awb", f"{self.image_awb}"]
                 if self.image_awb_gain_red != 0 or self.image_awb_gain_blue != 0:
-                    cmd += f" --awbgains {self.image_awb_gain_red:.2f},{self.image_awb_gain_blue:.2f}"
+                    cmd += ["--awbgains", f"{self.image_awb_gain_red:.2f},{self.image_awb_gain_blue:.2f}"]
                 if self.image_hflip:
-                    cmd += " --hflip 1"
+                    cmd += ["--hflip"]
                 if self.image_vflip:
-                    cmd += " --vflip 1"
+                    cmd += ["--vflip"]
                 if self.image_rotate:
-                    cmd += f" --rotation {self.image_rotate}"
-                
+                    cmd += ["--rotation", f"{self.image_rotate}"]
                 if self.image_extension:
-                    cmd += f" --encoding {self.image_extension}"
+                    cmd += ["--encoding", f"{self.image_extension}"]
                 if self.image_shutter_speed_us:
-                    cmd += f" --shutter {self.image_shutter_speed_us}"
+                    cmd += ["--shutter", f"{self.image_shutter_speed_us}"]
+                cmd += split_custom_options(self.image_custom_options)
             elif record_type == 'video':
-                cmd = f"/usr/bin/libcamera-vid " \
-                      f"--timeout {int(duration_sec * 1000)} " \
-                      f"--nopreview -o {path_file} " \
-                      f"--width {self.video_width} " \
-                      f"--height {self.video_height} "
+                cmd = [vid_bin, "--timeout", f"{int(duration_sec * 1000)}",
+                       "--nopreview", "-o", path_file,
+                       "--width", f"{self.video_width}",
+                       "--height", f"{self.video_height}"]
                 if self.video_extension:
-                    if self.video_extension == 'h264-mp4':
-                        cmd += f" --codec h264 "
-                    else:
-                        cmd += f" --codec {self.video_extension} "
+                    codec = 'h264' if self.video_extension == 'h264-mp4' else self.video_extension
+                    cmd += ["--codec", f"{codec}"]
+                cmd += split_custom_options(self.video_custom_options)
+            else:
+                return None, None
 
-            if record_type in ['photo', 'timelapse'] and self.image_custom_options:
-                cmd += f" {self.image_custom_options}"
-            elif record_type == 'video' and self.video_custom_options:
-                cmd += f" {self.video_custom_options}"
-
-            out, err, status = cmd_output(cmd, stdout_pipe=False, user='root')
+            out, err, status = cmd_output(cmd, stdout_pipe=False, shell=False, user='root')
             self.logger.debug(
                 f"Camera debug message: cmd: {cmd}; out: {out}; error: {err}; status: {status}")
 
             if record_type == 'video' and self.video_extension == 'h264-mp4':
                 out_file = f'Video-{date}.mp4'.replace(" ", "_")
                 out_path = os.path.join(save_path, out_file)
-                cmd = f'ffmpeg -framerate 24 -i {path_file} -c copy {out_path}'
-                out, err, status = cmd_output(cmd, stdout_pipe=False, user='root')
+                cmd = ['ffmpeg', '-framerate', '24', '-i', path_file, '-c', 'copy', out_path]
+                out, err, status = cmd_output(cmd, stdout_pipe=False, shell=False, user='root')
                 self.logger.debug(
                     f"ffmpeg debug message: cmd: {cmd}; out: {out}; error: {err}; status: {status}")
                 filename = out_file

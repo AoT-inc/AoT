@@ -196,3 +196,11 @@ def timer_sessions(tmp_path, monkeypatch):
         timer._CYCLE_WORKERS.clear()
     stuck = [th for th in workers if th.is_alive()]
     assert not stuck, f'타이머 워커 스레드가 멈추지 않았다: {stuck}'
+
+
+@pytest.fixture(autouse=True)
+def _isolated_camera_viewer_registry(tmp_path, monkeypatch):
+    """Camera viewer slots (`camera_viewers`) are files shared by every process on the host. Each test gets
+    its own empty directory, so viewers of other tests or xdist workers never count against the cap."""
+    monkeypatch.setenv('AOT_VIEWER_DIR', str(tmp_path / 'viewers'))
+    yield

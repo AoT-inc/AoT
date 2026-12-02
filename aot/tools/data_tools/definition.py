@@ -44,9 +44,10 @@ class DefinitionToolsMixin:
         k = (kind or '').lower().strip()
         try:
             if k == 'function':
-                from aot.config import FUNCTION_INFO
+                from aot.tools.data_tools.function import creatable_function_types
+                types = creatable_function_types()
                 return {"kind": "function", "types": [
-                    {"type": t, "name": (FUNCTION_INFO[t].get('name') or t)} for t in sorted(FUNCTION_INFO)]}
+                    {"type": t, "name": types[t]} for t in sorted(types)]}
             if k == 'input':
                 d = cls._input_types()
                 return {"kind": "input", "types": [
@@ -73,7 +74,8 @@ class DefinitionToolsMixin:
         try:
             if k == 'function':
                 from aot.config import FUNCTION_INFO
-                info = FUNCTION_INFO.get(device_type)
+                from aot.tools.data_tools.function import function_module_info
+                info = FUNCTION_INFO.get(device_type) or function_module_info(device_type)
             elif k == 'input':
                 info = cls._input_types().get(device_type)
             elif k == 'output':
@@ -88,7 +90,11 @@ class DefinitionToolsMixin:
                 if isinstance(o, dict) and o.get('id'):
                     out.append({"id": o.get('id'), "type": o.get('type'),
                                 "name": o.get('name'), "default": o.get('default_value')})
-            return {"kind": k, "device_type": device_type, "options": out}
+            view = {"kind": k, "device_type": device_type, "options": out}
+            if k == 'function' and device_type == 'conditional_conditional':
+                from aot.tools.data_tools.conditional_rule import RULE_FORMAT
+                view["rule_format"] = RULE_FORMAT
+            return view
         except Exception as e:
             return {"error": str(e)}
 

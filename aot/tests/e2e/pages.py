@@ -59,6 +59,7 @@ ANCHORS = {
     '/live': ['nav.main-navbar'],
     '/geo/design': ['nav.main-navbar'],
     '/geo/facility': ['nav.main-navbar'],
+    '/geo/equipment_library': ['.eq-lib-tree', '#eq-grid'],
     '/input': ['nav.main-navbar'],
     '/output': ['nav.main-navbar'],
     '/function': ['nav.main-navbar'],

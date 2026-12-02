@@ -90,6 +90,7 @@ from .geo import GeoFacility
 from .geo import GeoModelAsset
 from .geo_binding import GeoBinding
 from .geo_journal import GeoJournal
+from .equipment_product import EquipmentProduct
 from .geo_plot import GeoPlot
 from .geo_plot_stage_event import GeoPlotStageEvent
 from .geo_marker_position import GeoMarkerPosition
@@ -99,6 +100,7 @@ from .fc_calibration import FcCalEvent, FcCalibration, FcCalibrationSite
 from .twin_scenario import TwinRun, TwinScenario
 from .target_alias import TargetAlias
 from .geo_favorite import GeoFavorite
+from .media_caption import MediaCaption
 # 옛 이름 — 한 릴리스 동안만 남긴다(p6_43 에서 관리 프로그램으로 넓혔다).
 GeoCropProgram = GeoProgram
 from .output import Output

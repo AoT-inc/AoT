@@ -96,7 +96,92 @@ def _resolve_device_display_name(device_id):
     return None
 
 
-_BATCHIM_DIGITS = frozenset('013678')                 # 영·일·삼·육·칠·팔 — 받침이 있다
+def _is_position_output(device_id):
+    """여닫는 구동기(쌍 구동기 측창·커튼, Matter 블라인드처럼 스스로 위치를 잡는 출력)인가.
+
+    이런 출력에 on/open 은 100 % 열기, close 는 0 % 닫기, off 는 정지다(`command_forms.plan_output_command`).
+    되읽기가 "켜기/끄기"로 나오면 사람이 승인할 동작과 실제 동작이 달라진다(2026-11-13 소개영상 리허설:
+    "육묘장3-측창 좌 켜기"). 찾지 못하면 False — 예전 문구(켜기/끄기)로 물러선다.
+    """
+    if not device_id:
+        return False
+    try:
+        from aot.databases.models import Output
+        from aot.outputs.paired_actuator_common import is_paired_actuator, is_self_positioning_output
+        row = Output.query.filter_by(unique_id=device_id).first()
+        if row is None:
+            return False
+        return bool(is_paired_actuator(row.output_type) or is_self_positioning_output(row.output_type))
+    except Exception:
+        logger.exception('[MCPGate] 출력 종류 조회 실패 (device_id=%s) — 켜기/끄기로 되읽음', device_id)
+        return False
+
+
+def _state_verb(state, position):
+    """state → 되읽기 동사. 여닫는 구동기: 열기·닫기·정지. 그 밖: 켜기·끄기."""
+    if position:
+        return {'on': '열기', 'open': '열기', 'close': '닫기', 'off': '정지'}.get(state, state)
+    return '켜기' if state in ('on', 'open') else '끄기'
+
+
+def _when_label(value):
+    """'2026-11-14T06:00' → '2026-11-14 06:00'. 받은 값을 그대로 읽어 준다(시간대 변환은 하지 않는다)."""
+    return str(value).strip().replace('T', ' ', 1)
+
+
+def _number_label(value):
+    try:
+        f = float(value)
+    except (TypeError, ValueError):
+        return str(value)
+    return ('%d' % f) if f == int(f) else ('%g' % f)
+
+
+def _readback_extras(args, position, skip=()):
+    """물리 제어 되읽기 괄호 안 인자 → 한국어 조각. 되읽기 끝맺음이 한국어라 인자도 한국어로 읽는다
+    (2026-11-13 리허설: "(scheduled time 2026-11-14T06:00, duration seconds 900) — if this is right…").
+    아는 인자만 바꾸고 모르는 인자는 `이름=값` 그대로 둔다."""
+    out = []
+    used = set(skip) | {'device_id', 'state', 'title'}
+    if 'scheduled_time' in args and args['scheduled_time'] not in (None, ''):
+        out.append('예약 시각 %s' % _when_label(args['scheduled_time']))
+    used.add('scheduled_time')
+    dur = None if used & {'duration_seconds', 'duration'} else _duration_label(args)
+    if dur is None and 'duration_minutes' not in used and args.get('duration_minutes') not in (None, ''):
+        try:
+            dur = _duration_label({'duration_seconds': float(args['duration_minutes']) * 60})
+        except (TypeError, ValueError):
+            dur = None
+    if dur:
+        out.append('%s 동안' % dur)
+    used |= {'duration_seconds', 'duration', 'duration_minutes'}
+    delay = _duration_label({'duration_seconds': args.get('delay_seconds')})
+    if delay:
+        out.append('%s 뒤' % delay)
+    used.add('delay_seconds')
+    if args.get('solar_event') not in (None, ''):
+        ev = {'sunrise': '해 뜰 때', 'sunset': '해 질 때'}.get(str(args['solar_event']).lower(),
+                                                            str(args['solar_event']))
+        try:
+            off = int(float(args.get('solar_offset_minutes') or 0))
+        except (TypeError, ValueError):
+            off = 0
+        if off:
+            ev += ' %d분 %s' % (abs(off), '뒤' if off > 0 else '앞')
+        out.append(ev)
+    used |= {'solar_event', 'solar_offset_minutes'}
+    if args.get('value') is not None and args.get('value') != '':      # 0 은 값이다(0 % 닫기)
+        v = _number_label(args['value'])
+        out.append(('개도 %s%%' % v.rstrip('%')) if position else ('값 %s' % v))
+    used.add('value')
+    for k, v in args.items():
+        if k in used or v is None or v == '' or not isinstance(v, (str, int, float, bool)):
+            continue
+        out.append('%s=%s' % (k, v))
+    return out[:6]
+
+
+_BATCHIM_DIGITS = frozenset('013678')                # 영·일·삼·육·칠·팔 — 받침이 있다
 _BATCHIM_LATIN = frozenset('lmnrLMNR')                # 엘·엠·엔·알 — 받침이 있다
 
 
@@ -166,9 +251,10 @@ def synthesize_title(tool_name, params):
             return f"{name} {'켜기' if on else '끄기'}"
     device_id = params.get('device_id')
     state = params.get('state')
-    if device_id and state in ('on', 'off'):
+    if device_id and state in ('on', 'off', 'open', 'close'):
         name = _resolve_device_display_name(device_id) or device_id
-        verb = '켜기' if state == 'on' else '끄기'
+        position = _is_position_output(device_id)
+        verb = _state_verb(state, position)
         # "지금 실행"(operate_device/set_output_state)과 "나중에 실행되도록
         # 예약"(schedule_device_control)은 승인자 입장에서 완전히 다른
         # 동작이다 — 둘 다 "{장치명} 켜기"로만 나오면 예약인 줄 모르고
@@ -176,7 +262,8 @@ def synthesize_title(tool_name, params):
         # 구분이 안 되는 걸 확인).
         if tool_name == 'schedule_device_control':
             return f"{name} {verb} 예약"
-        secs = _duration_label(params) if state == 'on' else None
+        # 여닫는 구동기는 켜는 시간을 받지 않는다(끝까지 연다, `command_forms.plan_output_command`).
+        secs = _duration_label(params) if state == 'on' and not position else None
         return f"{name} {verb} · {secs}" if secs else f"{name} {verb}"
     if device_id:
         name = _resolve_device_display_name(device_id) or device_id
@@ -222,13 +309,31 @@ def _note_delete_readback(note_id):
 def _timed_sentence(tool_name, args):
     """시간을 정해 켜는 요청의 되읽기 한 문장 — 'TEST-SEL-1 을 30초 동안 켜기'. 아니면 None."""
     if tool_name not in ('operate_device', 'set_output_state') or args.get('state') != 'on' \
-            or not args.get('device_id'):
+            or not args.get('device_id') or _is_position_output(args['device_id']):
         return None
     secs = _duration_label(args)
     if not secs:
         return None
     name = _resolve_device_display_name(args['device_id']) or args['device_id']
     return "%s %s %s 동안 켜기" % (name, _eul(name), secs)
+
+
+def _value_return_label(tool_name, args, position):
+    """지금 값을 정하고 가동 시간 뒤 쉬는 자리로 돌아가는 요청의 꼬리 — '15분 뒤 닫기'. 아니면 None.
+
+    되돌림 규칙은 `command_forms.timed_value_revert`: 개도 출력은 닫기, 그 밖(PWM)은 끄기."""
+    if tool_name != 'operate_device' or str(args.get('state') or '').lower() != 'set_value' \
+            or args.get('value') in (None, ''):
+        return None
+    secs = _duration_label(args)
+    if not secs and args.get('duration_minutes') not in (None, ''):
+        try:
+            secs = _duration_label({'duration_seconds': float(args['duration_minutes']) * 60})
+        except (TypeError, ValueError):
+            secs = None
+    if not secs:
+        return None
+    return '%s 뒤 %s' % (secs, '닫기' if position else '끄기')
 
 
 def read_back_text(tool_name, arguments):
@@ -252,12 +357,23 @@ def read_back_text(tool_name, arguments):
     timed = _timed_sentence(tool_name, args)
     if timed:
         text = timed
-    extra = [f"{k}={v}" for k, v in args.items()
-             if k not in ('device_id', 'state', 'title') and v not in (None, '')
-             and not (timed and k in ('duration_seconds', 'duration'))
-             and isinstance(v, (str, int, float, bool))]
-    if extra and tool_name in PHYSICAL_TOOLS:
-        text += " (" + ", ".join(extra[:6]) + ")"
+    if tool_name in PHYSICAL_TOOLS:
+        position = _is_position_output(args.get('device_id'))
+        skip = set()
+        if timed:
+            skip |= {'duration_seconds', 'duration'}
+        if position and tool_name != 'schedule_device_control':
+            # 지금 여닫는 구동기는 켜는 시간을 쓰지 않는다 — "30초 동안 열기" 로 읽히면 틀린 약속이다.
+            skip |= {'duration_seconds', 'duration', 'duration_minutes'}
+        back = _value_return_label(tool_name, args, position)
+        if back:
+            # 값 + 가동 시간은 "N 동안" 이 아니라 "N 뒤 닫기/끄기" 다 — 되돌림이 승인 문장에 들어야 한다.
+            skip |= {'duration_seconds', 'duration', 'duration_minutes'}
+        extra = _readback_extras(args, position, skip)
+        if back:
+            extra.append(back)
+        if extra:
+            text += " (" + ", ".join(extra) + ")"
     if tool_name == 'set_pipe_diameters':
         from aot.tools.aot_data_tool_service import AoTDataToolService
         text += AoTDataToolService.pipe_diameters_brief(**args)
@@ -900,6 +1016,7 @@ READ_PERMISSION = {
     'get_storage_tier_status': 'view_stats',      # 웹 /info
     'list_ai_agents': 'edit_controllers',         # 웹 /ai/agent
     'list_ai_entries': 'edit_controllers',        # 웹 /ai/agent (등록 항목)
+    'get_camera_image': 'view_camera',            # 웹 /camera (사진). 카메라마다 'AI가 봐도 됨' 도 따로 본다
 }
 READ_PERMISSION_NAMES = frozenset(READ_PERMISSION.values())
 

@@ -32660,3 +32660,603 @@ msgstr "Рельеф не включён."
 
 msgid "Could not change the terrain. Try again."
 msgstr "Не удалось сменить рельеф. Повторите попытку."
+
+msgid "Antenna mast"
+msgstr "Антенная мачта"
+
+msgid "Battery bank"
+msgstr "Аккумуляторная батарея"
+
+msgid "Bin / silo"
+msgstr "Бункер / силос"
+
+msgid "Building"
+msgstr "Здание"
+
+msgid "Communication"
+msgstr "Связь"
+
+msgid "Control room"
+msgstr "Пункт управления"
+
+msgid "Cooling capacity"
+msgstr "Холодопроизводительность"
+
+msgid "Curtain motor"
+msgstr "Привод штор"
+
+msgid "Dehumidifying capacity"
+msgstr "Производительность осушения"
+
+msgid "Distribution"
+msgstr "Распределение"
+
+msgid "Dosing unit"
+msgstr "Дозатор"
+
+msgid "Draws small parts at least 24 px long so they stay visible. Turn off to check real sizes."
+msgstr "Рисует мелкие детали длиной не менее 24 px, чтобы они оставались видимыми. Выключите, чтобы увидеть реальные размеры."
+
+msgid "Energy capacity"
+msgstr "Энергоёмкость"
+
+msgid "Enlarge small items"
+msgstr "Увеличить мелкие элементы"
+
+msgid "Equipment pad"
+msgstr "Основание оборудования"
+
+msgid "Flow meter"
+msgstr "Расходомер"
+
+msgid "Force"
+msgstr "Сила"
+
+msgid "From product"
+msgstr "Из изделия"
+
+msgid "Fuel capacity"
+msgstr "Объём топлива"
+
+msgid "Gateway"
+msgstr "Шлюз"
+
+msgid "Generator"
+msgstr "Генератор"
+
+msgid "Heating and cooling"
+msgstr "Отопление и охлаждение"
+
+msgid "Heating capacity"
+msgstr "Теплопроизводительность"
+
+msgid "Inverter"
+msgstr "Инвертор"
+
+msgid "Junction box"
+msgstr "Соединительная коробка"
+
+msgid "Manifold"
+msgstr "Коллектор"
+
+msgid "Max flow (hourly)"
+msgstr "Макс. расход (в час)"
+
+msgid "Metering"
+msgstr "Учёт"
+
+msgid "Mounting height"
+msgstr "Высота установки"
+
+msgid "No product"
+msgstr "Нет изделия"
+
+msgid "Operating pressure"
+msgstr "Рабочее давление"
+
+msgid "Optional. Ratings and size come from the product."
+msgstr "Необязательно. Номинальные параметры и размер берутся из изделия."
+
+msgid "Peak power"
+msgstr "Пиковая мощность"
+
+msgid "Place"
+msgstr "Разместить"
+
+msgid "Power pole"
+msgstr "Опора ЛЭП"
+
+msgid "Power source"
+msgstr "Источник питания"
+
+msgid "Probe"
+msgstr "Зонд"
+
+msgid "Probe depth"
+msgstr "Глубина зонда"
+
+msgid "Product page"
+msgstr "Страница изделия"
+
+msgid "Rain gauge"
+msgstr "Дождемер"
+
+msgid "Rated apparent power"
+msgstr "Номинальная полная мощность"
+
+msgid "Rated current"
+msgstr "Номинальный ток"
+
+msgid "Rated power"
+msgstr "Номинальная мощность"
+
+msgid "Rated voltage"
+msgstr "Номинальное напряжение"
+
+msgid "Rotates the 3D model on the map. 0 faces north."
+msgstr "Поворачивает 3D-модель на карте. 0 — направление на север."
+
+msgid "Sensor and communication"
+msgstr "Датчики и связь"
+
+msgid "Sensor node"
+msgstr "Узел датчиков"
+
+msgid "Soil probe"
+msgstr "Почвенный зонд"
+
+msgid "Solar array"
+msgstr "Солнечная батарея"
+
+msgid "Solenoid valve"
+msgstr "Соленоидный клапан"
+
+msgid "Storage shed"
+msgstr "Склад"
+
+msgid "Switchboard"
+msgstr "Распределительный щит"
+
+msgid "Torque"
+msgstr "Крутящий момент"
+
+msgid "Transformer"
+msgstr "Трансформатор"
+
+msgid "Treatment"
+msgstr "Обработка"
+
+msgid "Vent motor"
+msgstr "Двигатель вентиляции"
+
+msgid "Vision"
+msgstr "Видео"
+
+msgid "Facing direction"
+msgstr "Направление"
+
+msgid "%(n)s products"
+msgstr "Изделий: %(n)s"
+
+msgid "%(n)s skipped (unknown kind, missing name, or built-in)."
+msgstr "Пропущено: %(n)s (неизвестный тип, нет названия или встроенное)."
+
+msgid "3D Models"
+msgstr "3D-модели"
+
+msgid "3D asset"
+msgstr "3D-объект"
+
+msgid "3D model"
+msgstr "3D-модель"
+
+msgid "Add link"
+msgstr "Добавить ссылку"
+
+msgid "Add photo"
+msgstr "Добавить фото"
+
+msgid "Add product"
+msgstr "Добавить изделие"
+
+msgid "Add spec row"
+msgstr "Добавить строку характеристик"
+
+msgid "All kinds"
+msgstr "Все типы"
+
+msgid "Browse equipment kinds and manage the products placed on the map."
+msgstr "Просматривайте типы оборудования и управляйте изделиями, размещёнными на карте."
+
+msgid "Built-in"
+msgstr "Встроенное"
+
+msgid "Delete this product? This cannot be undone."
+msgstr "Удалить это изделие? Это действие нельзя отменить."
+
+msgid "Enter all three sizes, or leave them empty."
+msgstr "Введите все три размера или оставьте поля пустыми."
+
+msgid "Equipment Library"
+msgstr "Библиотека оборудования"
+
+msgid "Equipment kinds"
+msgstr "Типы оборудования"
+
+msgid "Export pack"
+msgstr "Экспорт пакета"
+
+msgid "Import pack"
+msgstr "Импорт пакета"
+
+msgid "Imported"
+msgstr "Импортировано"
+
+msgid "Kind model"
+msgstr "Модель типа"
+
+msgid "Leave empty to use the kind default."
+msgstr "Оставьте пустым, чтобы использовать значение по умолчанию для типа."
+
+msgid "Links"
+msgstr "Ссылки"
+
+msgid "Links must start with http:// or https://."
+msgstr "Ссылки должны начинаться с http:// или https://."
+
+msgid "Model name"
+msgstr "Название модели"
+
+msgid "Model name is required."
+msgstr "Укажите название модели."
+
+msgid "No photos. The kind model is shown instead."
+msgstr "Нет фото. Вместо них показана модель типа."
+
+msgid "No products match."
+msgstr "Подходящих изделий нет."
+
+msgid "No products yet."
+msgstr "Изделий пока нет."
+
+msgid "Optional. Without one, the simple model for the kind is drawn."
+msgstr "Необязательно. Без него рисуется простая модель типа."
+
+msgid "Photos"
+msgstr "Фото"
+
+msgid "Products"
+msgstr "Изделия"
+
+msgid "Review before applying. Built-in products are never overwritten."
+msgstr "Проверьте перед применением. Встроенные изделия не перезаписываются."
+
+msgid "Search products"
+msgstr "Поиск изделий"
+
+msgid "Size (m)"
+msgstr "Размер (m)"
+
+msgid "Specifications"
+msgstr "Характеристики"
+
+msgid "The file is not valid JSON."
+msgstr "Файл не является корректным JSON."
+
+msgid "This is not an equipment pack."
+msgstr "Это не пакет оборудования."
+
+msgid "This kind has no standard ratings."
+msgstr "У этого типа нет стандартных номинальных параметров."
+
+msgid "Use cases"
+msgstr "Варианты применения"
+
+msgid "Newly added"
+msgstr "Недавно добавлено"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr "Разрешить ИИ просмотр"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr "Если включено, подключённый ИИ может видеть фото и кадры таймлапса этой камеры."
+
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr "Около %(n)s кадров в день. Размер появится после первого кадра."
+
+msgid "About %(n)s frames and %(size)s a day."
+msgstr "Около %(n)s кадров и %(size)s в день."
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr "При превышении лимита первыми удаляются самые старые файлы: кадры таймлапса, затем фото, затем видео. Оставьте пустым — без лимита."
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr "Пустое поле — папка по умолчанию. Очистка удаляет только файлы этой камеры, другие файлы в папке в безопасности."
+
+msgid "Camera stream recording"
+msgstr "Запись потока камеры"
+
+msgid "Check the connection settings, then save."
+msgstr "Проверьте настройки подключения и сохраните."
+
+msgid "Commands Before and After Capture"
+msgstr "Команды до и после съёмки"
+
+msgid "Custom folder"
+msgstr "Своя папка"
+
+msgid "Default folder"
+msgstr "Папка по умолчанию"
+
+msgid "Delete saved files with the camera"
+msgstr "Удалить сохранённые файлы вместе с камерой"
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr "Удалить файлы удалённых камер? Это нельзя отменить."
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr "Пусто: без автоматических фото. Фото также делаются кнопкой, автоматизациями и по запросу ИИ."
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr "Введите выше URL потока RTSP или HTTP, чтобы записывать."
+
+msgid "Files left by deleted cameras: %(s)s"
+msgstr "Файлы удалённых камер: %(s)s"
+
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr "Удалены файлы удалённых камер: %(n)d"
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr "Файлы старше срока хранения удаляются каждый час. Самые новые фото и кадр сохраняются всегда."
+
+msgid "Free space on this device"
+msgstr "Свободное место на этом устройстве"
+
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr "Если свободно меньше %(s)s или 5%%, новые снимки останавливаются, пока не появится место. Ради этого ничего не удаляется."
+
+msgid "Keep all"
+msgstr "Хранить всё"
+
+msgid "Keep frames for"
+msgstr "Хранить кадры"
+
+msgid "Keep photos for"
+msgstr "Хранить фото"
+
+msgid "Keep recordings for"
+msgstr "Хранить записи"
+
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr "Последняя очистка: %(d)s · удалено %(n)s"
+
+msgid "Length of one file (min)"
+msgstr "Длина одного файла (мин)"
+
+msgid "Live FPS"
+msgstr "FPS трансляции"
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr "Новые снимки остановлены: диск почти заполнен. Сократите срок хранения ниже или освободите место."
+
+msgid "No limit"
+msgstr "Без лимита"
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr "Выкл.: сохраняется только самое новое фото — для виджета и ИИ."
+
+msgid "Oldest file: %(d)s"
+msgstr "Самый старый файл: %(d)s"
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr "Вкл.: поток постоянно сохраняется в видеофайлы без перекодирования."
+
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr "Используется только при нажатии «Удалить». Выкл.: файлы остаются (%(s)s)."
+
+msgid "Photo folder"
+msgstr "Папка фото"
+
+msgid "Recording failed: %(e)s."
+msgstr "Ошибка записи: %(e)s."
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr "Для записи нужен ffmpeg, но он не установлен."
+
+msgid "Recording quality"
+msgstr "Качество записи"
+
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr "Запись с %(d)s. Каждые %(m)s мин начинается новый файл."
+
+msgid "Retrying automatically."
+msgstr "Повтор будет выполнен автоматически."
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr "Примерно 5–10 ГБ в день для дополнительного потока и 20–40 ГБ для основного. Задайте срок хранения и лимит места."
+
+msgid "Save location"
+msgstr "Место сохранения"
+
+msgid "Save photos"
+msgstr "Сохранять фото"
+
+msgid "Save recordings"
+msgstr "Сохранять записи"
+
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr "Сейчас сохранено: %(n)s, %(s)s. Пусто — хранить всё."
+
+msgid "Snapshot URL (JPEG)"
+msgstr "URL снимка (JPEG)"
+
+msgid "Space limit for this camera (GB)"
+msgstr "Лимит места для этой камеры (ГБ)"
+
+msgid "Space used"
+msgstr "Занято"
+
+msgid "Starts when the camera is activated."
+msgstr "Начнётся после активации камеры."
+
+msgid "Stopped: the disk is nearly full."
+msgstr "Остановлено: диск почти заполнен."
+
+msgid "Storage"
+msgstr "Хранение"
+
+msgid "Streaming"
+msgstr "Трансляция"
+
+
+msgid "Take a frame every"
+msgstr "Кадр каждые"
+
+msgid "Take a photo every"
+msgstr "Фото каждые"
+
+msgid "Take a photo now"
+msgstr "Сделать фото сейчас"
+
+msgid "Take timelapse frames"
+msgstr "Снимать кадры таймлапса"
+
+msgid "The live view connects only while someone is watching."
+msgstr "Живое изображение подключается, только пока кто-то смотрит."
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr "Этот тип камеры не умеет записывать. Запись работает с камерами VIGI, ONVIF и IP (RTSP/HTTP)."
+
+msgid "Timelapse folder"
+msgstr "Папка таймлапса"
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr "Включите и сохраните, чтобы начать. Работает, пока не выключите."
+
+msgid "URL that returns one JPEG image"
+msgstr "URL, возвращающий одно изображение JPEG"
+
+msgid "Video folder"
+msgstr "Папка видео"
+
+msgid "Videos"
+msgstr "Видео"
+
+msgid "minutes"
+msgstr "минуты"
+
+msgid "days"
+msgstr "дни"
+
+msgid "%(m)s min %(s)s s"
+msgstr "%(m)s мин %(s)s с"
+
+msgid "%(n)s files"
+msgstr "Файлов: %(n)s"
+
+msgid "%(s)s s"
+msgstr "%(s)s с"
+
+msgid "Could not read the saved files."
+msgstr "Не удалось прочитать сохранённые файлы."
+
+msgid "Live view"
+msgstr "Просмотр в реальном времени"
+
+msgid "Nothing saved yet."
+msgstr "Пока ничего не сохранено."
+
+msgid "Only the newest %(n)s of this day are listed."
+msgstr "Показаны только последние %(n)s за этот день."
+
+msgid "Recording"
+msgstr "Запись"
+
+msgid "Recording now"
+msgstr "Идёт запись"
+
+msgid "Recordings"
+msgstr "Записи"
+
+msgid "This browser cannot play this video. Download it to watch."
+msgstr "Этот браузер не может воспроизвести это видео. Скачайте его для просмотра."
+
+msgid "You are not allowed to see this camera."
+msgstr "У вас нет прав на просмотр этой камеры."
+
+msgid "Saving"
+msgstr "Сохранение"
+
+msgid "Playing"
+msgstr "Воспроизводится"
+
+#: aot/aot_flask/templates/tools/notes.html
+msgid "Photo description"
+msgstr "Описание фото"
+
+#: aot/aot_flask/routes_notes_api.py
+msgid "That file is not attached to this note."
+msgstr "Этот файл не прикреплён к этой заметке."
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr "Универсальные (настраиваемые)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr "Регион"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr "Качество воды"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr "Расстояние и движение"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr "Сигнал и аналоговый вход"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr "Состояние системы"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr "Реле и GPIO"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr "Умная розетка и Wi-Fi"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr "Насос, двигатель и клапан"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr "Аналоговый выход (ЦАП)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr "Удалённые и протоколы"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr "Скрипт и виртуальные"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr "Триггеры и расписание"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr "Вычисления"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr "Связь и система"

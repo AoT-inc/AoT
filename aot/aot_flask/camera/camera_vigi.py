@@ -7,6 +7,7 @@
 """
 import logging
 import threading
+import time
 
 from aot.aot_flask.camera.base_camera import BaseCamera
 from aot.camera_drivers import frames as F
@@ -35,6 +36,7 @@ class Camera(BaseCamera):
         token = hub.subscribe(on_frame)
         latest_file = F.LatestFrameFile(unique_id)
         file_token = hub.subscribe(latest_file)     # 다른 워커·데몬의 스냅샷이 읽는 최신 프레임 파일
+        last_sent = 0.0
         try:
             while True:
                 if Camera.should_stop(unique_id):
@@ -47,8 +49,16 @@ class Camera(BaseCamera):
                     continue
                 wake.clear()
                 jpeg = holder.get('jpeg')
-                if jpeg:
-                    yield jpeg
+                if not jpeg:
+                    continue
+                # The hub delivers every camera frame (~19 fps measured); the capacity policy caps what
+                # a viewer gets. Frames are passed on as they are, so only the rate is limited here.
+                now = time.monotonic()
+                opts = Camera.camera_options.get(unique_id)
+                if now - last_sent < BaseCamera.stream_interval(getattr(opts, 'stream_fps', None)):
+                    continue
+                last_sent = now
+                yield jpeg
         finally:
             hub.unsubscribe(token)
             hub.unsubscribe(file_token)

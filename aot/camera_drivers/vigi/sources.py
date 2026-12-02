@@ -65,6 +65,7 @@ class RtspCv2Source(F.FrameSource):
             except rtsp_access.RtspDenied as exc:
                 raise F.SourceError('auth:' + exc.reason, fatal=exc.fatal)
             raise F.SourceError('open_failed')
+        rtsp_access.clear_busy(self.camera_id)
         self._cap = cap
 
     def read(self):

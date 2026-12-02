@@ -379,6 +379,7 @@ class WebLatencyTest(unittest.TestCase):
         self.assertTrue(ex('/dashboard/x', {'Accept': 'text/html,application/xhtml+xml,*/*;q=0.8'}))
         self.assertTrue(ex('/login_password', {'Accept': 'application/json'}))
         self.assertTrue(ex('/logout', {}))
+        self.assertTrue(ex('/video_feed/abc', {'Accept': '*/*'}))   # 스트림은 응답 시간이 아니다
         self.assertTrue(ex('/static/js/a.js', {}))
         self.assertFalse(ex('/data_batch', {'Accept': 'application/json, text/javascript, */*; q=0.01',
                                            'Sec-Fetch-Dest': 'empty'}))

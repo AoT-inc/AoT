@@ -2071,6 +2071,13 @@ def bytes2human(n, fmt='%(value).1f %(symbol)s', symbols='customary'):
             return fmt % locals()
     return fmt % dict(symbol=symbols[0], value=n)
 
+def _camera_ts_text(epoch):
+    """Epoch seconds -> 'YYYY-MM-DD HH:MM:SS' on the farm clock (timekit, not server-local)."""
+    from datetime import datetime, timezone
+    from aot.utils.timekit import FARM, to_tz
+    return to_tz(datetime.fromtimestamp(float(epoch), tz=timezone.utc), FARM).strftime("%Y-%m-%d %H:%M:%S")
+
+
 def get_camera_image_info():
     """Retrieve information about the latest camera images."""
     latest_img_still_ts = {}
@@ -2087,8 +2094,7 @@ def get_camera_image_info():
         still_path, tl_path = get_camera_paths(each_camera)
 
         if each_camera.still_last_file:
-            latest_img_still_ts[each_camera.unique_id] = datetime.fromtimestamp(
-                each_camera.still_last_ts).strftime("%Y-%m-%d %H:%M:%S")
+            latest_img_still_ts[each_camera.unique_id] = _camera_ts_text(each_camera.still_last_ts)
             latest_img_still[each_camera.unique_id] = each_camera.still_last_file
             file_still_path = os.path.join(still_path, each_camera.still_last_file)
             if os.path.exists(file_still_path):
@@ -2108,8 +2114,7 @@ def get_camera_image_info():
             pass
 
         if each_camera.timelapse_last_file:
-            latest_img_tl_ts[each_camera.unique_id] = datetime.fromtimestamp(
-                each_camera.timelapse_last_ts).strftime("%Y-%m-%d %H:%M:%S")
+            latest_img_tl_ts[each_camera.unique_id] = _camera_ts_text(each_camera.timelapse_last_ts)
             latest_img_tl[each_camera.unique_id] = each_camera.timelapse_last_file
             file_tl_path = os.path.join(tl_path, each_camera.timelapse_last_file)
             if os.path.exists(file_tl_path):

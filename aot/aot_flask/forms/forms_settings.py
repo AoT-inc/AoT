@@ -287,6 +287,8 @@ class SettingsGeneral(FlaskForm):
         widget=NumberInput()
     )
     stats_opt_out = BooleanField(lazy_gettext('Opt out of Statistics Collection'))
+    stats_detail_opt_in = BooleanField(lazy_gettext('Send Detailed Statistics'))
+    stats_areas = BooleanField(lazy_gettext('Send Approximate Site Areas'))
     enable_upgrade_check = BooleanField(lazy_gettext('Enable Update Check'))
     net_test_ip = StringField(lazy_gettext('Internet Test IP Address'))
     net_test_port = IntegerField(
@@ -651,7 +653,9 @@ class UserMod(FlaskForm):
     api_key_scope = SelectField(
         lazy_gettext('Permissions'),
         choices=[('full', lazy_gettext('Full access')),
-                 ('readonly', lazy_gettext('Read only'))],
+                 ('readonly', lazy_gettext('Read only')),
+                 # 다른 AoT 가 이 서버를 하위 장치로 붙일 때(user_api_key.SCOPE_DEVICE)
+                 ('device', lazy_gettext('Device link (read + output control)'))],
         default='full')
     # 외부 MCP 에 보여 줄 도구 묶음 = 운영(항상) + 고른 설정 모듈(2026-09-29).
     # 기본은 운영만 — 모듈마다 대화마다 AI 에 보내는 도구 설명이 늘어나므로

@@ -16,6 +16,36 @@ def _runtime_unconfirmed(result):
     return mark_runtime_unconfirmed(result)
 
 
+def function_module_info(function_type):
+    """함수 모듈 정의(FUNCTION_INFORMATION) — 기본 종류(FUNCTION_INFO)가 아니면.
+
+    웹 '함수 추가' 목록은 기본 종류와 함수 모듈(Bang-Bang·pH/EC 조절·통합환경
+    제어 등, `parse_function_information`)을 함께 낸다. AI 생성 도구는 기본
+    종류만 받아 모듈은 웹에서만 만들 수 있었다(26-11-27 실측)."""
+    from aot.config import FUNCTION_INFO
+    if not function_type or function_type in FUNCTION_INFO:
+        return None
+    try:
+        from aot.utils.functions import parse_function_information
+        return parse_function_information().get(function_type) or None
+    except Exception as e:                                  # noqa: BLE001
+        logger.debug("function module lookup failed: %s", e)
+        return None
+
+
+def creatable_function_types():
+    """{function_type: 표시 이름} — 기본 종류 + 함수 모듈, 웹 추가 목록과 같다."""
+    from aot.config import FUNCTION_INFO
+    out = {t: (v.get('name') or t) for t, v in FUNCTION_INFO.items()}
+    try:
+        from aot.utils.functions import parse_function_information
+        for t, v in parse_function_information().items():
+            out.setdefault(t, v.get('function_name_short') or v.get('function_name') or t)
+    except Exception as e:                                  # noqa: BLE001
+        logger.debug("function module list failed: %s", e)
+    return out
+
+
 class FunctionToolsMixin:
 
     #: DaemonControl/공용 리졸버 레이블 → get_function_list 의 function_type 값.
@@ -688,7 +718,8 @@ class FunctionToolsMixin:
     def create_function_tool(cls, function_type=None, name=None, params=None, **extra):
         """
         Creates a new function of the given type.
-        function_type: one of the registered FUNCTION_INFO keys, e.g.
+        function_type: a FUNCTION_INFO key or a function module (bang_bang,
+                       REGULATE_PH_EC, ...; same list as the web add menu), e.g.
                        'trigger_sequence' (sequential device control),
                        'conditional_conditional', 'pid_pid', 'trigger_timer_duration'.
         name: optional display name (falls back to function module default)
@@ -705,14 +736,14 @@ class FunctionToolsMixin:
         """
         import json as _json
         from aot.aot_flask.utils.utils_function import function_add
-        from aot.config import FUNCTION_INFO
 
-        _valid = sorted(FUNCTION_INFO.keys())
+        _types = creatable_function_types()
+        _valid = sorted(_types)
 
         if not function_type:
             return {"error": "function_type is required.", "valid_function_types": _valid}
 
-        if function_type not in FUNCTION_INFO:
+        if function_type not in _types:
             return {
                 "error": f"Unknown function_type '{function_type}'. There is no dedicated "
                          f"parameter for a device list — to control several devices in "
@@ -729,8 +760,47 @@ class FunctionToolsMixin:
             logger.warning(f"[create_function] ignoring unexpected args {ignored_args} "
                            f"(only function_type/name/params are accepted)")
 
+        # 구조화 규칙(B안, 26-11-28) — Conditional 은 코드를 받지 않고 규칙만
+        # 받는다. 검사를 통과해야 행을 만든다(틀리면 빈 Conditional 도 없다).
+        _rule = None
+        if function_type == 'conditional_conditional' and isinstance(params, dict) \
+                and 'rule' in params:
+            _problem = cls._rule_problem(params)
+            if _problem:
+                return _problem
+            from aot.tools.data_tools.conditional_rule import validate_rule
+            _rule, _ = validate_rule(params['rule'])
+            from aot.aot_flask.access import scope as _scope
+            from aot.aot_flask.access import write_scope
+            write_scope.enforce(list(dict.fromkeys(_scope._uuid_values(params))))
+            params = None
+
         # 모듈 옵션 제약(값 검사) — 만들기 **전에** 본다. 거부할 값이면 빈 함수
         # 행도 남기지 않는다(외기 수집기의 예보 입력 거부 등, 2026-10-13 E4).
+        _module = function_module_info(function_type)
+        if params and isinstance(params, dict) and _module:
+            # 함수 모듈은 이번에 처음 AI 생성이 열렸다 — 지켜야 할 옛 요청이
+            # 없으니 고치기(validate_function_options)와 같은 키·값 검사를
+            # 만들기 전에 다 한다. 틀린 키가 조용히 저장되면 모듈이 기본값으로
+            # 돈다(목표값을 줬는데 50 으로 제어하는 식).
+            _spec = {o['id']: o for o in (_module.get('custom_options') or [])
+                     if isinstance(o, dict) and o.get('id')
+                     and o.get('type') not in cls._NON_VALUE_OPTION_TYPES}
+            _unknown = sorted(k for k in params if k not in _spec)
+            _bad = {k: w for k, w in ((k, cls._option_value_problem(_spec[k], v))
+                                      for k, v in params.items() if k in _spec) if w}
+            if _unknown or _bad:
+                _parts = []
+                if _unknown:
+                    _parts.append("unknown option key(s): %s" % ', '.join(_unknown))
+                if _bad:
+                    _parts.append("invalid value(s): %s" % '; '.join(
+                        '%s %s' % (k, v) for k, v in sorted(_bad.items())))
+                _out = {"error": "; ".join(_parts) + ". Nothing was created.",
+                        "valid_keys": sorted(_spec)}
+                if _bad:
+                    _out["invalid"] = _bad
+                return _out
         if params and isinstance(params, dict):
             try:
                 from aot.utils.functions import parse_function_information
@@ -753,6 +823,14 @@ class FunctionToolsMixin:
                 return {"error": "invalid value(s): %s" % '; '.join(
                     '%s %s' % (k, v) for k, v in sorted(_bad.items())),
                         "invalid": _bad}
+
+        # Conditional 의 칸 이름을 params 로 주면 효과 없이 저장된다 — 만들기
+        # 전에 거절해 빈 함수 행을 남기지 않는다.
+        if function_type == 'conditional_conditional' and params:
+            from aot.databases.models.function import Conditional as _Cond
+            _shadow = cls._column_shadow_problem(_Cond, params)
+            if _shadow:
+                return _shadow
 
         # 쓰기 시점 그룹 스코프 — 새 함수 행 자체는 탭 없이 생기지만, `params`
         # 에 적은 장치(select_measurement 의 'device_id,measurement_id' 등)를
@@ -877,7 +955,50 @@ class FunctionToolsMixin:
                               "editor / modify_function_options, then activate.")
         if _overlap:
             result.update(_overlap)
+        if _rule is not None and new_func is not None:
+            from aot.tools.data_tools import conditional_rule as _cr
+            try:
+                result["rule"] = _cr.apply_rule(new_func, _rule, db)
+            except Exception as e:                          # noqa: BLE001
+                db.session.rollback()
+                logger.exception("[create_function] rule apply failed")
+                result["status"] = "created_without_rule"
+                result["error"] = "rule could not be applied: %s" % e
+                return result
+            result["note"] = ("Created deactivated with the rule's conditions and "
+                              "actions. Activate with control.function_set.")
+            result["preview_now"] = _cr.preview_now(new_function_id, _rule)
+            _conf = _cr.output_conflicts(_cr.rule_outputs(_rule), new_function_id)
+            if _conf:
+                result["output_conflicts"] = _conf
         return result
+
+    @classmethod
+    def _rule_problem(cls, params):
+        """Rule params 의 문제(거절 본문) 또는 None."""
+        from aot.tools.data_tools.conditional_rule import validate_rule
+        extra = sorted(k for k in params if k != 'rule')
+        if extra:
+            return {"error": "with a rule, params takes only 'rule' (period, refractory "
+                             "go inside it); got: %s. Nothing was created." % ', '.join(extra)}
+        _, errors = validate_rule(params.get('rule'))
+        if errors:
+            # 이유는 rule_errors 에만 — 응답의 이름 바꾸기가 error 문장 속 동작 이름
+            # (create_note)을 도구 이름(record.note)으로 바꾼다(26-11-28).
+            return {"error": "invalid rule (%d problem(s), see rule_errors). "
+                             "Nothing was created." % len(errors),
+                    "rule_errors": errors,
+                    "rule_format": "detail.device_type_options kind=function device_type=conditional_conditional"}
+        return None
+
+    @classmethod
+    def validate_create_function(cls, function_type=None, params=None, **_extra):
+        """create_function 을 승인 전에 본다 — 지금은 구조화 규칙만(틀린 규칙을
+        사람에게 승인받지 않게). 문제 없으면 None."""
+        if function_type == 'conditional_conditional' and isinstance(params, dict) \
+                and 'rule' in params:
+            return cls._rule_problem(params)
+        return None
 
     @classmethod
     def modify_function_options(cls, function_id, params):
@@ -1007,6 +1128,43 @@ class FunctionToolsMixin:
     _OPTION_CHOICES_CAP = 8
     #: 값만 보고 종류를 알 수 있는 옵션 — get_function_detail 에서 type 을 뺀다.
     _PLAIN_OPTION_TYPES = ('float', 'integer', 'bool', 'text')
+
+    @staticmethod
+    def _column_shadow_problem(model_cls, params):
+        """custom_options 로 들어가면 효과가 없는 키 → 거절 응답. 문제 없으면 None.
+
+        Conditional 은 모듈 옵션 정의가 없어 키 검사를 건너뛰었다. 그래서
+        `conditional_statement`·`period` 처럼 **DB 칸** 이름을 params 로 주면
+        custom_options JSON 에만 쌓이고 칸은 그대로인데 "modified" 로 답했다
+        (26-11-27 실측, 거짓 성공). 칸 이름과 같은 키, 그리고 내부 예약 키는
+        받지 않는다. 다른 키는 사용자 코드가 get_custom_option() 으로 읽을 수
+        있으니 그대로 둔다."""
+        if not isinstance(params, dict) or not params:
+            return None
+        try:
+            columns = set(model_cls.__table__.columns.keys())
+        except Exception:                                   # noqa: BLE001
+            return None
+        columns.discard('custom_options')
+        shadow = sorted(k for k in params if k in columns)
+        reserved = sorted(k for k in params
+                          if isinstance(k, str) and k.startswith('__aot_'))
+        if not shadow and not reserved:
+            return None
+        parts = []
+        if shadow:
+            parts.append(
+                "%s %s a setting column of this %s, not an option — this tool only "
+                "writes options, so the value would be stored where nothing reads "
+                "it. The condition code, conditions, actions and timing of a "
+                "%s are edited in the web function editor"
+                % (', '.join(shadow), 'is' if len(shadow) == 1 else 'are',
+                   model_cls.__name__, model_cls.__name__))
+        if reserved:
+            parts.append("%s %s reserved for internal state"
+                         % (', '.join(reserved), 'is' if len(reserved) == 1 else 'are'))
+        return {"error": "; ".join(parts) + ". Nothing was changed.",
+                "not_options": shadow + reserved}
 
     @classmethod
     def _function_module_info(cls, func):
@@ -1188,7 +1346,25 @@ class FunctionToolsMixin:
             allowed = [a for a in allowed if isinstance(a, (str, int, float))]
             if allowed and value not in allowed and str(value) not in map(str, allowed):
                 return 'must be one of: %s' % ', '.join(map(str, allowed[:20]))
-        elif kind in ('select_measurement', 'select_measurement_channel'):
+        if kind == 'select_measurement_channel' and value not in (None, ''):
+            # '출력,측정,출력 채널' 세 부분이어야 한다(abstract_base_controller 가 셋째를
+            # 출력 채널 id 로 읽는다). 두 부분이면 저장은 되는데 채널이 없어 함수가
+            # 켜져도 출력을 못 움직인다(26-11-28 커넥터 실측).
+            parts = [p.strip() for p in str(value).split(',')]
+            if len(parts) != 3 or not all(parts):
+                return ("expects 'output_id,measurement_id,output_channel_id' "
+                        "(detail.device fields=[measurements] output_select_value)")
+            try:
+                from aot.databases.models.output import OutputChannel
+                ok = OutputChannel.query.filter_by(
+                    unique_id=parts[2], output_id=parts[0]).first() is not None
+            except Exception:                               # noqa: BLE001
+                ok = True
+            if not ok:
+                return ("output channel %s is not a channel of output %s "
+                        "(detail.device fields=[measurements] output_select_value)"
+                        % (parts[2], parts[0]))
+        if kind in ('select_measurement', 'select_measurement_channel'):
             # 모듈이 선언한 제약(웹 설정 폼과 같은 함수) — 예: 외기 수집기의
             # "지금 값" 칸에 몇 시간 뒤 예보 입력을 고르면 거부(2026-10-13, E4).
             check = opt.get('constraints_pass')
@@ -1264,6 +1440,10 @@ class FunctionToolsMixin:
                                           " For a sequence's timing use "
                                           "modify_sequence_schedule."
                                           if isinstance(func, Trigger) else ""))}
+        if isinstance(func, Conditional):
+            problem = cls._column_shadow_problem(Conditional, params)
+            if problem:
+                return problem
         spec = cls._function_option_spec(func)
         if spec is None:
             return None
@@ -2082,6 +2262,17 @@ class FunctionToolsMixin:
         from aot.aot_flask.access import write_scope
         write_scope.enforce(function_id)
 
+        # 켜진 채 지우면 데몬에서 먼저 끈다. 웹 삭제 함수들의 "켜져 있으면 끄기"는
+        # 로그인 사용자 권한을 묻는 웹 경로라 MCP 호출에서는 조용히 막히고, 행만
+        # 지워져 데몬 컨트롤러가 고아로 계속 돌았다(26-11-28 맥미니 실측).
+        stop_warning = None
+        if cls._is_activated_row(function_id):
+            stopped = cls._set_function_activation(function_id, activate=False)
+            if stopped.get("error"):
+                return {"error": "Could not stop it before deleting: %s. Nothing was "
+                                 "deleted." % stopped["error"]}
+            stop_warning = stopped.get("daemon_warning")
+
         try:
             if controller_type == "Conditional":
                 from aot.aot_flask.utils.utils_conditional import conditional_del
@@ -2103,5 +2294,19 @@ class FunctionToolsMixin:
             return {"error": str(e)}
         if isinstance(messages, dict) and messages.get("error"):
             return {"error": "; ".join(messages["error"])}
-        return {"function_id": function_id, "status": "deleted"}
+        out = {"function_id": function_id, "status": "deleted"}
+        if stop_warning:
+            out["daemon_warning"] = stop_warning
+        return out
+
+    @staticmethod
+    def _is_activated_row(function_id):
+        from aot.databases.models.controller import CustomController
+        from aot.databases.models.function import Conditional, Trigger
+        from aot.databases.models.pid import PID
+        for Model in (Conditional, PID, Trigger, CustomController):
+            row = Model.query.filter_by(unique_id=function_id).first()
+            if row is not None:
+                return bool(getattr(row, 'is_activated', False))
+        return False
 

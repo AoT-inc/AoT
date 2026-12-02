@@ -1783,29 +1783,11 @@ class MeasurementToolsMixin:
     def _weather_inputs(cls):
         """{unique_id: Input} for every Input that actually observes weather.
 
-        See the _WEATHER_INPUT_DEVICES note above for why the driver name is the
-        primary test and the measurement set is only a secondary net.
+        후보 목록의 정본은 `aot.space.weather_source.weather_inputs` 다(지도·제어와 같은 판정).
+        See the _WEATHER_INPUT_DEVICES note for why the driver name is the primary test.
         """
-        rows = {}
-        try:
-            for i in Input.query.filter(
-                    Input.device.in_(sorted(_WEATHER_INPUT_DEVICES))).all():
-                rows[i.unique_id] = i
-        except Exception:
-            logger.exception("[WEATHER_TOOL] weather driver lookup failed")
-        try:
-            extra = {r[0] for r in DeviceMeasurements.query.with_entities(
-                DeviceMeasurements.device_id).filter(
-                    DeviceMeasurements.measurement.in_(
-                        sorted(_WEATHER_MEASUREMENTS))).all() if r[0]}
-            extra -= set(rows)
-            if extra:
-                for i in Input.query.filter(
-                        Input.unique_id.in_(list(extra))).all():
-                    rows[i.unique_id] = i
-        except Exception:
-            logger.debug("[WEATHER_TOOL] wind/rain measurement scan failed",
-                         exc_info=True)
+        from aot.space import weather_source
+        rows = weather_source.weather_inputs()
         # 'AI 판단에 포함' 을 끈 기상 장치는 후보가 아니다(device_resolver).
         from aot.services.resolvers.device_resolver import ai_excluded
         return {k: v for k, v in rows.items() if not ai_excluded(v)}
@@ -1831,7 +1813,7 @@ class MeasurementToolsMixin:
     #: 이 거리 밖의 기상 장치는 "그곳의 날씨" 로 쓰지 않는다(km). 예전에는
     #: 같은 지도 → 전체 순으로 넘어가며 **이름순** 첫 장치를 골라, 김제
     #: 구역에 이천(OpenWeather 좌표)·일본(Kumamoto) 장치를 답했다(2026-10-09).
-    _WEATHER_NEAR_KM = 30.0
+    from aot.space.weather_source import NEAR_KM as _WEATHER_NEAR_KM  # 정본은 weather_source
     #: 후보의 신선도를 볼 때 되돌아보는 창(초) — 이 안에 값이 없으면 뺀다.
     _WEATHER_FRESH_SCAN_S = 7 * 86400
 
@@ -1931,13 +1913,17 @@ class MeasurementToolsMixin:
             _models = set(model_input_drivers())
         except Exception:                                   # noqa: BLE001
             _models = set()
+        from aot.space import weather_source as _ws
+        _services = _ws._service_drivers()
         bound_ids = set(site_ids) if site_kind == 'bound' else set()
 
         def _rank(item):
+            # 지금 기상 출처 순서(`weather_source.rank`, 2026-11-18 D4·2026-11-21): 실측 > 인터넷 기상 서비스
+            # > 모델, 그 안에서 사람이 지정한 기상원이 먼저. 예보 모델이나 OpenWeather 를 대지에 지정해도
+            # 설치된 기상대가 앞선다.
             row, _scope = item
-            if row.unique_id in bound_ids:
-                return 0                      # 사람이 지정한 기상원
-            return 2 if row.device in _models else 1
+            return (2 if row.device in _models else (1 if row.device in _services else 0),
+                    0 if row.unique_id in bound_ids else 1)
 
         ordered.sort(key=_rank)               # 안정 정렬 — 범위·거리 순 유지
 

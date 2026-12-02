@@ -370,6 +370,43 @@ class RecordToolsMixin:
             return part[0], False
         return None, len(part) > 1
 
+    @staticmethod
+    def _image_block(img, max_dimension=1024):
+        """PIL 이미지 → 응답에 붙일 JPEG 이미지 블록과 크기 칸(한 장).
+
+        노트 사진·카메라 사진이 같은 길을 쓴다. 이미지는 `_content_blocks` 로 실려
+        글자 수 캡을 비껴가므로(tool_execution._execute_tool) 크기는 여기서 묶는다:
+        긴 변 256~2048px, 품질 80.
+        """
+        import base64
+        import io
+        from PIL import Image
+        orig_w, orig_h = img.size
+        try:
+            limit = int(max_dimension)
+        except (TypeError, ValueError):
+            limit = 1024
+        limit = max(256, min(limit, 2048))
+        # JPEG 는 알파·팔레트를 못 싣는다. 변환을 안 하면 PNG 스크린샷류에서 그대로 터진다.
+        if img.mode not in ("RGB", "L"):
+            img = img.convert("RGB")
+        if max(orig_w, orig_h) > limit:
+            img = img.copy()
+            img.thumbnail((limit, limit), Image.LANCZOS)
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=80, optimize=True)
+        data = buf.getvalue()
+        return {
+            "original_dimensions": f"{orig_w}x{orig_h}",
+            "returned_dimensions": f"{img.size[0]}x{img.size[1]}",
+            "returned_bytes": len(data),
+            "_content_blocks": [{
+                "type": "image",
+                "data": base64.b64encode(data).decode("ascii"),
+                "mimeType": "image/jpeg",
+            }],
+        }
+
     @classmethod
     def get_note_attachment_tool(cls, note_id=None, filename=None, max_dimension=1024,
                                  **extra):
@@ -388,8 +425,6 @@ class RecordToolsMixin:
         `files`(첨부 이름 목록)와 함께 돌려준다. 이름은 대소문자·앞뒤 공백을
         무시하고, 일부만 맞아도 하나로 좁혀지면 찾는다.
         """
-        import base64
-        import io
         import os as _os
 
         try:
@@ -470,37 +505,108 @@ class RecordToolsMixin:
                                    "cannot be shown. Its name and size are above.")
                 return base
 
-            orig_w, orig_h = img.size
-            try:
-                limit = int(max_dimension)
-            except (TypeError, ValueError):
-                limit = 1024
-            limit = max(256, min(limit, 2048))
-
-            # JPEG 는 알파·팔레트를 못 싣는다. 변환을 안 하면 PNG 스크린샷류에서
-            # 그대로 터진다.
-            if img.mode not in ("RGB", "L"):
-                img = img.convert("RGB")
-            if max(orig_w, orig_h) > limit:
-                img.thumbnail((limit, limit), Image.LANCZOS)
-
-            buf = io.BytesIO()
-            img.save(buf, format="JPEG", quality=80, optimize=True)
-            data = buf.getvalue()
-
-            base["original_dimensions"] = f"{orig_w}x{orig_h}"
-            base["returned_dimensions"] = f"{img.size[0]}x{img.size[1]}"
-            base["returned_bytes"] = len(data)
-            base["_content_blocks"] = [{
-                "type": "image",
-                "data": base64.b64encode(data).decode("ascii"),
-                "mimeType": "image/jpeg",
-            }]
+            base.update(cls._image_block(img, max_dimension))
+            # 음성 모드는 이미지 블록을 모델에 넘기지 않는다(2026-11-29) — 저장된 설명을 글로 싣는다.
+            from aot.utils import media_caption
+            base["ref"] = media_caption.note_ref(note.unique_id, target)
+            base.update(media_caption.for_result(base["ref"], path, note_uid=note.unique_id))
             return base
         except Exception as e:
             logger.error(f"Error in get_note_attachment_tool: {e}", exc_info=True)
             return {"status": "error",
                     "message": f"Error while reading the attachment: {str(e)}"}
+
+    @classmethod
+    def get_camera_image_tool(cls, device_id=None, time=None, time_range=None,
+                              max_dimension=1024, **extra):
+        """[분류 A - 읽기 도구] 카메라가 찍어 둔 사진을 AI 가 본다(촬영은 시키지 않는다).
+
+        - 기간(time_range)이 없으면 `time`(없으면 지금) 이전의 가장 가까운 한 장.
+        - 기간이 있으면 그 안의 사진·타임랩스 프레임 중 최대 9장을 고르게 골라 한 장으로
+          묶는다(칸마다 촬영 시각). 호출당 이미지 한 장 — 노트 사진과 같은 이유다.
+
+        두 문이 있다: 카메라마다 "AI가 봐도 됨"(`is_ai_view_enabled`, 기본 꺼짐 — 사람이
+        찍힐 수 있다)은 여기서, 호출한 키의 역할 `view_camera`(웹과 같은 권한)는 게이트의
+        읽기 판정표(`mcp_safety_gate.READ_PERMISSION`)가 본다. 읽기 도구는 호출자를 묶지
+        않으므로(tool_execution._run_gated_tool) 여기서 역할을 찾으면 늘 비어 있다.
+        """
+        from aot.databases.models import Camera
+        from aot.tools.data_tools import camera_media as cm
+        try:
+            token = str(device_id or '').strip()
+            if not token:
+                return {"status": "error", "message": "device_id (the camera) is required."}
+            cam = (Camera.query.filter_by(unique_id=token).first()
+                   or Camera.query.filter_by(name=token).first())
+            if cam is None:
+                return {"status": "error", "reason_code": "unknown_target",
+                        "message": "No camera named or with id %r." % token}
+            if not getattr(cam, 'is_ai_view_enabled', False):
+                return {"status": "refused", "reason_code": "camera_ai_view_off",
+                        "camera": cam.name,
+                        "message": ("AI viewing is off for this camera. A person can turn "
+                                    "on 'Allow AI to View' in its camera settings.")}
+            base = {"status": "success", "camera": cam.name}
+            if time_range not in (None, ''):
+                try:
+                    t0, t1 = cm.parse_window(time_range)
+                except ValueError as exc:
+                    return {"status": "error", "reason_code": "bad_period",
+                            "message": str(exc)}
+                lo, hi = t0.timestamp(), t1.timestamp()
+                frames = cm.source_frames(cam, lo, hi)
+                inside = [f for f in frames if lo <= f[0] <= hi]
+                if not inside:
+                    return {"status": "success", "frames_found": 0, "camera": cam.name,
+                            "from": cm.stamp(lo), "to": cm.stamp(hi),
+                            "frames_total": len(frames),
+                            "latest": cm.stamp(frames[-1][0]) if frames else None}
+                picked = cm.pick_even(inside)
+                base.update({"from": cm.stamp(lo), "to": cm.stamp(hi),
+                             "ref": cm.sheet_ref(cam, lo, hi),
+                             "frames_in_period": len(inside),
+                             "frames_shown": [cm.stamp(f[0]) for f in picked]})
+                if len(picked) == 1:
+                    img = cm.open_frame(cam, picked[0][2])
+                else:
+                    img = cm.contact_sheet(picked, max_dimension,
+                                           opener=lambda h: cm.open_frame(cam, h))
+                    if img is None:
+                        return {"status": "error", "camera": cam.name,
+                                "message": "The frames in this period could not be read."}
+                base.update(cls._image_block(img, max_dimension))
+                return base
+
+            try:
+                when = cm.parse_at(time).timestamp()
+            except ValueError as exc:
+                return {"status": "error", "reason_code": "bad_at", "message": str(exc)}
+            frames = cm.source_frames(cam, None, when)
+            before = [f for f in frames if f[0] <= when]
+            if not before:
+                return {"status": "success", "frames_found": 0, "camera": cam.name,
+                        "frames_total": len(frames),
+                        "earliest": cm.stamp(frames[0][0]) if frames else None}
+            ts, kind, path = before[-1]
+            try:
+                img = cm.open_frame(cam, path)
+            except cm.SourceError:
+                raise
+            except Exception:
+                return {"status": "error", "camera": cam.name,
+                        "message": "The photo file could not be read."}
+            base.update({"taken_at": cm.stamp(ts), "source": kind,
+                         "ref": cm.frame_ref(cam, path)})
+            base.update(cls._image_block(img, max_dimension))
+            from aot.utils import media_caption
+            base.update(media_caption.for_result(
+                base["ref"], None if cm.is_remote(cam) else path))
+            return base
+        except cm.SourceError as exc:
+            return {"status": "error", "message": str(exc)}
+        except Exception as e:
+            logger.error(f"Error in get_camera_image_tool: {e}", exc_info=True)
+            return {"status": "error", "message": f"Error while reading the camera: {e}"}
 
     @classmethod
     def list_notices(cls, limit=10, **extra):
@@ -641,6 +747,116 @@ class RecordToolsMixin:
             lines.append('- [%s](%s)' % (label, url))
         return lines, skipped
 
+    _REF_KINDS = ('camera:', 'note:', 'card:')
+
+    @classmethod
+    def _split_note_attach(cls, attach):
+        """attach → (링크 항목, 파일 참조 항목). 참조는 {ref, name?} 또는 'camera:…' 꼴 문자열."""
+        items = attach if isinstance(attach, list) else ([attach] if attach else [])
+        links, refs = [], []
+        for it in items:
+            ref = it.get('ref') if isinstance(it, dict) else (
+                it if isinstance(it, str) and it.strip().startswith(cls._REF_KINDS) else None)
+            if isinstance(ref, str) and ref.strip():
+                refs.append({'ref': ref.strip(),
+                             'name': it.get('name') if isinstance(it, dict) else None,
+                             # 사진 설명(media_caption) — 음성 모드가 이미지를 못 봐서 글로 남긴다.
+                             'caption': it.get('caption') if isinstance(it, dict) else None})
+            else:
+                links.append(it)
+        return links, refs
+
+    @classmethod
+    def _note_ref_files(cls, note_uid, refs, existing=()):
+        """파일 참조(카메라 사진·다른 노트 사진·카드 파일) → 노트 첨부 파일로 복사.
+
+        AI 는 본 이미지를 되넘길 수 없어 참조로만 가리킨다(2026-11-28). 읽기는 카드 첨부와
+        같은 해석기(ai_card_files.read_ref)라 허락 검사도 같다 — 카메라는 'AI가 봐도 됨'·
+        view_camera, 노트는 그 노트 대상의 그룹 스코프. 이름은 웹 업로드와 같은
+        '<노트 id>_<안전한 이름>'. (저장한 이름들, 못 붙인 참조들)."""
+        import os as _os
+        from werkzeug.utils import secure_filename
+        from aot.config import PATH_NOTE_ATTACHMENTS
+        from aot.utils import ai_card_files as card_files
+        from aot.utils.system_pi import assure_path_exists
+        actor = cls._acting_user()
+        saved, failed = [], []
+        taken = set(existing)
+        for item in refs:
+            if len(saved) >= cls._NOTE_ATTACH_MAX:
+                failed.append(item['ref'])
+                continue
+            try:
+                name, data = card_files.read_ref(actor, item['ref'],
+                                                 getattr(actor, 'unique_id', None))
+            except card_files.FileError:
+                failed.append(item['ref'])
+                continue
+            safe = secure_filename(item.get('name') or name or '') or 'photo.jpg'
+            if not _os.path.splitext(safe)[1]:
+                safe += _os.path.splitext(name or '')[1] or '.jpg'
+            stem, ext = _os.path.splitext(safe)
+            fname, n = '%s_%s' % (note_uid, safe), 1
+            while fname in taken or fname in saved:
+                n += 1
+                fname = '%s_%s-%d%s' % (note_uid, stem, n, ext)
+            assure_path_exists(PATH_NOTE_ATTACHMENTS)
+            dest = _os.path.join(PATH_NOTE_ATTACHMENTS, fname)
+            with open(dest, 'wb') as fh:
+                fh.write(data)
+            saved.append(fname)
+            cls._caption_copied(item, note_uid, fname, dest, actor)
+        return saved, failed
+
+    @staticmethod
+    def _caption_copied(item, note_uid, fname, dest, actor):
+        """복사한 사진에 설명을 단다 — 준 caption 이 있으면 그것(원본 카메라 사진에도), 없으면 원본의 설명을 옮긴다."""
+        from aot.utils import media_caption
+        new_ref = media_caption.note_ref(note_uid, fname)
+        who = getattr(actor, 'name', None)
+        try:
+            if isinstance(item.get('caption'), str) and item['caption'].strip():
+                media_caption.put(new_ref, item['caption'], 'ai_chat', who, path=dest)
+                if item['ref'].startswith('camera:') and media_caption.is_captionable(item['ref']):
+                    media_caption.put(item['ref'], item['caption'], 'ai_chat', who)
+            else:
+                media_caption.copy(item['ref'], new_ref, path=dest)
+        except Exception:
+            logger.exception('[note] 사진 설명 저장 실패 — 파일은 붙었다')
+
+    @classmethod
+    def _caption_own_files(cls, n, refs):
+        """이 노트 자기 사진을 가리키는 {ref, caption} → 파일 복사 없이 설명만 저장.
+
+        → (나머지 참조들, 설명을 단 파일 이름들, 못 단 참조들). 글 채팅 AI 가 사진을 보고
+        설명을 남기는 길이다(음성 모드는 이미지를 못 본다, 2026-11-29)."""
+        import os as _os
+        from aot.config import PATH_NOTE_ATTACHMENTS
+        from aot.utils import media_caption
+        own = [f.strip() for f in (n.files or '').split(',') if f.strip()]
+        prefix = 'note:%s/' % n.unique_id
+        rest, done, failed = [], [], []
+        who = getattr(cls._acting_user(), 'name', None)
+        for item in refs:
+            cap = item.get('caption')
+            if not (item['ref'].startswith(prefix) and isinstance(cap, str)):
+                rest.append(item)
+                continue
+            fname = item['ref'][len(prefix):]
+            if fname not in own:
+                failed.append(item['ref'])
+                continue
+            try:
+                state = media_caption.put(item['ref'], cap, 'ai_chat', who,
+                                          path=_os.path.join(PATH_NOTE_ATTACHMENTS, fname))
+            except Exception:
+                logger.exception('[note] 사진 설명 저장 실패')
+                failed.append(item['ref'])
+                continue
+            if state != 'unchanged':
+                done.append(fname)
+        return rest, done, failed
+
     @staticmethod
     def _note_tag_names(tags_csv):
         """노트의 태그 칸(태그 id CSV) → 사람이 읽는 이름 CSV. 이름을 못 찾은 항목은 그대로(이름으로 직접 쓴 태그).
@@ -756,6 +972,8 @@ class RecordToolsMixin:
             target_name = _alias
 
         attach_skipped = 0
+        _lines = []
+        attach, _refs = cls._split_note_attach(attach)
         if attach:
             _lines, attach_skipped = cls._note_attach_lines(attach)
             if _lines:
@@ -824,6 +1042,18 @@ class RecordToolsMixin:
             db.session.rollback()
             return {"error": str(e)}
         r = {"note_id": n.unique_id, "name": n.name, "status": "created"}
+        if _refs:
+            _saved, _failed = cls._note_ref_files(n.unique_id, _refs)
+            if _saved:
+                n.files = ','.join(_saved)
+                try:
+                    db.session.commit()
+                except Exception as e:
+                    db.session.rollback()
+                    return {"error": str(e), "note_id": n.unique_id}
+                r["files"] = _saved
+            if _failed:
+                r["files_not_attached"] = _failed
         if target_id:
             r["target_id"] = target_id
             r["target_type"] = target_type
@@ -891,7 +1121,8 @@ class RecordToolsMixin:
 
     @classmethod
     def modify_note(cls, note_id=None, name=None, note=None, tags=None,
-                    archive=None, target_name=None, target_id=None, **extra):
+                    archive=None, target_name=None, target_id=None, attach=None,
+                    **extra):
         """Edit a note's name/body/tags, move it to another place or device
         (target_name or target_id), and/or archive it (archive=true) or bring
         it back (archive=false). Archiving only hides the note (reversible);
@@ -916,9 +1147,11 @@ class RecordToolsMixin:
                 return {"error": "archive must be true or false"}
         moving = bool((isinstance(target_id, str) and target_id.strip())
                       or (isinstance(target_name, str) and target_name.strip()))
+        _links, _refs = cls._split_note_attach(attach)
         if name is None and note is None and tags is None \
-                and want_archive is None and not moving:
-            return {"error": "nothing to change — pass name, note, tags, archive or a new place"}
+                and want_archive is None and not moving and not _refs:
+            return {"error": "nothing to change — pass name, note, tags, archive, a new place "
+                             "or attach [{ref}]"}
 
         # 그룹 스코프 — 노트가 붙은 대상으로 묻는다(웹 노트 고치기와 같은 판정).
         if isinstance(n.target_id, str) and n.target_id.strip():
@@ -958,7 +1191,8 @@ class RecordToolsMixin:
 
         before = {"name": n.name, "note": n.note, "tags": n.tags,
                   "is_archived": bool(n.is_archived),
-                  "target_id": n.target_id, "target_type": n.target_type}
+                  "target_id": n.target_id, "target_type": n.target_type,
+                  "files": n.files}
         changed = []
         if new_target is not None:
             # 옛 대상의 태그는 걷고 새 대상의 태그를 붙인다 — 노트 화면은 태그로 묶는다.
@@ -993,12 +1227,32 @@ class RecordToolsMixin:
         if want_archive is not None and want_archive != bool(n.is_archived):
             n.is_archived = want_archive
             changed.append('archive' if want_archive else 'restore')
+        _failed = []
+        _captioned = []
+        if _refs:
+            _refs, _captioned, _cap_failed = cls._caption_own_files(n, _refs)
+            _failed.extend(_cap_failed)
+            if _captioned:
+                changed.append('caption')
+        if _refs:
+            _have = [f.strip() for f in (n.files or '').split(',') if f.strip()]
+            _saved, _copy_failed = cls._note_ref_files(n.unique_id, _refs, existing=_have)
+            _failed.extend(_copy_failed)
+            if _saved:
+                n.files = ','.join(_have + _saved)
+                changed.append('files')
         if not changed:
+            if _failed:
+                return {"error": "attach_failed", "note_id": n.unique_id,
+                        "files_not_attached": _failed,
+                        "message": ("No file was attached: each ref was not found or is "
+                                    "not allowed (camera 'Allow AI to View' off, or no access).")}
             return {"note_id": n.unique_id, "status": "done", "changed": [],
                     "message": "The note was already in that state."}
         after = {"name": n.name, "note": n.note, "tags": n.tags,
                  "is_archived": bool(n.is_archived),
-                 "target_id": n.target_id, "target_type": n.target_type}
+                 "target_id": n.target_id, "target_type": n.target_type,
+                 "files": n.files}
         try:
             db.session.commit()
         except Exception as e:
@@ -1024,6 +1278,12 @@ class RecordToolsMixin:
         if new_target is not None:
             r["target_id"] = n.target_id
             r["attached_to"] = new_target[2] or n.target_id
+        if 'files' in changed:
+            r["files"] = [f for f in (n.files or '').split(',') if f]
+        if _captioned:
+            r["captioned"] = _captioned
+        if _failed:
+            r["files_not_attached"] = _failed
         if extra:
             r["ignored_args"] = list(extra.keys())
         return r
@@ -1282,8 +1542,18 @@ class RecordToolsMixin:
                                "NO SOURCE FOUND: say your answer is your own "
                                "unverified knowledge, and do not cite it as a "
                                "source." + _pointer),
-                    "library_empty": True}
-        return {"result": text + _pointer}
+                    "library_empty": True,
+                    **cls._with_manual_links({}, text)}
+        return cls._with_manual_links({"result": text + _pointer}, text)
+
+    @staticmethod
+    def _with_manual_links(out, text):
+        """검색에 걸린 매뉴얼·가이드 절의 공개 주소 — 사용자가 원문을 보고 싶어 할 때 건넨다."""
+        from aot.utils import public_links
+        links = public_links.urls_in_search_text(text)
+        if links:
+            out["links"] = links
+        return out
 
     _LOCAL_SCRIPTS = {
         'ko': ((0xAC00, 0xD7A3), (0x1100, 0x11FF)),          # 한글

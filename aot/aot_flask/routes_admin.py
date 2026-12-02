@@ -30,7 +30,7 @@ from aot.config import (BACKUP_LOG_FILE, BACKUP_PATH, CAMERA_INFO,
                            FINAL_RELEASES,
                            FORCE_UPGRADE_MASTER, FUNCTION_INFO,
                            INSTALL_DIRECTORY, METHOD_INFO, AOT_VERSION,
-                           RESTORE_LOG_FILE, STATS_CSV, UPGRADE_INIT_FILE,
+                           RESTORE_LOG_FILE, UPGRADE_INIT_FILE,
                            UPGRADE_LOG_FILE, UPGRADE_TMP_LOG_FILE)
 from aot.databases.models import Misc
 from aot.aot_flask.extensions import db
@@ -45,12 +45,12 @@ from aot.utils.docker_backup import (docker_backup_create,
 from aot.utils.functions import parse_function_information
 from aot.utils.github_release_info import AoTRelease
 from aot.utils.service_control import reload_frontend, restart_daemon
+from aot.utils.upgrade_state import read_upgrade_flag
 from aot.utils.inputs import parse_input_information
 from aot.utils.outputs import parse_output_information
 from aot.aot_client import DaemonControl
 from aot.utils import docker_update
 from aot.utils.audit import audit_log
-from aot.utils.stats import return_stat_file_dict
 from aot.utils.system_pi import (can_perform_backup, cmd_output,
                                     get_directory_size, internet)
 from aot.utils.update_availability import (check_upgrade_exists,
@@ -591,12 +591,20 @@ def admin_statistics():
     if not utils_general.user_has_permission('view_stats'):
         return redirect(url_for('routes_general.home'))
 
+    misc = Misc.query.first()
+    opted_out = bool(misc and misc.stats_opt_out)
+    detailed = bool(misc and misc.stats_detail_opt_in) and not opted_out
+    from aot.utils.stats import build_payload
+    payload = None
     try:
-        statistics = return_stat_file_dict(STATS_CSV)
-    except IOError:
-        statistics = {}
+        # persist_id defaults to False: viewing the page never creates statistics.id
+        payload = build_payload(include_detailed=detailed)
+    except Exception:
+        logger.exception("Could not build statistics payload")
     return render_template('admin/statistics.html',
-                           statistics=statistics)
+                           payload=payload,
+                           opted_out=opted_out,
+                           detailed=detailed)
 
 
 @blueprint.route('/admin/upgrade_status', methods=('GET', 'POST'))
@@ -820,8 +828,8 @@ def admin_upgrade():
     # Read from the upgrade status file created by the upgrade script
     # to indicate if the upgrade is running.
     try:
-        with open(UPGRADE_INIT_FILE) as f:
-            upgrade = int(f.read(1))
+        # 1(진행 중)인데 업그레이드 프로세스가 없으면 실패(2)로 본다 — utils/upgrade_state.py
+        upgrade = read_upgrade_flag(UPGRADE_INIT_FILE)
     except Exception:
         try:
             with open(UPGRADE_INIT_FILE, 'w') as f:

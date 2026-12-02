@@ -1345,6 +1345,11 @@ def _matter_toggle(enable, messages):
     return True
 
 
+def stats_detail_value(opt_out, detail_opt_in):
+    """Detailed statistics are on only when basic statistics are not opted out."""
+    return bool(detail_opt_in) and not opt_out
+
+
 def settings_general_mod(form):
     """Modify General settings."""
     messages = {
@@ -1462,6 +1467,10 @@ def settings_general_mod(form):
                 mod_misc.output_usage_report_day = form.output_usage_report_day.data
                 mod_misc.output_usage_report_hour = form.output_usage_report_hour.data
                 mod_misc.stats_opt_out = form.stats_opt_out.data
+                # Detailed tier is only valid while basic statistics are on.
+                mod_misc.stats_detail_opt_in = stats_detail_value(
+                    form.stats_opt_out.data, form.stats_detail_opt_in.data)
+                mod_misc.stats_areas = bool(form.stats_areas.data)
                 mod_misc.enable_upgrade_check = form.enable_upgrade_check.data
                 mod_misc.net_test_ip = form.net_test_ip.data
                 mod_misc.net_test_port = form.net_test_port.data

@@ -14,6 +14,7 @@ A 30-second in-memory cache reduces redundant DB round-trips for rapid status
 polling (5-second widget) and concurrent HTTP calls.
 Call invalidate_facility_integration_cache(uuid) after any facility write.
 """
+import logging
 import re
 import threading
 import time as _time
@@ -27,6 +28,8 @@ from .irrigation_nozzles import nozzles_by_actuator, summarize_nozzles
 from .facility_sensors import sensor_priority_of
 
 # ── TTL cache ─────────────────────────────────────────────────────────────────
+logger = logging.getLogger(__name__)
+
 _INTEG_CACHE_TTL  = 30          # seconds
 _INTEG_CACHE: dict = {}         # {facility_uuid: (result_dict, ts)}
 _INTEG_CACHE_LOCK = threading.Lock()
@@ -134,6 +137,75 @@ def auto_channels_for_input(driver, dm_rows, explicit_types):
         except Exception:                                   # noqa: BLE001
             pass
     return auto_channels_for_device(dm_rows, explicit_types)
+
+
+#: 대지 기상대에서 시설 실외 센서로 채울 수 있는 종류(실외 축).
+_SITE_STATION_MTYPES = frozenset({
+    'temperature', 'humidity', 'light', 'wind_speed', 'wind_direction', 'wind_gust', 'rain',
+})
+
+
+# @manual geo/facility#sensor-roles
+def site_station_outdoor(facility_uuid, sensors_outdoor):
+    """시설의 실외 센서가 **실측으로** 못 채운 종류를 대지에 지정한 실측 기상대로 채운다 → 추가 항목 목록.
+
+    지금 기상은 기상대 기준이다(2026-11-18, 결정 D1·D3). 예전에는 대지에 기상대를 지정해도 시설 설비에
+    실외 센서로 따로 붙이지 않으면 제어가 그 값을 몰랐고, 예보 모델만 붙인 시설은 모델 기온으로 창을 움직였다.
+
+    * 제어에 쓰므로 **지정한 실측 기상대만**(`weather_source` 의 ``purpose='control'``) — 측정값으로 추론한
+      장치·근처 기상대는 쓰지 않는다.
+    * 사용자가 실측 장치로 이미 고른 종류는 건드리지 않는다(명시 선택이 이긴다). 모델만 고른 종류는 채운다 —
+      읽을 때 실측이 모델보다 먼저다(`read_outdoor_sensors`).
+    * 같은 종류 채널이 둘 이상이면 채우지 않는다(`auto_channels_for_input` 의 모호성 규칙 그대로).
+    항목은 ``auto=True``·``source='site_station'`` 으로 표시한다 — 화면이 "자동" 을 밝힐 수 있게.
+    """
+    try:
+        from aot.databases.models import GeoFacility
+        from aot.space import device_membership, weather_source
+
+        fac = GeoFacility.query.filter_by(unique_id=facility_uuid).first()
+        shape_uuid = getattr(fac, 'shape_uuid', None)
+        site = device_membership.weather_place_for(shape_uuid) if shape_uuid else None
+        stations = weather_source.site_sources(site, purpose='control') if site else []
+    except Exception:                                       # noqa: BLE001
+        logger.debug('[facility_integration] 대지 기상대 조회 실패: %s', facility_uuid, exc_info=True)
+        return []
+    if not stations:
+        return []
+
+    models, _future = weather_source._driver_sets()
+    observed_types = {e.get('measurement_type') for e in (sensors_outdoor or [])
+                      if e.get('measurement_type') and (e.get('input_device') or None) not in models}
+    attached = {e.get('input_uuid') for e in (sensors_outdoor or [])}
+    taken = set(observed_types) | (set(_AUTO_RESOLVABLE_MTYPES) - _SITE_STATION_MTYPES)
+    out = []
+    for src in stations:
+        dev_id = src['device_id']
+        if dev_id in attached:
+            continue                    # 사용자가 이미 실외 센서로 붙였다 — 그 설비가 읽는다
+        try:
+            row = Input.query.filter_by(unique_id=dev_id).first()
+            dm_rows = DeviceMeasurements.query.filter(DeviceMeasurements.device_id == dev_id).all()
+        except Exception:                                   # noqa: BLE001
+            continue
+        for ch in auto_channels_for_input(src.get('driver'), dm_rows, taken):
+            mtype = ch.get('measurement_type')
+            taken.add(mtype)
+            out.append({
+                'fitting_id':       None,
+                'name':             getattr(row, 'name', None) or '',
+                'position':         None,
+                'sensor_role':      'outdoor',
+                'measurement_type': mtype,
+                'input_uuid':       dev_id,
+                'measurement_id':   ch.get('measurement_id'),
+                'input_name':       getattr(row, 'name', None),
+                'input_device':     src.get('driver'),
+                'auto':             True,
+                'source':           'site_station',
+                'sensor_priority':  'primary',
+            })
+    return out
 
 
 # @manual geo/facility#sensor-roles
@@ -656,6 +728,9 @@ def get_facility_integration(facility_uuid, bypass_cache=False):
                 sensors_outdoor.append(entry)
             else:
                 sensors_resolved.append(entry)
+
+    # --- 4a'. 대지 기상대 (2026-11-18) — 실측으로 못 채운 실외 종류를 지정한 기상대로 ---
+    sensors_outdoor.extend(site_station_outdoor(facility_uuid, sensors_outdoor))
 
     # --- 4b. Weather / forecast bindings (weather_bindings 컬럼) ---
     # 사용자가 Facility > 기상탭에서 연결한 예보 Input 장치들.

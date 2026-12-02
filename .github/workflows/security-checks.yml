@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   static-checks:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(github.repository == 'AoT-inc/AoT' && '"ubuntu-latest"' || '["self-hosted","aot-ci"]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -37,7 +37,7 @@ jobs:
         run: python3 aot/tests/test_remote_host_enrollment.py
 
   sbom-and-vulns:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(github.repository == 'AoT-inc/AoT' && '"ubuntu-latest"' || '["self-hosted","aot-ci"]') }}
     steps:
       - uses: actions/checkout@v4
 

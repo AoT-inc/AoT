@@ -218,6 +218,12 @@ class OutputModule(AbstractOutput):
         # HTTP/인증/TLS 는 공용 클라이언트가 담당한다 —
         # aot/utils/remote_aot_client.py 헤더 참조.
         self._client = None
+        # 원격에 닿지만 고른 채널이 원격 목록에서 사라진 채널(parse_output_state_info).
+        self._remote_missing = set()
+        # 마지막 /api/outputs 조회가 닿았는가(None = 아직 조회 전). 닿지 않으면
+        # 듀티를 모르는 것이므로 "모름"(fault)으로 보고한다 — on_off 와 같은 규칙.
+        # 예전에는 이 판정이 없어 끊겨도 마지막 듀티가 그대로 보였다(장치화 계획 D5).
+        self._remote_reachable = None
 
         self.api_output = None
         self.query_timer = 0
@@ -299,25 +305,37 @@ class OutputModule(AbstractOutput):
             now = time.time()
 
             if self.state_query_period and self.query_timer < now:
-                self.get_remote_output_information()
-                self.parse_output_state_info()
+                # allow_clear=False: 일시 실패 때도 채널 id 해석용 마지막 목록을
+                # 남긴다. 그 낡은 목록으로 상태를 덮지는 않는다 — 못 읽었으면
+                # 모르는 채로 두고 comm_is_fault() 가 "모름" 으로 보고한다.
+                self.get_remote_output_information(allow_clear=False)
+                if self._remote_reachable:
+                    self.parse_output_state_info()
                 self.query_timer = now + self.state_query_period
 
             time.sleep(1)
 
-    def get_remote_output_information(self):
+    def get_remote_output_information(self, allow_clear=True):
         if not self._client:
-            self.api_output = None
+            self._remote_reachable = False
+            if allow_clear:
+                self.api_output = None
             return
 
         try:
-            self.api_output = self._client.outputs()
+            response_dict = self._client.outputs()
         except RemoteAoTError as err:
             # Previously an unreachable host raised out of this method and killed
             # the state-query thread, so the output stopped tracking the remote
             # for the rest of the process. Failures are now handled here.
             self.logger.error(f"Remote output information request failed: {err}")
-            self.api_output = None
+            self._remote_reachable = False
+            if allow_clear:
+                self.api_output = None
+            return
+
+        self._remote_reachable = True
+        self.api_output = response_dict
 
     def parse_remote_output_info(self):
         remote_output_choices = []
@@ -364,7 +382,16 @@ class OutputModule(AbstractOutput):
 
                 device_channel = self.get_channel_entry_from_id(channel_unique_id)
                 if device_channel is None:
+                    # 원격에 닿았는데 고른 채널이 목록에 없다 = 원격에서 지워졌다.
+                    # 마지막 상태를 계속 보이면 없는 장치를 켜져/꺼져 있다고 말하게
+                    # 된다 — "모름"(fault)으로 보고한다(장치화 계획 D4).
+                    if each_chan not in self._remote_missing:
+                        self.logger.warning(
+                            "Remote output channel %s no longer exists on the remote "
+                            "AoT; reporting its state as unknown", channel_unique_id)
+                    self._remote_missing.add(each_chan)
                     continue
+                self._remote_missing.discard(each_chan)
 
                 if (output_unique_id in self.api_output['output states'] and
                         str(device_channel) in self.api_output['output states'][output_unique_id]):
@@ -459,6 +486,11 @@ class OutputModule(AbstractOutput):
         이 출력만 null 로 남는다.
         """
         if not self._client:
+            return True
+        # None = 아직 조회 전 — 시작 직후를 고장으로 보고하지 않는다.
+        if self._remote_reachable is False:
+            return True
+        if output_channel in self._remote_missing:
             return True
         return super().comm_is_fault(output_channel)
 

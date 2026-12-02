@@ -68,10 +68,6 @@ TIMER_START_update_alembic=$SECONDS
 ${INSTALL_CMD} update-alembic
 TIMER_TOTAL_update_alembic=$((SECONDS - TIMER_START_update_alembic))
 
-TIMER_START_update_alembic_post=$SECONDS
-${INSTALL_CMD} update-alembic-post
-TIMER_TOTAL_update_alembic_post=$((SECONDS - TIMER_START_update_alembic_post))
-
 # Must upgrade database before attempting to access DB with the following script
 DB_INFO=$( ${INSTALL_DIRECTORY}/env/bin/python ${INSTALL_DIRECTORY}/aot/scripts/measurement_db.py -i )
 INFLUXDB_INSTALLED=$( jq -r  '.influxdb_installed' <<< "${DB_INFO}" )
@@ -185,7 +181,6 @@ printf "\nupdate-pip3-packages:         %s s" "${TIMER_TOTAL_update_pip3_package
 printf "\nupdate-dependencies:          %s s" "${TIMER_TOTAL_update_dependencies}"
 printf "\nupdate-influxdb:              %s s" "${TIMER_TOTAL_update_influxdb}"
 printf "\nupdate-alembic:               %s s" "${TIMER_TOTAL_update_alembic}"
-printf "\nupdate-alembic-post:          %s s" "${TIMER_TOTAL_update_alembic_post}"
 printf "\nupdate-aot-startup-script: %s s" "${TIMER_TOTAL_update_aot_startup_script}"
 printf "\ncompile-translations:         %s s" "${TIMER_TOTAL_compile_translations}"
 printf "\ngenerate-widget-html:         %s s" "${TIMER_TOTAL_generate_widget_html}"

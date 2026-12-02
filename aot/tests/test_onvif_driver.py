@@ -355,8 +355,7 @@ def test_registered_and_unsupported_defaults():
     assert camera_drivers.get_driver_class('onvif') is OnvifDriver
     assert OnvifDriver.vendor == 'onvif' and issubclass(OnvifDriver, CameraDriver)
     d = OnvifDriver.__new__(OnvifDriver)
-    for r in (d.ptz_move((1, 0, 0)), d.ptz_stop(), d.ptz_goto(1), d.ptz_set_preset(1),
-              d.set_day_night('auto'), d.manual_alarm(True)):
+    for r in (d.set_day_night('auto'), d.manual_alarm(True)):
         assert r.state is CamState.UNSUPPORTED
     with pytest.raises(NotImplementedError):
         d.open_event_stream()
@@ -373,3 +372,102 @@ def test_error_classification():
     assert E.classify_fault(['ter:ActionNotSupported']) is ErrorClass.UNSUPPORTED
     assert E.classify_fault(['ter:InvalidArgVal']) is ErrorClass.DEVICE
     assert E.safe_token('ter:Not Authorized<script>') == 'ter:NotAuthorizedscript'
+
+
+# -- PTZ (O3) ---------------------------------------------------------------
+def _ptz(srv, store):
+    d, _ = make(srv, store)
+    assert d.verify().accepted
+    return d
+
+
+def test_ptz_move_one_axis_then_stop(store):
+    with MockOnvifServer() as srv:
+        d = _ptz(srv, store)
+        assert d.ptz_move((1, 0, 0)).accepted
+        assert d.ptz_move((0, -1, 0), speed=0.2).accepted
+        assert d.ptz_move((0, 0, 1), speed=9).accepted
+        assert d.ptz_stop().accepted
+        assert srv.ptz_log == [('ContinuousMove', {'pan': 0.5, 'tilt': 0.0, 'zoom': 0.0}),
+                               ('ContinuousMove', {'pan': 0.0, 'tilt': -0.2, 'zoom': 0.0}),
+                               ('ContinuousMove', {'pan': 0.0, 'tilt': 0.0, 'zoom': 1.0}),
+                               ('Stop', {})]
+
+
+@pytest.mark.parametrize('vector', [(1, 1, 0), (0, 0, 0), (2, 0, 0), (1, 0), 'x'])
+def test_ptz_move_bad_vector_sends_nothing(store, vector):
+    with MockOnvifServer() as srv:
+        d = _ptz(srv, store)
+        assert d.ptz_move(vector).state is CamState.REFUSED
+        assert srv.ptz_log == []
+
+
+def test_ptz_unsupported_on_fixed_camera_sends_no_ptz_request(store):
+    with MockOnvifServer(variant='fixed') as srv:
+        d = _ptz(srv, store)
+        for r in (d.ptz_move((1, 0, 0)), d.ptz_goto('1'), d.ptz_set_preset('1'), d.ptz_presets()):
+            assert r.state is CamState.UNSUPPORTED
+        assert not {'ContinuousMove', 'GotoPreset', 'SetPreset', 'GetPresets'} & set(srv.ops_seen)
+
+
+def test_presets_slot_camera_keeps_number_as_token(store):
+    with MockOnvifServer() as srv:
+        d = _ptz(srv, store)
+        assert d.ptz_set_preset(3).accepted
+        assert srv.presets == {'3': '3'}
+        assert d.ptz_presets().data == {'presets': [{'token': '3', 'name': '3'}]}
+        assert d.ptz_goto(3).accepted and srv.ptz_log[-1] == ('GotoPreset', {'token': '3'})
+        assert d.ptz_set_preset(3, name='gate').accepted and srv.presets == {'3': 'gate'}
+        assert d.ptz_goto('gate').accepted                      # 이름으로도 간다
+        assert d.ptz_remove_preset(3).accepted and srv.presets == {}
+
+
+def test_presets_camera_assigned_tokens_are_found_by_name(store):
+    with MockOnvifServer() as srv:
+        srv.assign_tokens = True
+        d = _ptz(srv, store)
+        assert d.ptz_set_preset(2).accepted
+        assert srv.presets == {'p1': '2'}                       # 토큰은 카메라가 정했고 이름에 번호가 남는다
+        assert d.ptz_goto(2).accepted and srv.ptz_log[-1] == ('GotoPreset', {'token': 'p1'})
+        assert d.ptz_set_preset(2).accepted and srv.presets == {'p1': '2'}      # 덮어쓰기, 새로 만들지 않는다
+        assert d.ptz_remove_preset(2).accepted and srv.presets == {}
+
+
+def test_unknown_preset_is_refused_without_moving(store):
+    with MockOnvifServer() as srv:
+        d = _ptz(srv, store)
+        for r in (d.ptz_goto(5), d.ptz_remove_preset(5), d.ptz_goto(''), d.ptz_goto(None)):
+            assert r.state is CamState.REFUSED
+        assert srv.ptz_log == []
+
+
+def test_ptz_status_moving_idle_and_unknown(store):
+    with MockOnvifServer() as srv:
+        d = _ptz(srv, store)
+        assert d.ptz_status().data == {'moving': None, 'zoom': 0.25}      # MoveStatus 를 주지 않는 카메라
+        srv.move_status = ['MOVING', 'IDLE']
+        assert d.ptz_status().data['moving'] is True
+        assert d.ptz_status().data['moving'] is False
+        srv.move_status = ['UNKNOWN']
+        assert d.ptz_status().data['moving'] is None
+
+
+def test_control_driver_with_saved_capabilities_reads_profiles_once(store):
+    """제어용 드라이버는 저장된 능력만 받는다 — 프로필·경로는 처음 한 번만 읽는다."""
+    with MockOnvifServer() as srv:
+        d = _ptz(srv, store)
+        d._caps = C.Capabilities.from_json(d.capabilities().to_json())
+        d._profiles, d._ptz_token = [], ''
+        before = len(srv.ops_seen)
+        assert d.ptz_move((1, 0, 0)).accepted and d.ptz_stop().accepted
+        assert srv.ops_seen[before:] == ['GetServices', 'GetProfiles', 'ContinuousMove', 'Stop']
+
+
+def test_ptz_wrong_password_after_change_latches_once(store):
+    with MockOnvifServer() as srv:
+        d = _ptz(srv, store)
+        srv.password = 'changed-on-camera'
+        r = d.ptz_stop()
+        assert r.state is CamState.FAILED and r.error_class is ErrorClass.AUTH_FAILED
+        n = srv.wrong_attempts()
+        assert d.ptz_stop().state is CamState.REFUSED and srv.wrong_attempts() == n

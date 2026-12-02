@@ -570,6 +570,8 @@ TOOLS: List[Tool] = [
     # 유일한 경로다. manifest=None 이라 인앱 프롬프트 고정비는 0 이고, 발견은
     # search_notes 응답의 조건부 _reading 이 담당한다(첨부가 있을 때만 안내).
     Tool('get_note_attachment', handler='get_note_attachment_tool'),
+    # 카메라 사진 읽기 — 카메라마다 'AI가 봐도 됨' 이 켜진 것만(기본 꺼짐).
+    Tool('get_camera_image', handler='get_camera_image_tool'),
     Tool('get_energy_report', handler='get_energy_report'),
     Tool('operate_device', handler='operate_device_tool', physical=True),
     Tool('get_weather', handler='get_weather_tool'),
@@ -713,6 +715,7 @@ _TIER_ASSIGNMENT = {
     # core 가 아닌 이유: 첨부가 있는 노트에서만 필요하고, 그때는 search_notes
     # 응답이 이름을 직접 알려 준다. 조건부 안내가 있는 드릴다운은 서랍이 맞다.
     'get_note_attachment':       ('record', 'drawer', False),
+    'get_camera_image':          ('record', 'drawer', False),
     'note':                      ('record', 'drawer', False),
     'modify_note':               ('record', 'drawer', False),
     'delete_note':               ('record', 'drawer', False),
@@ -1050,6 +1053,7 @@ _MCP_PROFILE = {
     'add_target_alias':          _OPS,
     'delete_target_alias':       _OPS,
     'get_note_attachment':       _OPS,
+    'get_camera_image':          _OPS,
     'knowledge_search':          _OPS,
     'query_data_source':         _OPS,
     'list_lookup_sources':       _OPS,
@@ -1740,10 +1744,9 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
         "description": (
             "Works out how a zone or site would divide into plots WITHOUT "
             "creating anything — counts, widths and lengths, no coordinates. "
-            "Choose parts, strip_width_cm or widths_cm; each parameter states its"
-            " own rule. An aspect_ratio far above ~4:1 means long narrow pieces —"
-            " try the other orientation. The grower can see the proposal drawn on"
-            " the map design page (plot mode). Read-only."
+            "Choose parts, strip_width_cm, widths_cm or area_m2; each parameter"
+            " states its own rule. aspect_ratio above ~4:1 = long narrow pieces —"
+            " try the other orientation. Shown on the map design page. Read-only."
         ),
         "input_schema": {
             "type": "object",
@@ -1754,7 +1757,10 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
                 "widths_cm": {"type": "array", "items": {"type": "number"}, "description": "Each piece's own width in cm, in order, e.g. [200, 500, 300]; overrides parts/strip_width_cm. Too wide: only the LAST piece shrinks (widths_clamped_from_cm); refused if the others alone don't fit."},
                 "edge_margin_m": {"type": "number", "description": "Leave this much free inside the whole outline, in METERS — headland for machinery. Default 0."},
                 "orientation": {"type": "string", "enum": ["long", "short"], "description": "Which side the pieces run along. Optional — if omitted, the default depends on mode: 'long' when strip_width_cm is given (furrows must follow the shape's long side), 'short' when only parts (or only widths_cm) is given (squarer pieces, better for splitting between different crops). Pass explicitly to override that default. Ignored if angle_deg is given."},
-                "angle_deg": {"type": "number", "description": "Direction in degrees (0 up to but excluding 180) for the pieces, overriding orientation entirely. Only meaningful when a human has looked at the map and chosen a specific angle (e.g. to match an adjacent field's existing beds) — do not invent a value yourself; the grower must supply it."},
+                "angle_deg": {"type": "number", "description": "Direction in degrees (0 up to but excluding 180), overriding orientation. Only a value the grower chose on the map (e.g. to match adjacent beds) — never invent one."},
+                "equal_area": {"type": "boolean", "description": "With parts: pieces get the same AREA instead of the same width (irregular zones). Not with strip_width_cm/widths_cm/area_m2."},
+                "area_m2": {"type": "number", "description": "Each piece has this area in m2, cut in order; the leftover is reported (unused_area_m2), not made a piece. With parts: exactly that many. Not with strip_width_cm/widths_cm."},
+                "gap_cm": {"type": "number", "description": "Aisle between neighbouring pieces in cm; belongs to no plot (gap_area_m2). Works with every mode."},
             },
             "required": ["zone_id"],
         },
@@ -1765,7 +1771,7 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
             "Creates one plot per piece of a split — the write half of "
             "propose_plot_split. Pass exactly the SAME arguments as the proposal"
             " (parts/strip_width_cm/widths_cm/edge_margin_m/orientation/"
-            "angle_deg), leaving out what was left out there: the split is "
+            "angle_deg/equal_area/area_m2/gap_cm), leaving out what was left out there: the split is "
             "recomputed and must match. Check the piece count first (41 pieces ="
             " 41 plots). One crop over a whole zone is create_plot with "
             "zone_id. Requires human approval."
@@ -1782,6 +1788,9 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
                 "edge_margin_m": {"type": "number", "description": "METERS. Default 0."},
                 "orientation": {"type": "string", "enum": ["long", "short"]},
                 "angle_deg": {"type": "number"},
+                "equal_area": {"type": "boolean"},
+                "area_m2": {"type": "number"},
+                "gap_cm": {"type": "number"},
                 "variety": {"type": "string"},
                 "name": {"type": "string", "description": "Base name; pieces are numbered from it, e.g. 'A' becomes 'A 1', 'A 2'."},
                 "expected_end_on": {"type": "string", "description": "'YYYY-MM-DD'"},
@@ -1801,6 +1810,9 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
                 "edge_margin_m": {"type": "number", "description": "Same value used in propose_plot_split, in METERS. Default 0."},
                 "orientation": {"type": "string", "enum": ["long", "short"], "description": "Same value used in propose_plot_split. Leave out if it was left out there — the mode-based default must match."},
                 "angle_deg": {"type": "number", "description": "Same value used in propose_plot_split."},
+                "equal_area": {"type": "boolean", "description": "Same value used in propose_plot_split."},
+                "area_m2": {"type": "number", "description": "Same value used in propose_plot_split."},
+                "gap_cm": {"type": "number", "description": "Same value used in propose_plot_split."},
                 "variety": {"type": "string"},
                 "name": {"type": "string", "description": "Base name; pieces are numbered from it, e.g. 'A' becomes 'A 1', 'A 2'."},
                 "expected_end_on": {"type": "string", "description": "'YYYY-MM-DD'"},
@@ -2409,6 +2421,24 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
         },
     },
     {
+        "tool_name": "get_camera_image",
+        "description": (
+            "Shows a camera's saved photo as an image: the latest before 'time', "
+            "or with 'time_range' up to 9 frames tiled into one. Only cameras whose "
+            "'Allow AI to View' is on. Read-only."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "device_id": {"type": "string", "description": "Camera unique_id or name."},
+                "time": {"type": "string", "description": "YYYY-MM-DD or YYYY-MM-DDTHH:MM; default now."},
+                "time_range": {"type": "string", "description": "24h, 7d or FROM/TO; tiles frames."},
+                "max_dimension": {"type": "integer", "description": "Longest edge in px. Default 1024 (256-2048)."},
+            },
+            "required": ["device_id"],
+        },
+    },
+    {
         "tool_name": "schedule_device_control",
         "description": (
             "Schedules an output (valve, pump, PWM) to switch or set_value at a "
@@ -2485,7 +2515,7 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
                 "category": {"type": "string", "description": "Default 'general'."},
                 "target_id": {"type": "string", "description": "Instead of target_name."},
                 "target_type": {"type": "string", "description": "Type of target_id."},
-                "attach": {"type": "array", "items": {"type": "object"}, "description": "[{url, name}] links shown as thumbnails."},
+                "attach": {"type": "array", "items": {"type": "object"}, "description": "[{url, name}] links, or [{ref}] files (e.g. camera_image ref)."},
             },
             "required": ["note"],
         },
@@ -3633,8 +3663,7 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
         "description": (
             "Adds a widget to a dashboard tab, placed at the bottom. tab_id from "
             "list_dashboards, option ids from list_widget_types — unknown options"
-            " are rejected. If the reply sets requires_restart, tell the user; do"
-            " not restart anything yourself. Requires human approval."
+            " are rejected. Requires human approval."
         ),
         "input_schema": {
             "type": "object",

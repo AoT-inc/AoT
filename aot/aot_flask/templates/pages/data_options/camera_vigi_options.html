@@ -1,6 +1,8 @@
 {# TP-Link VIGI 설정 구획 0~4 (설계 §9.2). 상태 표시는 vigiRender()(camera.html)가 그린다. #}
 {% set uid = each_camera.unique_id %}
 {% set vs = vigi_status.get(uid, {}) if vigi_status else {} %}
+{% set part = vigi_part|default('all') %}
+{% if part in ('all', 'basic') %}
 <div class="aot-vigi" data-vigi-uid="{{ uid }}">
   <script type="application/json" id="vigi_init_{{ uid }}">{{ vs|tojson }}</script>
 
@@ -76,6 +78,10 @@
     <div class="aot-option-tip" id="vigi_openapi_tip_{{ uid }}">{{ _('To use features such as PTZ and events, turn on OpenAPI in the camera web page under Settings > Network Settings and apply. Video works without it.') }}</div>
   </div>
 
+{% if part == 'basic' %}</div>{% endif %}
+{% endif %}
+{% if part in ('all', 'control') %}
+{% if part == 'control' %}<div class="aot-vigi-control">{% endif %}
   <div class="aot-modal-group-title">{{ _('Video') }}</div>
   <div class="aot-modal-container">
     <div class="aot-modal-option-row">
@@ -109,3 +115,4 @@
 
   {% include 'pages/data_options/camera_vigi_events.html' %}
 </div>
+{% endif %}

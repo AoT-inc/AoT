@@ -1,0 +1,125 @@
+/* 설비 라이브러리 화면(/geo/equipment_library) — 색·간격은 전부 정본 토큰이다. */
+
+.eq-lib-layout {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: var(--aot-space-5);
+  margin-top: var(--aot-space-4);
+  align-items: start;
+}
+
+.eq-lib-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aot-space-3);
+  background: var(--aot-surface-card);
+  border-radius: var(--aot-radius-lg);
+  padding: var(--aot-space-4);
+}
+.eq-lib-search,
+.eq-lib-source { width: 100%; }
+
+/* ── 종류 나무 ─────────────────────────────────────────────────────────── */
+.eq-lib-tree { max-height: calc(70 * var(--aot-vh)); overflow-y: auto; }
+.eq-tree-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aot-space-2);
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--aot-space-2);
+  border: 0;
+  border-radius: var(--aot-radius-sm);
+  background: transparent;
+  color: var(--aot-color-text-primary);
+  font-size: var(--aot-font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.eq-tree-row:hover { opacity: 0.82; }
+.eq-tree-row.is-selected { background: var(--aot-surface-control); font-weight: 600; }
+.eq-tree-domain { font-weight: 600; font-size: var(--aot-font-size-base); }
+.eq-tree-group { color: var(--aot-color-text-secondary); padding-left: var(--aot-space-4); }
+.eq-tree-kind { padding-left: var(--aot-space-5); }
+.eq-tree-count { color: var(--aot-color-text-secondary); font-size: var(--aot-font-size-xs); }
+
+/* ── 카드 ──────────────────────────────────────────────────────────────── */
+.eq-lib-status { color: var(--aot-color-text-secondary); font-size: var(--aot-font-size-sm); margin-bottom: var(--aot-space-3); min-height: 1.25rem; }
+.eq-lib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--aot-space-4);
+}
+.eq-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aot-space-2);
+  padding: var(--aot-space-3);
+  background: var(--aot-surface-card);
+  border: 0;
+  border-radius: var(--aot-radius-lg);
+  box-shadow: var(--aot-shadow-sm);
+  color: var(--aot-color-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.eq-card:hover { opacity: 0.82; }
+.eq-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--aot-surface-control);
+  border-radius: var(--aot-radius-md);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.eq-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.eq-thumb.is-model img { object-fit: contain; }
+.eq-card-kind { font-size: var(--aot-font-size-xs); color: var(--aot-color-text-secondary); }
+.eq-card-name { font-size: var(--aot-font-size-base); font-weight: 600; }
+.eq-card-maker { font-size: var(--aot-font-size-sm); color: var(--aot-color-text-secondary); }
+.eq-card-specs { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 2px var(--aot-space-3); font-size: var(--aot-font-size-sm); }
+.eq-card-specs dt { color: var(--aot-color-text-secondary); font-weight: 400; }
+.eq-card-specs dd { margin: 0; text-align: right; }
+.eq-empty { grid-column: 1 / -1; text-align: center; padding: var(--aot-space-6) 0; color: var(--aot-color-text-secondary); }
+
+/* ── 상세 모달 ─────────────────────────────────────────────────────────── */
+.eq-modal-preview {
+  display: flex;
+  gap: var(--aot-space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--aot-space-3);
+}
+.eq-modal-preview .eq-thumb { width: 10rem; }
+.eq-modal-preview .eq-thumb-note { font-size: var(--aot-font-size-xs); color: var(--aot-color-text-secondary); margin-top: var(--aot-space-1); }
+.eq-dims { display: flex; gap: var(--aot-space-2); }
+.eq-dims .aot-modern-input { width: 100%; min-width: 0; }
+.eq-rowedit {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr) auto;
+  gap: var(--aot-space-2);
+  align-items: center;
+  margin-bottom: var(--aot-space-2);
+}
+.eq-rowedit.is-link { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; }
+.eq-rowedit .aot-modern-input { width: 100%; min-width: 0; }
+.eq-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: var(--aot-space-2); }
+.eq-photo { position: relative; }
+.eq-photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--aot-radius-sm); display: block; }
+.eq-photo .btn { margin-top: var(--aot-space-1); width: 100%; }
+.eq-modal-note { color: var(--aot-color-text-secondary); font-size: var(--aot-font-size-xs); }
+.eq-confirm-text { flex: 1; align-self: center; color: var(--aot-color-text-primary); font-size: var(--aot-font-size-sm); }
+.eq-modal-error { color: var(--aot-color-danger); font-size: var(--aot-font-size-sm); min-height: 1.25rem; }
+.eq-summary-table { width: 100%; font-size: var(--aot-font-size-sm); border-collapse: collapse; }
+.eq-summary-table th, .eq-summary-table td { padding: var(--aot-space-1) var(--aot-space-2); text-align: left; }
+.eq-summary-table td.is-num, .eq-summary-table th.is-num { text-align: right; }
+
+/* ── 폰 ────────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .eq-lib-layout { grid-template-columns: minmax(0, 1fr); }
+  .eq-lib-tree { max-height: calc(35 * var(--aot-vh)); }
+  .eq-rowedit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .eq-rowedit.is-link { grid-template-columns: minmax(0, 1fr); }
+}

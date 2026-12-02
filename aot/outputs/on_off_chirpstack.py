@@ -665,32 +665,37 @@ class OutputModule(AbstractOutput):
         self.mqtt_client.on_disconnect = self._on_disconnect
 
         self._mqtt_host, self._mqtt_port = host, port
-        self._mqtt_thread = threading.Thread(target=self._mqtt_loop, daemon=True)
+        self._mqtt_thread = threading.Thread(
+            target=self._mqtt_loop, args=(self.mqtt_client, self._mqtt_stop), daemon=True)
         self._mqtt_thread.start()
         self._log_info(
             f"Uplink listener started: {host}:{port} topic={self._uplink_topic}")
 
-    def _mqtt_loop(self):
-        if not self.mqtt_client:
+    def _mqtt_loop(self, client=None, stop_event=None):
+        # Bound at thread start: teardown nulls the attributes after a join()
+        # timeout, and re-reading them would busy-loop (no wait).
+        client = client or self.mqtt_client
+        stop_event = stop_event or self._mqtt_stop
+        if not client or stop_event is None:
             return
         backoff = 1
-        while not (self._mqtt_stop and self._mqtt_stop.is_set()):
+        while not stop_event.is_set():
             try:
-                self.mqtt_client.connect(self._mqtt_host, self._mqtt_port, keepalive=60)
-                self.mqtt_client.loop_forever()
+                client.connect(self._mqtt_host, self._mqtt_port, keepalive=60)
+                client.loop_forever()
                 backoff = 1
             except Exception as e:
+                if stop_event.is_set():
+                    break
                 try:
                     self.logger.error(f"Uplink MQTT loop error: {e}")
                 except Exception:
                     pass
-                if self._mqtt_stop and self._mqtt_stop.wait(backoff):
+                if stop_event.wait(backoff):
                     break
                 backoff = min(backoff * 2, 60)
             else:
-                if self._mqtt_stop and self._mqtt_stop.is_set():
-                    break
-                if self._mqtt_stop and self._mqtt_stop.wait(1):
+                if stop_event.wait(1):
                     break
 
     def _on_connect(self, client, userdata, flags, rc):

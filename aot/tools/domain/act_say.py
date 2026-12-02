@@ -366,9 +366,15 @@ def _ends_korean(text):
     return False
 
 
+#: 끝의 괄호 하나 — 인자 목록('(scheduled time …, duration seconds 900)')이라 본문 언어가 아니다.
+_TAIL_PAREN = re.compile(r"\s*\([^()]*\)\s*$")
+
+
 def ask_line(text):
-    """되읽기 본문 → 승인 요청 한 줄(본문 언어에 맞춘 끝맺음)."""
-    return (APPROVAL_ASK_KO if _ends_korean(text) else APPROVAL_ASK) % str(text).strip()
+    """되읽기 본문 → 승인 요청 한 줄(본문 언어에 맞춘 끝맺음). 끝의 괄호(인자 목록)는 언어 판정에서 뺀다
+    (2026-11-13 리허설: "… 켜기 예약 (…, duration seconds 900) — if this is right, please approve.")."""
+    body = _TAIL_PAREN.sub('', str(text)) or str(text)
+    return (APPROVAL_ASK_KO if _ends_korean(body) else APPROVAL_ASK) % str(text).strip()
 
 #: 승인 안전 문장(옛 `_approval_next` 의 1_ask·2_answer·message 와 게이트 message 에서 옮김). 지우지 않는다.
 APPROVAL_WHY = ("Ask once, then wait. Their request alone is not approval (it may name the wrong target); only a yes "

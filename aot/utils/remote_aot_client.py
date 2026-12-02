@@ -72,6 +72,30 @@ DISCOVERY_READ_TIMEOUT_S = 5
 _LOCAL_HOSTS = ('localhost', '127.0.0.1', '::1', '[::1]')
 
 
+#: 상위 AoT 가 자기 설치 ID 를 싣는 헤더. 하위는 `command_origin` 에서 읽는다.
+PARENT_INSTANCE_HEADER = 'X-AoT-Parent-Instance'
+
+_own_instance_id_cache = []
+
+
+def own_instance_id():
+    """이 설치의 고유 ID(`misc.instance_id`). 못 읽으면 None. 불변이라 한 번만 읽는다."""
+    if _own_instance_id_cache:
+        return _own_instance_id_cache[0]
+    value = None
+    try:
+        from aot.databases.models import Misc
+        from aot.utils.database import db_retrieve_table_daemon
+        misc = db_retrieve_table_daemon(Misc, entry='first')
+        value = (getattr(misc, 'instance_id', None) or None) if misc else None
+    except Exception:
+        logger.debug("own instance id unavailable", exc_info=True)
+        return None   # 캐시하지 않는다 — DB 가 아직 준비 전일 수 있다
+    if value:
+        _own_instance_id_cache.append(value)
+    return value
+
+
 class RemoteAoTError(Exception):
     """원격 AoT 호출 실패의 공통 조상."""
 
@@ -85,7 +109,19 @@ class RemoteAoTAuthError(RemoteAoTError):
 
 
 class RemoteAoTResponseError(RemoteAoTError):
-    """연결은 됐으나 응답이 200 이 아니거나 해석할 수 없다."""
+    """연결은 됐으나 응답이 200 이 아니거나 해석할 수 없다.
+
+    카메라 공유 호출(`shared_*`)은 하위의 거절 이유를 그대로 싣는다: `status`(HTTP),
+    `code`(본문의 error 코드), `payload`(본문 dict), `retry_after`(초).
+    """
+    status = None
+    code = ''
+    payload = None
+    retry_after = None
+
+
+class RemoteAoTNotFound(RemoteAoTResponseError):
+    """원격이 그 경로를 모른다(HTTP 404) — 대개 그 기능이 생기기 전의 옛 AoT."""
 
 
 def normalize_host(host):
@@ -176,6 +212,11 @@ class RemoteAoTClient:
         self._warned_insecure = False
         self._warn_if_insecure()
 
+        # 조건부 GET 보관함: path -> (etag, 마지막 200 본문). **검증자와 본문은 늘
+        # 한 덩어리로 넣고 뺀다** — ETag 만 남고 본문이 없으면 304 를 받아도 돌려줄
+        # 것이 없다(ops-archive 「주기 폴링은 조건부 요청으로」의 함정).
+        self._conditional = {}
+
     # ── 구성 ──────────────────────────────────────────────────────────────
     @classmethod
     def from_options(cls, options, logger_=None, request_timeout=None):
@@ -228,13 +269,21 @@ class RemoteAoTClient:
         return bool(self.host and self.api_key)
 
     def _headers(self):
-        return {
+        headers = {
             'Accept': ACCEPT_MEDIATYPE,
             'X-API-KEY': self.api_key,
         }
+        # 하위 서버가 감사 기록에 "상위 <설치 ID> 가 보낸 명령" 으로 남기게 한다
+        # (장치화 계획 D4b, `command_origin` 의 parent 출처). 귀속용 이름표일 뿐
+        # 권한과는 무관하다 — 권한은 X-API-KEY 가 정한다.
+        own = own_instance_id()
+        if own:
+            headers[PARENT_INSTANCE_HEADER] = own
+        return headers
 
     # ── 저수준 ────────────────────────────────────────────────────────────
-    def _request(self, method, path, json_body=None, read_timeout=None):
+    def _request(self, method, path, json_body=None, read_timeout=None,
+                 conditional=False):
         """한 번의 HTTP 왕복. 성공하면 파싱된 JSON(dict/list)을 돌려준다.
 
         실패는 전부 RemoteAoTError 하위 예외로 정규화한다 — 호출자가
@@ -250,6 +299,9 @@ class RemoteAoTClient:
             base=self.base_url,
             path=path if path.startswith('/') else '/' + path)
         headers = self._headers()
+        cached = self._conditional.get(path) if conditional else None
+        if cached:
+            headers['If-None-Match'] = cached[0]
         timeout = (self.connect_timeout,
                    int(read_timeout) if read_timeout else self.request_timeout)
 
@@ -282,8 +334,23 @@ class RemoteAoTClient:
                 "that its user has the required permission.".format(
                     code=response.status_code))
 
+        if response.status_code == 304 and conditional:
+            # 서버가 "직전 응답과 바이트까지 같다" 고 했다. 그 응답에 실린 것
+            # 전부(출력 설정과 상태)가 그대로라는 뜻이므로 보관본을 돌려준다.
+            if cached:
+                return cached[1]
+            # 보관본 없이 304 가 올 수는 없지만(조건을 안 실었다), 오면 조건 없이
+            # 한 번 더 받는다 — 빈 값을 "상태 그대로" 로 읽게 두지 않는다.
+            self._conditional.pop(path, None)
+            return self._request(method, path, json_body=json_body,
+                                 read_timeout=read_timeout, conditional=False)
+
         if response.status_code == 204:
             return None
+
+        if response.status_code == 404:
+            raise RemoteAoTNotFound(
+                "Remote AoT has no {path} (HTTP 404)".format(path=path))
 
         if response.status_code != 200:
             raise RemoteAoTResponseError(
@@ -294,11 +361,20 @@ class RemoteAoTClient:
             return None
 
         try:
-            return json.loads(response.text)
+            parsed = json.loads(response.text)
         except ValueError:
             raise RemoteAoTResponseError(
                 "Remote AoT returned a non-JSON body: {body}".format(
                     body=response.text[:200]))
+
+        if conditional:
+            etag = response.headers.get('ETag')
+            if etag:
+                self._conditional[path] = (etag, parsed)
+            else:
+                # 조건부 응답을 모르는 (옛) 하위 서버 — 매번 전체를 받는다.
+                self._conditional.pop(path, None)
+        return parsed
 
     def get(self, path, read_timeout=None):
         return self._request('GET', path, read_timeout=read_timeout)
@@ -321,7 +397,29 @@ class RemoteAoTClient:
         return self.get('/api/functions/', read_timeout=read_timeout) or {}
 
     def outputs(self, read_timeout=None):
-        return self.get('/api/outputs/', read_timeout=read_timeout) or {}
+        """출력 목록·상태. 주기 폴링용이라 조건부로 부른다(장치화 계획 D5).
+
+        바뀐 것이 없으면 하위는 304(본문 없음)로 답하고 여기서 직전 본문을
+        돌려준다 — 호출자에게는 늘 완전한 목록이 간다. 같은 객체를 다시 돌려줄
+        수 있으므로 호출자는 결과를 고치지 말 것.
+        """
+        return self._request('GET', '/api/outputs/', read_timeout=read_timeout,
+                             conditional=True) or {}
+
+    def device_manifest(self, read_timeout=None):
+        """하위 장치 명세(`GET /api/device/manifest`). 명세가 없는 옛 서버면 None.
+
+        404 만 None 으로 바꾼다 — 인증 거부·접속 실패는 그대로 예외다. 그것까지
+        "옛 서버" 로 읽으면 키가 틀린 상황이 폴백 경로로 조용히 묻힌다.
+        """
+        try:
+            data = self.get('/api/device/manifest', read_timeout=read_timeout)
+        except RemoteAoTNotFound:
+            return None
+        if not isinstance(data, dict) or 'contract_version' not in data:
+            raise RemoteAoTResponseError(
+                "Remote AoT returned a body that is not a device manifest")
+        return data
 
     def pids(self, read_timeout=None):
         return self.get('/api/settings/pids', read_timeout=read_timeout) or {}
@@ -386,11 +484,24 @@ class RemoteAoTClient:
         return data if isinstance(data, list) else []
 
     # ── 제어 ──────────────────────────────────────────────────────────────
-    def set_output_state(self, output_id, channel, state, read_timeout=None):
-        """원격 On/Off 출력을 전환한다. 실패는 예외."""
+    def set_output_state(self, output_id, channel, state, read_timeout=None,
+                         duration=None, renew_session=False):
+        """원격 On/Off 출력을 전환한다. 실패는 예외.
+
+        `duration`(초)을 주면 원격이 **자기 타이머로** 끈다. 이 연결이 끊겨도
+        원격 출력이 켜진 채 남지 않게 하는 것이 목적이다. `renew_session` 은
+        이미 켜진 원격 출력의 세션을 새 길이로 다시 시작하게 한다(시퀀스의
+        이어받기). 이 필드를 모르는 옛 원격은 무시하고 첫 세션 끝에서 끈다 —
+        더 안전한 쪽(꺼짐)으로 어긋난다.
+        """
+        body = {'channel': channel, 'state': state}
+        if state and duration is not None and duration > 0:
+            body['duration'] = float(duration)
+            if renew_session:
+                body['renew_session'] = True
         return self._expect_success(self.post(
             '/api/outputs/{oid}'.format(oid=output_id),
-            json_body={'channel': channel, 'state': state},
+            json_body=body,
             read_timeout=read_timeout))
 
     def set_output_duty_cycle(self, output_id, channel, duty_cycle, read_timeout=None):
@@ -399,6 +510,160 @@ class RemoteAoTClient:
             '/api/outputs/{oid}'.format(oid=output_id),
             json_body={'channel': channel, 'duty_cycle': duty_cycle},
             read_timeout=read_timeout))
+
+    # ── 카메라 공유(하위의 `/api/cameras/shared`, C3) ─────────────────────
+    #: 하위의 공유 카메라 API 기준 경로(고정된 선 계약).
+    SHARED_CAMERAS = '/api/cameras/shared'
+
+    def _raw(self, method, path, json_body=None, read_timeout=None, headers=None,
+             stream=False, ok=(200,)):
+        """공유 카메라 호출용 한 번의 왕복. 200 계열이 아니면 이유를 실은 예외를 던진다.
+
+        401/403 → RemoteAoTAuthError, 404 → RemoteAoTNotFound, 그 밖(409·429·5xx)은
+        RemoteAoTResponseError(status·code·payload·retry_after). **자동 재시도하지 않는다.**
+        """
+        import requests
+
+        if not self.configured:
+            raise RemoteAoTError("Remote AoT host or API key is not configured")
+        url = '{base}{path}'.format(
+            base=self.base_url, path=path if path.startswith('/') else '/' + path)
+        all_headers = self._headers()
+        all_headers.update(headers or {})
+        timeout = (self.connect_timeout,
+                   int(read_timeout) if read_timeout else self.request_timeout)
+        try:
+            response = requests.request(
+                method, url, headers=all_headers, json=json_body,
+                verify=self.verify_tls, timeout=timeout, stream=stream)
+        except requests.exceptions.SSLError as err:
+            raise RemoteAoTUnreachable(
+                "TLS verification failed for {url}: {err}".format(url=self.base_url, err=err))
+        except requests.exceptions.RequestException as err:
+            raise RemoteAoTUnreachable(
+                "Request to {url} failed: {err}".format(url=url, err=err))
+
+        code = response.status_code
+        if code in ok:
+            return response
+        payload = {}
+        try:
+            body = response.json()
+            payload = body if isinstance(body, dict) else {}
+        except ValueError:
+            pass
+        if stream:
+            response.close()
+        if code in (401, 403):
+            raise RemoteAoTAuthError(
+                "Remote AoT rejected the request (HTTP {c}). Check the key and its role.".format(c=code))
+        cls = RemoteAoTNotFound if code == 404 else RemoteAoTResponseError
+        err = cls("Remote AoT returned HTTP {c} for {p}: {m}".format(
+            c=code, p=path, m=str(payload.get('message') or payload.get('error') or '')[:200]))
+        err.status = code
+        err.payload = payload
+        err.code = str(payload.get('error') or (payload.get('result') or {}).get('state') or '')
+        try:
+            err.retry_after = float(response.headers.get('Retry-After'))
+        except (TypeError, ValueError):
+            err.retry_after = None
+        raise err
+
+    def _shared_json(self, method, path, json_body=None, read_timeout=None, ok=(200,)):
+        response = self._raw(method, path, json_body=json_body,
+                             read_timeout=read_timeout, ok=ok)
+        try:
+            data = response.json()
+        except ValueError:
+            raise RemoteAoTResponseError("Remote AoT returned a non-JSON body")
+        return data if isinstance(data, dict) else {}
+
+    def shared_cameras(self, read_timeout=None):
+        """공유된 카메라 목록 `{"cameras": [...]}`. 하위가 카메라 공유를 모르면 NotFound."""
+        return self._shared_json('GET', self.SHARED_CAMERAS, read_timeout=read_timeout)
+
+    def shared_status(self, camera_id, read_timeout=None):
+        return self._shared_json(
+            'GET', '{b}/{c}/status'.format(b=self.SHARED_CAMERAS, c=camera_id),
+            read_timeout=read_timeout)
+
+    def shared_snapshot(self, camera_id, etag=None, read_timeout=None):
+        """최신 JPEG 한 장. `If-None-Match` 를 실으면 같을 때 304.
+
+        :return: dict(status=200|304, data=bytes|None, etag=str|None, age=float|None, source=str)
+        """
+        headers = {'If-None-Match': etag} if etag else {}
+        response = self._raw(
+            'GET', '{b}/{c}/snapshot'.format(b=self.SHARED_CAMERAS, c=camera_id),
+            read_timeout=read_timeout, headers=headers, ok=(200, 304))
+        try:
+            age = float(response.headers.get('X-Frame-Age'))
+        except (TypeError, ValueError):
+            age = None
+        return {'status': response.status_code,
+                'data': response.content if response.status_code == 200 else None,
+                'etag': response.headers.get('ETag') or etag,
+                'age': age, 'source': response.headers.get('X-Frame-Source') or ''}
+
+    def shared_stream(self, camera_id, read_timeout=None):
+        """MJPEG 연결 하나(= 하위의 시청자 하나). 호출자가 `.iter_content` 로 읽고 `.close()` 한다.
+        하위가 꽉 찼으면 429(`code='capacity'`, retry_after) — 스냅샷으로 물러선다."""
+        return self._raw(
+            'GET', '{b}/{c}/stream'.format(b=self.SHARED_CAMERAS, c=camera_id),
+            read_timeout=read_timeout, stream=True)
+
+    def shared_media(self, camera_id, kind=None, start=None, end=None, limit=None,
+                     read_timeout=None):
+        """미디어 목록(최신순) `{"media": [{ref, ts, kind, bytes}]}`."""
+        from urllib.parse import urlencode
+        query = {k: v for k, v in (('kind', kind), ('from', start), ('to', end),
+                                   ('limit', limit)) if v not in (None, '')}
+        path = '{b}/{c}/media'.format(b=self.SHARED_CAMERAS, c=camera_id)
+        if query:
+            path += '?' + urlencode(query)
+        return self._shared_json('GET', path, read_timeout=read_timeout)
+
+    def shared_media_get(self, camera_id, ref, max_bytes=None, read_timeout=None):
+        """미디어 파일 바이트. `max_bytes` 를 넘으면 ValueError(본문을 다 받지 않는다)."""
+        from urllib.parse import quote
+        response = self._raw(
+            'GET', '{b}/{c}/media/{r}'.format(b=self.SHARED_CAMERAS, c=camera_id,
+                                              r=quote(str(ref), safe='')),
+            read_timeout=read_timeout, stream=True, ok=(200, 206))
+        try:
+            declared = int(response.headers.get('Content-Length') or 0)
+            if max_bytes and declared > max_bytes:
+                raise ValueError('media larger than {n} bytes'.format(n=max_bytes))
+            chunks, size = [], 0
+            for chunk in response.iter_content(65536):
+                size += len(chunk)
+                if max_bytes and size > max_bytes:
+                    raise ValueError('media larger than {n} bytes'.format(n=max_bytes))
+                chunks.append(chunk)
+            return b''.join(chunks)
+        finally:
+            response.close()
+
+    def shared_capture(self, camera_id, read_timeout=None):
+        return self._shared_json(
+            'POST', '{b}/{c}/capture'.format(b=self.SHARED_CAMERAS, c=camera_id),
+            json_body={}, read_timeout=read_timeout)
+
+    def shared_ptz(self, camera_id, op, body=None, read_timeout=None):
+        """op = move | keepalive | stop | goto. 거절(409 not_moving 등)은 예외로 올라온다."""
+        return self._shared_json(
+            'POST', '{b}/{c}/ptz/{o}'.format(b=self.SHARED_CAMERAS, c=camera_id, o=op),
+            json_body=body or {}, read_timeout=read_timeout)
+
+    def shared_timelapse(self, camera_id, body, read_timeout=None):
+        return self._shared_json(
+            'POST', '{b}/{c}/timelapse'.format(b=self.SHARED_CAMERAS, c=camera_id),
+            json_body=body, read_timeout=read_timeout)
+
+    def shared_record(self, camera_id, on, read_timeout=None):
+        return self._shared_json(
+            'POST', '{b}/{c}/record'.format(b=self.SHARED_CAMERAS, c=camera_id),
+            json_body={'on': bool(on)}, read_timeout=read_timeout)
 
     @staticmethod
     def _expect_success(response_dict):

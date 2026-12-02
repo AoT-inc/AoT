@@ -22,7 +22,7 @@ MOVED = ['facility_calc', 'facility_geo_helpers', 'facility_wind', 'facility_bay
 MOVED_4C = ['device_membership', 'device_binding', 'plot_context', 'facility_sensors',
             'facility_integration', 'device_location', 'forecast_series', 'plot_geometry',
             'device_kind', 'containment_cache', 'shape_index', 'facility_io',
-            'plot_accumulation', 'plot_sources', 'program_io', 'weather_state']
+            'plot_accumulation', 'plot_sources', 'program_io', 'weather_state', 'weather_source']
 
 
 @pytest.mark.parametrize('name', MOVED + MOVED_4C)

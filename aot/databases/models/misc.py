@@ -57,6 +57,10 @@ class Misc(CRUDMixin, db.Model):
     sample_rate_controller_pid = db.Column(db.Float, default=0.1)
     sample_rate_controller_widget = db.Column(db.Float, default=0.25)
     stats_opt_out = db.Column(db.Boolean, default=False)  # Opt not to send anonymous usage statistics
+    # Opt in to the detailed tier (ignored while stats_opt_out is True)
+    stats_detail_opt_in = db.Column(db.Boolean, default=False, server_default=db.false())
+    # Send approximate areas (geohash-5 cell per site) in the basic report; default ON
+    stats_areas = db.Column(db.Boolean, default=True, server_default=db.true())
     enable_upgrade_check = db.Column(db.Boolean, default=True)  # Periodically check for a AoT upgrade
     aot_upgrade_available = db.Column(db.Boolean, default=False)  # Stores if an upgrade is available
     # Docker only: install a published update automatically at a set local time
@@ -112,6 +116,12 @@ class Misc(CRUDMixin, db.Model):
     # Global Timezone Setting (e.g., 'Asia/Seoul', 'UTC')
     # Default to None to indicate 'Follow System/UTC' until explicitly set
     timezone = db.Column(db.String(64), default='UTC')
+
+    # 이 AoT 설치의 고유 ID — 다른 AoT 가 이 서버를 하위 장치로 붙일 때 "누구인지"
+    # 가리키는 값이다(장치 명세 `/api/device/manifest`). 한 번 정하면 바꾸지 않는다.
+    # DB 를 통째로 복사·복원하면 ID 도 따라간다 — 복제본 둘이 같은 ID 를 보이면
+    # 상위는 "같은 서버이거나 복제본" 으로 다뤄야 한다(p7_12 마이그레이션 docstring).
+    instance_id = db.Column(db.String(36), default=set_uuid)
 
     # ChirpStack LNS connection (used by the ChirpStack Devices page to list
     # devices via gRPC and pre-fill registered Inputs/Outputs)

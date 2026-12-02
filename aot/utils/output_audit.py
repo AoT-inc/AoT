@@ -103,7 +103,8 @@ def _flush_one(entry):
 
     # 데몬에는 요청 문맥이 없어 audit_log() 의 자동 행위자 추출이 통하지 않는다.
     # 출처에서 뽑은 값을 명시적으로 넘긴다.
-    user_id = origin_id if origin.get('type') == 'user' else None
+    # 상위 AoT 명령(parent)은 id 가 상위 설치 ID 라 사람 계정 id 는 user_id 에 있다.
+    user_id = origin_id if origin.get('type') == 'user' else origin.get('user_id')
     audit_log(
         OUTPUT_CONTROL,
         target_type='Output',

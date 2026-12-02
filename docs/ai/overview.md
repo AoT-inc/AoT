@@ -288,6 +288,7 @@ Each device's settings modal under `Configure -> Inputs` / `Configure -> Outputs
 
 - On (default): the input/output is visible to AI judgment and control tools (spatial tree, device lookup, sensor/control tools, etc.).
 - Off: the device is excluded from those tools' queries and control targets. Use this to hide sensitive devices, or devices the AI should never touch, on a per-device basis.
+- Cameras have their own **Allow AI to View** toggle in the camera's settings. When on, a connected AI can see that camera's photos and timelapse frames.
 
 New inputs and outputs are created with this enabled by default (`is_ai_enabled=True`).
 
@@ -510,7 +511,7 @@ The **card operation** of the MCP `screen` tool creates a card. A card has a tit
 
 ### Attachments: images, files and video links { #ai-card-attachments }
 
-A card can carry up to **8 attachments** (files, video links and value tiles together). Files on one card total at most 20 MiB and a single file at most 5 MiB. The AI can send the file contents directly or give a public https address; for an address, the AoT server downloads and stores the file.
+A card can carry up to **8 attachments** (files, video links and value tiles together). Files on one card total at most 20 MiB and a single file at most 5 MiB. The AI can send the file contents directly, give a public https address, or point to a camera photo it has just read; for an address, the AoT server downloads and stores the file. A camera photo can be attached only while the camera allows AI viewing and the AI's role may view cameras.
 
 | Kind | Formats | How it is shown |
 |------|---------|-----------------|

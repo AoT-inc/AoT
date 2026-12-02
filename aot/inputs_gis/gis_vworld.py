@@ -28,7 +28,7 @@ CHANNELS = {
 INPUT_INFORMATION = {
     'input_name_unique': 'gis_vworld',
     'input_manufacturer': 'Vworld',
-    'country': ['KO'],
+    'country': ['KR'],
     'input_name': 'Vworld',
     'input_library': 'gis_vworld',
     'measurements_name': 'Status',

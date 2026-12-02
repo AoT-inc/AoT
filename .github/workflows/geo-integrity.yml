@@ -34,7 +34,7 @@ jobs:
   # 두면 아래 잡의 설치가 깨져도 이 검사는 계속 돈다 — "설치 실패가 무결성
   # 검사를 가리지 않게" 라는 원래 의도를 주석이 아니라 구조로 보장한다.
   ownership:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(github.repository == 'AoT-inc/AoT' && '"ubuntu-latest"' || '["self-hosted","aot-ci"]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -46,7 +46,7 @@ jobs:
         run: python3 aot/scripts/check_geo_writes.py
 
   invariants:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(github.repository == 'AoT-inc/AoT' && '"ubuntu-latest"' || '["self-hosted","aot-ci"]') }}
     steps:
       - uses: actions/checkout@v4
 

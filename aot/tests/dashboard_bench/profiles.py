@@ -29,7 +29,6 @@ import json
 import os
 import re
 import sys
-import time
 
 from aot.tests.dashboard_bench.aotclient import (
     AotClient, DEFAULT_URL, csrf_from_html)
@@ -466,7 +465,7 @@ def add_camera_widget(client, dash_id, prep, log):
 def build_profile(client, key, prep, log=print):
     name = NAME_PREFIX + key
     dash_id = create_dashboard(client, name)
-    added, skipped, reload_needed = {}, [], False
+    added, skipped = {}, []
     for wtype, n in PROFILES[key]:
         for i in range(n):
             if wtype == 'camera':
@@ -480,9 +479,7 @@ def build_profile(client, key, prep, log=print):
             if fields is None:
                 skipped.append(wtype)
                 continue
-            status, loc = add_widget(client, dash_id, wtype, f'{wtype} {i + 1}', fields)
-            if 'reload_flask' in loc:
-                reload_needed = True
+            status, _loc = add_widget(client, dash_id, wtype, f'{wtype} {i + 1}', fields)
             if status not in (200, 302, 303):
                 log(f'  {key}: {wtype} 추가 HTTP {status}')
                 skipped.append(wtype)
@@ -495,7 +492,7 @@ def build_profile(client, key, prep, log=print):
         log(f'  경고: {key} 에 위젯 {sum(added.values())}개를 보냈지만 화면에는 {on_page}개뿐입니다')
     return dict(key=key, name=name, id=dash_id, path=f'/dashboard/{dash_id}',
                 description=DESCRIPTIONS[key], widgets=added, skipped=skipped,
-                widget_total=sum(added.values()), widgets_on_page=on_page), reload_needed
+                widget_total=sum(added.values()), widgets_on_page=on_page)
 
 
 def main(argv=None):
@@ -508,8 +505,6 @@ def main(argv=None):
     ap.add_argument('--out', default='.local/bench/profiles.json', help='만든 대시보드 목록 저장 경로')
     ap.add_argument('--no-activate-inputs', action='store_true',
                     help='입력을 활성화하지 않는다(값이 안 들어와 위젯이 비어 보일 수 있음)')
-    ap.add_argument('--no-reload', action='store_true',
-                    help='새 위젯 종류를 처음 쓸 때 서버가 요구하는 화면 새로고침(/reload_flask)을 하지 않는다')
     ap.add_argument('--delete-only', action='store_true', help='BENCH 대시보드만 지운다')
     args = ap.parse_args(argv)
     if '8084' in args.url:
@@ -533,37 +528,20 @@ def main(argv=None):
     for note in prep.notes:
         print('  주의:', note)
 
-    results, reload_needed = [], False
+    results = []
     for key in keys:
         print(f'{key} 만드는 중 — {DESCRIPTIONS[key]}')
-        info, rel = build_profile(client, key, prep)
-        reload_needed = reload_needed or rel
+        info = build_profile(client, key, prep)
         results.append(info)
         print(f'  → {info["path"]} 위젯 {info["widget_total"]}개 {info["widgets"]}'
               + (f' 건너뜀 {info["skipped"]}' if info['skipped'] else ''))
 
-    if reload_needed and not args.no_reload:
-        print('새 위젯 종류가 처음 쓰였습니다 — 화면 새로고침(/reload_flask)을 요청하고 기다립니다')
-        client.get(f'/reload_flask/{results[0]["id"]}')
-        _wait_alive(client)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, 'w', encoding='utf-8') as fh:
         json.dump({'url': args.url, 'profiles': results,
                    'notes': prep.notes}, fh, ensure_ascii=False, indent=1)
     print('저장:', args.out)
     return 0
-
-
-def _wait_alive(client, secs=90):
-    time.sleep(12)
-    end = time.time() + secs
-    while time.time() < end:
-        try:
-            if client.get('/login_password', timeout=5).ok:
-                return
-        except Exception:  # noqa: BLE001
-            pass
-        time.sleep(2)
 
 
 if __name__ == '__main__':

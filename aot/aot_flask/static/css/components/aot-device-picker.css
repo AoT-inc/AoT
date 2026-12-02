@@ -1,0 +1,158 @@
+/*
+ * aot-device-picker.css — 장치 추가 '고르는 창' (common/aot-device-picker.js)
+ *
+ * 모달 껍데기는 공용 현대화 모달(aot-modal-modern.css)을 그대로 쓴다.
+ * 여기에는 창 안의 검색·축·칩·카드만 둔다. 색은 기존 토큰만 쓴다:
+ * 칩 평소 = 보조 버튼 면, 고른 칩 = 활성 버튼 면(PTZ 칩과 같은 규칙).
+ */
+.aot-device-picker .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aot-space-3);
+}
+
+/* 한 줄 입력 = 밑줄 (ui-guide 2-2) */
+.aot-device-picker__search.form-control {
+  border: none;
+  border-bottom: 2px solid var(--aot-border-form);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.aot-device-picker__search.form-control:focus {
+  border-bottom-color: var(--aot-border-form-focus);
+}
+
+/* 분류 축 — 글자 탭. 고른 축만 밑줄 */
+.aot-device-picker__axes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aot-space-4);
+  border-bottom: 1px solid var(--aot-border-neutral);
+}
+.aot-device-picker__axes[hidden] { display: none; }
+.aot-device-picker__axis {
+  position: relative;
+  min-height: 2.75rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--aot-color-text-secondary);
+  font-size: var(--aot-font-size-sm);
+  cursor: pointer;
+}
+.aot-device-picker__axis.is-filtered { color: var(--aot-color-text-primary); }
+.aot-device-picker__axis.is-selected {
+  color: var(--aot-color-text-primary);
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--aot-btn-bg-active);
+}
+
+/* 값 칩 — 누르는 것은 알약 */
+.aot-device-picker__values,
+.aot-device-picker__choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aot-space-2);
+}
+.aot-device-picker__chip {
+  min-height: 2.25rem;
+  padding: 0 var(--aot-space-3);
+  border: none;
+  border-radius: var(--aot-btn-pill-radius);
+  background: var(--aot-btn-bg-secondary);
+  color: var(--aot-btn-color-secondary);
+  font-size: var(--aot-font-size-sm);
+  cursor: pointer;
+}
+.aot-device-picker__chip.is-selected {
+  background: var(--aot-btn-bg-active);
+  color: var(--aot-btn-color-primary);
+}
+.aot-device-picker__count { opacity: 0.75; }
+@media (hover: hover) {
+  .aot-device-picker__chip:hover:not(.is-selected),
+  .aot-device-picker__axis:hover:not(.is-selected) { opacity: 0.82; }
+}
+.aot-device-picker__chip:focus,
+.aot-device-picker__axis:focus,
+.aot-device-picker__card:focus { outline: none; }
+.aot-device-picker__chip:focus-visible,
+.aot-device-picker__axis:focus-visible,
+.aot-device-picker__card:focus-visible {
+  outline: var(--aot-focus-outline);
+  outline-offset: 2px;
+}
+
+/* 카드 목록 — 창 높이 안에서만 스크롤 */
+.aot-device-picker__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--aot-space-2);
+  max-height: calc(55 * var(--aot-vh));
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 2px; /* 포커스 링이 잘리지 않게 */
+}
+.aot-device-picker__list::-webkit-scrollbar { display: none; }
+.aot-device-picker__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aot-space-1);
+  padding: var(--aot-space-3);
+  border: 1px solid var(--aot-border-neutral);
+  border-radius: var(--aot-radius-xl);
+  background: var(--aot-surface-card);
+  color: var(--aot-color-text-primary);
+  cursor: pointer;
+}
+.aot-device-picker__card.is-selected {
+  border-color: var(--aot-btn-bg-active);
+  box-shadow: inset 0 0 0 1px var(--aot-btn-bg-active);
+}
+.aot-device-picker__head {
+  display: flex;
+  flex-direction: column;
+}
+.aot-device-picker__name {
+  font-size: var(--aot-font-size-sm);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.aot-device-picker__maker,
+.aot-device-picker__sub,
+.aot-device-picker__choices-label {
+  font-size: var(--aot-font-size-xs);
+  color: var(--aot-color-text-secondary);
+}
+.aot-device-picker__sub {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.aot-device-picker__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aot-space-1);
+}
+.aot-device-picker__tag {
+  padding: 0 var(--aot-space-2);
+  border: 1px solid var(--aot-border-neutral);
+  border-radius: var(--aot-btn-pill-radius);
+  font-size: var(--aot-font-size-xs);
+  color: var(--aot-color-text-secondary);
+}
+.aot-device-picker__choices { margin-top: var(--aot-space-1); }
+.aot-device-picker__empty {
+  margin: 0;
+  color: var(--aot-color-text-secondary);
+}
+
+@media (max-width: 480px) {
+  .aot-device-picker__list {
+    grid-template-columns: 1fr;
+    max-height: none;
+  }
+}

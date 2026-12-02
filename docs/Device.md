@@ -40,7 +40,7 @@ This page has no tabs. Cards are reordered by dragging the handle on the left of
 
 | Type | What it creates | Connection details you enter on the device |
 |---|---|---|
-| Remote AoT Server | A collection Input (`AoT: Remote AoT: Measurements`) and an on/off control Output (`Remote AoT Output: On/Off`) | Remote host (a port may be included), remote API key, protocol (HTTPS/HTTP), TLS certificate verification, request timeout |
+| Remote AoT Server | A collection Input (`AoT: Remote AoT: Measurements`). Outputs are created when you save, one per output channel of the remote server (see [Connecting another AoT server](#remote-aot)) | Remote host (a port may be included), remote API key, protocol (HTTPS/HTTP), TLS certificate verification, request timeout |
 | Modbus PLC (Generic) | A Modbus TCP Input and a Modbus TCP Coil Output | Host, port (502 by default), unit/slave ID, timeout, retries |
 | AoT-C (Solar 12V Relay Node) | A ChirpStack MQTT telemetry Input and a ChirpStack downlink Output | DevEUI, MQTT broker host/port/credentials/TLS, ChirpStack gRPC server and API key, and an existing LoRaWAN class scheduler to join |
 | Matter (experimental) | A sensor Input and one Output per controllable endpoint (switch, dimmer, curtain), filled in from what the device reports | None — created only from **Manage → System Management → Matter** (see [Matter](Matter.md)) |
@@ -120,7 +120,7 @@ Connection details entered on the device are copied down to the Inputs and Outpu
 
 ## Connecting another AoT server { #remote-aot }
 
-The **Remote AoT Server** type treats one other AoT installation as a single device: the collection Input pulls that server's measurements into this one, and the control Output switches its outputs.
+The **Remote AoT Server** type treats one other AoT installation as a single device: the collection Input pulls that server's measurements into this one, and one Output per remote output channel switches that channel.
 
 What you need before you start:
 
@@ -129,7 +129,7 @@ What you need before you start:
 - Whether that server is reachable over HTTPS or only over plain HTTP.
 
 !!! note
-    An API key carries every permission of the user it belongs to. A key belonging to an administrator grants control of that server's physical devices, not just its readings. For a collection-only connection, use a key with the **Read only** permission, belonging to a remote user whose role only allows viewing settings.
+    An API key carries the permissions of the user it belongs to. A full key belonging to an administrator grants control of that server's physical devices and its settings, not just its readings. For a collection-only connection, use a **Read only** key. To also switch outputs, use a **Device link (read + output control)** key — never a full key. To expose only some outputs, issue the key to a remote user whose group covers just those outputs; outputs outside it are not created here.
 
 Keep **Verify TLS Certificate** on. While it is off, the API key can be read in transit by anyone between the two servers, and that key can open and close valves on the remote farm.
 
@@ -137,9 +137,19 @@ After you save the connection details:
 
 - The device asks the remote server which measurements it has and fills in the **Remote Measurement** dropdowns on the collection Input, so you do not have to save twice. If the remote server cannot be reached, the save still succeeds and you can retry from the Input page.
 - Open the collection Input, set how many measurements you want, pick a remote measurement for each channel, and set each channel's measurement unit to match the one shown in the dropdown.
-- The names of the created Input and Output get the remote host appended in parentheses, so you can tell several remote servers apart in lists and graphs. The part before the parentheses is yours and is never rewritten; only the host in parentheses is maintained by AoT. The API key is never put in a name.
+- The device reads the remote server's device description and creates one Output for each on/off or PWM output channel that the key may operate, named after the remote output with the remote host in parentheses. Channels that already have an Output here are not created again. At most 20 Outputs are created per save; save again to add the rest.
+- Channels that cannot be controlled from here are skipped and reported after saving: channels the key may not operate, position or volume channels, and outputs that themselves control yet another server.
+- If a remote output channel disappears, its Output here is **kept**, because other settings may refer to it. While the channel is missing, the Output reports an unknown state. Delete it yourself if you no longer need it.
+- An older remote server without a device description is read from its output list instead; then whether the key may operate a channel is only known when a command is sent.
+- If the remote server turns out to be this server, nothing is created. If another Remote AoT device already points at a server with the same installation ID, you are warned: it is either the same server added twice or a copy of its database.
+- Outputs are only created or checked when you save the device. After you change outputs on the remote server, save this device again.
+- The names of the created Input and Outputs get the remote host appended in parentheses, so you can tell several remote servers apart in lists and graphs. The part before the parentheses is yours and is never rewritten; only the host in parentheses is maintained by AoT. The API key is never put in a name.
 
-A remote PWM output is not part of the blueprint, because most sites do not need one. If you want it, add that Output yourself and link it in the **Input / Output** section — connection details for items you link are entered on the item itself.
+Devices created before outputs were generated from the remote server keep their single control Output as it was.
+
+**If the connection between the two servers is lost.** A timed On (for example, on for 10 minutes) is sent with its duration, so the remote server turns the output off by itself when the time is up. An On without a duration is sent with a deadline of three state-query periods (at least 60 seconds; 6 minutes with the default 120-second period), and this server keeps extending it on every state query while it can reach the remote. If the connection is lost, the remote server turns the output off when the deadline passes. To keep an output on through a lost connection instead, set **If the Connection Is Lost** to **Keep the last state** in that Output's channel options.
+
+**Who wins when both servers command the same output.** The remote server's own safety rules (paired-actuator interlock, maximum on time, minimum off time) apply to commands from this server too, because every command passes the same gate there. Otherwise the most recent command wins, whether it came from this server or from the remote server's own automation. A deadline is only extended while the remote server still reports the output as on, so an output the remote turned off stays off. In the remote server's audit log, commands from this server appear with the origin `parent` and this server's installation ID (see [Security](Security.md#audit-log)).
 
 ## Placing a device on the map { #map }
 

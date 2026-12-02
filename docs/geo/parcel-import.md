@@ -74,13 +74,21 @@ The card gives a note for each place the addresses may come from:
 2. Click **Upload and Process**.
 3. Results land in the same preview list as address search — matched parcels with a ✓, failed addresses with the reason.
 
+CSV format:
+
+- One address per row, in the first column. Only the first column is read, comma-separated, UTF-8 (in Excel, save as "CSV UTF-8").
+- There is no header row: a header would be looked up as an address and listed as a failure.
+- Use the lot-number (jibun) address, e.g. `서울특별시 강남구 역삼동 808`. Parcels are matched by lot number, so road-name addresses can fail when the point falls on the road. Korean addresses only.
+- For a Google Maps / My Maps export, move the address column to the first column. Google returns road-name addresses, so some rows may fail; check the failure list. Addresses outside Korea cannot be read.
+- To merge adjacent parcels, check **Merge Adjacent Parcels**.
+
 ---
 
 ## Reviewing and Saving { #reviewing-and-saving }
 
 Both tabs share one preview area:
 
-- **Merge Adjacent Parcels** (checkbox, off by default) — unions any touching polygons in the preview into a single Site (via turf.js) before saving. With it off, each previewed parcel is saved as its own Site. Parcels imported from a CSV are merged only when this box is ticked — never automatically.
+- **Merge Adjacent Parcels** (switch, off by default) — unions any touching polygons in the preview into a single Site (via turf.js) before saving. With it off, each previewed parcel is saved as its own Site. Parcels imported from a CSV are merged only when this switch is on — never automatically.
 - **Site Name** — auto-filled from the first result (with "and N more parcels" appended when there are several); edit it before saving. With multiple, unmerged parcels, each is saved under its own resolved name rather than this field, unless there is exactly one result.
 - **Save as Site** — saves every previewed parcel (or the single merged one). Saving needs permission to edit settings, and the map must be inside your access group; without either, nothing is saved and every parcel is simply counted as failed. Searching and previewing stay open to anyone signed in.
 

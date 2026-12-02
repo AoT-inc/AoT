@@ -374,7 +374,8 @@ class InputModule(AbstractInput):
         self.mqtt_client.on_message    = self._on_message
         self.mqtt_client.on_disconnect = self._on_disconnect
 
-        self._mqtt_thread = threading.Thread(target=self._mqtt_loop, daemon=True)
+        self._mqtt_thread = threading.Thread(
+            target=self._mqtt_loop, args=(self.mqtt_client, self._stop_event), daemon=True)
         self._mqtt_thread.start()
         self.logger.info(
             f"RAK3172 HB decoder started: {self.mqtt_host}:{self.mqtt_port} "
@@ -383,22 +384,28 @@ class InputModule(AbstractInput):
 
     # --------------- MQTT network loop ---------------
 
-    def _mqtt_loop(self):
-        if not self.mqtt_client:
+    def _mqtt_loop(self, client=None, stop_event=None):
+        # Bound at thread start: stop_input() nulls the attributes after a
+        # join() timeout, and re-reading them would busy-loop (no wait).
+        client = client or self.mqtt_client
+        stop_event = stop_event or self._stop_event
+        if not client or stop_event is None:
             return
         backoff = 1
-        while not (self._stop_event and self._stop_event.is_set()):
+        while not stop_event.is_set():
             try:
-                self.mqtt_client.connect(self.mqtt_host, self.mqtt_port, keepalive=60)
-                self.mqtt_client.loop_forever()
+                client.connect(self.mqtt_host, self.mqtt_port, keepalive=60)
+                client.loop_forever()
                 backoff = 1
             except Exception as e:
+                if stop_event.is_set():
+                    break
                 self.logger.error(f"MQTT loop error: {e}")
-                if self._stop_event and self._stop_event.wait(backoff):
+                if stop_event.wait(backoff):
                     break
                 backoff = min(backoff * 2, 60)
             else:
-                if self._stop_event and (self._stop_event.is_set() or self._stop_event.wait(1)):
+                if stop_event.wait(1):
                     break
 
     def _on_connect(self, client, userdata, flags, rc):

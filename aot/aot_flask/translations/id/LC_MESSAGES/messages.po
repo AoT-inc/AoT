@@ -32135,3 +32135,603 @@ msgstr "Tidak ada medan yang aktif."
 
 msgid "Could not change the terrain. Try again."
 msgstr "Tidak dapat mengubah medan. Coba lagi."
+
+msgid "Antenna mast"
+msgstr "Tiang antena"
+
+msgid "Battery bank"
+msgstr "Bank baterai"
+
+msgid "Bin / silo"
+msgstr "Bak / silo"
+
+msgid "Building"
+msgstr "Bangunan"
+
+msgid "Communication"
+msgstr "Komunikasi"
+
+msgid "Control room"
+msgstr "Ruang kontrol"
+
+msgid "Cooling capacity"
+msgstr "Kapasitas pendinginan"
+
+msgid "Curtain motor"
+msgstr "Motor tirai"
+
+msgid "Dehumidifying capacity"
+msgstr "Kapasitas dehumidifikasi"
+
+msgid "Distribution"
+msgstr "Distribusi"
+
+msgid "Dosing unit"
+msgstr "Unit dosis"
+
+msgid "Draws small parts at least 24 px long so they stay visible. Turn off to check real sizes."
+msgstr "Menggambar komponen kecil dengan panjang minimal 24 px agar tetap terlihat. Matikan untuk memeriksa ukuran sebenarnya."
+
+msgid "Energy capacity"
+msgstr "Kapasitas energi"
+
+msgid "Enlarge small items"
+msgstr "Perbesar komponen kecil"
+
+msgid "Equipment pad"
+msgstr "Alas peralatan"
+
+msgid "Flow meter"
+msgstr "Pengukur aliran"
+
+msgid "Force"
+msgstr "Gaya"
+
+msgid "From product"
+msgstr "Dari produk"
+
+msgid "Fuel capacity"
+msgstr "Kapasitas bahan bakar"
+
+msgid "Gateway"
+msgstr "Gateway"
+
+msgid "Generator"
+msgstr "Generator"
+
+msgid "Heating and cooling"
+msgstr "Pemanasan dan pendinginan"
+
+msgid "Heating capacity"
+msgstr "Kapasitas pemanasan"
+
+msgid "Inverter"
+msgstr "Inverter"
+
+msgid "Junction box"
+msgstr "Kotak sambung"
+
+msgid "Manifold"
+msgstr "Manifold"
+
+msgid "Max flow (hourly)"
+msgstr "Aliran maks. (per jam)"
+
+msgid "Metering"
+msgstr "Pengukuran"
+
+msgid "Mounting height"
+msgstr "Tinggi pemasangan"
+
+msgid "No product"
+msgstr "Tanpa produk"
+
+msgid "Operating pressure"
+msgstr "Tekanan kerja"
+
+msgid "Optional. Ratings and size come from the product."
+msgstr "Opsional. Nilai pengenal dan ukuran diambil dari produk."
+
+msgid "Peak power"
+msgstr "Daya puncak"
+
+msgid "Place"
+msgstr "Tempatkan"
+
+msgid "Power pole"
+msgstr "Tiang listrik"
+
+msgid "Power source"
+msgstr "Sumber daya"
+
+msgid "Probe"
+msgstr "Probe"
+
+msgid "Probe depth"
+msgstr "Kedalaman probe"
+
+msgid "Product page"
+msgstr "Halaman produk"
+
+msgid "Rain gauge"
+msgstr "Penakar hujan"
+
+msgid "Rated apparent power"
+msgstr "Daya semu pengenal"
+
+msgid "Rated current"
+msgstr "Arus pengenal"
+
+msgid "Rated power"
+msgstr "Daya pengenal"
+
+msgid "Rated voltage"
+msgstr "Tegangan pengenal"
+
+msgid "Rotates the 3D model on the map. 0 faces north."
+msgstr "Memutar model 3D di peta. 0 menghadap utara."
+
+msgid "Sensor and communication"
+msgstr "Sensor dan komunikasi"
+
+msgid "Sensor node"
+msgstr "Node sensor"
+
+msgid "Soil probe"
+msgstr "Probe tanah"
+
+msgid "Solar array"
+msgstr "Susunan panel surya"
+
+msgid "Solenoid valve"
+msgstr "Katup solenoid"
+
+msgid "Storage shed"
+msgstr "Gudang penyimpanan"
+
+msgid "Switchboard"
+msgstr "Panel hubung bagi"
+
+msgid "Torque"
+msgstr "Torsi"
+
+msgid "Transformer"
+msgstr "Transformator"
+
+msgid "Treatment"
+msgstr "Pengolahan"
+
+msgid "Vent motor"
+msgstr "Motor ventilasi"
+
+msgid "Vision"
+msgstr "Visi"
+
+msgid "Facing direction"
+msgstr "Arah hadap"
+
+msgid "%(n)s products"
+msgstr "%(n)s produk"
+
+msgid "%(n)s skipped (unknown kind, missing name, or built-in)."
+msgstr "%(n)s dilewati (jenis tidak dikenal, nama kosong, atau bawaan)."
+
+msgid "3D Models"
+msgstr "Model 3D"
+
+msgid "3D asset"
+msgstr "Aset 3D"
+
+msgid "3D model"
+msgstr "Model 3D"
+
+msgid "Add link"
+msgstr "Tambah tautan"
+
+msgid "Add photo"
+msgstr "Tambah foto"
+
+msgid "Add product"
+msgstr "Tambah produk"
+
+msgid "Add spec row"
+msgstr "Tambah baris spesifikasi"
+
+msgid "All kinds"
+msgstr "Semua jenis"
+
+msgid "Browse equipment kinds and manage the products placed on the map."
+msgstr "Jelajahi jenis peralatan dan kelola produk yang ditempatkan di peta."
+
+msgid "Built-in"
+msgstr "Bawaan"
+
+msgid "Delete this product? This cannot be undone."
+msgstr "Hapus produk ini? Tindakan ini tidak dapat dibatalkan."
+
+msgid "Enter all three sizes, or leave them empty."
+msgstr "Isi ketiga ukuran, atau kosongkan semuanya."
+
+msgid "Equipment Library"
+msgstr "Pustaka Peralatan"
+
+msgid "Equipment kinds"
+msgstr "Jenis peralatan"
+
+msgid "Export pack"
+msgstr "Ekspor paket"
+
+msgid "Import pack"
+msgstr "Impor paket"
+
+msgid "Imported"
+msgstr "Diimpor"
+
+msgid "Kind model"
+msgstr "Model jenis"
+
+msgid "Leave empty to use the kind default."
+msgstr "Kosongkan untuk memakai nilai bawaan jenis."
+
+msgid "Links"
+msgstr "Tautan"
+
+msgid "Links must start with http:// or https://."
+msgstr "Tautan harus diawali dengan http:// atau https://."
+
+msgid "Model name"
+msgstr "Nama model"
+
+msgid "Model name is required."
+msgstr "Nama model wajib diisi."
+
+msgid "No photos. The kind model is shown instead."
+msgstr "Tidak ada foto. Model jenis ditampilkan sebagai gantinya."
+
+msgid "No products match."
+msgstr "Tidak ada produk yang cocok."
+
+msgid "No products yet."
+msgstr "Belum ada produk."
+
+msgid "Optional. Without one, the simple model for the kind is drawn."
+msgstr "Opsional. Jika kosong, model sederhana untuk jenisnya yang digambar."
+
+msgid "Photos"
+msgstr "Foto"
+
+msgid "Products"
+msgstr "Produk"
+
+msgid "Review before applying. Built-in products are never overwritten."
+msgstr "Tinjau sebelum menerapkan. Produk bawaan tidak pernah ditimpa."
+
+msgid "Search products"
+msgstr "Cari produk"
+
+msgid "Size (m)"
+msgstr "Ukuran (m)"
+
+msgid "Specifications"
+msgstr "Spesifikasi"
+
+msgid "The file is not valid JSON."
+msgstr "File bukan JSON yang valid."
+
+msgid "This is not an equipment pack."
+msgstr "Ini bukan paket peralatan."
+
+msgid "This kind has no standard ratings."
+msgstr "Jenis ini tidak memiliki nilai pengenal standar."
+
+msgid "Use cases"
+msgstr "Kasus penggunaan"
+
+msgid "Newly added"
+msgstr "Baru ditambahkan"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr "Izinkan AI melihat"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr "Jika aktif, AI yang terhubung dapat melihat foto dan bingkai timelapse dari kamera ini."
+
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr "Sekitar %(n)s bingkai sehari. Ukuran muncul setelah bingkai pertama."
+
+msgid "About %(n)s frames and %(size)s a day."
+msgstr "Sekitar %(n)s bingkai dan %(size)s sehari."
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr "Di atas batas, file terlama dihapus lebih dulu: bingkai timelapse, lalu foto, lalu video. Kosongkan jika tanpa batas."
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr "Folder kosong memakai folder bawaan. Pembersihan hanya menghapus file buatan kamera ini, jadi file lain di folder tetap aman."
+
+msgid "Camera stream recording"
+msgstr "Perekaman stream kamera"
+
+msgid "Check the connection settings, then save."
+msgstr "Periksa pengaturan koneksi, lalu simpan."
+
+msgid "Commands Before and After Capture"
+msgstr "Perintah sebelum dan sesudah pengambilan"
+
+msgid "Custom folder"
+msgstr "Folder khusus"
+
+msgid "Default folder"
+msgstr "Folder bawaan"
+
+msgid "Delete saved files with the camera"
+msgstr "Hapus file tersimpan bersama kamera"
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr "Hapus file kamera yang sudah dihapus? Tidak bisa dibatalkan."
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr "Kosong: tanpa foto otomatis. Foto juga diambil dengan tombol, otomatisasi, dan saat AI meminta."
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr "Masukkan URL stream RTSP atau HTTP di atas untuk merekam."
+
+msgid "Files left by deleted cameras: %(s)s"
+msgstr "File dari kamera yang dihapus: %(s)s"
+
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr "File kamera yang dihapus telah dibuang: %(n)d"
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr "File yang melewati masa simpan dihapus setiap jam. Foto dan bingkai terbaru selalu disimpan."
+
+msgid "Free space on this device"
+msgstr "Ruang kosong di perangkat ini"
+
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr "Jika tersisa kurang dari %(s)s atau 5%%, gambar baru berhenti sampai ada ruang. Tidak ada yang dihapus karena ini."
+
+msgid "Keep all"
+msgstr "Simpan semua"
+
+msgid "Keep frames for"
+msgstr "Simpan bingkai selama"
+
+msgid "Keep photos for"
+msgstr "Simpan foto selama"
+
+msgid "Keep recordings for"
+msgstr "Simpan rekaman selama"
+
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr "Pembersihan terakhir: %(d)s · %(n)s dihapus"
+
+msgid "Length of one file (min)"
+msgstr "Durasi satu file (mnt)"
+
+msgid "Live FPS"
+msgstr "FPS langsung"
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr "Gambar baru dihentikan: disk hampir penuh. Perpendek masa simpan di bawah atau kosongkan ruang."
+
+msgid "No limit"
+msgstr "Tanpa batas"
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr "Mati: hanya foto terbaru yang disimpan, untuk widget dan AI."
+
+msgid "Oldest file: %(d)s"
+msgstr "File tertua: %(d)s"
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr "Nyala: stream terus disimpan sebagai file video, tanpa encode ulang."
+
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr "Hanya dipakai saat Anda menekan Hapus. Mati: file tetap ada (%(s)s)."
+
+msgid "Photo folder"
+msgstr "Folder foto"
+
+msgid "Recording failed: %(e)s."
+msgstr "Perekaman gagal: %(e)s."
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr "Perekaman butuh ffmpeg, yang belum terpasang."
+
+msgid "Recording quality"
+msgstr "Kualitas rekaman"
+
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr "Merekam sejak %(d)s. File baru dimulai setiap %(m)s menit."
+
+msgid "Retrying automatically."
+msgstr "Akan dicoba lagi otomatis."
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr "Sekitar 5-10 GB sehari pada stream sekunder, 20-40 GB pada stream utama. Tetapkan masa simpan dan batas ruang."
+
+msgid "Save location"
+msgstr "Lokasi simpan"
+
+msgid "Save photos"
+msgstr "Simpan foto"
+
+msgid "Save recordings"
+msgstr "Simpan rekaman"
+
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr "Tersimpan sekarang: %(n)s, %(s)s. Kosong: simpan semua."
+
+msgid "Snapshot URL (JPEG)"
+msgstr "URL snapshot (JPEG)"
+
+msgid "Space limit for this camera (GB)"
+msgstr "Batas ruang untuk kamera ini (GB)"
+
+msgid "Space used"
+msgstr "Ruang terpakai"
+
+msgid "Starts when the camera is activated."
+msgstr "Mulai saat kamera diaktifkan."
+
+msgid "Stopped: the disk is nearly full."
+msgstr "Berhenti: disk hampir penuh."
+
+msgid "Storage"
+msgstr "Penyimpanan"
+
+msgid "Streaming"
+msgstr "Streaming"
+
+
+msgid "Take a frame every"
+msgstr "Ambil bingkai setiap"
+
+msgid "Take a photo every"
+msgstr "Ambil foto setiap"
+
+msgid "Take a photo now"
+msgstr "Ambil foto sekarang"
+
+msgid "Take timelapse frames"
+msgstr "Ambil bingkai timelapse"
+
+msgid "The live view connects only while someone is watching."
+msgstr "Tampilan langsung hanya tersambung saat ada yang menonton."
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr "Jenis kamera ini tidak bisa merekam. Perekaman berfungsi dengan kamera VIGI, ONVIF, dan IP (RTSP/HTTP)."
+
+msgid "Timelapse folder"
+msgstr "Folder timelapse"
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr "Nyalakan dan simpan untuk mulai. Berjalan sampai Anda mematikannya."
+
+msgid "URL that returns one JPEG image"
+msgstr "URL yang mengembalikan satu gambar JPEG"
+
+msgid "Video folder"
+msgstr "Folder video"
+
+msgid "Videos"
+msgstr "Video"
+
+msgid "minutes"
+msgstr "menit"
+
+msgid "days"
+msgstr "hari"
+
+msgid "%(m)s min %(s)s s"
+msgstr "%(m)s mnt %(s)s dtk"
+
+msgid "%(n)s files"
+msgstr "%(n)s berkas"
+
+msgid "%(s)s s"
+msgstr "%(s)s dtk"
+
+msgid "Could not read the saved files."
+msgstr "Tidak dapat membaca berkas yang disimpan."
+
+msgid "Live view"
+msgstr "Tampilan langsung"
+
+msgid "Nothing saved yet."
+msgstr "Belum ada yang disimpan."
+
+msgid "Only the newest %(n)s of this day are listed."
+msgstr "Hanya %(n)s terbaru pada hari ini yang ditampilkan."
+
+msgid "Recording"
+msgstr "Rekaman"
+
+msgid "Recording now"
+msgstr "Sedang merekam"
+
+msgid "Recordings"
+msgstr "Rekaman"
+
+msgid "This browser cannot play this video. Download it to watch."
+msgstr "Peramban ini tidak dapat memutar video ini. Unduh untuk menontonnya."
+
+msgid "You are not allowed to see this camera."
+msgstr "Anda tidak diizinkan melihat kamera ini."
+
+msgid "Saving"
+msgstr "Penyimpanan"
+
+msgid "Playing"
+msgstr "Sedang diputar"
+
+#: aot/aot_flask/templates/tools/notes.html
+msgid "Photo description"
+msgstr "Deskripsi foto"
+
+#: aot/aot_flask/routes_notes_api.py
+msgid "That file is not attached to this note."
+msgstr "Berkas itu tidak dilampirkan pada catatan ini."
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr "Serbaguna (dapat dikonfigurasi)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr "Wilayah"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr "Kualitas air"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr "Jarak & gerak"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr "Sinyal & input analog"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr "Status sistem"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr "Relai & GPIO"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr "Steker pintar & Wi-Fi"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr "Pompa, motor & katup"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr "Output analog (DAC)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr "Jarak jauh & protokol"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr "Skrip & virtual"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr "Pemicu & jadwal"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr "Perhitungan"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr "Komunikasi & sistem"

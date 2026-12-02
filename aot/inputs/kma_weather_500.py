@@ -167,6 +167,8 @@ measurements_dict = {
 
 INPUT_INFORMATION = {
     'input_name_unique': 'KMA_weather_500',
+    # 인터넷 기상 서비스 — 현장에 설치한 기상대가 아니다(`utils.inputs.service_input_drivers`).
+    'data_source': 'service',
     'input_manufacturer': 'KMA',
     'input_name': lazy_gettext('KMA High-Resolution 500m'),
     'input_name_short': lazy_gettext('KMA Environmental Data'),

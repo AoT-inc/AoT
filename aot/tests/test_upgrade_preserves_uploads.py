@@ -69,6 +69,11 @@ def test_every_runtime_upload_dir_is_carried_over():
     assert "_OVERLAY_SUBDIR = os.path.join('uploads', 'geo_overlays')" in geo
     assert _covered(STATIC_UPLOADS + "/geo_overlays", listed)
     assert _covered(STATIC_UPLOADS + "/model_assets", listed)
+    io_src = (REPO / "aot" / "aot_flask" / "geo" / "equipment_product_io.py").read_text()
+    assert "UPLOAD_SUBDIR = os.path.join('uploads', 'equipment_products')" in io_src
+    assert _covered(STATIC_UPLOADS + "/equipment_products", listed)
+    assert "aot_equipment_products:/app/aot/aot_flask/static/uploads/equipment_products" in \
+        COMPOSE_PROD.read_text()
 
 
 def _run_loop(tmp_path, prepare):

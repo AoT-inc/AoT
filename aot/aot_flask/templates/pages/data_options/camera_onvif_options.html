@@ -2,6 +2,8 @@
    OpenAPI·인증서 줄은 ONVIF 에 없어 그리지 않는다. PTZ·이벤트 구획은 O3·O4 에서 능력 기반으로 붙는다. #}
 {% set uid = each_camera.unique_id %}
 {% set vs = vigi_status.get(uid, {}) if vigi_status else {} %}
+{% set part = vigi_part|default('all') %}
+{% if part in ('all', 'basic') %}
 <div class="aot-vigi" data-vigi-uid="{{ uid }}">
   <script type="application/json" id="vigi_init_{{ uid }}">{{ vs|tojson }}</script>
 
@@ -63,6 +65,10 @@
     <div class="aot-option-tip">{{ _('Save the settings first, then press Check Connection. Live video starts only after the connection is checked.') }}</div>
   </div>
 
+{% if part == 'basic' %}</div>{% endif %}
+{% endif %}
+{% if part in ('all', 'control') %}
+{% if part == 'control' %}<div class="aot-vigi-control">{% endif %}
   <div class="aot-modal-group-title">{{ _('Video') }}</div>
   <div class="aot-modal-container">
     <div class="aot-modal-option-row">
@@ -93,3 +99,4 @@
     </div>
   </div>
 </div>
+{% endif %}

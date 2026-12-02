@@ -282,6 +282,7 @@ def parse_input_information(exclude_custom=False, custom_only=False):
             dict_inputs = dict_has_value(dict_inputs, input_custom, 'input_name_short')
             dict_inputs = dict_has_value(dict_inputs, input_custom, 'data_origin')
             dict_inputs = dict_has_value(dict_inputs, input_custom, 'data_time')
+            dict_inputs = dict_has_value(dict_inputs, input_custom, 'data_source')
             dict_inputs = dict_has_value(dict_inputs, input_custom, 'input_library')
             dict_inputs = dict_has_value(dict_inputs, input_custom, 'interfaces', force_type='list')
             dict_inputs = dict_has_value(dict_inputs, input_custom, 'measurements_name')
@@ -395,6 +396,7 @@ def parse_input_information(exclude_custom=False, custom_only=False):
 
 _MODEL_DRIVERS = None
 _FORECAST_TIME_DRIVERS = None
+_SERVICE_DRIVERS = None
 
 
 def _parsed_input_information():
@@ -460,6 +462,28 @@ def forecast_time_input_drivers():
         k for k, v in info.items()
         if isinstance(v, dict) and v.get('data_time') == 'forecast')
     return _FORECAST_TIME_DRIVERS
+
+
+
+def service_input_drivers():
+    """값이 현장에 **설치한 장비**가 아니라 인터넷 기상 서비스(OpenWeatherMap·기상청 격자 등)에서 오는
+    입력 드라이버 이름들.
+
+    드라이버가 INPUT_INFORMATION 에 `'data_source': 'service'` 로 선언한다. `data_origin` 과 다른 축이다 —
+    값은 실측 분석이어도 그 자리의 장비가 잰 것이 아니다. "지금 기상은 기상대 먼저"
+    (`aot.space.weather_source`, 2026-11-21)가 설치된 기상대 뒤로 미루고, 장치를 움직이는 자동 채움에서는
+    뺀다. 캐시·로캘 처리는 `model_input_drivers()` 와 같다(성공한 결과만 기억).
+    """
+    global _SERVICE_DRIVERS
+    if _SERVICE_DRIVERS is not None:
+        return _SERVICE_DRIVERS
+    info = _parsed_input_information()
+    if info is None:
+        return frozenset()
+    _SERVICE_DRIVERS = frozenset(
+        k for k, v in info.items()
+        if isinstance(v, dict) and v.get('data_source') == 'service')
+    return _SERVICE_DRIVERS
 
 
 _DAILY_FORECAST_DRIVERS = None

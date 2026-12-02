@@ -32708,3 +32708,603 @@ msgstr "Geen terrein actief."
 
 msgid "Could not change the terrain. Try again."
 msgstr "Het terrein kon niet worden gewijzigd. Probeer opnieuw."
+
+msgid "Antenna mast"
+msgstr "Antennemast"
+
+msgid "Battery bank"
+msgstr "Accubank"
+
+msgid "Bin / silo"
+msgstr "Silo / bak"
+
+msgid "Building"
+msgstr "Gebouw"
+
+msgid "Communication"
+msgstr "Communicatie"
+
+msgid "Control room"
+msgstr "Controlekamer"
+
+msgid "Cooling capacity"
+msgstr "Koelcapaciteit"
+
+msgid "Curtain motor"
+msgstr "Gordijnmotor"
+
+msgid "Dehumidifying capacity"
+msgstr "Ontvochtigingscapaciteit"
+
+msgid "Distribution"
+msgstr "Distributie"
+
+msgid "Dosing unit"
+msgstr "Doseereenheid"
+
+msgid "Draws small parts at least 24 px long so they stay visible. Turn off to check real sizes."
+msgstr "Tekent kleine onderdelen minimaal 24 px lang zodat ze zichtbaar blijven. Zet uit om de echte maten te zien."
+
+msgid "Energy capacity"
+msgstr "Energiecapaciteit"
+
+msgid "Enlarge small items"
+msgstr "Kleine items vergroten"
+
+msgid "Equipment pad"
+msgstr "Apparatuurvoet"
+
+msgid "Flow meter"
+msgstr "Debietmeter"
+
+msgid "Force"
+msgstr "Kracht"
+
+msgid "From product"
+msgstr "Van product"
+
+msgid "Fuel capacity"
+msgstr "Brandstofcapaciteit"
+
+msgid "Gateway"
+msgstr "Gateway"
+
+msgid "Generator"
+msgstr "Generator"
+
+msgid "Heating and cooling"
+msgstr "Verwarmen en koelen"
+
+msgid "Heating capacity"
+msgstr "Verwarmingscapaciteit"
+
+msgid "Inverter"
+msgstr "Omvormer"
+
+msgid "Junction box"
+msgstr "Aansluitkast"
+
+msgid "Manifold"
+msgstr "Verdeelstuk"
+
+msgid "Max flow (hourly)"
+msgstr "Max. debiet (per uur)"
+
+msgid "Metering"
+msgstr "Meting"
+
+msgid "Mounting height"
+msgstr "Montagehoogte"
+
+msgid "No product"
+msgstr "Geen product"
+
+msgid "Operating pressure"
+msgstr "Werkdruk"
+
+msgid "Optional. Ratings and size come from the product."
+msgstr "Optioneel. Specificaties en afmetingen komen van het product."
+
+msgid "Peak power"
+msgstr "Piekvermogen"
+
+msgid "Place"
+msgstr "Plaatsen"
+
+msgid "Power pole"
+msgstr "Elektriciteitspaal"
+
+msgid "Power source"
+msgstr "Voedingsbron"
+
+msgid "Probe"
+msgstr "Sonde"
+
+msgid "Probe depth"
+msgstr "Sondediepte"
+
+msgid "Product page"
+msgstr "Productpagina"
+
+msgid "Rain gauge"
+msgstr "Regenmeter"
+
+msgid "Rated apparent power"
+msgstr "Nominaal schijnbaar vermogen"
+
+msgid "Rated current"
+msgstr "Nominale stroom"
+
+msgid "Rated power"
+msgstr "Nominaal vermogen"
+
+msgid "Rated voltage"
+msgstr "Nominale spanning"
+
+msgid "Rotates the 3D model on the map. 0 faces north."
+msgstr "Draait het 3D-model op de kaart. 0 wijst naar het noorden."
+
+msgid "Sensor and communication"
+msgstr "Sensor en communicatie"
+
+msgid "Sensor node"
+msgstr "Sensorknooppunt"
+
+msgid "Soil probe"
+msgstr "Bodemsonde"
+
+msgid "Solar array"
+msgstr "Zonnepanelenveld"
+
+msgid "Solenoid valve"
+msgstr "Magneetklep"
+
+msgid "Storage shed"
+msgstr "Opslagschuur"
+
+msgid "Switchboard"
+msgstr "Schakelbord"
+
+msgid "Torque"
+msgstr "Koppel"
+
+msgid "Transformer"
+msgstr "Transformator"
+
+msgid "Treatment"
+msgstr "Behandeling"
+
+msgid "Vent motor"
+msgstr "Ventilatiemotor"
+
+msgid "Vision"
+msgstr "Beeld"
+
+msgid "Facing direction"
+msgstr "Kijkrichting"
+
+msgid "%(n)s products"
+msgstr "%(n)s producten"
+
+msgid "%(n)s skipped (unknown kind, missing name, or built-in)."
+msgstr "%(n)s overgeslagen (onbekend type, ontbrekende naam of ingebouwd)."
+
+msgid "3D Models"
+msgstr "3D-modellen"
+
+msgid "3D asset"
+msgstr "3D-object"
+
+msgid "3D model"
+msgstr "3D-model"
+
+msgid "Add link"
+msgstr "Link toevoegen"
+
+msgid "Add photo"
+msgstr "Foto toevoegen"
+
+msgid "Add product"
+msgstr "Product toevoegen"
+
+msgid "Add spec row"
+msgstr "Specificatieregel toevoegen"
+
+msgid "All kinds"
+msgstr "Alle typen"
+
+msgid "Browse equipment kinds and manage the products placed on the map."
+msgstr "Bekijk de apparatuurtypen en beheer de producten op de kaart."
+
+msgid "Built-in"
+msgstr "Ingebouwd"
+
+msgid "Delete this product? This cannot be undone."
+msgstr "Dit product verwijderen? Dit kan niet ongedaan worden gemaakt."
+
+msgid "Enter all three sizes, or leave them empty."
+msgstr "Voer alle drie de maten in of laat ze leeg."
+
+msgid "Equipment Library"
+msgstr "Apparatuurbibliotheek"
+
+msgid "Equipment kinds"
+msgstr "Apparatuurtypen"
+
+msgid "Export pack"
+msgstr "Pakket exporteren"
+
+msgid "Import pack"
+msgstr "Pakket importeren"
+
+msgid "Imported"
+msgstr "Geïmporteerd"
+
+msgid "Kind model"
+msgstr "Typemodel"
+
+msgid "Leave empty to use the kind default."
+msgstr "Laat leeg om de standaardwaarde van het type te gebruiken."
+
+msgid "Links"
+msgstr "Links"
+
+msgid "Links must start with http:// or https://."
+msgstr "Links moeten beginnen met http:// of https://."
+
+msgid "Model name"
+msgstr "Modelnaam"
+
+msgid "Model name is required."
+msgstr "Modelnaam is verplicht."
+
+msgid "No photos. The kind model is shown instead."
+msgstr "Geen foto's. In plaats daarvan wordt het typemodel getoond."
+
+msgid "No products match."
+msgstr "Geen producten gevonden."
+
+msgid "No products yet."
+msgstr "Nog geen producten."
+
+msgid "Optional. Without one, the simple model for the kind is drawn."
+msgstr "Optioneel. Zonder wordt het eenvoudige model van het type getekend."
+
+msgid "Photos"
+msgstr "Foto's"
+
+msgid "Products"
+msgstr "Producten"
+
+msgid "Review before applying. Built-in products are never overwritten."
+msgstr "Controleer voor het toepassen. Ingebouwde producten worden nooit overschreven."
+
+msgid "Search products"
+msgstr "Producten zoeken"
+
+msgid "Size (m)"
+msgstr "Afmetingen (m)"
+
+msgid "Specifications"
+msgstr "Specificaties"
+
+msgid "The file is not valid JSON."
+msgstr "Het bestand is geen geldige JSON."
+
+msgid "This is not an equipment pack."
+msgstr "Dit is geen apparatuurpakket."
+
+msgid "This kind has no standard ratings."
+msgstr "Dit type heeft geen standaardwaarden."
+
+msgid "Use cases"
+msgstr "Toepassingen"
+
+msgid "Newly added"
+msgstr "Nieuw toegevoegd"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr "AI mag bekijken"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr "Indien ingeschakeld kan een verbonden AI de foto's en timelapse-beelden van deze camera zien."
+
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr "Ongeveer %(n)s beelden per dag. De grootte verschijnt na het eerste beeld."
+
+msgid "About %(n)s frames and %(size)s a day."
+msgstr "Ongeveer %(n)s beelden en %(size)s per dag."
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr "Boven de limiet gaan de oudste bestanden eerst weg: timelapsebeelden, dan foto's, dan video's. Leeg laten voor geen limiet."
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr "Een lege map gebruikt de standaardmap. Opruimen verwijdert alleen bestanden van deze camera; andere bestanden in de map blijven veilig."
+
+msgid "Camera stream recording"
+msgstr "Camerastream opnemen"
+
+msgid "Check the connection settings, then save."
+msgstr "Controleer de verbindingsinstellingen en sla daarna op."
+
+msgid "Commands Before and After Capture"
+msgstr "Opdrachten voor en na de opname"
+
+msgid "Custom folder"
+msgstr "Eigen map"
+
+msgid "Default folder"
+msgstr "Standaardmap"
+
+msgid "Delete saved files with the camera"
+msgstr "Opgeslagen bestanden met de camera verwijderen"
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr "Bestanden van verwijderde camera's verwijderen? Dit kan niet ongedaan worden."
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr "Leeg: geen automatische foto's. Foto's worden ook gemaakt met de knop, door automatiseringen en op verzoek van de AI."
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr "Vul hierboven een RTSP- of HTTP-stream-URL in om op te nemen."
+
+msgid "Files left by deleted cameras: %(s)s"
+msgstr "Bestanden van verwijderde camera's: %(s)s"
+
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr "Bestanden van verwijderde camera's verwijderd: %(n)d"
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr "Bestanden na hun bewaartermijn worden elk uur verwijderd. De nieuwste foto en het nieuwste beeld blijven altijd bewaard."
+
+msgid "Free space on this device"
+msgstr "Vrije ruimte op dit apparaat"
+
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr "Bij minder dan %(s)s of 5%% vrij stoppen nieuwe beelden tot er weer ruimte is. Hiervoor wordt niets verwijderd."
+
+msgid "Keep all"
+msgstr "Alles bewaren"
+
+msgid "Keep frames for"
+msgstr "Beelden bewaren voor"
+
+msgid "Keep photos for"
+msgstr "Foto's bewaren voor"
+
+msgid "Keep recordings for"
+msgstr "Opnamen bewaren voor"
+
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr "Laatst opgeruimd: %(d)s · %(n)s verwijderd"
+
+msgid "Length of one file (min)"
+msgstr "Lengte van één bestand (min)"
+
+msgid "Live FPS"
+msgstr "Live-FPS"
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr "Nieuwe beelden zijn gestopt: de schijf is bijna vol. Verkort hieronder een bewaartermijn of maak ruimte vrij."
+
+msgid "No limit"
+msgstr "Geen limiet"
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr "Uit: alleen de nieuwste foto blijft bewaard, voor de widget en de AI."
+
+msgid "Oldest file: %(d)s"
+msgstr "Oudste bestand: %(d)s"
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr "Aan: de stream wordt continu als videobestanden opgeslagen, zonder hercodering."
+
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr "Alleen gebruikt als u op Verwijderen drukt. Uit: de bestanden blijven (%(s)s)."
+
+msgid "Photo folder"
+msgstr "Fotomap"
+
+msgid "Recording failed: %(e)s."
+msgstr "Opname mislukt: %(e)s."
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr "Opnemen vereist ffmpeg, dat niet is geïnstalleerd."
+
+msgid "Recording quality"
+msgstr "Opnamekwaliteit"
+
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr "Opname sinds %(d)s. Elke %(m)s minuten begint een nieuw bestand."
+
+msgid "Retrying automatically."
+msgstr "Wordt automatisch opnieuw geprobeerd."
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr "Ongeveer 5-10 GB per dag met de substream, 20-40 GB met de hoofdstream. Stel een bewaartermijn en een ruimtelimiet in."
+
+msgid "Save location"
+msgstr "Opslaglocatie"
+
+msgid "Save photos"
+msgstr "Foto's opslaan"
+
+msgid "Save recordings"
+msgstr "Opnamen opslaan"
+
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr "Nu opgeslagen: %(n)s, %(s)s. Leeg: alles bewaren."
+
+msgid "Snapshot URL (JPEG)"
+msgstr "Snapshot-URL (JPEG)"
+
+msgid "Space limit for this camera (GB)"
+msgstr "Ruimtelimiet voor deze camera (GB)"
+
+msgid "Space used"
+msgstr "Gebruikte ruimte"
+
+msgid "Starts when the camera is activated."
+msgstr "Start wanneer de camera is geactiveerd."
+
+msgid "Stopped: the disk is nearly full."
+msgstr "Gestopt: de schijf is bijna vol."
+
+msgid "Storage"
+msgstr "Opslag"
+
+msgid "Streaming"
+msgstr "Streaming"
+
+
+msgid "Take a frame every"
+msgstr "Een beeld elke"
+
+msgid "Take a photo every"
+msgstr "Een foto elke"
+
+msgid "Take a photo now"
+msgstr "Nu een foto maken"
+
+msgid "Take timelapse frames"
+msgstr "Timelapsebeelden maken"
+
+msgid "The live view connects only while someone is watching."
+msgstr "De livebeelden verbinden alleen zolang iemand kijkt."
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr "Dit cameratype kan niet opnemen. Opnemen werkt met VIGI-, ONVIF- en IP-camera's (RTSP/HTTP)."
+
+msgid "Timelapse folder"
+msgstr "Timelapsemap"
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr "Zet aan en sla op om te starten. Loopt tot u het uitzet."
+
+msgid "URL that returns one JPEG image"
+msgstr "URL die één JPEG-afbeelding teruggeeft"
+
+msgid "Video folder"
+msgstr "Videomap"
+
+msgid "Videos"
+msgstr "Video's"
+
+msgid "minutes"
+msgstr "minuten"
+
+msgid "days"
+msgstr "dagen"
+
+msgid "%(m)s min %(s)s s"
+msgstr "%(m)s min %(s)s s"
+
+msgid "%(n)s files"
+msgstr "%(n)s bestanden"
+
+msgid "%(s)s s"
+msgstr "%(s)s s"
+
+msgid "Could not read the saved files."
+msgstr "De opgeslagen bestanden konden niet worden gelezen."
+
+msgid "Live view"
+msgstr "Live weergave"
+
+msgid "Nothing saved yet."
+msgstr "Nog niets opgeslagen."
+
+msgid "Only the newest %(n)s of this day are listed."
+msgstr "Alleen de nieuwste %(n)s van deze dag worden getoond."
+
+msgid "Recording"
+msgstr "Opname"
+
+msgid "Recording now"
+msgstr "Neemt nu op"
+
+msgid "Recordings"
+msgstr "Opnamen"
+
+msgid "This browser cannot play this video. Download it to watch."
+msgstr "Deze browser kan deze video niet afspelen. Download hem om te bekijken."
+
+msgid "You are not allowed to see this camera."
+msgstr "U mag deze camera niet bekijken."
+
+msgid "Saving"
+msgstr "Opslaan"
+
+msgid "Playing"
+msgstr "Speelt af"
+
+#: aot/aot_flask/templates/tools/notes.html
+msgid "Photo description"
+msgstr "Fotobeschrijving"
+
+#: aot/aot_flask/routes_notes_api.py
+msgid "That file is not attached to this note."
+msgstr "Dat bestand is niet aan deze notitie toegevoegd."
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr "Algemeen gebruik (configureerbaar)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr "Regio"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr "Waterkwaliteit"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr "Afstand & beweging"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr "Signaal & analoge ingang"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr "Systeemstatus"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr "Relais & GPIO"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr "Slimme stekker & wifi"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr "Pomp, motor & klep"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr "Analoge uitgang (DAC)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr "Op afstand & protocol"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr "Script & virtueel"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr "Triggers & planning"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr "Berekening"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr "Communicatie & systeem"

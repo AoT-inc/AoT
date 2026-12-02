@@ -83,7 +83,10 @@ session. A single user can hold **several keys at once** — issue one under
 section: give it a name (so you know which client it belongs to), pick its
 **Permissions** (**Full access**, matching the user's own permissions, or
 **Read only**, which can retrieve data but has every state-changing request
-rejected with `403 Forbidden`), then click **Generate**. Issuing a new key does
+rejected with `403 Forbidden`), then click **Generate**. To hand this server's
+outputs to another AoT server, pick the third choice, **Device link (read + output
+control)**: it cannot change anything except switching outputs, which is safer than
+giving it a full-access key ([API](API.md)). Issuing a new key does
 **not** affect any of that user's existing keys — each one keeps working until it
 is individually revoked, so separate integrations (for example ChatGPT and
 Claude Desktop) can run at the same time under one account, and a suspected leak
@@ -143,7 +146,7 @@ This page only records the resulting device-control action, attributed to the AI
 | User | The account name, when the action came from a logged-in person. For device control specifically, this can instead show what triggered it — a sequence, a driver lifecycle phase (`startup`/`shutdown`), or (for the scheduled update check) `auto-update` |
 | IP Address | The address the request came from. Blank when there was no browser request to read one from — an AI agent's command, or a driver lifecycle event |
 | Target Object | What was acted on: its type and, where known, its name (an output's name, a setting's name, and so on) |
-| Detail | A short free-text note. For device control this includes the channel, the requested state, and the determined origin (`user`, `ai`, `sequence`, `lifecycle`, or `unknown` if no code path claimed it — worth a look if you see it) |
+| Detail | A short free-text note. For device control this includes the channel, the requested state, and the determined origin (`user`, `ai`, `sequence`, `lifecycle`, `parent` — a command from another AoT server that attached this one as a device, followed by that server's installation ID, with the key's owner in the User column — or `unknown` if no code path claimed it — worth a look if you see it) |
 
 **Export CSV** adds columns not shown on screen — `user_id`, `target_id`, and the
 `before`/`after` values as JSON, populated for actions where the changed value

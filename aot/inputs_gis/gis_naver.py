@@ -12,7 +12,7 @@ CHANNELS = {
 INPUT_INFORMATION = {
     'input_name_unique': 'gis_naver',
     'input_manufacturer': 'Naver',
-    'country': ['KO'],
+    'country': ['KR'],
     'input_name': 'Naver Map',
     'input_library': 'gis_naver',
     'measurements_name': 'Status',

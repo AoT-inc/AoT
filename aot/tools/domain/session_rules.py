@@ -27,7 +27,7 @@ import time
 RULES = (
     "Speak: never narrate tools or steps; give the result in 1-2 sentences.",
     "Never show raw UUIDs or data keys; use names and *_label values.",
-    "Current time: only `now`; other timestamps are past events.",
+    "Current time: only `now`; other timestamps are past events. AoT web address = aot_web (not a street address); manual/guide: help links.",
     "Weather: at=<time> for a time the user names; a forecast also needs focus=max|min|rain_start|HH:MM|range (range: whole span). The server moves the map.",
 )
 #: 교정 한 줄(④).
@@ -179,5 +179,11 @@ def annotate(content, tool, arguments, session_key, user_id, rules=True, now=Non
         head['must'] = body.pop('must')
     if add_rules:
         head['rules'] = list(RULES)
+        # 이 AoT 의 웹 주소 — "AoT 접속 주소" 를 물으면 이것이다(포장·장소의 지번 주소가 아니다).
+        # help 를 부를 이유가 없어 AI 가 못 찾았다(2026-11-14 실측). 첫 응답에 한 번만 실린다.
+        from aot.utils import web_presence
+        web = web_presence.fallback_origin()
+        if web:
+            head['aot_web'] = web
     body = {**head, **body}
     return [dict(content[0], text=json.dumps(body, ensure_ascii=False, default=str))] + list(content[1:])

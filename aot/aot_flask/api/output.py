@@ -3,10 +3,13 @@ import logging
 import traceback
 
 import flask_login
+from flask import jsonify
+from flask import request
 from flask_accept import accept
 from flask_restx import Resource
 from flask_restx import abort
 from flask_restx import fields
+from flask_restx import marshal
 
 from aot.databases.models import Output
 from aot.databases.models import OutputChannel
@@ -20,6 +23,7 @@ from aot.aot_flask.api.sql_schema_fields import output_fields
 from aot.aot_flask.api.utils import get_from_db
 from aot.aot_flask.api.utils import return_list_of_dictionaries
 from aot.aot_flask.utils import utils_general
+from aot.aot_flask.utils import utils_http
 from aot.aot_flask.utils.utils_output import get_all_output_states
 
 logger = logging.getLogger(__name__)
@@ -77,7 +81,11 @@ output_set_fields = ns_output.model('Output Modulation Fields', {
         description='Target position percentage (0-100) for 3-way actuator outputs (e.g. actuator_paired).',
         required=False,
         example=50.0,
-        min=0)
+        min=0),
+    'renew_session': fields.Boolean(
+        description='With state=true and a duration on an output that is already on: start a new '
+                    'timed session of that duration instead of capping it at the current session end.',
+        required=False)
 })
 
 
@@ -98,10 +106,15 @@ class Inputs(Resource):
     """Output information."""
 
     @accept('application/vnd.aot.v1+json')
-    @ns_output.marshal_with(output_list_fields)
+    @ns_output.response(200, 'Success', output_list_fields)
     @flask_login.login_required
     def get(self):
-        """Show all output settings and statuses."""
+        """Show all output settings and statuses.
+
+        Supports conditional requests: send the last ETag back as
+        `If-None-Match` and an unchanged list (settings **and** states) answers
+        304 with no body.
+        """
         if not utils_general.user_has_permission('view_settings'):
             abort(403)
         try:
@@ -116,10 +129,18 @@ class Inputs(Resource):
                 for each_channel in states[each_id]:
                     new_state_dict[each_id][str(each_channel)] = states[each_id][each_channel]
 
+            body = {}
             if list_data:
-                return {'output devices': list_data,
+                body = {'output devices': list_data,
                         'output channels': list_channels,
-                        'output states': new_state_dict}, 200
+                        'output states': new_state_dict}
+            # 상위 AoT 의 원격 출력이 이 목록을 주기적으로 조회한다(장치화 계획 D5).
+            # ETag 는 응답 바이트 전체의 해시라 출력 상태(`output states`)가 바뀌면
+            # 같이 바뀐다 — 304 는 "설정도 상태도 그대로" 라는 뜻이다.
+            # marshal_with 대신 직접 변환하는 이유: 데코레이터는 돌려준 Response
+            # 객체까지 marshal 하려 들어 304 를 만들 수 없다.
+            payload = marshal(body, output_list_fields)
+            return utils_http.json_conditional(jsonify(payload), request)
         except Exception:
             abort(500,
                   message='An exception occurred',
@@ -189,6 +210,7 @@ class Outputs(Resource):
         duty_cycle = None
         volume = None
         position = None
+        renew_session = bool((ns_output.payload or {}).get('renew_session'))
 
         if ns_output.payload:
             if 'state' in ns_output.payload:
@@ -268,7 +290,8 @@ class Outputs(Resource):
             elif state is not None and duration is not None:
                 return_ = control.output_on_off(
                     unique_id, state, output_channel=channel,
-                    output_type='sec', amount=duration)
+                    output_type='sec', amount=duration,
+                    additional_options={'renew_session': True} if renew_session else None)
             elif duty_cycle is not None:
                 return_ = control.output_on(
                     unique_id, output_channel=channel, output_type='pwm', amount=duty_cycle)

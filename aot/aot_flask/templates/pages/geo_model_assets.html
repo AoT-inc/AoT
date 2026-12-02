@@ -1,4 +1,5 @@
 {% extends 'layout.html' %}
+{% set active_page = 'geo_model_assets' %}
 {% block title %}{{ _('3D Asset Library') }}{% endblock %}
 
 {% block head %}
@@ -84,6 +85,8 @@
 {% block content %}
 <div class="asset-page">
   <h2>{{ _('3D Asset Library') }}</h2>
+  {% set library_tab = 'models' %}
+  {% include 'partials/geo_library_tabs.html' %}
 
   <div class="asset-toolbar">
     <input type="text" id="asset-search" placeholder="{{ _('Search by name…') }}" oninput="filterAssets(this.value)">

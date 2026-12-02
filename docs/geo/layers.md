@@ -64,8 +64,8 @@ Each also has a **Weather data max age in seconds** setting, which decides how o
 ## How to Register a Layer { #how-to-register-a-layer }
 
 1. Navigate to `/geo/layer`.
-2. Select the desired provider from the **Select GIS Service** dropdown at the top of the page.
-3. Click **Add**. The layer is created deactivated.
+2. Click **Add** at the top of the page to open the provider picker.
+3. Narrow the list with the role, region and API key chips or the search box, choose the desired provider, then click **Add** at the bottom of the picker. The layer is created deactivated.
 4. Click the **Settings (gear) icon** on the new item.
 5. Enter the required options (API key, layer type, etc.).
 6. Click **Save**, then click **Activate** to enable it.

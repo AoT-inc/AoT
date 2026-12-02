@@ -2,21 +2,21 @@
 """AoT 복합장치: 원격 AoT 서버.
 
 다른 AoT 인스턴스 하나를 장치 한 대로 다룬다. 접속정보(호스트·API 키·프로토콜)
-를 여기 한 번만 넣으면 청사진이 수집용 Input(`REMOTE_AOT`)과 제어용
-Output(`remote_output`)을 함께 만들고, 저장할 때마다 그 값을 하위로 다시
-전파한다.
+를 여기 한 번만 넣으면 수집용 Input(`REMOTE_AOT`)이 함께 생기고, 저장할 때마다
+그 값을 하위로 다시 전파한다.
+
+**출력은 하위 서버의 장치 명세로 만든다(장치화 계획 D4).** 저장할 때 하위의
+`GET /api/device/manifest` 를 읽어 on/off 채널마다 `remote_output`, PWM 채널마다
+`remote_output_pwm` 을 이 장치 소유로 하나씩 만든다. 하위에서 사라진 채널의 Output 은
+지우지 않는다. 실제 동기는 `aot/utils/remote_aot_device.py` 가 한다.
+
+예전에는 청사진이 채널을 고르지 않은 제어 Output 을 하나 만들었다. 그 Output 은 이미
+만들어진 장치에 그대로 남고(채널을 골라 두었으면 그대로 동작), 새 장치에는 만들지 않는다.
 
 **이 모듈이 없으면 같은 접속정보를 두 번 이상 입력해야 한다.** 원격 수집과
 원격 제어는 서로 다른 드라이버이고 각자 host/api_key 옵션을 갖고 있어서,
 서버 한 대를 붙일 때마다 같은 키를 여러 화면에 복사해 넣게 된다. 키가 바뀌면
 바뀐 곳을 사람이 기억해서 전부 고쳐야 한다.
-
-**PWM 출력은 청사진에 넣지 않는다.** 원격 PWM(`remote_output_pwm`)은 필요한
-현장이 드물어 기본 구성에 넣으면 대부분의 장치에 안 쓰는 Output 이 하나씩
-붙는다. 필요하면 장치 설정의 "연결된 Input/Output" 에서 붙이면 되고, 그때도
-접속정보는 그 Output 에 직접 입력해야 한다(청사진 밖의 항목은
-`sync_inherited_options` 가 건드리지 않는다 — 하위가 스스로 바꾼 설정을 부모가
-덮어쓰지 않는다는 규칙 때문이다).
 
 @phase active
 @stability experimental
@@ -35,6 +35,15 @@ logger = logging.getLogger(__name__)
 #: 한쪽만 바꾸면 전파가 조용히 끊긴다(inherit_options 는 이름이 같은 키만
 #: 복사한다).
 _CONNECTION_KEYS = ['host', 'api_key', 'scheme', 'verify_tls', 'request_timeout']
+
+#: 원격 Output 에만 더 넘기는 키. 수집 Input 에는 같은 이름의 옵션이 없어 넣지 않는다.
+#: 조회 주기는 끊겼을 때 하위가 끄는 기한(주기의 3배)도 정한다 — 30초면 약 90초.
+#: 출력 드라이버 자체 기본값(120초)은 직접 만든 원격 출력용이라 그대로 둔다(D5 결정).
+_OUTPUT_KEYS = _CONNECTION_KEYS + ['state_query_period']
+
+#: 이 장치가 만드는 원격 Output 의 상태 조회 주기 기본값(초). 하위가 조건부
+#: 응답(304)을 주므로 바뀐 것이 없는 조회는 본문 없이 끝난다(장치화 계획 D5).
+DEFAULT_STATE_QUERY_PERIOD_S = 30
 
 FUNCTION_INFORMATION = {
     'function_name_unique': 'device_remote_aot',
@@ -55,13 +64,15 @@ FUNCTION_INFORMATION = {
 
     'message': lazy_gettext(
         'Another AoT server as a single manageable unit. Enter the connection details '
-        'once here and they are copied to the collection Input and the control Output '
-        'created alongside this device. After saving, the Input\'s Remote Measurement '
-        'dropdowns are filled with the channels found on that server — set the number of '
-        'measurements on the Input and pick one for each. '
-        'SECURITY: an AoT API key carries every permission of the user it belongs to. If '
-        'you only want to collect data, use a key belonging to a remote user whose role '
-        'has just "View Settings"; an admin key would also grant control of that server.'),
+        'once here and they are copied to the collection Input created alongside this '
+        'device. Each time you save, one Output is created for every on/off or PWM output '
+        'channel that server lets this key operate (outputs that disappeared there are kept '
+        'and shown as unknown). The Input\'s Remote Measurement dropdowns are filled with '
+        'the channels found on that server — set the number of measurements on the Input '
+        'and pick one for each. '
+        'SECURITY: an AoT API key carries the permissions of the user it belongs to. To '
+        'collect data only, use a "Read only" key; to also control outputs, use a '
+        '"Device connection" key, never a full key.'),
 
     'options_enabled': ['custom_options'],
 
@@ -106,6 +117,13 @@ FUNCTION_INFORMATION = {
             'default_value': 30,
             'name': lazy_gettext('Request Timeout (Seconds)'),
             'phrase': lazy_gettext('HTTP read timeout for requests to the remote server')
+        },
+        {
+            'id': 'state_query_period',
+            'type': 'integer',
+            'default_value': DEFAULT_STATE_QUERY_PERIOD_S,
+            'name': lazy_gettext('State Query Period (Seconds)'),
+            'phrase': lazy_gettext('How often the Outputs of this device read their state from the remote server. If the connection is lost, an output turned on from here is turned off by the remote server after about three periods (unless the output is set to keep its state)')
         }
     ],
 
@@ -122,14 +140,20 @@ FUNCTION_INFORMATION = {
                 'inherit_options': _CONNECTION_KEYS,
             },
         ],
-        'outputs': [
-            {
-                'device': 'remote_output',
-                'name': '{device_name} 제어',
-                'inherit_options': _CONNECTION_KEYS,
-            },
-        ],
+        # 출력은 만들지 않는다 — 하위 명세로 채널마다 만든다(모듈 docstring).
+        'outputs': [],
     },
+}
+
+#: 접속정보 재전파용 청사진. 생성용(`device_blueprint`)과 따로 두는 이유: 출력은
+#: 청사진으로 만들지 않지만, 명세로 만든 원격 Output 과 옛 장치의 제어 Output 에도
+#: 키·호스트가 바뀌면 전파돼야 한다.
+_SYNC_BLUEPRINT = {
+    'inputs': FUNCTION_INFORMATION['device_blueprint']['inputs'],
+    'outputs': [
+        {'device': 'remote_output', 'inherit_options': _OUTPUT_KEYS},
+        {'device': 'remote_output_pwm', 'inherit_options': _OUTPUT_KEYS},
+    ],
 }
 
 
@@ -172,7 +196,7 @@ def execute_at_creation(error, new_func, dict_functions=None):
 FUNCTION_INFORMATION['execute_at_creation'] = execute_at_creation
 
 
-def _refresh_child_input_choices(parent_device, options):
+def _refresh_child_input_choices(parent_device, options, choices=None):
     """하위 REMOTE_AOT Input 의 원격 측정 목록을 미리 채워 둔다.
 
     이 단계가 없으면 사용자는 장치에 접속정보를 넣어 저장한 뒤, 다시 Input
@@ -201,7 +225,8 @@ def _refresh_child_input_choices(parent_device, options):
         return None
 
     try:
-        choices = discover_measurements(client)
+        if choices is None:
+            choices = discover_measurements(client)
     except RemoteAoTError as err:
         return "Remote AoT: saved, but could not read the measurement list from {host} ({err})".format(
             host=client.host, err=err)
@@ -260,6 +285,7 @@ def _rename_children(parent_device, options):
     targets = (
         (Input, 'device', 'REMOTE_AOT', _INPUT_NAME_BASE),
         (Output, 'output_type', 'remote_output', _OUTPUT_NAME_BASE),
+        (Output, 'output_type', 'remote_output_pwm', _OUTPUT_NAME_BASE),
     )
 
     renamed = []
@@ -278,6 +304,37 @@ def _rename_children(parent_device, options):
     return renamed
 
 
+def _keep_stored(presave, postsave):
+    """원격에 닿지 못한 저장에서 지난번에 적어 둔 하위 ID·사라진 채널을 잃지 않게 한다
+    (폼에 없는 키라 저장마다 새 dict 에서 빠진다)."""
+    from aot.utils import remote_aot_device as rad
+    for key in (rad.OPT_INSTANCE_ID, rad.OPT_INSTANCE_NAME, rad.OPT_MISSING):
+        if key in (presave or {}) and key not in postsave:
+            postsave[key] = presave[key]
+
+
+def _sync_remote_outputs(messages, parent_device, presave, postsave):
+    """하위 명세로 원격 Output 을 만들고, 명세에서 얻은 측정 목록을 돌려준다(없으면 None)."""
+    from aot.utils import remote_aot_device as rad
+    from aot.utils.remote_aot_client import RemoteAoTClient
+
+    client = RemoteAoTClient.from_options(postsave, logger_=logger)
+    if not client.configured:
+        _keep_stored(presave, postsave)
+        return None
+    notes, stored, manifest = rad.sync_device(
+        parent_device, postsave, client, _OUTPUT_KEYS,
+        FUNCTION_INFORMATION['function_name_unique'])
+    messages["info"].extend(notes)
+    if stored is None:
+        _keep_stored(presave, postsave)
+    else:
+        postsave.update(stored)
+    if manifest is None:
+        return None
+    return rad.measurement_choices_from_manifest(manifest)
+
+
 def execute_at_modification(
         messages,
         mod_controller,
@@ -286,7 +343,8 @@ def execute_at_modification(
         custom_options_channels_dict_presave,
         custom_options_dict_postsave,
         custom_options_channels_dict_postsave):
-    """접속정보를 하위 Input/Output 에 재전파하고 원격 측정 목록을 새로 읽는다."""
+    """접속정보를 하위 Input/Output 에 재전파하고, 하위 명세로 원격 Output 을 만들고,
+    원격 측정 목록을 새로 읽는다."""
     import json
 
     from aot.utils.device_blueprint import sync_inherited_options
@@ -295,7 +353,7 @@ def execute_at_modification(
     # 반환값으로 custom_options 를 다시 덮어써 최종 저장한다) — sync 는 이번에
     # 저장될 postsave 값을 기준으로 해야 하므로 여기서 임시로 반영해 둔다.
     mod_controller.custom_options = json.dumps(custom_options_dict_postsave)
-    sync_inherited_options(mod_controller, FUNCTION_INFORMATION['device_blueprint'])
+    sync_inherited_options(mod_controller, _SYNC_BLUEPRINT)
 
     # 이름에 원격 호스트를 드러낸다. 실패해도 저장 자체는 통과시킨다 — 이름은
     # 표시용이고, 여기서 예외가 올라가면 접속정보 저장이 통째로 실패한다.
@@ -304,8 +362,19 @@ def execute_at_modification(
     except Exception:
         logger.exception("device_remote_aot: renaming child Input/Output failed")
 
+    choices = None
     try:
-        note = _refresh_child_input_choices(mod_controller, custom_options_dict_postsave)
+        choices = _sync_remote_outputs(
+            messages, mod_controller, custom_options_dict_presave, custom_options_dict_postsave)
+    except Exception:
+        # 출력 동기도 편의 기능이다 — 접속정보 저장까지 실패시키지 않는다.
+        logger.exception("device_remote_aot: syncing remote outputs failed")
+        messages["info"].append("Remote AoT: saved, but creating the remote outputs failed.")
+        _keep_stored(custom_options_dict_presave, custom_options_dict_postsave)
+
+    try:
+        note = _refresh_child_input_choices(
+            mod_controller, custom_options_dict_postsave, choices=choices)
     except Exception:
         # 디스커버리는 편의 기능이다. 여기서 예외가 올라가면 접속정보 저장
         # 자체가 실패하므로, 실패해도 저장은 통과시킨다.

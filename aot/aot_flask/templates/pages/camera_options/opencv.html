@@ -1,12 +1,12 @@
 <div class="form-group">
   {{form_camera.opencv_device.label(class_='control-label')}}
   <div>
-    <select class="form-control" id="opencv_device" name="opencv_device" title="" data-original-title="Select the opencv device (if using opencv).">
+    <select class="form-control" id="opencv_device" name="opencv_device" title="" data-original-title="{{ _('Select the opencv device (if using opencv).') }}">
       {% if not opencv_devices %}
-        <option value="">No Devices Detected</option>
+        <option value="">{{ _('No Devices Detected') }}</option>
       {% endif %}
       {% for device_id in opencv_devices %}
-        <option value="{{device_id}}"{% if each_camera.opencv_device == device_id %} selected{% endif %}>OpenVC Device: {{device_id}}</option>
+        <option value="{{device_id}}"{% if each_camera.opencv_device == device_id %} selected{% endif %}>{{ _('OpenCV Device') }}: {{device_id}}</option>
       {%- endfor -%}
     </select>
   </div>

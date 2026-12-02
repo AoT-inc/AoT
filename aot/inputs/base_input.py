@@ -10,6 +10,7 @@ NotImplementedErrors
 """
 import datetime
 import logging
+import time
 
 from aot.controllers.abstract_base_controller import AbstractBaseController
 from aot.databases.models import Input
@@ -200,6 +201,70 @@ class AbstractInput(AbstractBaseController):
     def stop_input(self):
         """Called when Input is deactivated."""
         self.running = False
+
+    # ------------------------------------------------------------------ #
+    # MQTT 수신 입력의 통신 판정 (comm_* 계약) — mqtt_paho·mqtt_paho_json·ecowitt_mqtt·
+    # chirpstack_MQTT_jmespath 가 같이 쓴다. 드라이버는 `_comm_connected`(on_connect/
+    # on_disconnect)·`_comm_last_ts`(마지막 메시지)·`mqtt_keepalive` 를 둔다.
+    #
+    # 예전에는 "지금 이 순간 브로커에 붙어 있는가" 하나만 봤다. 연결이 끊겼다 붙었다를
+    # 되풀이하면(같은 Client ID 를 쓰는 다른 접속이 서로를 밀어내는 경우 등) 값은 계속
+    # 들어오는데 조회한 순간이 끊긴 틈이면 '응답 없음' 이 됐다(2026-11-13 00:12: 미러
+    # 입력 8개가 13초 전에 값을 받았는데 comm_offline 목록에 들었다). 받은 메시지는 링크가
+    # 살아 있었다는 증거이므로, 끊긴 상태라도 마지막 메시지가 keepalive 의 1.5 배(최소
+    # 60 초) 안이면 고장으로 보지 않는다. 조용한 발행자를 고장으로 보지 않는 것은 그대로다
+    # (연결돼 있으면 메시지가 없어도 정상).
+    # ------------------------------------------------------------------ #
+    MQTT_RECENT_FACTOR = 1.5
+    MQTT_RECENT_MIN_S = 60.0
+    #: 이 시간 안에 비정상 끊김이 이만큼이면 한 번 ERROR 로 남긴다(입력 로거 기본 레벨이 ERROR 다).
+    MQTT_FLAP_WINDOW_S = 600.0
+    MQTT_FLAP_COUNT = 3
+
+    def mqtt_recent_window(self):
+        """끊긴 상태에서도 정상으로 볼 '최근 메시지' 기간(초)."""
+        try:
+            keepalive = float(getattr(self, 'mqtt_keepalive', None) or 0)
+        except (TypeError, ValueError):
+            keepalive = 0.0
+        return max(self.MQTT_RECENT_MIN_S, keepalive * self.MQTT_RECENT_FACTOR)
+
+    def mqtt_link_fault(self, now=None):
+        """브로커 링크 고장인가: 끊겨 있고, 최근 메시지로도 살아 있음이 증명되지 않을 때만 True."""
+        if getattr(self, '_comm_connected', False):
+            return False
+        last = getattr(self, '_comm_last_ts', None)
+        if last is None:
+            return True
+        now = time.time() if now is None else now
+        return (now - last) > self.mqtt_recent_window()
+
+    def mqtt_note_disconnect(self, rc, now=None):
+        """on_disconnect 공통 처리 — 연결 상태를 내리고, 비정상 끊김(rc != 0)이 잦으면 ERROR 한 줄.
+
+        단발 끊김은 DEBUG(자동 재연결이 곧 붙인다), 10 분에 3 번 이상이면 그 10 분에 한 번 ERROR.
+        끊김 이유가 남지 않아 원인을 못 찾았던 일(2026-11-13)을 되풀이하지 않으려는 것이다.
+        """
+        self._comm_connected = False
+        if not rc:
+            self.logger.debug("MQTT disconnected: rc=%s", rc)
+            return
+        now = time.time() if now is None else now
+        drops = [t for t in (getattr(self, '_mqtt_drops', None) or [])
+                 if now - t < self.MQTT_FLAP_WINDOW_S]
+        drops.append(now)
+        self._mqtt_drops = drops
+        last_logged = getattr(self, '_mqtt_flap_logged', None)
+        if len(drops) >= self.MQTT_FLAP_COUNT and (
+                last_logged is None or now - last_logged >= self.MQTT_FLAP_WINDOW_S):
+            self._mqtt_flap_logged = now
+            self.logger.error(
+                "MQTT link dropped %d times in %d min (last rc=%s). If messages keep arriving "
+                "between drops, another client may be using the same Client ID '%s'.",
+                len(drops), int(self.MQTT_FLAP_WINDOW_S // 60), rc,
+                getattr(self, 'mqtt_clientid', None))
+        else:
+            self.logger.debug("MQTT disconnected: rc=%s", rc)
 
     def value_get(self, channel):
         """

@@ -140,7 +140,7 @@
                 onclick="return confirm({{ _('Revoke this API key? Anything using it will stop working.')|tojson|forceescape }})">{{_('Revoke')}}</button>
             </div>
             <div class="aot-modal-body-text w-100">
-              {% if each_key.is_readonly %}{{_('Read only')}}{% else %}{{_('Full access')}}{% endif %}
+              {% if each_key.is_device_link %}{{_('Device link (read + output control)')}}{% elif each_key.is_readonly %}{{_('Read only')}}{% else %}{{_('Full access')}}{% endif %}
               · {{each_key.created_at.strftime('%Y-%m-%d') if each_key.created_at else ''}}
             </div>
             {# 도구 묶음(운영 + 설정 모듈)은 재발급 없이 바꾼다. 줄의 체크박스에

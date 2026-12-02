@@ -9,7 +9,7 @@
 """
 import pytest
 
-from aot.tests.e2e.journeys import choose_option
+from aot.tests.e2e.journeys import pick_device
 
 pytestmark = pytest.mark.e2e
 
@@ -18,9 +18,14 @@ INPUT_KIND = 'CPU Load'
 NEW_NAME = 'E2E Temp Input'
 
 
+
+def _is_form_post(r):
+    """A POST the page made — not the browser's own CSP report (`/csp-report`)."""
+    return r.request.method == 'POST' and '/csp-report' not in r.url
+
 def _open_inputs(page, base_url):
     page.goto(f'{base_url}/input', wait_until='domcontentloaded')
-    page.wait_for_selector('#input_type', timeout=25000)
+    page.wait_for_selector('#input_picker_open', timeout=25000)
     page.wait_for_timeout(1500)
 
 
@@ -48,16 +53,16 @@ def _card_by_name(page, name):
 
 
 def _add_input(page):
-    labels = page.eval_on_selector(
-        '#input_type', 'el => Array.from(el.options).map(o => o.text.trim())')
-    kind = next((l for l in labels if INPUT_KIND in l), None)
-    assert kind, f'{INPUT_KIND} 선택지를 찾지 못했습니다(선택지 {len(labels)}개)'
+    options = page.eval_on_selector(
+        '#input_type',
+        'el => Array.from(el.options).map(o => [o.value, o.text.trim()])')
+    value = next((v for v, t in options if INPUT_KIND in t), None)
+    assert value, f'{INPUT_KIND} 선택지를 찾지 못했습니다(선택지 {len(options)}개)'
 
-    choose_option(page, 'input_type', kind)
     with page.expect_response(
-            lambda r: r.request.method == 'POST' and 'input' in r.url,
+            lambda r: _is_form_post(r) and 'input' in r.url,
             timeout=40000) as added:
-        page.locator('[name="input_add"]').first.click()
+        pick_device(page, 'input', value)
     assert added.value.status in (200, 302), (
         f'입력 추가가 HTTP {added.value.status} 로 끝났습니다')
     page.wait_for_timeout(3000)
@@ -73,7 +78,7 @@ def _rename_last_input(page, new_name):
     page.wait_for_timeout(500)
     page.fill('.aot-option-modal.show input[name="name"]', new_name)
     with page.expect_response(
-            lambda r: r.request.method == 'POST', timeout=40000) as saved:
+            lambda r: _is_form_post(r), timeout=40000) as saved:
         page.locator('.aot-option-modal.show [onclick*="input_mod"]'
                      ).first.click()
     assert saved.value.status in (200, 302), (
@@ -99,7 +104,7 @@ def _delete_input(page, name):
     page.wait_for_selector('#aotConfirmModal.show', timeout=15000)
     page.wait_for_timeout(500)
     with page.expect_response(
-            lambda r: r.request.method == 'POST', timeout=40000):
+            lambda r: _is_form_post(r), timeout=40000):
         page.locator('#aotConfirmModal.show .aot-confirm-ok').first.click()
     page.wait_for_timeout(3000)
 

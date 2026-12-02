@@ -1,0 +1,339 @@
+{
+ "format": "aot-equipment-pack",
+ "format_version": 1,
+ "pack_version": "2026.11.1",
+ "domain": "water",
+ "products": [
+  {
+   "unique_id": "8a7071ce-78f8-509f-aada-4be3282e8c90",
+   "kind": "pump",
+   "manufacturer": "",
+   "model_name": "Generic centrifugal pump 0.75 kW",
+   "specs": {
+    "ratings": {
+     "rated_lpm": 100,
+     "head_m": 30,
+     "power_kw": 0.75
+    },
+    "extra": [
+     {
+      "label": "Inlet size",
+      "value": "32",
+      "unit": "mm"
+     }
+    ]
+   },
+   "features": "Self-contained centrifugal pump for small irrigation lines.",
+   "use_cases": "Drip or sprinkler supply from a tank or well.",
+   "links": [],
+   "dims": {
+    "w": 0.45,
+    "d": 0.25,
+    "h": 0.3
+   }
+  },
+  {
+   "unique_id": "7a18329b-7200-5d29-92d4-3f0175dccfbe",
+   "kind": "pump",
+   "manufacturer": "",
+   "model_name": "Generic centrifugal pump 2.2 kW",
+   "specs": {
+    "ratings": {
+     "rated_lpm": 300,
+     "head_m": 45,
+     "power_kw": 2.2
+    },
+    "extra": [
+     {
+      "label": "Inlet size",
+      "value": "50",
+      "unit": "mm"
+     }
+    ]
+   },
+   "features": "Larger centrifugal pump for multi-zone irrigation.",
+   "use_cases": "Zone supply from a reservoir or river.",
+   "links": [],
+   "dims": {
+    "w": 0.6,
+    "d": 0.3,
+    "h": 0.4
+   }
+  },
+  {
+   "unique_id": "60048874-dccc-5a5a-a579-66a02e23f2dc",
+   "kind": "tank",
+   "manufacturer": "",
+   "model_name": "Generic water tank 1000 L",
+   "specs": {
+    "ratings": {
+     "capacity_l": 1000,
+     "base_height_m": 0
+    },
+    "extra": []
+   },
+   "features": "Cylindrical polyethylene tank.",
+   "use_cases": "Buffer storage before the pump.",
+   "links": [],
+   "dims": {
+    "w": 1.1,
+    "d": 1.1,
+    "h": 1.2
+   }
+  },
+  {
+   "unique_id": "393e1a5f-2fdb-5296-ad4f-7c0fe024f0da",
+   "kind": "tank",
+   "manufacturer": "",
+   "model_name": "Generic water tank 5000 L",
+   "specs": {
+    "ratings": {
+     "capacity_l": 5000,
+     "base_height_m": 0
+    },
+    "extra": []
+   },
+   "features": "Large cylindrical polyethylene tank.",
+   "use_cases": "Greenhouse-scale irrigation storage.",
+   "links": [],
+   "dims": {
+    "w": 2.0,
+    "d": 2.0,
+    "h": 1.9
+   }
+  },
+  {
+   "unique_id": "8bfec1de-899a-5963-a5d9-e49f5c9fb53e",
+   "kind": "filter_disc",
+   "manufacturer": "",
+   "model_name": "Generic disc filter 2 in",
+   "specs": {
+    "ratings": {
+     "loss_kpa": 20
+    },
+    "extra": [
+     {
+      "label": "Mesh",
+      "value": "120",
+      "unit": ""
+     }
+    ]
+   },
+   "features": "Stacked-disc element, flushable.",
+   "use_cases": "Drip line protection against particles.",
+   "links": [],
+   "dims": {
+    "w": 0.35,
+    "d": 0.12,
+    "h": 0.2
+   }
+  },
+  {
+   "unique_id": "340ba7d9-170e-5284-9074-764f4cffffaa",
+   "kind": "filter_screen",
+   "manufacturer": "",
+   "model_name": "Generic screen filter 2 in",
+   "specs": {
+    "ratings": {
+     "loss_kpa": 15
+    },
+    "extra": [
+     {
+      "label": "Mesh",
+      "value": "120",
+      "unit": ""
+     }
+    ]
+   },
+   "features": "Stainless screen element.",
+   "use_cases": "First-stage filtration for clean water sources.",
+   "links": [],
+   "dims": {
+    "w": 0.35,
+    "d": 0.12,
+    "h": 0.2
+   }
+  },
+  {
+   "unique_id": "6594fee8-fb8a-5a21-a5da-8f70c05343d0",
+   "kind": "filter_sand",
+   "manufacturer": "",
+   "model_name": "Generic sand filter 24 in",
+   "specs": {
+    "ratings": {
+     "loss_kpa": 40
+    },
+    "extra": []
+   },
+   "features": "Media tank filter with backwash.",
+   "use_cases": "Surface water with algae or organic load.",
+   "links": [],
+   "dims": {
+    "w": 0.65,
+    "d": 0.65,
+    "h": 1.0
+   }
+  },
+  {
+   "unique_id": "88166c06-6d84-5aa9-89bd-1f0c50bab736",
+   "kind": "valve_inline",
+   "manufacturer": "",
+   "model_name": "Generic inline valve 1 in",
+   "specs": {
+    "ratings": {
+     "size_mm": 25
+    },
+    "extra": []
+   },
+   "features": "Manual inline ball valve.",
+   "use_cases": "Isolating a branch line.",
+   "links": [],
+   "dims": {
+    "w": 0.1,
+    "d": 0.06,
+    "h": 0.1
+   }
+  },
+  {
+   "unique_id": "ce382183-ca2a-510f-8f24-5f512803a1b5",
+   "kind": "valve_inline",
+   "manufacturer": "",
+   "model_name": "Generic inline valve 2 in",
+   "specs": {
+    "ratings": {
+     "size_mm": 50
+    },
+    "extra": []
+   },
+   "features": "Manual inline ball valve.",
+   "use_cases": "Isolating a main line.",
+   "links": [],
+   "dims": {
+    "w": 0.15,
+    "d": 0.08,
+    "h": 0.12
+   }
+  },
+  {
+   "unique_id": "b689d288-95c4-5dba-82fe-da0dfa7cd107",
+   "kind": "valve_union",
+   "manufacturer": "",
+   "model_name": "Generic union valve 1 in",
+   "specs": {
+    "ratings": {
+     "size_mm": 25
+    },
+    "extra": []
+   },
+   "features": "Ball valve with union ends for service.",
+   "use_cases": "Serviceable branch isolation.",
+   "links": [],
+   "dims": {
+    "w": 0.12,
+    "d": 0.06,
+    "h": 0.1
+   }
+  },
+  {
+   "unique_id": "06a8d8a1-6fda-586c-8a60-e6621c675f55",
+   "kind": "valve_adapter",
+   "manufacturer": "",
+   "model_name": "Generic adapter valve 1 in",
+   "specs": {
+    "ratings": {
+     "size_mm": 25
+    },
+    "extra": []
+   },
+   "features": "Threaded adapter valve.",
+   "use_cases": "Transition between fittings and hose.",
+   "links": [],
+   "dims": {
+    "w": 0.1,
+    "d": 0.05,
+    "h": 0.08
+   }
+  },
+  {
+   "unique_id": "7992ca70-a2f9-5009-a97c-3c2c88af2b0d",
+   "kind": "source_well",
+   "manufacturer": "",
+   "model_name": "Generic well 100 L/min",
+   "specs": {
+    "ratings": {
+     "max_lpm": 100
+    },
+    "extra": []
+   },
+   "features": "Well head symbol with supply limit.",
+   "use_cases": "Groundwater source.",
+   "links": [],
+   "dims": {
+    "w": 0.5,
+    "d": 0.5,
+    "h": 0.6
+   }
+  },
+  {
+   "unique_id": "5e2cae61-adc9-57eb-ad98-07459aac6af7",
+   "kind": "source_tap",
+   "manufacturer": "",
+   "model_name": "Generic tap water 60 L/min",
+   "specs": {
+    "ratings": {
+     "max_lpm": 60
+    },
+    "extra": []
+   },
+   "features": "Municipal tap connection.",
+   "use_cases": "Municipal water source.",
+   "links": [],
+   "dims": {
+    "w": 0.2,
+    "d": 0.2,
+    "h": 0.3
+   }
+  },
+  {
+   "unique_id": "33061d3b-ed23-57e4-8b6c-34e6e602f338",
+   "kind": "source_river",
+   "manufacturer": "",
+   "model_name": "Generic river intake 300 L/min",
+   "specs": {
+    "ratings": {
+     "max_lpm": 300
+    },
+    "extra": []
+   },
+   "features": "Surface-water intake.",
+   "use_cases": "Stream or river source.",
+   "links": [],
+   "dims": {
+    "w": 0.6,
+    "d": 0.6,
+    "h": 0.4
+   }
+  },
+  {
+   "unique_id": "1bee3ad1-355a-507c-a999-e24fccd88748",
+   "kind": "source_reservoir",
+   "manufacturer": "",
+   "model_name": "Generic reservoir 200 L/min",
+   "specs": {
+    "ratings": {
+     "max_lpm": 200,
+     "base_height_m": 0
+    },
+    "extra": []
+   },
+   "features": "Reservoir outlet.",
+   "use_cases": "Pond or reservoir source.",
+   "links": [],
+   "dims": {
+    "w": 1.0,
+    "d": 1.0,
+    "h": 0.5
+   }
+  }
+ ]
+}

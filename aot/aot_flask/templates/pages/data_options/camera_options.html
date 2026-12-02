@@ -3,6 +3,31 @@
   <input type="hidden" name="camera_id" value="{{each_camera.unique_id}}">
   <input type="hidden" name="camera_mod" value="1">
 
+  {% set uid = each_camera.unique_id %}
+  {% set st = camera_storage.get(uid, {}) %}
+  {% set pg = camera_storage.get('_page', {}) %}
+  {% set is_remote = each_camera.library == 'remote_aot' %}
+  {% set ri = (remote_info or {}).get(uid, {}) %}
+  {% set is_libcamera = each_camera.library in ('libcamera', 'raspistill', 'picamera') or each_camera.camera_type == 'csi' %}
+  {#- number + unit in one control: free value, the unit picks seconds/minutes/hours/days -#}
+  {% macro dur(name, pair, units, placeholder='') -%}
+    <input type="number" name="{{name}}_value" min="0" step="any" class="form-control aot-modern-input aot-dur-value"
+           value="{{ pair[0] }}" placeholder="{{ placeholder }}">
+    <select name="{{name}}_unit" class="selectpicker aot-standard-select" data-width="5.5rem"
+            data-style="btn aot-pill-btn aot-pill-btn-primary">
+      {% for u in units %}
+      <option value="{{u}}" {% if u == pair[1] %}selected{% endif %}>
+        {%- if u == 's' %}{{_('seconds')}}{% elif u == 'min' %}{{_('minutes')}}{% elif u == 'h' %}{{_('hours')}}{% else %}{{_('days')}}{% endif -%}
+      </option>
+      {% endfor %}
+    </select>
+  {%- endmacro %}
+  {% macro toggle(name, on, disabled=False) -%}
+    <label class="btn-toggle mb-0">
+      <input type="checkbox" name="{{name}}" class="btn-toggle-input" value="y" {% if on %}checked{% endif %} {% if disabled %}disabled{% endif %}>
+      <div class="btn-toggle-slider"><div class="btn-toggle-thumb"></div></div>
+    </label>
+  {%- endmacro %}
   <!-- Camera preview -->
   <div class="aot-camera-preview-section">
     <div class="aot-modal-container">
@@ -21,10 +46,6 @@
         </div>
         <div class="aot-camera-preview-info">
           <div class="preview-info-item">
-            <span class="preview-info-label">{{_('Mode')}}</span>
-            <span>{{ each_camera.capture_mode or 'snapshot' }}</span>
-          </div>
-          <div class="preview-info-item">
             <span class="preview-info-label">{{_('Resolution')}}</span>
             <span>{{ each_camera.width or '-' }} x {{ each_camera.height or '-' }}</span>
           </div>
@@ -34,7 +55,7 @@
           </div>
           <div class="aot-camera-preview-toggle">
             {% set cam_library = dict_cameras.get(each_camera.camera_type, {}).get('backend', '') %}
-            {% set stream_ok = cam_library in ('opencv', 'picamera', 'onvif', 'vigi') or each_camera.camera_type in ('stream_url', 'ip_camera', 'vigi') %}
+            {% set stream_ok = cam_library in ('opencv', 'picamera', 'onvif', 'vigi') or each_camera.camera_type in ('stream_url', 'ip_camera', 'vigi') or is_remote %}
             <button type="button"
                     class="btn {% if stream_ok and each_camera.is_activated %}active{% endif %}"
                     {% if not stream_ok or not each_camera.is_activated %}disabled{% endif %}
@@ -53,290 +74,462 @@
         </div>
       </div>
     </div>
-
-    {% if each_camera.library == 'vigi' %}
-    {% include 'pages/data_options/camera_vigi_ptz.html' %}
-    {% endif %}
-
-    <!-- Capture control buttons -->
-    <div class="aot-modal-container">
-      {% set mode = each_camera.capture_mode or 'snapshot' %}
-      <div class="aot-modal-option-row">
-        <label class="aot-modal-option-label">{{_('Start Capture')}}</label>
-        <div class="aot-modal-option-control">
-          <button type="button" class="btn aot-pill-btn aot-pill-btn-primary aot-w-60"
-                  id="btn_capture_start_{{each_camera.unique_id}}"
-                  {% if not each_camera.is_activated %}disabled{% endif %}
-                  onclick="cameraCaptureStart('{{each_camera.unique_id}}', '{{mode}}')">
-            {% if mode == 'snapshot' %}{{_('Capture')}}{% elif mode == 'timelapse' %}{{_('Start')}}{% elif mode == 'video' %}{{_('Record')}}{% elif mode == 'stream' %}{{_('Stream')}}{% endif %}
-          </button>
-        </div>
-      </div>
-      <div class="aot-modal-option-row">
-        <label class="aot-modal-option-label">{{_('Stop Capture')}}</label>
-        <div class="aot-modal-option-control">
-          <button type="button" class="btn aot-pill-btn aot-pill-btn-primary aot-w-60"
-                  id="btn_capture_stop_{{each_camera.unique_id}}"
-                  {% if not each_camera.is_activated %}disabled{% endif %}
-                  onclick="cameraCaptureStop('{{each_camera.unique_id}}', '{{mode}}')">
-            {{_('Stop')}}
-          </button>
-        </div>
-      </div>
-    </div>
   </div>
 
-  <div class="aot-modal-group-title">{{_('Basic Settings')}}</div>
-  <div class="aot-modal-container">
-    <!-- Camera name -->
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Name')}}</label>
-      <div class="aot-modal-option-control">
-        {{form_mod_camera.name(class_='form-control aot-modern-input', value=each_camera.name, **{'title': _('Name')})}}
+  {#- Tabs: bootstrap `.nav-tabs` (shared look, components/aot-base-ui.css; ui-guide §4-4).
+      One form across all panes: Save sends every tab. The preview stays above the tabs so the
+      control tab can watch the picture while moving the camera. -#}
+  <ul class="nav nav-tabs" role="tablist">
+    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#cam_tab_basic_{{uid}}" role="tab" aria-selected="true">{{_('Basic')}}</a></li>
+    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#cam_tab_control_{{uid}}" role="tab" aria-selected="false">{{_('Control')}}</a></li>
+    {% if not is_remote %}
+    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#cam_tab_storage_{{uid}}" role="tab" aria-selected="false">{{_('Saving')}}</a></li>
+    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#cam_tab_records_{{uid}}" role="tab" aria-selected="false"
+                            data-cam-records-tab="{{uid}}">{{_('Records')}}</a></li>
+    {% endif %}{# remote rows: storage and records live on the child #}
+  </ul>
+
+  <div class="tab-content">
+  <div class="tab-pane fade show active" id="cam_tab_basic_{{uid}}" role="tabpanel">
+      {% if is_remote %}
+      {# Camera of a child AoT: one status line (offline / age / no longer shared). #}
+      <div class="aot-modal-container">
+        <div class="aot-modal-option-row">
+          <label class="aot-modal-option-label">{{_('Status')}}</label>
+          <div class="aot-modal-option-control"><span id="remote_state_{{uid}}">-</span></div>
+        </div>
       </div>
-    </div>
-
-    <!-- Camera type (read-only) -->
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Camera Type')}}</label>
-      <div class="aot-modal-option-control">
-        <input class="form-control aot-modern-input" 
-          type="text" 
-          disabled 
-          value="{{dict_cameras.get(each_camera.camera_type, {}).get('camera_name', each_camera.camera_type)}}">
+      {% else %}
+      {# Any other camera: online / offline from the newest frame (aot/utils/camera_liveness.py). #}
+      <div class="aot-modal-container">
+        <div class="aot-modal-option-row">
+          <label class="aot-modal-option-label">{{_('Status')}}</label>
+          <div class="aot-modal-option-control"><span id="live_state_{{uid}}" data-live-state="{{uid}}">-</span></div>
+        </div>
       </div>
-    </div>
-  </div>
-
-  {% if each_camera.library == 'vigi' %}
-  {% include 'pages/data_options/camera_vigi_options.html' %}
-  {% elif each_camera.library == 'onvif' %}
-  {% include 'pages/data_options/camera_onvif_options.html' %}
-  {% endif %}
-
-  <!-- Per-camera settings options -->
-  <div class="aot-modal-group-title">{{_('Camera Configuration')}}</div>
-  <div class="aot-modal-container">
-    <!-- USB camera settings -->
-    {% if each_camera.camera_type == 'usb' %}
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Device ID')}}</label>
-      <div class="aot-modal-option-control">
-        {{form_mod_camera.device_id(class_='form-control aot-modern-input', value=each_camera.opencv_device)}}
-      </div>
-    </div>
-    {% endif %}
-
-    <!-- IP camera / streaming URL settings -->
-    {% if each_camera.camera_type in ('ip', 'ip_camera', 'stream_url', 'ip_snapshot') %}
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">
-        {% if each_camera.camera_type == 'ip_snapshot' %}{{_('Snapshot URL (JPEG)')}}{% elif each_camera.camera_type == 'stream_url' %}{{_('Stream URL')}}{% else %}{{_('Stream URL (RTSP)')}}{% endif %}
-      </label>
-      <div class="aot-modal-option-control">
-        {% if each_camera.camera_type == 'ip_snapshot' %}
-        {{form_mod_camera.ip_address(class_='form-control aot-modern-input',
-          value=each_camera.url_still,
-          **{'placeholder': 'http://192.168.x.x/snapshot.jpg', 'title': _('URL that returns one JPEG image')})}}
-        {% else %}
-        {{form_mod_camera.ip_address(class_='form-control aot-modern-input',
-          value=each_camera.url_stream,
-          **{'placeholder': 'rtsp://192.168.x.x:554/stream  or  http://...', 'title': _('RTSP or HTTP stream URL')})}}
+      <script>
+        (function () {
+          var uid = {{ uid|tojson }};
+          var T = {online: {{ _('Online')|tojson }}, offline: {{ _('Offline')|tojson }},
+                   unknown: {{ _('No recent frame')|tojson }}, inactive: {{ _('Not active')|tojson }},
+                   ago: {{ _('s old')|tojson }}};
+          function poll() {
+            var el = document.getElementById('live_state_' + uid);
+            if (!el) return;
+            $.getJSON('/camera/' + encodeURIComponent(uid) + '/liveness', function (d) {
+              var r = d.liveness || {};
+              el.textContent = (T[r.state] || r.state) + (r.age != null ? ' · ' + r.age + T.ago : '');
+            }).fail(function () { el.textContent = '-'; });
+          }
+          $(document).on('shown.bs.modal', function () { poll(); });
+          poll();
+          setInterval(function () { if (!document.hidden) poll(); }, 10000);
+        })();
+      </script>
+      {% endif %}
+      {% if not is_remote or (ri.get('control') and 'still' in ri.get('caps', [])) %}
+      <!-- Take a photo now (timelapse and recording are switched in their cards below) -->
+      <div class="aot-modal-container">
+        <div class="aot-modal-option-row">
+          <label class="aot-modal-option-label">{{_('Take a photo now')}}</label>
+          <div class="aot-modal-option-control">
+            <button type="button" class="btn aot-pill-btn aot-pill-btn-primary aot-w-60"
+                    id="btn_capture_start_{{each_camera.unique_id}}"
+                    {% if not each_camera.is_activated %}disabled{% endif %}
+                    onclick="cameraCaptureStart('{{each_camera.unique_id}}', 'snapshot')">{{_('Capture')}}</button>
+          </div>
+        </div>
+        {% if not each_camera.is_activated %}
+        <div class="aot-option-tip">{{_('Activate the camera first')}}</div>
         {% endif %}
       </div>
-    </div>
-
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Username')}}</label>
-      <div class="aot-modal-option-control">
-        {{form_mod_camera.username(class_='form-control aot-modern-input',
-          value=each_camera.auth_username,
-          **{'placeholder': _('Leave empty if no authentication required'), 'autocomplete': 'off'})}}
+      {% endif %}
+    <div class="aot-modal-group-title">{{_('Basic Settings')}}</div>
+    <div class="aot-modal-container">
+      <!-- Camera name -->
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Name')}}</label>
+        <div class="aot-modal-option-control">
+          {{form_mod_camera.name(class_='form-control aot-modern-input', value=each_camera.name, **{'title': _('Name')})}}
+        </div>
       </div>
-    </div>
 
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Password')}}</label>
-      <div class="aot-modal-option-control">
-        {{form_mod_camera.password(class_='form-control aot-modern-input',
-          **{'type': 'password', 'value': each_camera.auth_password,
-             'placeholder': _('Leave empty if no authentication required'), 'autocomplete': 'new-password'})}}
+      <!-- Camera type (read-only) -->
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Camera Type')}}</label>
+        <div class="aot-modal-option-control">
+          <input class="form-control aot-modern-input" 
+            type="text" 
+            disabled 
+            value="{{dict_cameras.get(each_camera.camera_type, {}).get('camera_name', each_camera.camera_type)}}">
+        </div>
       </div>
+
+      {# Saved at once by the shared .ai-device-toggle-single handler (ai_context_modal.html). #}
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label" title="{{_('When enabled, a connected AI can see the photos and timelapse frames of this camera.')}}">{{_('Allow AI to View')}}</label>
+        <div class="aot-modal-option-control">
+          <label class="btn-toggle mb-0">
+            <input type="checkbox" class="btn-toggle-input ai-device-toggle-single" value="y"
+                   data-device-id="{{ each_camera.unique_id }}" data-kind="camera"
+                   {% if each_camera.is_ai_view_enabled %}checked{% endif %}>
+            <div class="btn-toggle-slider"><div class="btn-toggle-thumb"></div></div>
+          </label>
+        </div>
+      </div>
+
+      {% if not is_remote %}
+      {# Parent AoT (linked with a device key): view first, control needs view. Saved with the form. #}
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label" title="{{_('When enabled, a parent AoT linked to this one can see this camera: status, photos, recordings and the live picture.')}}">{{_('Share with parent AoT')}}</label>
+        <div class="aot-modal-option-control">
+          <label class="btn-toggle mb-0">
+            <input type="checkbox" name="share_view" class="btn-toggle-input" value="y"
+                   {% if each_camera.share_view %}checked{% endif %}>
+            <div class="btn-toggle-slider"><div class="btn-toggle-thumb"></div></div>
+          </label>
+        </div>
+      </div>
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label" title="{{_('When enabled, the parent AoT can also take photos, move the camera and switch timelapse and recording. Needs sharing on.')}}">{{_('Allow parent AoT to control')}}</label>
+        <div class="aot-modal-option-control">
+          <label class="btn-toggle mb-0">
+            <input type="checkbox" name="share_control" class="btn-toggle-input" value="y"
+                   {% if each_camera.share_control %}checked{% endif %}>
+            <div class="btn-toggle-slider"><div class="btn-toggle-thumb"></div></div>
+          </label>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% if is_remote %}{# nothing hardware-related here: the child owns it #}
+    {% elif each_camera.library == 'vigi' %}
+    {% with vigi_part = 'basic' %}{% include 'pages/data_options/camera_vigi_options.html' %}{% endwith %}
+    {% elif each_camera.library == 'onvif' %}
+    {% with vigi_part = 'basic' %}{% include 'pages/data_options/camera_onvif_options.html' %}{% endwith %}
+    {% endif %}
+    {# Connection fields for cameras without a driver (VIGI/ONVIF have their own include above). #}
+    {% if not is_remote and (each_camera.camera_type == 'usb' or each_camera.camera_type in ('ip', 'ip_camera', 'stream_url', 'ip_snapshot')) %}
+    <div class="aot-modal-group-title">{{_('Connection')}}</div>
+    <div class="aot-modal-container">
+      {% if each_camera.camera_type == 'usb' %}
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Device ID')}}</label>
+        <div class="aot-modal-option-control">
+          {{form_mod_camera.device_id(class_='form-control aot-modern-input', value=each_camera.opencv_device)}}
+        </div>
+      </div>
+      {% else %}
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">
+          {% if each_camera.camera_type == 'ip_snapshot' %}{{_('Snapshot URL (JPEG)')}}{% elif each_camera.camera_type == 'stream_url' %}{{_('Stream URL')}}{% else %}{{_('Stream URL (RTSP)')}}{% endif %}
+        </label>
+        <div class="aot-modal-option-control">
+          {% if each_camera.camera_type == 'ip_snapshot' %}
+          {{form_mod_camera.ip_address(class_='form-control aot-modern-input',
+            value=each_camera.url_still,
+            **{'placeholder': 'http://192.168.x.x/snapshot.jpg', 'title': _('URL that returns one JPEG image')})}}
+          {% else %}
+          {{form_mod_camera.ip_address(class_='form-control aot-modern-input',
+            value=each_camera.url_stream,
+            **{'placeholder': 'rtsp://192.168.x.x:554/stream  or  http://...', 'title': _('RTSP or HTTP stream URL')})}}
+          {% endif %}
+        </div>
+      </div>
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Username')}}</label>
+        <div class="aot-modal-option-control">
+          {{form_mod_camera.username(class_='form-control aot-modern-input',
+            value=each_camera.auth_username,
+            **{'placeholder': _('Leave empty if no authentication required'), 'autocomplete': 'off'})}}
+        </div>
+      </div>
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Password')}}</label>
+        <div class="aot-modal-option-control">
+          {{form_mod_camera.password(class_='form-control aot-modern-input',
+            **{'type': 'password', 'value': each_camera.auth_password,
+               'placeholder': _('Leave empty if no authentication required'), 'autocomplete': 'new-password'})}}
+        </div>
+      </div>
+      {% endif %}
     </div>
     {% endif %}
-
-    <!-- Common setting: resolution width -->
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Resolution Width')}}</label>
-      <div class="aot-modal-option-control">
-        {{form_mod_camera.width(class_='form-control aot-modern-input', value=each_camera.width, placeholder='Width')}}
-      </div>
-    </div>
-
-    <!-- Common setting: resolution height -->
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Resolution Height')}}</label>
-      <div class="aot-modal-option-control">
-        {{form_mod_camera.height(class_='form-control aot-modern-input', value=each_camera.height, placeholder='Height')}}
-      </div>
-    </div>
-
-    <!-- Common setting: FPS -->
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('FPS')}}</label>
-      <div class="aot-modal-option-control">
-        {{form_mod_camera.fps(class_='form-control aot-modern-input', value=each_camera.stream_fps)}}
-      </div>
-    </div>
   </div>
-
-  <!-- Capture mode settings -->
-  <div class="aot-modal-group-title">{{_('Capture Mode Settings')}}</div>
-  <div class="aot-modal-container">
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Primary Mode')}}</label>
-      <div class="aot-modal-option-control">
-        <select name="capture_mode" 
-                class="selectpicker aot-standard-select" 
-                data-style="btn aot-pill-btn aot-pill-btn-primary"
-                onchange="toggleCaptureModeSettings('{{each_camera.unique_id}}', this.value)">
-          <option value="snapshot" {% if each_camera.capture_mode == 'snapshot' %}selected{% endif %}>{{_('Photo (Snapshot)')}}</option>
-          <option value="timelapse" {% if each_camera.capture_mode == 'timelapse' %}selected{% endif %}>{{_('Timelapse')}}</option>
-          <option value="video" {% if each_camera.capture_mode == 'video' %}selected{% endif %}>{{_('Video Recording')}}</option>
-          <option value="stream" {% if each_camera.capture_mode == 'stream' %}selected{% endif %}>{{_('Live Stream')}}</option>
-        </select>
+  <div class="tab-pane fade" id="cam_tab_control_{{uid}}" role="tabpanel">
+    {% if each_camera.library in ('vigi', 'onvif') or is_remote %}
+    {% include 'pages/data_options/camera_vigi_ptz.html' %}
+    {% endif %}
+    {% if is_remote %}
+    {% include 'pages/data_options/camera_remote_options.html' %}
+    {% elif each_camera.library == 'vigi' %}
+    {% with vigi_part = 'control' %}{% include 'pages/data_options/camera_vigi_options.html' %}{% endwith %}
+    {% elif each_camera.library == 'onvif' %}
+    {% with vigi_part = 'control' %}{% include 'pages/data_options/camera_onvif_options.html' %}{% endwith %}
+    {% endif %}
+    {% if not is_remote %}
+    <div class="aot-modal-group-title">{{_('Live view')}}</div>
+    <div class="aot-modal-container">
+      {% set cap = pg.capacity %}
+      <div class="aot-option-tip">{{_('This machine allows (%(tier)s tier, load %(stage)s): live view up to %(fps)s frames per second and %(edge)s px, %(viewers)s viewers at once (%(per)s per camera), %(rec)s recordings at once.', tier=cap.tier, stage=cap.stage, fps=cap.fps, edge=cap.edge, viewers=cap.viewers, per=cap.per_cam, rec=cap.recorders)}}{% if not cap.reencode %} {{_('Under this load the live view is limited to one frame per second.')}}{% endif %}</div>
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Live FPS')}}</label>
+        <div class="aot-modal-option-control">
+          {{form_mod_camera.fps(class_='form-control aot-modern-input', value=each_camera.stream_fps)}}
+        </div>
       </div>
+      <div class="aot-option-tip">{{_('The live view connects only while someone is watching.')}}</div>
+    </div>
+    {% endif %}
+  </div>
+  {% if not is_remote %}
+  <div class="tab-pane fade" id="cam_tab_storage_{{uid}}" role="tabpanel">
+    <!-- 1. Photos -->
+    <div class="aot-modal-group-title">{{_('Photos')}}</div>
+    <div class="aot-modal-container">
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Save photos')}}</label>
+        <div class="aot-modal-option-control">{{ toggle('still_save', st.still.save) }}</div>
+      </div>
+      <div class="aot-option-tip">{{_('Off: only the newest photo is kept, for the widget and the AI.')}}</div>
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Take a photo every')}}</label>
+        <div class="aot-modal-option-control">{{ dur('still_interval', st.still.interval, ('min', 'h', 's'), _('Off')) }}</div>
+      </div>
+      <div class="aot-option-tip">{{_('Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks.')}}</div>
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Keep photos for')}}</label>
+        <div class="aot-modal-option-control">{{ dur('still_keep', st.keep.still, ('d', 'h'), '—') }}</div>
+      </div>
+      <div class="aot-option-tip">{{_('Saved now: %(n)s, %(s)s. Empty: keep all.', n=st.counts.still, s=st.bytes.still)}}</div>
+      {% if not st.rec.driver %}
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Resolution Width')}}</label>
+        <div class="aot-modal-option-control">
+          {{form_mod_camera.width(class_='form-control aot-modern-input', value=each_camera.width, placeholder='Width')}}
+        </div>
+      </div>
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Resolution Height')}}</label>
+        <div class="aot-modal-option-control">
+          {{form_mod_camera.height(class_='form-control aot-modern-input', value=each_camera.height, placeholder='Height')}}
+        </div>
+      </div>
+      {% else %}
+      <input type="hidden" name="width" value="{{ each_camera.width }}">
+      <input type="hidden" name="height" value="{{ each_camera.height }}">
+      {% endif %}
+      {% if is_libcamera %}
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Output Format')}}</label>
+        <div class="aot-modal-option-control">
+          {{form_mod_camera.output_format(class_='form-control aot-modern-input', value=each_camera.output_format)}}
+        </div>
+      </div>
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Show Preview')}}</label>
+        <div class="aot-modal-option-control">{{ toggle('show_preview', each_camera.show_preview) }}</div>
+      </div>
+      {% endif %}
     </div>
 
-    <!-- Per-mode detail settings section -->
-    <div id="settings_snapshot_{{each_camera.unique_id}}" class="mode-settings-sec" style="display: {% if each_camera.capture_mode == 'snapshot' %}block{% else %}none{% endif %};">
+    <!-- 2. Timelapse -->
+    <div class="aot-modal-group-title">{{_('Timelapse')}}</div>
+    <div class="aot-modal-container">
       <div class="aot-modal-option-row">
-        <label class="aot-modal-option-label">{{_('JPEG Quality')}}</label>
+        <label class="aot-modal-option-label">{{_('Take timelapse frames')}}</label>
+        <div class="aot-modal-option-control">{{ toggle('timelapse_on', st.tl.on) }}</div>
+      </div>
+      <div class="aot-option-tip">{{_('Turn on and save to start. It runs until you turn it off.')}}</div>
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Take a frame every')}}</label>
+        <div class="aot-modal-option-control" oninput="cameraStorageEstimate('{{uid}}')" onchange="cameraStorageEstimate('{{uid}}')"
+             id="cam_tl_interval_{{uid}}" data-frame-bytes="{{ st.frame_bytes or '' }}">
+          {{ dur('timelapse_interval', st.tl.interval, ('s', 'min', 'h')) }}
+        </div>
+      </div>
+      <div class="aot-option-tip" id="cam_estimate_{{uid}}"
+           data-tpl-size="{{_('About %(n)s frames and %(size)s a day.', n='__N__', size='__SIZE__')}}"
+           data-tpl-nosize="{{_('About %(n)s frames a day. The size shows after the first frame.', n='__N__')}}"></div>
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Keep frames for')}}</label>
+        <div class="aot-modal-option-control">{{ dur('timelapse_keep', st.keep.timelapse, ('d', 'h'), '—') }}</div>
+      </div>
+      <div class="aot-option-tip">{{_('Saved now: %(n)s, %(s)s. Empty: keep all.', n=st.counts.timelapse, s=st.bytes.timelapse)}}</div>
+    </div>
+    <!-- 3. Recording (aot/utils/camera_recorder.py) -->
+    {% set rec = st.rec %}
+    {% set rec_block = rec.unsupported or not pg.ffmpeg %}
+    <div class="aot-modal-group-title">{{_('Recording')}}</div>
+    <div class="aot-modal-container">
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Save recordings')}}</label>
+        <div class="aot-modal-option-control">{{ toggle('record_on', rec.on, rec.unsupported) }}</div>
+      </div>
+      {% set rs = rec.state %}
+      <div class="aot-option-tip {% if rs.get('state') == 'error' or (rec.on and rec_block) %}text-danger{% endif %}">
+        {%- if rec.unsupported == 'type' -%}{{_('This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras.')}}
+        {%- elif rec.unsupported == 'url' -%}{{_('Enter an RTSP or HTTP stream URL above to record.')}}
+        {%- elif not pg.ffmpeg -%}{{_('Recording needs ffmpeg, which is not installed.')}} <a href="/admin/dependencies/camera_recording">{{_('Install')}}</a>
+        {%- elif rs.get('state') == 'recording' -%}{{_('Recording since %(d)s. A new file starts every %(m)s minutes.', d=rs.get('since_text', ''), m=rec.segment_min)}}
+        {%- elif rs.get('state') == 'error' -%}{{_('Recording failed: %(e)s.', e=rs.get('error') or '')}}{% if not rs.get('fatal') %} {{_('Retrying automatically.')}}{% else %} {{_('Check the connection settings, then save.')}}{% endif %}
+        {%- elif rec.on and not each_camera.is_activated -%}{{_('Starts when the camera is activated.')}}
+        {%- elif rec.on and rs.get('reason') == 'disk_low' -%}{{_('Stopped: the disk is nearly full.')}}
+        {%- else -%}{{_('On: the stream is saved as video files all the time, without re-encoding.')}}
+        {%- endif -%}
+      </div>
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Length of one file (min)')}}</label>
         <div class="aot-modal-option-control">
-          <input type="range" class="custom-range" min="1" max="100" value="95">
+          <input type="number" name="record_segment_value" min="1" max="60" step="1" class="form-control aot-modern-input"
+                 value="{{ rec.segment_min }}">
+        </div>
+      </div>
+      {% if rec.driver %}
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Recording quality')}}</label>
+        <div class="aot-modal-option-control">
+          <select name="record_profile" class="selectpicker aot-standard-select" data-style="btn aot-pill-btn aot-pill-btn-primary">
+            <option value="sub" {% if rec.profile == 'sub' %}selected{% endif %}>{{_('Sub')}}</option>
+            <option value="main" {% if rec.profile == 'main' %}selected{% endif %}>{{_('Main (2560x1440)')}}</option>
+          </select>
+        </div>
+      </div>
+      <div class="aot-option-tip">{{_('Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit.')}}</div>
+      {% endif %}
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Keep recordings for')}}</label>
+        <div class="aot-modal-option-control">{{ dur('video_keep', st.keep.video, ('d', 'h'), '—') }}</div>
+      </div>
+      <div class="aot-option-tip">{{_('Saved now: %(n)s, %(s)s. Empty: keep all.', n=st.counts.video, s=st.bytes.video)}}</div>
+    </div>
+    <!-- 4. Storage shared by the three (aot/utils/camera_retention.py) -->
+    <div class="aot-modal-group-title">{{_('Storage')}}</div>
+    <div class="aot-modal-container">
+      <div class="aot-viz">
+        <div class="aot-viz-head">
+          <span class="aot-viz-label">{{_('Space used')}}</span>
+          <span class="aot-viz-value">{{ st.get('total', '—') }}{% if st.get('cap') %} <small>/ {{ st.get('cap') }}</small>{% endif %}</span>
+        </div>
+        {% if st.get('cap_pct') is not none %}
+        <div class="aot-viz-track">
+          {% if st.get('cap_pct') > 0 %}<div class="aot-viz-fill" style="right:{{ 100 - st.get('cap_pct') }}%"></div>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+      <div class="aot-option-tip">
+        {%- if st.get('oldest') %}{{_('Oldest file: %(d)s', d=st.get('oldest'))}}{% endif %}
+        {%- if st.get('last_run') %}{% if st.get('oldest') %}<br>{% endif %}{{_('Last cleanup: %(d)s · %(n)s deleted', d=st.get('last_run'), n=st.get('last_deleted', 0))}}{% endif %}
+        {%- if st.get('oldest') or st.get('last_run') %}<br>{% endif %}{{_('Files past their keep period are deleted every hour. The newest photo and frame are always kept.')}}
+      </div>
+
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Space limit for this camera (GB)')}}</label>
+        <div class="aot-modal-option-control">
+          <input type="number" name="retention_max_gb" min="0.01" step="any" class="form-control aot-modern-input"
+                 value="{{ st.get('max_gb', '') }}" placeholder="{{_('No limit')}}">
+        </div>
+      </div>
+      <div class="aot-option-tip">{{_('Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit.')}}</div>
+
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Free space on this device')}}</label>
+        <div class="aot-modal-option-control">
+          <span {% if pg.get('low') %}class="text-danger"{% endif %}>{{ pg.get('free') or '—' }}{% if pg.get('free_pct') is not none %} ({{ pg.get('free_pct') }}%){% endif %}</span>
+        </div>
+      </div>
+      {% if pg.get('low') %}
+      <div class="aot-option-tip text-danger">{{_('New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space.')}}</div>
+      {% else %}
+      <div class="aot-option-tip">{{_('If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this.', s=pg.get('guard_free', '1 GB'))}}</div>
+      {% endif %}
+
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Save location')}}</label>
+        <div class="aot-modal-option-control">
+          <select name="storage_location" class="selectpicker aot-standard-select"
+                  data-style="btn aot-pill-btn aot-pill-btn-primary"
+                  onchange="cameraLocationChanged('{{uid}}', this.value)">
+            <option value="default" {% if not st.get('custom') %}selected{% endif %}>{{_('Default folder')}}</option>
+            <option value="custom" {% if st.get('custom') %}selected{% endif %}>{{_('Custom folder')}}</option>
+          </select>
+        </div>
+      </div>
+      <div class="aot-option-tip" id="cam_loc_default_{{uid}}" {% if st.get('custom') %}hidden{% endif %}>
+        {% for kind, label in (('still', _('Photos')), ('timelapse', _('Timelapse')), ('video', _('Videos'))) %}
+        {{ label }}: {{ st.get('dirs', {}).get(kind, '') }}{% if not loop.last %}<br>{% endif %}
+        {% endfor %}
+      </div>
+      <div id="cam_loc_custom_{{uid}}" {% if not st.get('custom') %}hidden{% endif %}>
+        {% for kind, field, label in (('still', form_mod_camera.path_still, _('Photo folder')),
+                                      ('timelapse', form_mod_camera.path_timelapse, _('Timelapse folder')),
+                                      ('video', form_mod_camera.path_video, _('Video folder'))) %}
+        <div class="aot-modal-option-row">
+          <label class="aot-modal-option-label">{{ label }}</label>
+          <div class="aot-modal-option-control">
+            {{ field(class_='form-control aot-modern-input', value=(each_camera|attr('path_' ~ kind)),
+               **{'placeholder': st.get('dirs', {}).get(kind, '')}) }}
+          </div>
+        </div>
+        {% endfor %}
+        <div class="aot-option-tip">{{_('An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe.')}}</div>
+      </div>
+
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Delete saved files with the camera')}}</label>
+        <div class="aot-modal-option-control">{{ toggle('delete_files', False) }}</div>
+      </div>
+      <div class="aot-option-tip">{{_('Only used when you press Delete. Off: the files stay (%(s)s).', s=st.get('total', '0 B'))}}</div>
+    </div>
+
+    <script>
+      function cameraLocationChanged(cid, loc) {
+        document.getElementById('cam_loc_default_' + cid).hidden = loc !== 'default';
+        document.getElementById('cam_loc_custom_' + cid).hidden = loc === 'default';
+      }
+      function cameraStorageEstimate(cid) {
+        var box = document.getElementById('cam_tl_interval_' + cid);
+        var out = document.getElementById('cam_estimate_' + cid);
+        if (!box || !out) return;
+        var mult = {s: 1, min: 60, h: 3600, d: 86400};
+        var sec = parseFloat(box.querySelector('input').value) * (mult[box.querySelector('select').value] || 1);
+        if (!(sec >= 1)) { out.textContent = ''; return; }
+        var n = Math.round(86400 / sec);
+        var fb = parseFloat(box.dataset.frameBytes);
+        var nStr = n.toLocaleString();
+        if (fb > 0) {
+          var b = n * fb, u = ['B', 'KB', 'MB', 'GB', 'TB'], i = 0;
+          while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+          var size = (b < 10 ? b.toFixed(1) : Math.round(b)) + ' ' + u[i];
+          out.textContent = out.dataset.tplSize.replace('__N__', nStr).replace('__SIZE__', size);
+        } else {
+          out.textContent = out.dataset.tplNosize.replace('__N__', nStr);
+        }
+      }
+      cameraStorageEstimate('{{uid}}');
+    </script>
+    <!-- Pre/post capture commands -->
+    <div class="aot-modal-group-title">{{_('Commands Before and After Capture')}}</div>
+    <div class="aot-modal-container">
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Before Action')}}</label>
+        <div class="aot-modal-option-control">
+          {{form_mod_camera.cmd_pre_camera(class_='form-control aot-modern-input', value=each_camera.cmd_pre_camera, **{'title': _('Command to execute before taking action')})}}
+        </div>
+      </div>
+
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('After Action')}}</label>
+        <div class="aot-modal-option-control">
+          {{form_mod_camera.cmd_post_camera(class_='form-control aot-modern-input', value=each_camera.cmd_post_camera, **{'title': _('Command to execute after taking action')})}}
         </div>
       </div>
     </div>
-
-    <div id="settings_timelapse_{{each_camera.unique_id}}" class="mode-settings-sec" style="display: {% if each_camera.capture_mode == 'timelapse' %}block{% else %}none{% endif %};">
-      <div class="aot-modal-option-row">
-        <label class="aot-modal-option-label">{{_('Interval (sec)')}}</label>
-        <div class="aot-modal-option-control">
-          <input type="number" class="form-control aot-modern-input" value="60">
-        </div>
-      </div>
-    </div>
-
-    <div id="settings_video_{{each_camera.unique_id}}" class="mode-settings-sec" style="display: {% if each_camera.capture_mode == 'video' %}block{% else %}none{% endif %};">
-      <div class="aot-modal-option-row">
-        <label class="aot-modal-option-label">{{_('Max Duration (sec)')}}</label>
-        <div class="aot-modal-option-control">
-          <input type="number" class="form-control aot-modern-input" value="10">
-        </div>
-      </div>
-    </div>
   </div>
-
-  <script>
-    function toggleCaptureModeSettings(cid, mode) {
-      const modal = $('#form_camera_options_' + cid);
-      modal.find('.mode-settings-sec').hide();
-      modal.find('#settings_' + mode + '_' + cid).fadeIn();
-    }
-  </script>
-
-  <!-- Save path -->
-  <div class="aot-modal-group-title">{{_('Save Paths')}}</div>
-  <div class="aot-modal-container">
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Photo Save Path')}}</label>
-      <div class="aot-modal-option-control">
-        {{form_mod_camera.path_still(class_='form-control aot-modern-input', value=each_camera.path_still,
-          **{'placeholder': _('Leave empty for default path'), 'title': _('Path to save image files. Leave empty to use default location.')})}}
-      </div>
-    </div>
-
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Timelapse Save Path')}}</label>
-      <div class="aot-modal-option-control">
-        {{form_mod_camera.path_timelapse(class_='form-control aot-modern-input', value=each_camera.path_timelapse,
-          **{'placeholder': _('Leave empty for default path'), 'title': _('Path to save timelapse image files. Leave empty to use default location.')})}}
-      </div>
-    </div>
-
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Video Save Path')}}</label>
-      <div class="aot-modal-option-control">
-        {{form_mod_camera.path_video(class_='form-control aot-modern-input', value=each_camera.path_video,
-          **{'placeholder': _('Leave empty for default path'), 'title': _('Path to save video files. Leave empty to use default location.')})}}
-      </div>
-    </div>
+  <div class="tab-pane fade" id="cam_tab_records_{{uid}}" role="tabpanel">
+    {% from 'macros/aot_camera_records.html' import camera_records %}
+    {{ camera_records(uid) }}
   </div>
-
-  <!-- Display options -->
-  <div class="aot-modal-group-title">{{_('Display Options')}}</div>
-  <div class="aot-modal-container">
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Output Format')}}</label>
-      <div class="aot-modal-option-control">
-        {{form_mod_camera.output_format(class_='form-control aot-modern-input', value=each_camera.output_format)}}
-      </div>
-    </div>
-
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Hide Recent Photos')}}</label>
-      <div class="aot-modal-option-control">
-        <label class="btn-toggle mb-0">
-          <input type="checkbox" name="hide_still" class="btn-toggle-input" value="y" {% if each_camera.hide_still %}checked{% endif %}>
-          <div class="btn-toggle-slider">
-            <div class="btn-toggle-thumb"></div>
-          </div>
-        </label>
-      </div>
-    </div>
-
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Hide Recent Timelapses')}}</label>
-      <div class="aot-modal-option-control">
-        <label class="btn-toggle mb-0">
-          <input type="checkbox" name="hide_timelapse" class="btn-toggle-input" value="y" {% if each_camera.hide_timelapse %}checked{% endif %}>
-          <div class="btn-toggle-slider">
-            <div class="btn-toggle-thumb"></div>
-          </div>
-        </label>
-      </div>
-    </div>
-
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Show Preview')}}</label>
-      <div class="aot-modal-option-control">
-        <label class="btn-toggle mb-0">
-          <input type="checkbox" name="show_preview" class="btn-toggle-input" value="y" {% if each_camera.show_preview %}checked{% endif %}>
-          <div class="btn-toggle-slider">
-            <div class="btn-toggle-thumb"></div>
-          </div>
-        </label>
-      </div>
-    </div>
-  </div>
-
-  <!-- Pre/post capture commands -->
-  <div class="aot-modal-group-title">{{_('Commands')}}</div>
-  <div class="aot-modal-container">
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('Before Action')}}</label>
-      <div class="aot-modal-option-control">
-        {{form_mod_camera.cmd_pre_camera(class_='form-control aot-modern-input', value=each_camera.cmd_pre_camera, **{'title': _('Command to execute before taking action')})}}
-      </div>
-    </div>
-
-    <div class="aot-modal-option-row">
-      <label class="aot-modal-option-label">{{_('After Action')}}</label>
-      <div class="aot-modal-option-control">
-        {{form_mod_camera.cmd_post_camera(class_='form-control aot-modern-input', value=each_camera.cmd_post_camera, **{'title': _('Command to execute after taking action')})}}
-      </div>
-    </div>
+  {% endif %}{# not is_remote #}
   </div>
 </form>
-
-

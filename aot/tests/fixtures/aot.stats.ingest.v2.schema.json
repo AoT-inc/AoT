@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stats.aotinc.co.kr/contract/aot.stats.ingest.v2.schema.json",
+  "title": "AoT anonymous statistics, report sent to POST /v1/ingest, v = 2",
+  "description": "Same as v = 1 plus the optional basic.areas. Rules a schema cannot express (the receiver enforces them, see README.md): basic.country must be a country of basic.timezone; every counts.*.active <= counts.*.total; basic.areas has distinct cells; at most 500 (logger, class) pairs in detailed.errors. Raw coordinates are never part of a report.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "basic"
+  ],
+  "properties": {
+    "v": {
+      "const": 2
+    },
+    "basic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "aot_version",
+        "alembic_version",
+        "platform",
+        "os_family",
+        "uptime_days",
+        "country",
+        "timezone",
+        "counts"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$",
+          "description": "Random install id (statistics.id). Never derived from hardware, Misc.instance_id or any aot.place identifier."
+        },
+        "aot_version": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._+\\-]{1,32}$"
+        },
+        "alembic_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9_.\\-]{1,64}$"
+        },
+        "platform": {
+          "enum": [
+            "docker",
+            "pi",
+            "other"
+          ]
+        },
+        "os_family": {
+          "enum": [
+            "linux",
+            "darwin",
+            "windows",
+            "other"
+          ]
+        },
+        "uptime_days": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 36500
+        },
+        "country": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z]{2}$",
+          "description": "Derived on the sender from the IANA time zone of the install."
+        },
+        "timezone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "IANA zone, never UTC; null when unset or UTC."
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inputs",
+            "outputs",
+            "pids",
+            "conditionals",
+            "triggers",
+            "functions"
+          ],
+          "properties": {
+            "inputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "total",
+                "active"
+              ],
+              "properties": {
+                "total": {
+                  "$ref": "#/$defs/count"
+                },
+                "active": {
+                  "$ref": "#/$defs/count"
+                }
+              }
+            },
+            "outputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "total"
+              ],
+              "properties": {
+                "total": {
+                  "$ref": "#/$defs/count"
+                }
+              }
+            },
+            "pids": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "total",
+                "active"
+              ],
+              "properties": {
+                "total": {
+                  "$ref": "#/$defs/count"
+                },
+                "active": {
+                  "$ref": "#/$defs/count"
+                }
+              }
+            },
+            "conditionals": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "total",
+                "active"
+              ],
+              "properties": {
+                "total": {
+                  "$ref": "#/$defs/count"
+                },
+                "active": {
+                  "$ref": "#/$defs/count"
+                }
+              }
+            },
+            "triggers": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "total",
+                "active"
+              ],
+              "properties": {
+                "total": {
+                  "$ref": "#/$defs/count"
+                },
+                "active": {
+                  "$ref": "#/$defs/count"
+                }
+              }
+            },
+            "functions": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "total",
+                "active"
+              ],
+              "properties": {
+                "total": {
+                  "$ref": "#/$defs/count"
+                },
+                "active": {
+                  "$ref": "#/$defs/count"
+                }
+              }
+            }
+          }
+        },
+        "areas": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "description": "NEW in v2, optional. Approximate areas of the sites of this install: one entry per distinct geohash-5 cell. Absent or [] when the area switch is off or no site qualifies. A site qualifies when it is a top-level GeoShape of type 'site' that contains at least one Input or Output; its cell is the geohash (precision exactly 5, about 5 km) of the site centroid, computed on the AoT server. Raw coordinates are never sent; there is no fallback to Misc.map_latitude/longitude.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "cell",
+              "sites"
+            ],
+            "properties": {
+              "cell": {
+                "type": "string",
+                "pattern": "^[0-9bcdefghjkmnpqrstuvwxyz]{5}$",
+                "description": "Geohash, lowercase base-32 geohash alphabet (no a, i, l, o), exactly 5 characters."
+              },
+              "sites": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000,
+                "description": "Number of qualifying sites of this install whose centroid is in the cell."
+              }
+            }
+          }
+        }
+      }
+    },
+    "detailed": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Unchanged from v = 1. Present only when the install opted into detailed statistics.",
+      "required": [
+        "input_types",
+        "output_types",
+        "function_types",
+        "pages",
+        "mcp_calls_24h",
+        "errors",
+        "failed_scheduler_jobs"
+      ],
+      "properties": {
+        "input_types": {
+          "type": "object",
+          "maxProperties": 200,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9_.\\-]{1,64}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/count"
+          },
+          "description": "driver/catalog id -> number of items; 'custom' for user-defined"
+        },
+        "output_types": {
+          "type": "object",
+          "maxProperties": 200,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9_.\\-]{1,64}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/count"
+          },
+          "description": "driver/catalog id -> number of items; 'custom' for user-defined"
+        },
+        "function_types": {
+          "type": "object",
+          "maxProperties": 200,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9_.\\-]{1,64}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/count"
+          },
+          "description": "driver/catalog id -> number of items; 'custom' for user-defined"
+        },
+        "pages": {
+          "type": "object",
+          "maxProperties": 500,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9_.]{1,100}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/count"
+          },
+          "description": "Flask endpoint name -> views since the last send"
+        },
+        "mcp_calls_24h": {
+          "type": "object",
+          "maxProperties": 300,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9_.\\-]{1,64}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/count"
+          },
+          "description": "MCP tool name (or 'other') -> calls in the last 24 h"
+        },
+        "errors": {
+          "type": "object",
+          "maxProperties": 500,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9_.]{1,100}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,80}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/count"
+            }
+          },
+          "description": "logger name -> exception class name -> count"
+        },
+        "failed_scheduler_jobs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      }
+    }
+  },
+  "$defs": {
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    }
+  }
+}

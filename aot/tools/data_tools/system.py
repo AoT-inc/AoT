@@ -2376,13 +2376,15 @@ class SystemToolsMixin:
             if len(live) == 1:
                 target, defaulted = live[0], True
         if target is None:
-            return {"status": "error", "error": cls._screen_which_error(
-                user_id, screen)}
+            return cls._screen_open_link(user_id, action, page, dashboard, tab, {
+                "status": "error", "error": cls._screen_which_error(user_id, screen)},
+                only_without_screen=True)
         if not target.get('ai_allowed'):
-            return {"status": "error", "error": (
-                "AI control is off on %s. The user can turn it on there: AoT "
-                "menu Manage > 'AI settings'."
-                % (target.get('device') or 'that device'))}
+            return cls._screen_open_link(user_id, action, page, dashboard, tab, {
+                "status": "error", "error": (
+                    "AI control is off on %s. The user can turn it on there: AoT "
+                    "menu Manage > 'AI settings'."
+                    % (target.get('device') or 'that device'))})
         if wp.recent_command_count(user_id) >= wp.RATE_PER_MIN:
             return {"status": "error", "error": "Too many screen actions in a "
                     "minute. Wait a moment."}
@@ -3108,6 +3110,26 @@ class SystemToolsMixin:
                     "screen's `screen` value.")
         return (head + " Pass `screen` as one of: " + "; ".join(cands)
                 + ". Tell the user which device and page you mean first.")
+
+    @classmethod
+    def _screen_open_link(cls, user_id, action, page, dashboard, tab, out,
+                          only_without_screen=False):
+        """제어할 화면이 없을 때(AoT 를 열지 않았거나 AI 조작이 꺼진 화면) 페이지 이동은 링크로 대신한다.
+        사용자가 누르면 그 페이지가 열린다. 주소를 모르면(stdio 등) 응답을 그대로 둔다.
+        only_without_screen: 열려 있는 화면이 하나라도 있으면 링크 대신 화면을 고르게 한다."""
+        if action != 'navigate':
+            return out
+        from aot.utils import web_presence as wp
+        if only_without_screen and wp.recent(user_id):
+            return out
+        args, _problem = cls._screen_action_args({'user_id': user_id}, 'navigate', page,
+                                                 dashboard, None, None, tab=tab)
+        link = wp.link_to(None, (args or {}).get('url'))
+        if link:
+            out["link"] = link
+            out["error"] += (" Instead, give the user this link to %s." % (
+                args.get('describe') or 'open the page'))
+        return out
 
     @staticmethod
     def _screen_confirmed(out):
@@ -4540,13 +4562,8 @@ class SystemToolsMixin:
 
             new_widget.save()
 
-            # 그 종류가 이 시스템에 처음 놓인 위젯이면 Flask 가 아직 그 템플릿을
-            # 모른다. 웹 UI 는 이때 재시작을 안내한다(reload_flask) — 여기서
-            # 마음대로 재시작하면 화면을 보고 있는 사람의 세션이 끊기므로,
-            # 사실만 알리고 결정은 사람에게 남긴다.
-            first_of_type = Widget.query.filter(
-                Widget.graph_type == widget_type).count() == 1
-
+            # 그 종류가 처음이어도 재시작은 필요 없다 — 위젯 주소는 시작할 때 모든
+            # 종류를 등록하고, 화면 조각은 아래에서 다시 쓴 뒤 대시보드가 열 때 읽는다.
             warnings = []
             try:
                 from aot.utils.widget_generate_html import generate_widget_html
@@ -4562,12 +4579,6 @@ class SystemToolsMixin:
             out = {"status": "success", "widget_id": new_widget.unique_id,
                    "name": new_widget.name, "widget_type": widget_type,
                    "tab_id": tab_id}
-            if first_of_type:
-                out["requires_restart"] = True
-                out["restart_note"] = (
-                    "This is the first widget of this type on this system, so the web "
-                    "service must be restarted before it renders. Tell the user; do "
-                    "not restart anything yourself.")
             if warnings:
                 out["warnings"] = warnings
             return out

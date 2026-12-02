@@ -39004,3 +39004,680 @@ msgstr "PID: %(state)s"
 #, python-format
 msgid "Control variable: %(total)s = %(p)s (P), %(i)s (I), %(d)s (D)"
 msgstr "制御変数: %(total)s = %(p)s (P), %(i)s (I), %(d)s (D)"
+
+#: aot/aot_flask/forms/forms_settings.py
+msgid "Device link (read + output control)"
+msgstr "デバイス連携（読み取り＋出力制御）"
+
+#: aot/outputs/remote_output_on_off.py
+msgid "Turn off when the deadline passes"
+msgstr "期限が過ぎたらオフ"
+
+#: aot/outputs/remote_output_on_off.py
+msgid "Keep the last state"
+msgstr "最後の状態を保つ"
+
+#: aot/outputs/remote_output_on_off.py
+msgid "If the Connection Is Lost"
+msgstr "接続が切れたとき"
+
+#: aot/outputs/remote_output_on_off.py
+msgid "An On without a duration is sent with a deadline that this server keeps extending while it can reach the remote AoT. If the connection is lost, the remote turns the output off when the deadline passes. \"Keep the last state\" sends no deadline, so the remote output stays on until it is told otherwise."
+msgstr "時間を決めないオンにも期限を付けて送り、このサーバーがリモートの AoT に届く間は期限を延ばし続けます。接続が切れると、期限が過ぎたあとリモートが出力をオフにします。「最後の状態を保つ」は期限を付けないため、別の命令が来るまでリモートの出力はオンのまま残ります。"
+
+msgid "Antenna mast"
+msgstr "アンテナマスト"
+
+msgid "Battery bank"
+msgstr "バッテリーバンク"
+
+msgid "Bin / silo"
+msgstr "貯蔵槽 / サイロ"
+
+msgid "Building"
+msgstr "建物"
+
+msgid "Communication"
+msgstr "通信"
+
+msgid "Control room"
+msgstr "制御室"
+
+msgid "Cooling capacity"
+msgstr "冷却能力"
+
+msgid "Curtain motor"
+msgstr "カーテンモーター"
+
+msgid "Dehumidifying capacity"
+msgstr "除湿能力"
+
+msgid "Distribution"
+msgstr "配電"
+
+msgid "Dosing unit"
+msgstr "注入装置"
+
+msgid "Draws small parts at least 24 px long so they stay visible. Turn off to check real sizes."
+msgstr "小さな部品も見えるよう、最長辺を最低24pxで描きます。実寸を確認するにはオフにしてください。"
+
+msgid "Energy capacity"
+msgstr "エネルギー容量"
+
+msgid "Enlarge small items"
+msgstr "小さな部品を拡大"
+
+msgid "Equipment pad"
+msgstr "設備基礎"
+
+msgid "Flow meter"
+msgstr "流量計"
+
+msgid "Force"
+msgstr "力"
+
+msgid "From product"
+msgstr "製品の既定値"
+
+msgid "Fuel capacity"
+msgstr "燃料容量"
+
+msgid "Gateway"
+msgstr "ゲートウェイ"
+
+msgid "Generator"
+msgstr "発電機"
+
+msgid "Heating and cooling"
+msgstr "暖房・冷房"
+
+msgid "Heating capacity"
+msgstr "暖房能力"
+
+msgid "Inverter"
+msgstr "インバーター"
+
+msgid "Junction box"
+msgstr "ジャンクションボックス"
+
+msgid "Manifold"
+msgstr "マニホールド"
+
+msgid "Max flow (hourly)"
+msgstr "最大流量(時間あたり)"
+
+msgid "Metering"
+msgstr "計測"
+
+msgid "Mounting height"
+msgstr "設置高さ"
+
+msgid "No product"
+msgstr "製品なし"
+
+msgid "Operating pressure"
+msgstr "作動圧力"
+
+msgid "Optional. Ratings and size come from the product."
+msgstr "任意です。定格とサイズは製品から取得します。"
+
+msgid "Peak power"
+msgstr "ピーク出力"
+
+msgid "Place"
+msgstr "配置"
+
+msgid "Power pole"
+msgstr "電柱"
+
+msgid "Power source"
+msgstr "電源"
+
+msgid "Probe"
+msgstr "プローブ"
+
+msgid "Probe depth"
+msgstr "プローブ深さ"
+
+msgid "Product page"
+msgstr "製品ページ"
+
+msgid "Rain gauge"
+msgstr "雨量計"
+
+msgid "Rated apparent power"
+msgstr "定格皮相電力"
+
+msgid "Rated current"
+msgstr "定格電流"
+
+msgid "Rated power"
+msgstr "定格出力"
+
+msgid "Rated voltage"
+msgstr "定格電圧"
+
+msgid "Rotates the 3D model on the map. 0 faces north."
+msgstr "地図上の3Dモデルを回転します。0 は北向きです。"
+
+msgid "Sensor and communication"
+msgstr "センサー・通信"
+
+msgid "Sensor node"
+msgstr "センサーノード"
+
+msgid "Soil probe"
+msgstr "土壌プローブ"
+
+msgid "Solar array"
+msgstr "太陽光パネル"
+
+msgid "Solenoid valve"
+msgstr "電磁弁"
+
+msgid "Storage shed"
+msgstr "倉庫"
+
+msgid "Switchboard"
+msgstr "配電盤"
+
+msgid "Torque"
+msgstr "トルク"
+
+msgid "Transformer"
+msgstr "変圧器"
+
+msgid "Treatment"
+msgstr "処理"
+
+msgid "Vent motor"
+msgstr "換気モーター"
+
+msgid "Vision"
+msgstr "映像"
+
+msgid "Facing direction"
+msgstr "向き"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "%(n)s products"
+msgstr "製品 %(n)s 件"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "%(n)s skipped (unknown kind, missing name, or built-in)."
+msgstr "%(n)s 件スキップ(不明な種類、名称なし、内蔵品)。"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "3D Models"
+msgstr "3Dモデル"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "3D asset"
+msgstr "3Dアセット"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "3D model"
+msgstr "3Dモデル"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Add link"
+msgstr "リンクを追加"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Add photo"
+msgstr "写真を追加"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Add product"
+msgstr "製品を追加"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Add spec row"
+msgstr "仕様行を追加"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "All kinds"
+msgstr "すべての種類"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Browse equipment kinds and manage the products placed on the map."
+msgstr "設備の種類を閲覧し、地図に配置する製品を管理します。"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Built-in"
+msgstr "内蔵"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Delete this product? This cannot be undone."
+msgstr "この製品を削除しますか？元に戻せません。"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Enter all three sizes, or leave them empty."
+msgstr "サイズ3つすべてを入力するか、すべて空にしてください。"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Equipment Library"
+msgstr "設備ライブラリ"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Equipment kinds"
+msgstr "設備の種類"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Export pack"
+msgstr "パックを書き出し"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Import pack"
+msgstr "パックを読み込み"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Imported"
+msgstr "取り込み済み"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Kind model"
+msgstr "種類のモデル"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Leave empty to use the kind default."
+msgstr "空欄の場合は種類の既定値を使います。"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Links"
+msgstr "リンク"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Links must start with http:// or https://."
+msgstr "リンクは http:// または https:// で始めてください。"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Model name"
+msgstr "モデル名"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Model name is required."
+msgstr "モデル名を入力してください。"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "No photos. The kind model is shown instead."
+msgstr "写真がありません。代わりに種類のモデルを表示します。"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "No products match."
+msgstr "条件に合う製品がありません。"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "No products yet."
+msgstr "製品がまだありません。"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Optional. Without one, the simple model for the kind is drawn."
+msgstr "任意です。ない場合は種類の簡易モデルで描画します。"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Photos"
+msgstr "写真"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Products"
+msgstr "製品"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Review before applying. Built-in products are never overwritten."
+msgstr "適用前に確認してください。内蔵製品は上書きされません。"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Search products"
+msgstr "製品を検索"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Size (m)"
+msgstr "サイズ(m)"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Specifications"
+msgstr "仕様"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "The file is not valid JSON."
+msgstr "有効なJSONファイルではありません。"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "This is not an equipment pack."
+msgstr "設備パックではありません。"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "This kind has no standard ratings."
+msgstr "この種類には標準の定格がありません。"
+
+#: aot/aot_flask/static/js/geo/equipment/aot-equip-library.js
+msgid "Use cases"
+msgstr "利用例"
+
+msgid "Newly added"
+msgstr "新規追加"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr "AIの閲覧を許可"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr "オンにすると、接続されたAIがこのカメラの写真とタイムラプスのコマを見られます。"
+
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr "1日約%(n)s枚。サイズは最初の1枚の撮影後に表示されます。"
+
+msgid "About %(n)s frames and %(size)s a day."
+msgstr "1日約%(n)s枚、約%(size)s。"
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr "上限を超えると古いファイルから削除します：タイムラプスのフレーム、写真、動画の順です。空欄なら上限なし。"
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr "空欄なら既定のフォルダーを使います。整理はこのカメラが作ったファイルだけを削除するので、フォルダー内の他のファイルは安全です。"
+
+msgid "Camera stream recording"
+msgstr "カメラストリーム録画"
+
+msgid "Check the connection settings, then save."
+msgstr "接続設定を確認してから保存してください。"
+
+msgid "Commands Before and After Capture"
+msgstr "撮影前後のコマンド"
+
+msgid "Custom folder"
+msgstr "フォルダーを指定"
+
+msgid "Default folder"
+msgstr "既定のフォルダー"
+
+msgid "Delete saved files with the camera"
+msgstr "カメラ削除時に保存ファイルも削除"
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr "削除したカメラのファイルを削除しますか？元に戻せません。"
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr "空欄なら自動撮影しません。写真はキャプチャボタン、自動化、AIの依頼でも撮影されます。"
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr "録画するには、上にRTSPまたはHTTPのストリームURLを入力してください。"
+
+msgid "Files left by deleted cameras: %(s)s"
+msgstr "削除したカメラが残したファイル：%(s)s"
+
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr "削除したカメラのファイルを削除しました：%(n)d件"
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr "保存期間を過ぎたファイルは1時間ごとに削除します。最新の写真とフレームは常に残します。"
+
+msgid "Free space on this device"
+msgstr "この機器の空き容量"
+
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr "空き容量が%(s)sまたは5%%を下回ると、空きができるまで新しい写真を撮りません。このためにファイルを削除することはありません。"
+
+msgid "Keep all"
+msgstr "すべて保存"
+
+msgid "Keep frames for"
+msgstr "フレームの保存期間"
+
+msgid "Keep photos for"
+msgstr "写真の保存期間"
+
+msgid "Keep recordings for"
+msgstr "録画の保存期間"
+
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr "前回の整理：%(d)s · %(n)s件削除"
+
+msgid "Length of one file (min)"
+msgstr "1ファイルの長さ（分）"
+
+msgid "Live FPS"
+msgstr "ライブFPS"
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr "ディスクがほぼ満杯のため新しい写真を停止しました。下の保存期間を短くするか、空き容量を作ってください。"
+
+msgid "No limit"
+msgstr "上限なし"
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr "オフ：最新の写真1枚だけを残します（ウィジェット・AI用）。"
+
+msgid "Oldest file: %(d)s"
+msgstr "最も古いファイル：%(d)s"
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr "オン：ストリームを再エンコードせずに動画ファイルとして常に保存します。"
+
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr "削除ボタンを押したときだけ使います。オフならファイルは残ります（%(s)s）。"
+
+msgid "Photo folder"
+msgstr "写真フォルダー"
+
+msgid "Recording failed: %(e)s."
+msgstr "録画に失敗しました：%(e)s。"
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr "録画にはffmpegが必要ですが、インストールされていません。"
+
+msgid "Recording quality"
+msgstr "録画画質"
+
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr "%(d)sから録画中。%(m)s分ごとに新しいファイルを作ります。"
+
+msgid "Retrying automatically."
+msgstr "自動で再試行します。"
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr "目安はサブストリームで1日5～10 GB、メインストリームで20～40 GBです。保存期間と容量上限を設定してください。"
+
+msgid "Save location"
+msgstr "保存場所"
+
+msgid "Save photos"
+msgstr "写真を保存"
+
+msgid "Save recordings"
+msgstr "録画を保存"
+
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr "現在の保存：%(n)s件、%(s)s。空欄ならすべて保存。"
+
+msgid "Snapshot URL (JPEG)"
+msgstr "スナップショットURL (JPEG)"
+
+msgid "Space limit for this camera (GB)"
+msgstr "このカメラの容量上限 (GB)"
+
+msgid "Space used"
+msgstr "使用容量"
+
+msgid "Starts when the camera is activated."
+msgstr "カメラを有効にすると開始します。"
+
+msgid "Stopped: the disk is nearly full."
+msgstr "停止：ディスクがほぼ満杯です。"
+
+msgid "Storage"
+msgstr "保存領域"
+
+msgid "Streaming"
+msgstr "ストリーミング"
+
+
+msgid "Take a frame every"
+msgstr "フレームの撮影間隔"
+
+msgid "Take a photo every"
+msgstr "写真の自動撮影間隔"
+
+msgid "Take a photo now"
+msgstr "今すぐ写真を撮る"
+
+msgid "Take timelapse frames"
+msgstr "タイムラプスを撮影"
+
+msgid "The live view connects only while someone is watching."
+msgstr "ライブ映像は誰かが見ているときだけ接続します。"
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr "このカメラの種類は録画できません。録画はVIGI、ONVIF、IP（RTSP/HTTP）カメラで使えます。"
+
+msgid "Timelapse folder"
+msgstr "タイムラプスフォルダー"
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr "オンにして保存すると開始します。オフにするまで続きます。"
+
+msgid "URL that returns one JPEG image"
+msgstr "JPEG画像を1枚返すURL"
+
+msgid "Video folder"
+msgstr "動画フォルダー"
+
+msgid "Videos"
+msgstr "動画"
+
+msgid "minutes"
+msgstr "分"
+
+msgid "%(m)s min %(s)s s"
+msgstr "%(m)s分%(s)s秒"
+
+msgid "%(n)s files"
+msgstr "%(n)s件"
+
+msgid "%(s)s s"
+msgstr "%(s)s秒"
+
+msgid "Could not read the saved files."
+msgstr "保存されたファイルを読み込めませんでした。"
+
+msgid "Live view"
+msgstr "ライブ表示"
+
+msgid "Nothing saved yet."
+msgstr "まだ何も保存されていません。"
+
+msgid "Only the newest %(n)s of this day are listed."
+msgstr "この日の新しい%(n)s件だけを表示しています。"
+
+msgid "Recording"
+msgstr "録画"
+
+msgid "Recording now"
+msgstr "録画中"
+
+msgid "Recordings"
+msgstr "録画"
+
+msgid "This browser cannot play this video. Download it to watch."
+msgstr "このブラウザではこの動画を再生できません。ダウンロードしてご覧ください。"
+
+msgid "You are not allowed to see this camera."
+msgstr "このカメラを見る権限がありません。"
+
+msgid "Saving"
+msgstr "保存"
+
+msgid "Playing"
+msgstr "再生中"
+
+#: aot/aot_flask/templates/tools/notes.html
+msgid "Photo description"
+msgstr "写真の説明"
+
+#: aot/aot_flask/routes_notes_api.py
+msgid "That file is not attached to this note."
+msgstr "そのファイルはこのノートに添付されていません。"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr "汎用（設定で指定）"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr "地域"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr "水質"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr "距離・動き"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr "信号・アナログ入力"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr "システム状態"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr "リレー・GPIO"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr "スマートプラグ・Wi-Fi"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr "ポンプ・モーター・バルブ"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr "アナログ出力（DAC）"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr "リモート・プロトコル"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr "スクリプト・仮想"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr "トリガー・スケジュール"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr "計算"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr "通信・システム"
+
+msgid "Equal areas"
+msgstr "同じ面積に分割"
+
+msgid "Area per piece"
+msgstr "区画あたりの面積"
+
+msgid "Area per piece (m²)"
+msgstr "区画あたりの面積 (㎡)"
+
+msgid "Gap between pieces (cm)"
+msgstr "区画の間の通路 (cm)"
+
+msgid "The gap is a walkway between neighbouring pieces; it belongs to no plot."
+msgstr "通路は隣り合う区画の間の空きで、どの区画にも属しません。"
+
+msgid "Gap area"
+msgstr "通路面積"
+
+msgid "Left unused"
+msgstr "未使用面積"

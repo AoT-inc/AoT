@@ -60,7 +60,15 @@ Page\: `Manage -> System Management -> General Settings`
 </tr>
 <tr>
 <td>Opt out of Statistics Collection</td>
-<td>Disables the sending of anonymous usage statistics. This feature helps with development, so please keep it enabled if possible. <em>View Collected Statistics</em> shows exactly what is collected.</td>
+<td>Disables the sending of anonymous usage statistics (basic tier). Basic statistics contain the AoT version, country and time zone, and counts of the kinds of items configured; they contain no names or measured values. Unless <em>Send Approximate Site Areas</em> is off, they also contain the approximate area (a cell of about 5 km) of each site that has inputs or outputs, never exact coordinates. This feature helps with development, so please keep it enabled if possible. Turning it on also turns off detailed statistics. <em>View Collected Statistics</em> shows exactly what will be sent next.</td>
+</tr>
+<tr>
+<td>Send Detailed Statistics</td>
+<td>Off by default. When on, the detailed tier is added to the daily statistics: the types of devices in use, which screens are opened, AI tool call counts and error kinds. Names, measured values and message text are never sent. It has no effect while statistics collection is opted out.</td>
+</tr>
+<tr>
+<td>Send Approximate Site Areas</td>
+<td>On by default, separate from the detailed tier. Sends, for each site that has at least one input or output, the approximate area of the site: a map cell of about 5 km, chosen on this server. Exact coordinates, site names and addresses are never sent. Turn it off to send no area. It has no effect while statistics collection is opted out. <em>View Collected Statistics</em> lists the cells that would be sent.</td>
 </tr>
 </tbody>
 </table>

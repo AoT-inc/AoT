@@ -36,6 +36,7 @@ from aot.databases.models import (PID, AlembicVersion, Camera, Conversion,
 from aot.aot_client import DaemonControl, daemon_active
 from aot.aot_flask.forms import forms_camera, forms_misc, forms_notes
 from aot.aot_flask.routes_static import inject_variables
+from aot.aot_flask.utils.utils_i2c_scan import SCAN_FIRST, SCAN_LAST
 from aot.aot_flask.utils import (utils_camera, utils_dashboard,
                                        utils_export, utils_general, utils_misc,
                                        utils_notes)
@@ -770,7 +771,10 @@ def page_info():
                 device_int = int(each_dev.replace("/dev/i2c-", ""))
                 if device_int in [20, 21]:
                     continue
-                i2cdetect_out = run_cmd(f"i2cdetect -y {device_int}")
+                # -a with an explicit range reaches 0x78-0x7F (e.g. XDB401 at
+                # 0x7F); same range as the address search button.
+                i2cdetect_out = run_cmd(
+                    f"i2cdetect -y -a {device_int} 0x{SCAN_FIRST:02x} 0x{SCAN_LAST:02x}")
                 if i2cdetect_out:
                     i2c_devices_sorted[device_int] = i2cdetect_out
         except Exception as er:

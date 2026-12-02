@@ -186,6 +186,7 @@
           </button>
         </div>
       </div>
+      {% endif %}
       {# @manual ai/overview#device-ai-toggle #}
       <div class="aot-modal-option-row">
         <label class="aot-modal-option-label" title="{{_('When enabled, this device is visible to AI judgment and control tools.')}}">{{_('Include in AI Judgment')}}</label>
@@ -199,7 +200,6 @@
         </div>
       </div>
       {# @manual-end #}
-      {% endif %}
 
       {# 운영 상태 — 수리 중·철거됨·점검 중은 평균·침묵 경보에서 빠진다 #}
       <div class="aot-modal-option-row">

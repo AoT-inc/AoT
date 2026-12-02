@@ -9,7 +9,12 @@ import glob
 import re
 import subprocess
 
-_ROW = re.compile(r'^[0-9a-f]{2}:\s*(.*)$', re.IGNORECASE)
+_ROW = re.compile(r'^([0-9a-f]{2}):(.*)$', re.IGNORECASE)
+# 0x78-0x7F are reserved by the I2C spec but some sensors use them (e.g.
+# XIDIBEI XDB401 at 0x7F). i2cdetect stops at 0x77 unless -a is given; the
+# explicit range keeps 0x00-0x07 (general call etc.) out of the probe.
+SCAN_FIRST = 0x08
+SCAN_LAST = 0x7f
 _CELL = re.compile(r'^(?:[0-9a-f]{2}|UU|--)$', re.IGNORECASE)
 
 
@@ -21,12 +26,16 @@ def parse_i2cdetect(output):
     """
     found, in_use = [], []
     for line in (output or '').splitlines():
-        m = _ROW.match(line.strip())
+        m = _ROW.match(line.rstrip())
         if not m:
             continue
-        row_base = int(line.strip()[:2], 16)
-        for col, cell in enumerate(m.group(1).split()):
-            if not _CELL.match(cell) or cell == '--':
+        row_base = int(m.group(1), 16)
+        # Each cell is 3 chars wide ("xx "); skipped addresses are blank, so
+        # the column comes from the position, not from splitting on spaces.
+        body = m.group(2)[1:]
+        for col in range(16):
+            cell = body[col * 3:col * 3 + 3].strip()
+            if not cell or cell == '--' or not _CELL.match(cell):
                 continue
             if cell.upper() == 'UU':
                 in_use.append('0x%02x' % (row_base + col))
@@ -51,7 +60,8 @@ def scan_bus(bus, timeout=15):
     if bus not in available_buses():
         return {'ok': False, 'error': 'no_bus', 'bus': bus}
     try:
-        proc = subprocess.run(['i2cdetect', '-y', str(bus)],
+        proc = subprocess.run(['i2cdetect', '-y', '-a', str(bus),
+                               '0x%02x' % SCAN_FIRST, '0x%02x' % SCAN_LAST],
                               capture_output=True, text=True, timeout=timeout)
     except FileNotFoundError:
         return {'ok': False, 'error': 'no_tool', 'bus': bus}

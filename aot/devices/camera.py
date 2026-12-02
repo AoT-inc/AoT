@@ -5,10 +5,11 @@
 @stability stable
 @dependency Camera, OutputChannel, DaemonControl
 """
-import datetime
 import json
 import logging
 import os
+import re
+import shlex
 import time
 
 from aot.aot_flask.camera.net_auth import (
@@ -26,6 +27,26 @@ from aot.utils.system_pi import set_user_grp
 from aot.utils.timekit import FARM, to_tz, utc_now
 
 logger = logging.getLogger(__name__)
+
+_SHELL_META = set(';&|`$<>\n\r(){}\\')
+
+
+def safe_name(name):
+    """파일 이름에 넣을 카메라 이름 — 공백은 `_`, 글자·숫자·`.`·`-`·`_` 밖은 `_`.
+
+    한글 같은 유니코드 글자는 그대로 둔다(`\\w`). 이미 안전한 이름은 예전 규칙(공백→`_`)과
+    같은 결과라 `camera_retention`·`camera_media` 의 접두어 해석이 그대로 맞는다.
+    """
+    return re.sub(r'[^\w.\-]', '_', str(name or ''))
+
+
+def split_custom_options(text):
+    """`custom_options` 를 셸을 거치지 않는 인자 목록으로. 셸 메타문자가 있으면 거부(ValueError)."""
+    if not text:
+        return []
+    if _SHELL_META & set(text):
+        raise ValueError("custom_options contains shell metacharacters")
+    return shlex.split(text)
 
 
 #
@@ -47,6 +68,13 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
     camera_path = assure_path_exists(
         os.path.join(PATH_CAMERAS, settings.unique_id))
 
+    is_remote = settings.library == 'remote_aot'
+    if is_remote and record_type != 'photo':
+        # A camera of a child AoT: the child runs timelapse and recording. Nothing is captured here.
+        logger.error("Camera %s is a camera of a child AoT: %s is not taken from this server.",
+                     settings.name, record_type)
+        return None, None
+
     if record_type == 'photo':
         if tmp_filename:
             save_path = "/tmp"
@@ -55,7 +83,7 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
         else:
             save_path = assure_path_exists(os.path.join(camera_path, 'still'))
         # TODO: next major version, remove cam id (unique_id is already in path)
-        filename = f'Still-{settings.id}-{settings.name}-{timestamp}.jpg'.replace(" ", "_")
+        filename = f'Still-{settings.id}-{safe_name(settings.name)}-{timestamp}.jpg'
 
     elif record_type == 'timelapse':
         if tmp_filename:
@@ -64,10 +92,9 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
             save_path = settings.path_timelapse
         else:
             save_path = assure_path_exists(os.path.join(camera_path, 'timelapse'))
-        start = datetime.datetime.fromtimestamp(
-            settings.timelapse_start_time).strftime("%Y-%m-%d_%H-%M-%S")
+        start = to_tz(settings.timelapse_start_time, FARM).strftime("%Y-%m-%d_%H-%M-%S")
         # TODO: next major version, remove cam id (unique_id is already in path)
-        filename = f'Timelapse-{settings.id}-{settings.name}-{start}-img-{settings.timelapse_capture_number:05d}.jpg'.replace(" ", "_")
+        filename = f'Timelapse-{settings.id}-{safe_name(settings.name)}-{start}-img-{settings.timelapse_capture_number:05d}.jpg'
 
     elif record_type == 'video':
         if tmp_filename:
@@ -76,9 +103,16 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
             save_path = settings.path_video
         else:
             save_path = assure_path_exists(os.path.join(camera_path, 'video'))
-        filename = f'Video-{settings.name}-{timestamp}.h264'.replace(" ", "_")
+        filename = f'Video-{safe_name(settings.name)}-{timestamp}.h264'
 
     else:
+        return None, None
+
+    # Disk guard: a nearly full disk takes no new pictures (camera_retention). Nothing is deleted here.
+    from aot.utils import camera_retention
+    if not camera_retention.capture_allowed():
+        logger.error("Camera %s: disk nearly full, not taking a %s. Shorten the keep period "
+                     "or free space.", settings.name, record_type)
         return None, None
 
     assure_path_exists(save_path)
@@ -93,7 +127,7 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
     output_id = None
     output_channel_id = None
     output_channel = None
-    if settings.output_id and ',' in settings.output_id:
+    if settings.output_id and ',' in settings.output_id and not is_remote:
         output_id = settings.output_id.split(",")[0]
         output_channel_id = settings.output_id.split(",")[1]
         output_channel = db_retrieve_table_daemon(OutputChannel, unique_id=output_channel_id)
@@ -108,10 +142,18 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
     # Pause while the output remains on for the specified duration.
     # Used for instance to allow fluorescent lights to fully turn on before
     # capturing an image.
-    if settings.output_duration:
+    if settings.output_duration and not is_remote:
         time.sleep(settings.output_duration)
 
-    if settings.library == 'picamera':
+    if is_remote:
+        # Child AoT camera: ask the child to capture, then store the file here (parent retention applies).
+        try:
+            from aot.aot_flask.camera.camera_remote_aot import capture_into
+            capture_into(settings, record_type, path_file)
+        except Exception:
+            logger.exception("remote_aot capture")
+
+    elif settings.library == 'picamera':
         try:
             import picamera
 
@@ -162,28 +204,27 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
             return None, None
 
         try:
-            cmd = f"/usr/bin/fswebcam " \
-                  f"--device {settings.device} " \
-                  f"--resolution {settings.width}x{settings.height} " \
-                  f"--set brightness={settings.brightness}% " \
-                  f"--no-banner"
+            cmd = ["/usr/bin/fswebcam",
+                   "--device", f"{settings.device}",
+                   "--resolution", f"{settings.width}x{settings.height}",
+                   "--set", f"brightness={settings.brightness}%",
+                   "--no-banner"]
 
-            if settings.custom_options:
-                cmd += f" {settings.custom_options}"
+            cmd += split_custom_options(settings.custom_options)
 
             if settings.hflip and settings.vflip:
-                cmd += " --flip h,v"
+                cmd += ["--flip", "h,v"]
             elif settings.hflip:
-                cmd += " --flip h"
+                cmd += ["--flip", "h"]
             elif settings.vflip:
-                cmd += " --flip v"
+                cmd += ["--flip", "v"]
 
             if settings.rotation:
-                cmd += f" --rotate {settings.rotation}"
+                cmd += ["--rotate", f"{settings.rotation}"]
 
-            cmd += f" --save {path_file}"
+            cmd += ["--save", path_file]
 
-            out, err, status = cmd_output(cmd, stdout_pipe=False, user='root')
+            out, err, status = cmd_output(cmd, stdout_pipe=False, shell=False, user='root')
             logger.debug(
                 "Camera debug message: "
                 f"cmd: {cmd}; out: {out}; error: {err}; status: {status}")
@@ -196,39 +237,38 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
             return None, None
 
         try:
-            cmd = f"/usr/bin/raspistill " \
-                  f"-w {settings.width} " \
-                  f"-h {settings.height} " \
-                  f"--brightness {settings.brightness} " \
-                  f"-o {path_file}"
+            cmd = ["/usr/bin/raspistill",
+                   "-w", f"{settings.width}",
+                   "-h", f"{settings.height}",
+                   "--brightness", f"{settings.brightness}",
+                   "-o", path_file]
 
             if settings.contrast is not None:
-                cmd += f" --contrast {int(settings.contrast)}"
+                cmd += ["--contrast", f"{int(settings.contrast)}"]
             if settings.saturation is not None:
-                cmd += f" --saturation {int(settings.saturation)}"
+                cmd += ["--saturation", f"{int(settings.saturation)}"]
             if settings.picamera_sharpness is not None:
-                cmd += f" --sharpness {int(settings.picamera_sharpness)}"
+                cmd += ["--sharpness", f"{int(settings.picamera_sharpness)}"]
             if settings.picamera_iso not in [0, None]:
-                cmd += f" --ISO {int(settings.picamera_iso)}"
+                cmd += ["--ISO", f"{int(settings.picamera_iso)}"]
             if settings.picamera_shutter_speed is not None:
-                cmd += f" --shutter {int(settings.picamera_shutter_speed)}"
+                cmd += ["--shutter", f"{int(settings.picamera_shutter_speed)}"]
             if settings.picamera_awb not in ["off", None]:
-                cmd += f" --awb {settings.picamera_awb}"
+                cmd += ["--awb", f"{settings.picamera_awb}"]
             elif (settings.picamera_awb == "off" and
                   settings.picamera_awb_gain_blue is not None and
                   settings.picamera_awb_gain_red is not None):
-                cmd += f" --awb {settings.picamera_awb}"
-                cmd += f" --awbgains {settings.picamera_awb_gain_red:.1f},{settings.picamera_awb_gain_blue:.1f}"
+                cmd += ["--awb", f"{settings.picamera_awb}"]
+                cmd += ["--awbgains", f"{settings.picamera_awb_gain_red:.1f},{settings.picamera_awb_gain_blue:.1f}"]
             if settings.hflip:
-                cmd += " --hflip"
+                cmd += ["--hflip"]
             if settings.vflip:
-                cmd += " --vflip"
+                cmd += ["--vflip"]
             if settings.rotation:
-                cmd += f" --rotation {settings.rotation}"
-            if settings.custom_options:
-                cmd += f" {settings.custom_options}"
+                cmd += ["--rotation", f"{settings.rotation}"]
+            cmd += split_custom_options(settings.custom_options)
 
-            out, err, status = cmd_output(cmd, stdout_pipe=False, user='root')
+            out, err, status = cmd_output(cmd, stdout_pipe=False, shell=False, user='root')
             logger.debug(
                 "Camera debug message: "
                 f"cmd: {cmd}; out: {out}; error: {err}; status: {status}")
@@ -236,8 +276,11 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
             logger.exception("raspistill")
 
     elif settings.library == 'libcamera':
-        if not os.path.exists("/usr/bin/libcamera-still"):
-            logger.error("/usr/bin/libcamera-still not found")
+        from aot.utils.camera_platform import CameraBinaryMissing, require_camera_binary
+        try:
+            still_bin = require_camera_binary('still')
+        except CameraBinaryMissing as err:
+            logger.error("%s", err)
             return None, None
 
         try:
@@ -247,43 +290,44 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
                 filename = f"{filename}.{settings.output_format.lower()}"
                 path_file = os.path.join(save_path, filename)
 
-            cmd = f"/usr/bin/libcamera-still " \
-                  f"--width {settings.width} " \
-                  f"--height { settings.height} " \
-                  f"--brightness {settings.brightness} " \
-                  f"-o {path_file}"
+            cmd = [still_bin,
+                   "--width", f"{settings.width}",
+                   "--height", f"{settings.height}",
+                   "--brightness", f"{settings.brightness}",
+                   "-o", path_file]
 
             if settings.output_format:
-                cmd += f" --encoding {settings.output_format}"
+                cmd += ["--encoding", f"{settings.output_format}"]
             if not settings.show_preview:
-                cmd += " --nopreview"
+                cmd += ["--nopreview"]
             if settings.contrast is not None:
-                cmd += f" --contrast {int(settings.contrast)}"
+                cmd += ["--contrast", f"{int(settings.contrast)}"]
             if settings.saturation is not None:
-                cmd += f" --saturation {int(settings.saturation)}"
+                cmd += ["--saturation", f"{int(settings.saturation)}"]
             if settings.picamera_sharpness is not None:
-                cmd += f" --sharpness {int(settings.picamera_sharpness)}"
+                cmd += ["--sharpness", f"{int(settings.picamera_sharpness)}"]
             if settings.picamera_shutter_speed is not None:
-                cmd += f" --shutter {int(settings.picamera_shutter_speed)}"
+                cmd += ["--shutter", f"{int(settings.picamera_shutter_speed)}"]
             if settings.gain is not None:
-                cmd += f" --gain {settings.gain}"
+                cmd += ["--gain", f"{settings.gain}"]
             if settings.picamera_awb not in ["off", None]:
-                cmd += f" --awb {settings.picamera_awb}"
+                from aot.utils.camera_platform import rpicam_awb
+                if rpicam_awb(settings.picamera_awb):
+                    cmd += ["--awb", rpicam_awb(settings.picamera_awb)]
             elif (settings.picamera_awb == "off" and
                   settings.picamera_awb_gain_blue is not None and
                   settings.picamera_awb_gain_red is not None):
-                cmd += f" --awb custom"
-                cmd += f" --awbgains {settings.picamera_awb_gain_red:.1f},{settings.picamera_awb_gain_blue:.1f}"
+                cmd += ["--awb", "custom"]
+                cmd += ["--awbgains", f"{settings.picamera_awb_gain_red:.1f},{settings.picamera_awb_gain_blue:.1f}"]
             if settings.hflip:
-                cmd += " --hflip"
+                cmd += ["--hflip"]
             if settings.vflip:
-                cmd += " --vflip"
+                cmd += ["--vflip"]
             if settings.rotation:
-                cmd += f" --rotation {settings.rotation}"
-            if settings.custom_options:
-                cmd += f" {settings.custom_options}"
+                cmd += ["--rotation", f"{settings.rotation}"]
+            cmd += split_custom_options(settings.custom_options)
 
-            out, err, status = cmd_output(cmd, stdout_pipe=False, user='root')
+            out, err, status = cmd_output(cmd, stdout_pipe=False, shell=False, user='root')
             logger.debug(
                 "Camera debug message: "
                 f"cmd: {cmd}; out: {out}; error: {err}; status: {status}")
@@ -296,18 +340,21 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
             import imutils
 
             cap = cv2.VideoCapture(settings.opencv_device)
-            cap.set(cv2.CAP_PROP_FRAME_WIDTH, settings.width)
-            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, settings.height)
-            cap.set(cv2.CAP_PROP_EXPOSURE, settings.exposure)
-            cap.set(cv2.CAP_PROP_GAIN, settings.gain)
-            cap.set(cv2.CAP_PROP_BRIGHTNESS, settings.brightness)
-            cap.set(cv2.CAP_PROP_CONTRAST, settings.contrast)
-            cap.set(cv2.CAP_PROP_HUE, settings.hue)
-            cap.set(cv2.CAP_PROP_SATURATION, settings.saturation)
+            from aot.utils.camera_platform import apply_capture_props
+            apply_capture_props(cap, (
+                (cv2.CAP_PROP_FRAME_WIDTH, settings.width),
+                (cv2.CAP_PROP_FRAME_HEIGHT, settings.height),
+                (cv2.CAP_PROP_EXPOSURE, settings.exposure),
+                (cv2.CAP_PROP_GAIN, settings.gain),
+                (cv2.CAP_PROP_BRIGHTNESS, settings.brightness),
+                (cv2.CAP_PROP_CONTRAST, settings.contrast),
+                (cv2.CAP_PROP_HUE, settings.hue),
+                (cv2.CAP_PROP_SATURATION, settings.saturation)))
 
             # Check if image can be read
             status, _ = cap.read()
             if not status:
+                cap.release()
                 logger.error(
                     f"Cannot detect USB camera with device '{settings.custom_options}'")
                 return None, None
@@ -346,10 +393,11 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
                     cv2.imwrite(path_file, img_orig)
 
             elif record_type == 'video':
-                # TODO: opencv video recording is currently not working. No idea why. Try to fix later.
+                # 예전 CV_FOURCC 는 OpenCV 4 에 없어 항상 실패했다 → VideoWriter_fourcc (C2 D6).
                 try:
+                    cap.release()    # 위에서 연 것을 닫고 녹화용으로 다시 연다
                     cap = cv2.VideoCapture(settings.opencv_device)
-                    fourcc = cv2.CV_FOURCC('X', 'V', 'I', 'D')
+                    fourcc = cv2.VideoWriter_fourcc(*'XVID')
                     resolution = (settings.width, settings.height)
                     out = cv2.VideoWriter(path_file, fourcc, 20.0, resolution)
 
@@ -649,12 +697,80 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
     else:
         try:
             set_user_grp(path_file, 'aot', 'aot')
+            if record_type == 'photo' and not tmp_filename and \
+                    ((getattr(settings, 'capture_settings', None) or {}).get('still') or {}).get('save') is False:
+                # 'Save photos' off: keep only this newest photo (the widget and AI read it).
+                try:
+                    camera_retention.keep_only_latest(settings, 'still', filename)
+                except Exception:
+                    logger.exception("Could not remove older photos")
             return save_path, filename
         except Exception as err:
             logger.exception(
                 f"Exception raised in 'camera_record' when setting user grp: {err}")
 
     return None, None
+
+
+def remote_camera_ptz(camera, op, arg):
+    """PTZ on a child AoT's camera (`library == 'remote_aot'`), for daemon-side callers.
+
+    Function actions run in the daemon and must not import the web layer directly
+    (check_import_layers `daemon-no-flask`). This module is already the bridge to the remote
+    camera relay for captures (see `camera_record`), so the PTZ proxy goes through here too.
+    Returns the same result dict as the local driver call: `ok`, `state`, `reason`.
+    """
+    from aot.aot_flask.camera import camera_remote_aot
+    return camera_remote_aot.ptz(camera, op, arg)
+
+
+def camera_ptz(camera, op, arg=None):
+    """One PTZ call for daemon-side callers (Function actions), whatever the camera type.
+
+    A child AoT's camera goes to the child; a driver camera (VIGI, ONVIF) goes through the daemon's
+    control gate. Returns the driver result dict (`ok`, `state`, `reason`, sometimes `data`); never raises.
+    """
+    try:
+        if camera.library == 'remote_aot':
+            return remote_camera_ptz(camera, op, arg or {})
+        return DaemonControl().camera_control_call(op, camera.unique_id, arg or {})
+    except Exception as err:                                    # noqa: BLE001 — must not stop the Function
+        return {'ok': False, 'state': 'error', 'reason': str(err)}
+
+
+def camera_wait_arrival(camera, max_wait_s, poll_s=0.5, sleep=time.sleep, clock=time.monotonic, still_s=2.0):
+    """Wait for a PTZ camera to finish moving after a preset call; at most `max_wait_s` seconds.
+
+    Returns 'arrived' when the camera reported moving and then idle, 'still' when it reported idle for
+    the first `still_s` seconds without ever moving (it was already at the preset), else 'waited'
+    (the whole time passed). A camera that does not report its state gets the full wait.
+    """
+    try:
+        limit = max(0.0, float(max_wait_s or 0))
+    except (TypeError, ValueError):
+        limit = 0.0
+    start = clock()
+    end = start + limit
+    saw_moving = False
+    can_ask = camera.library != 'remote_aot'          # the child relay has no status call
+    while True:
+        left = end - clock()
+        if left <= 0:
+            return 'waited'
+        if not can_ask:
+            sleep(left)
+            return 'waited'
+        sleep(min(poll_s, left))
+        result = camera_ptz(camera, 'ptz_status')
+        moving = (result.get('data') or {}).get('moving') if result.get('ok') else None
+        if moving is None:
+            can_ask = False
+        elif moving:
+            saw_moving = True
+        elif saw_moving:
+            return 'arrived'
+        elif clock() - start >= still_s:              # idle since the call: nothing to wait for
+            return 'still'
 
 
 def count_cameras_opencv():

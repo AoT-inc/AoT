@@ -49,4 +49,5 @@ from aot.aot_flask import routes_geo_commissioning
 from aot.aot_flask import routes_geo_iec
 from aot.aot_flask import routes_geo_plot
 from aot.aot_flask import routes_geo_journal
+from aot.aot_flask import routes_geo_equipment
 from aot.aot_flask import routes_geo_device_split   # routes_geo_plot 뒤여야 함

@@ -310,6 +310,17 @@ A site's popup has an **About** pane, and in it a **Weather station** section fo
 
 Each row names a device and, under the name, what that device measures; on a site with many devices that second line is often the only way to tell two of them apart. Devices that only switch something are left out, and the ones AoT found on its own are listed first. A line above the list says which rule is in force right now — set here, found automatically, or nothing found at all. Your choices take effect when you press **Apply**, and without edit permission the list is read-only.
 
+### Current weather comes from the station first { #site-weather-current }
+
+The map's weather cells, the AI's weather answers and facility climate control all pick **current weather** in the same order. When a measured weather station exists, it comes before any forecast or model value.
+
+1. The **station designated** for this site (or, if none is designated, the one found automatically)
+2. A **station within 30 km** outside the site, nearest first — used by the map and the AI only
+3. An **internet weather service** (OpenWeatherMap, the KMA high-resolution grid and the like) — not equipment installed on site, so even when designated as the site's station it comes after installed stations
+4. A **forecast-model input** (Open-Meteo and the like) — even when designated as the site's station, it comes after every measured station
+
+Each value is picked separately: if the station gives no wind, only wind comes from the next source. A value that is too old falls through to the next source. **Climate control, which moves equipment, uses only measured stations designated here** — a station found automatically or one nearby may be the wrong device, and an internet weather service is not an on-site reading. Inputs attached directly as facility outdoor sensors are read as before. Future times are handled by the forecast source below.
+
 ### Forecast source { #site-forecast-source }
 
 **Forecast source**, under the same heading, chooses which forecast inputs this site's weather forecast comes from. The digital twin, the weather dock and effects of the map's time slider, and the AI's forecast answers **all read this one place**, so the three never show different forecasts. The forecast field on the Twin tab is the same setting.

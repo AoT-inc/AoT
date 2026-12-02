@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+{% set active_page = "camera" %}
+{% set help_page = [manual_url("Camera/"), dict_translation['camera']['title']] %}
+
+{% block title %} - {{ _('Camera overview') }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/aot-settings.css') }}" />
+{% endblock %}
+
+{%- block body %}
+<div class="container-fluid px-0">
+<!-- Route: /camera/grid -->
+<main role="main" class="container py-4">
+  <div class="aot-settings-title">
+    <h3>{{ _('Camera overview') }}</h3>
+  </div>
+  <div class="aot-vspace"></div>
+  <div class="aot-option-tip">{{ _('Pictures refresh every few seconds. Select a camera to watch it live; select it again to go back.') }}</div>
+  <div class="aot-vspace"></div>
+
+  {% if not cameras %}
+  <div class="aot-option-tip">{{ _('No cameras to show.') }}</div>
+  {% else %}
+  <div class="aot-camera-grid" id="camera_grid">
+    {% for c in cameras %}
+    <button type="button" class="aot-camera-grid-tile" data-cam="{{ c.unique_id }}">
+      <span class="aot-camera-grid-frame"><img alt="{{ c.name }}"></span>
+      <span class="aot-camera-grid-name">{{ c.name }}</span>
+      <span class="aot-camera-grid-state" data-state>-</span>
+    </button>
+    {% endfor %}
+  </div>
+  {% endif %}
+</main>
+</div>
+<script>
+  (function () {
+    var T = {online: {{ _('Online')|tojson }}, offline: {{ _('Offline')|tojson }},
+             unknown: {{ _('No recent frame')|tojson }}, inactive: {{ _('Not active')|tojson }},
+             ago: {{ _('s old')|tojson }}};
+    var tiles = document.querySelectorAll('.aot-camera-grid-tile');
+    function still(t) {
+      if (t.classList.contains('live')) return;
+      t.querySelector('img').src = '/camera/last_image/' + encodeURIComponent(t.dataset.cam) + '?t=' + Date.now();
+    }
+    function state(t) {
+      $.getJSON('/camera/' + encodeURIComponent(t.dataset.cam) + '/liveness', function (d) {
+        var r = d.liveness || {};
+        t.querySelector('[data-state]').textContent = (T[r.state] || r.state) + (r.age != null ? ' · ' + r.age + T.ago : '');
+      });
+    }
+    tiles.forEach(function (t) {
+      t.addEventListener('click', function () {
+        var img = t.querySelector('img');
+        if (t.classList.toggle('live')) {
+          // A refused viewer (429, the system is full) shows a broken picture: fall back to the still.
+          img.onerror = function () { t.classList.remove('live'); img.onerror = null; still(t); };
+          img.src = '/video_feed/' + encodeURIComponent(t.dataset.cam) + '?t=' + Date.now();
+        } else {
+          img.onerror = null;
+          img.removeAttribute('src');                      // closes the stream
+          still(t);
+        }
+      });
+      still(t); state(t);
+    });
+    setInterval(function () { if (!document.hidden) tiles.forEach(still); }, 5000);
+    setInterval(function () { if (!document.hidden) tiles.forEach(state); }, 30000);
+    window.addEventListener('pagehide', function () {
+      tiles.forEach(function (t) { t.querySelector('img').removeAttribute('src'); });
+    });
+  })();
+</script>
+{% endblock %}

@@ -147,6 +147,17 @@ class CameraDriver:
     def ptz_set_preset(self, preset, name='') -> CamResult:
         return CamResult.unsupported('ptz_set_preset')
 
+    def ptz_remove_preset(self, preset) -> CamResult:
+        return CamResult.unsupported('ptz_remove_preset')
+
+    def ptz_presets(self) -> CamResult:
+        """저장된 프리셋 목록 — data = {'presets': [{token, name}]}."""
+        return CamResult.unsupported('ptz_presets')
+
+    def ptz_status(self) -> CamResult:
+        """이동 상태 — data = {'moving': True|False|None, 'zoom': float|None}."""
+        return CamResult.unsupported('ptz_status')
+
     def set_day_night(self, mode) -> CamResult:
         return CamResult.unsupported('set_day_night')
 

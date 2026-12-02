@@ -91,6 +91,7 @@ INPUT_INFORMATION = {
     'attribution': 'NASA EOSDIS GIBS',
     'options_enabled': ['custom_options'],
     'options_disabled': ['period', 'measurements_delay'],
+    'country': ['GL'],
     'layer_role': 'base',
     'ambient_role': 'unknown',
     'custom_options': [

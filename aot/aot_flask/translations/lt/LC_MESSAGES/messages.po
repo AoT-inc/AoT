@@ -32529,3 +32529,603 @@ msgstr "Reljefas neįjungtas."
 
 msgid "Could not change the terrain. Try again."
 msgstr "Nepavyko pakeisti reljefo. Bandykite dar kartą."
+
+msgid "Antenna mast"
+msgstr "Antenos stiebas"
+
+msgid "Battery bank"
+msgstr "Akumuliatorių blokas"
+
+msgid "Bin / silo"
+msgstr "Talpykla / silosas"
+
+msgid "Building"
+msgstr "Pastatas"
+
+msgid "Communication"
+msgstr "Ryšys"
+
+msgid "Control room"
+msgstr "Valdymo patalpa"
+
+msgid "Cooling capacity"
+msgstr "Šaldymo galia"
+
+msgid "Curtain motor"
+msgstr "Užuolaidos variklis"
+
+msgid "Dehumidifying capacity"
+msgstr "Sausinimo našumas"
+
+msgid "Distribution"
+msgstr "Skirstymas"
+
+msgid "Dosing unit"
+msgstr "Dozavimo įtaisas"
+
+msgid "Draws small parts at least 24 px long so they stay visible. Turn off to check real sizes."
+msgstr "Mažos dalys piešiamos bent 24 px ilgio, kad liktų matomos. Išjunkite, jei norite pamatyti tikrus dydžius."
+
+msgid "Energy capacity"
+msgstr "Energijos talpa"
+
+msgid "Enlarge small items"
+msgstr "Padidinti mažus elementus"
+
+msgid "Equipment pad"
+msgstr "Įrangos pamatas"
+
+msgid "Flow meter"
+msgstr "Debitmatis"
+
+msgid "Force"
+msgstr "Jėga"
+
+msgid "From product"
+msgstr "Iš gaminio"
+
+msgid "Fuel capacity"
+msgstr "Kuro talpa"
+
+msgid "Gateway"
+msgstr "Šliuzas"
+
+msgid "Generator"
+msgstr "Generatorius"
+
+msgid "Heating and cooling"
+msgstr "Šildymas ir vėsinimas"
+
+msgid "Heating capacity"
+msgstr "Šildymo galia"
+
+msgid "Inverter"
+msgstr "Inverteris"
+
+msgid "Junction box"
+msgstr "Skirstomoji dėžė"
+
+msgid "Manifold"
+msgstr "Kolektorius"
+
+msgid "Max flow (hourly)"
+msgstr "Maks. debitas (per valandą)"
+
+msgid "Metering"
+msgstr "Apskaita"
+
+msgid "Mounting height"
+msgstr "Montavimo aukštis"
+
+msgid "No product"
+msgstr "Nėra gaminio"
+
+msgid "Operating pressure"
+msgstr "Darbinis slėgis"
+
+msgid "Optional. Ratings and size come from the product."
+msgstr "Neprivaloma. Parametrai ir dydis imami iš gaminio."
+
+msgid "Peak power"
+msgstr "Didžiausia galia"
+
+msgid "Place"
+msgstr "Padėti"
+
+msgid "Power pole"
+msgstr "Elektros stulpas"
+
+msgid "Power source"
+msgstr "Maitinimo šaltinis"
+
+msgid "Probe"
+msgstr "Zondas"
+
+msgid "Probe depth"
+msgstr "Zondo gylis"
+
+msgid "Product page"
+msgstr "Gaminio puslapis"
+
+msgid "Rain gauge"
+msgstr "Lietaus matuoklis"
+
+msgid "Rated apparent power"
+msgstr "Nominalioji pilnutinė galia"
+
+msgid "Rated current"
+msgstr "Nominalioji srovė"
+
+msgid "Rated power"
+msgstr "Nominalioji galia"
+
+msgid "Rated voltage"
+msgstr "Nominalioji įtampa"
+
+msgid "Rotates the 3D model on the map. 0 faces north."
+msgstr "Pasuka 3D modelį žemėlapyje. 0 nukreipta į šiaurę."
+
+msgid "Sensor and communication"
+msgstr "Jutikliai ir ryšys"
+
+msgid "Sensor node"
+msgstr "Jutiklio mazgas"
+
+msgid "Soil probe"
+msgstr "Dirvožemio zondas"
+
+msgid "Solar array"
+msgstr "Saulės elementų masyvas"
+
+msgid "Solenoid valve"
+msgstr "Solenoidinis vožtuvas"
+
+msgid "Storage shed"
+msgstr "Sandėlis"
+
+msgid "Switchboard"
+msgstr "Skirstomoji spinta"
+
+msgid "Torque"
+msgstr "Sukimo momentas"
+
+msgid "Transformer"
+msgstr "Transformatorius"
+
+msgid "Treatment"
+msgstr "Apdorojimas"
+
+msgid "Vent motor"
+msgstr "Vėdinimo variklis"
+
+msgid "Vision"
+msgstr "Vaizdas"
+
+msgid "Facing direction"
+msgstr "Krypties kampas"
+
+msgid "%(n)s products"
+msgstr "Gaminių: %(n)s"
+
+msgid "%(n)s skipped (unknown kind, missing name, or built-in)."
+msgstr "Praleista: %(n)s (nežinomas tipas, trūksta pavadinimo arba integruotas)."
+
+msgid "3D Models"
+msgstr "3D modeliai"
+
+msgid "3D asset"
+msgstr "3D objektas"
+
+msgid "3D model"
+msgstr "3D modelis"
+
+msgid "Add link"
+msgstr "Pridėti nuorodą"
+
+msgid "Add photo"
+msgstr "Pridėti nuotrauką"
+
+msgid "Add product"
+msgstr "Pridėti gaminį"
+
+msgid "Add spec row"
+msgstr "Pridėti specifikacijos eilutę"
+
+msgid "All kinds"
+msgstr "Visi tipai"
+
+msgid "Browse equipment kinds and manage the products placed on the map."
+msgstr "Naršykite įrangos tipus ir tvarkykite žemėlapyje išdėstytus gaminius."
+
+msgid "Built-in"
+msgstr "Integruotas"
+
+msgid "Delete this product? This cannot be undone."
+msgstr "Ištrinti šį gaminį? Šio veiksmo atšaukti negalima."
+
+msgid "Enter all three sizes, or leave them empty."
+msgstr "Įveskite visus tris matmenis arba palikite tuščius."
+
+msgid "Equipment Library"
+msgstr "Įrangos biblioteka"
+
+msgid "Equipment kinds"
+msgstr "Įrangos tipai"
+
+msgid "Export pack"
+msgstr "Eksportuoti paketą"
+
+msgid "Import pack"
+msgstr "Importuoti paketą"
+
+msgid "Imported"
+msgstr "Importuota"
+
+msgid "Kind model"
+msgstr "Tipo modelis"
+
+msgid "Leave empty to use the kind default."
+msgstr "Palikite tuščią, jei norite naudoti tipo numatytąją reikšmę."
+
+msgid "Links"
+msgstr "Nuorodos"
+
+msgid "Links must start with http:// or https://."
+msgstr "Nuorodos turi prasidėti http:// arba https://."
+
+msgid "Model name"
+msgstr "Modelio pavadinimas"
+
+msgid "Model name is required."
+msgstr "Įveskite modelio pavadinimą."
+
+msgid "No photos. The kind model is shown instead."
+msgstr "Nuotraukų nėra. Rodomas tipo modelis."
+
+msgid "No products match."
+msgstr "Gaminių pagal sąlygas nerasta."
+
+msgid "No products yet."
+msgstr "Gaminių dar nėra."
+
+msgid "Optional. Without one, the simple model for the kind is drawn."
+msgstr "Neprivaloma. Jei nenurodyta, braižomas supaprastintas tipo modelis."
+
+msgid "Photos"
+msgstr "Nuotraukos"
+
+msgid "Products"
+msgstr "Gaminiai"
+
+msgid "Review before applying. Built-in products are never overwritten."
+msgstr "Peržiūrėkite prieš taikydami. Integruoti gaminiai niekada neperrašomi."
+
+msgid "Search products"
+msgstr "Ieškoti gaminių"
+
+msgid "Size (m)"
+msgstr "Dydis (m)"
+
+msgid "Specifications"
+msgstr "Specifikacijos"
+
+msgid "The file is not valid JSON."
+msgstr "Failas nėra tinkamas JSON."
+
+msgid "This is not an equipment pack."
+msgstr "Tai nėra įrangos paketas."
+
+msgid "This kind has no standard ratings."
+msgstr "Šis tipas neturi standartinių nominaliųjų verčių."
+
+msgid "Use cases"
+msgstr "Naudojimo atvejai"
+
+msgid "Newly added"
+msgstr "Neseniai pridėta"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr "Leisti DI peržiūrėti"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr "Įjungus, prijungtas DI gali matyti šios kameros nuotraukas ir laiko intervalų kadrus."
+
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr "Apie %(n)s kadrų per dieną. Dydis matomas po pirmojo kadro."
+
+msgid "About %(n)s frames and %(size)s a day."
+msgstr "Apie %(n)s kadrų ir %(size)s per dieną."
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr "Viršijus ribą pirmiausia trinami seniausi failai: laiko intervalų kadrai, tada nuotraukos, tada vaizdo įrašai. Palikite tuščią – be ribos."
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr "Tuščias aplankas reiškia numatytąjį. Valymas trina tik šios kameros sukurtus failus, todėl kiti aplanko failai saugūs."
+
+msgid "Camera stream recording"
+msgstr "Kameros srauto įrašymas"
+
+msgid "Check the connection settings, then save."
+msgstr "Patikrinkite ryšio nustatymus ir išsaugokite."
+
+msgid "Commands Before and After Capture"
+msgstr "Komandos prieš ir po fotografavimo"
+
+msgid "Custom folder"
+msgstr "Savas aplankas"
+
+msgid "Default folder"
+msgstr "Numatytasis aplankas"
+
+msgid "Delete saved files with the camera"
+msgstr "Trinti išsaugotus failus kartu su kamera"
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr "Ištrinti ištrintų kamerų failus? To negalima atšaukti."
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr "Tuščia: be automatinių nuotraukų. Nuotraukos daromos ir mygtuku, automatizacijomis bei DI paprašius."
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr "Norėdami įrašyti, aukščiau įveskite RTSP arba HTTP srauto URL."
+
+msgid "Files left by deleted cameras: %(s)s"
+msgstr "Ištrintų kamerų failai: %(s)s"
+
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr "Ištrinta ištrintų kamerų failų: %(n)d"
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr "Failai, kurių saugojimo laikas baigėsi, trinami kas valandą. Naujausia nuotrauka ir kadras visada lieka."
+
+msgid "Free space on this device"
+msgstr "Laisva vieta šiame įrenginyje"
+
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr "Jei lieka mažiau nei %(s)s arba 5%%, nauji kadrai sustabdomi, kol atsiras vietos. Dėl to niekas netrinama."
+
+msgid "Keep all"
+msgstr "Saugoti viską"
+
+msgid "Keep frames for"
+msgstr "Saugoti kadrus"
+
+msgid "Keep photos for"
+msgstr "Saugoti nuotraukas"
+
+msgid "Keep recordings for"
+msgstr "Saugoti įrašus"
+
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr "Paskutinis valymas: %(d)s · ištrinta %(n)s"
+
+msgid "Length of one file (min)"
+msgstr "Vieno failo trukmė (min)"
+
+msgid "Live FPS"
+msgstr "Tiesioginis FPS"
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr "Nauji kadrai sustabdyti: diskas beveik pilnas. Sutrumpinkite saugojimo laiką arba atlaisvinkite vietos."
+
+msgid "No limit"
+msgstr "Be ribos"
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr "Išjungta: lieka tik naujausia nuotrauka – valdikliui ir DI."
+
+msgid "Oldest file: %(d)s"
+msgstr "Seniausias failas: %(d)s"
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr "Įjungta: srautas nuolat įrašomas į vaizdo failus be perkodavimo."
+
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr "Naudojama tik paspaudus Ištrinti. Išjungta: failai lieka (%(s)s)."
+
+msgid "Photo folder"
+msgstr "Nuotraukų aplankas"
+
+msgid "Recording failed: %(e)s."
+msgstr "Įrašyti nepavyko: %(e)s."
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr "Įrašymui reikia ffmpeg, kuris neįdiegtas."
+
+msgid "Recording quality"
+msgstr "Įrašo kokybė"
+
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr "Įrašoma nuo %(d)s. Kas %(m)s min pradedamas naujas failas."
+
+msgid "Retrying automatically."
+msgstr "Bus bandoma automatiškai iš naujo."
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr "Apytiksliai 5–10 GB per dieną papildomu srautu, 20–40 GB pagrindiniu. Nustatykite saugojimo laiką ir vietos ribą."
+
+msgid "Save location"
+msgstr "Saugojimo vieta"
+
+msgid "Save photos"
+msgstr "Saugoti nuotraukas"
+
+msgid "Save recordings"
+msgstr "Saugoti įrašus"
+
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr "Dabar išsaugota: %(n)s, %(s)s. Tuščia – saugoti viską."
+
+msgid "Snapshot URL (JPEG)"
+msgstr "Momentinės nuotraukos URL (JPEG)"
+
+msgid "Space limit for this camera (GB)"
+msgstr "Šios kameros vietos riba (GB)"
+
+msgid "Space used"
+msgstr "Užimta vieta"
+
+msgid "Starts when the camera is activated."
+msgstr "Prasidės aktyvavus kamerą."
+
+msgid "Stopped: the disk is nearly full."
+msgstr "Sustabdyta: diskas beveik pilnas."
+
+msgid "Storage"
+msgstr "Saugykla"
+
+msgid "Streaming"
+msgstr "Transliacija"
+
+
+msgid "Take a frame every"
+msgstr "Kadras kas"
+
+msgid "Take a photo every"
+msgstr "Nuotrauka kas"
+
+msgid "Take a photo now"
+msgstr "Fotografuoti dabar"
+
+msgid "Take timelapse frames"
+msgstr "Daryti laiko intervalų kadrus"
+
+msgid "The live view connects only while someone is watching."
+msgstr "Tiesioginis vaizdas jungiasi tik tada, kai kas nors žiūri."
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr "Šio tipo kamera negali įrašyti. Įrašymas veikia su VIGI, ONVIF ir IP (RTSP/HTTP) kameromis."
+
+msgid "Timelapse folder"
+msgstr "Laiko intervalų aplankas"
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr "Įjunkite ir išsaugokite, kad pradėtumėte. Veikia, kol išjungsite."
+
+msgid "URL that returns one JPEG image"
+msgstr "URL, grąžinantis vieną JPEG vaizdą"
+
+msgid "Video folder"
+msgstr "Vaizdo įrašų aplankas"
+
+msgid "Videos"
+msgstr "Vaizdo įrašai"
+
+msgid "minutes"
+msgstr "minutės"
+
+msgid "days"
+msgstr "dienos"
+
+msgid "%(m)s min %(s)s s"
+msgstr "%(m)s min. %(s)s s"
+
+msgid "%(n)s files"
+msgstr "Failų: %(n)s"
+
+msgid "%(s)s s"
+msgstr "%(s)s s"
+
+msgid "Could not read the saved files."
+msgstr "Nepavyko nuskaityti išsaugotų failų."
+
+msgid "Live view"
+msgstr "Tiesioginis vaizdas"
+
+msgid "Nothing saved yet."
+msgstr "Dar nieko neišsaugota."
+
+msgid "Only the newest %(n)s of this day are listed."
+msgstr "Rodomi tik naujausi šios dienos %(n)s."
+
+msgid "Recording"
+msgstr "Įrašas"
+
+msgid "Recording now"
+msgstr "Šiuo metu įrašoma"
+
+msgid "Recordings"
+msgstr "Įrašai"
+
+msgid "This browser cannot play this video. Download it to watch."
+msgstr "Ši naršyklė negali paleisti šio vaizdo įrašo. Atsisiųskite jį, kad peržiūrėtumėte."
+
+msgid "You are not allowed to see this camera."
+msgstr "Jums neleidžiama matyti šios kameros."
+
+msgid "Saving"
+msgstr "Išsaugojimas"
+
+msgid "Playing"
+msgstr "Leidžiama"
+
+#: aot/aot_flask/templates/tools/notes.html
+msgid "Photo description"
+msgstr "Nuotraukos aprašymas"
+
+#: aot/aot_flask/routes_notes_api.py
+msgid "That file is not attached to this note."
+msgstr "Šis failas nepridėtas prie šios pastabos."
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr "Bendrosios paskirties (konfigūruojamas)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr "Regionas"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr "Vandens kokybė"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr "Atstumas ir judėjimas"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr "Signalas ir analoginis įėjimas"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr "Sistemos būsena"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr "Relė ir GPIO"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr "Išmanusis lizdas ir Wi-Fi"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr "Siurblys, variklis ir vožtuvas"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr "Analoginis išėjimas (DAC)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr "Nuotoliniai ir protokolai"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr "Scenarijus ir virtualūs"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr "Trigeriai ir tvarkaraštis"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr "Skaičiavimas"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr "Ryšys ir sistema"

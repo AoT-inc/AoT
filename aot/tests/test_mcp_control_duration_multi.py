@@ -14,7 +14,7 @@ import pytest
 import pytz
 
 from aot.outputs.command_forms import (
-    parse_run_seconds, run_time_text, timed_run_refusal)
+    parse_run_seconds, run_time_text, timed_run_refusal, timed_value_revert)
 from aot.tests.test_mcp_tool_profiles import OPS, _AppFixture, _PREFIX
 
 
@@ -43,7 +43,29 @@ def test_run_time_text():
 
 def test_timer_only_for_on():
     assert 'only applies to state' in timed_run_refusal('off', 'virtual_on_off_single')
-    assert 'only applies to state' in timed_run_refusal('set_value', 'virtual_on_off_single')
+    assert 'only applies to state' in timed_run_refusal('close', 'actuator_paired')
+    assert 'no rest state' in timed_run_refusal('set_value', 'virtual_on_off_single')
+
+
+# ── 값 + 가동 시간: 그 값으로 두었다가 쉬는 자리로 (2026-11-29) ───────────────────
+# output_timed 와 같은 규칙 — 명령 전 값이 아니라 쉬는 자리(개도 출력 = 닫기, PWM = 끄기)로 돌아간다.
+
+@pytest.mark.parametrize('traits, want', [
+    ((['value'], True), {'state': 'close'}),          # 측창·커튼(쌍 구동기)·Matter 블라인드
+    ((['pwm'], False), {'state': 'off'}),
+    ((['pwm', 'value'], False), {'state': 'off'}),
+])
+def test_value_with_run_time_returns_to_rest(traits, want):
+    with mock.patch('aot.outputs.command_forms._output_module_traits', lambda t: traits):
+        assert timed_value_revert('x') == want
+        assert timed_run_refusal('set_value', 'x') is None
+
+
+def test_value_output_without_rest_state_refuses_a_run_time():
+    with mock.patch('aot.outputs.command_forms._output_module_traits',
+                    lambda t: (['value'], False)):
+        assert 'no rest state' in timed_value_revert('mqtt_value')['error']
+        assert 'no rest state' in timed_run_refusal('set_value', 'mqtt_value')
 
 
 @pytest.fixture
@@ -348,6 +370,124 @@ class ControlFlowTest(_AppFixture):
         self.assertNotIn('resolved_duration', got)     # "37초" 로 읽히던 칸
         self.assertEqual({'state': 'on', 'type': 'pwm', 'amount': 37.0}, {
             k: _Daemon.calls[-1][k] for k in ('state', 'type', 'amount')})
+
+    # ── 값 + 가동 시간 (2026-11-29: 측창 10 % 15분이 시간을 버리고 계속 열려 있었다) ──────
+
+    def _capture_returns(self, fail=False):
+        """되돌림 예약(job_scheduler.propose_job)을 가로챈다. 만든 예약은 목록으로 돌려준다."""
+        from aot.tools import providers
+        sched = providers.get('job_scheduler')
+        made, removed = [], []
+
+        def propose(**kw):
+            if fail:
+                raise RuntimeError('scheduler down')
+            meta = SimpleNamespace(id=900 + len(made), unique_id='ret-%d' % len(made),
+                                   state='PENDING', kw=kw)
+            made.append(meta)
+            return meta
+
+        for p in (mock.patch.object(sched, 'propose_job', propose),
+                  mock.patch.object(sched, 'get_job', lambda key: key),
+                  mock.patch.object(sched, 'remove_job', removed.append)):
+            p.start()
+            self.addCleanup(p.stop)
+        return made, removed
+
+    def _run_return(self, meta):
+        """예약이 그 시각에 하는 일 — 스케줄러가 control_output 으로 부르는 그대로."""
+        from aot.ai.services.ai_action_service import AIActionService
+        return AIActionService.execute_action(
+            'control_output', meta.kw['target_id'], meta.kw['params'], _approved=True)
+
+    def test_position_value_with_run_time_closes_afterwards(self):
+        from aot.tools.aot_data_tool_service import AoTDataToolService as S
+        from aot.utils.timekit import utc_now
+        vent = self._output('ctl2 측창', otype='actuator_paired')
+        made, _ = self._capture_returns()
+        before = utc_now()
+        got = S.operate_device_tool(device_id=vent.unique_id, state='set_value', value=10,
+                                    duration_seconds=900)
+        self.assertEqual('success', got.get('status'), got)
+        self.assertEqual({'state': 'on', 'type': 'value', 'amount': 10.0}, {
+            k: _Daemon.calls[-1][k] for k in ('state', 'type', 'amount')})
+        self.assertEqual(1, len(made))
+        kw = made[0].kw
+        self.assertEqual(('control_output', vent.unique_id, {'state': 'close'}),
+                         (kw['action_type'], kw['target_id'], kw['params']))
+        self.assertAlmostEqual(900, (kw['schedule_time'] - before).total_seconds(), delta=5)
+        self.assertEqual(('HUMAN', False), (kw['proposed_by'], kw['approval_required']))
+        self.assertEqual({'state': 'close', 'after': '15 min', 'schedule_id': 'ret-0'},
+                         {k: got['returns'][k] for k in ('state', 'after', 'schedule_id')})
+        # 15분 뒤 — 예약이 닫는다(개도 0).
+        res = self._run_return(made[0])
+        self.assertEqual('success', res.get('status'), res)
+        self.assertEqual({'state': 'on', 'type': 'value', 'amount': 0.0}, {
+            k: _Daemon.calls[-1][k] for k in ('state', 'type', 'amount')})
+
+    def test_pwm_value_with_run_time_switches_off_afterwards(self):
+        from aot.tools.aot_data_tool_service import AoTDataToolService as S
+        pwm = self._output('ctl2 인버터', otype='python_pwm')
+        made, _ = self._capture_returns()
+        got = S.operate_device_tool(device_id=pwm.unique_id, state='set_value', value=40,
+                                    duration_minutes=0.5)
+        self.assertEqual('success', got.get('status'), got)
+        self.assertEqual(40.0, _Daemon.calls[-1]['amount'])
+        self.assertEqual({'state': 'off'}, made[0].kw['params'])
+        self.assertEqual('30 s', got['returns']['after'])
+        self._run_return(made[0])
+        self.assertEqual('off', _Daemon.calls[-1]['state'])
+
+    def test_value_output_without_rest_state_is_refused_not_left_set(self):
+        from aot.tools.aot_data_tool_service import AoTDataToolService as S
+        out = self._output('ctl2 설정값')
+        made, _ = self._capture_returns()
+        with mock.patch('aot.outputs.command_forms._output_module_traits',
+                        lambda t: (['value'], False)):
+            got = S.operate_device_tool(device_id=out.unique_id, state='set_value', value=22,
+                                        duration_seconds=600)
+        self.assertIn('no rest state', got.get('error', ''), got)
+        self.assertIs(False, got['dispatched'])
+        self.assertEqual([], _Daemon.calls)
+        self.assertEqual([], made)
+
+    def test_no_return_schedule_means_nothing_is_sent(self):
+        from aot.tools.aot_data_tool_service import AoTDataToolService as S
+        vent = self._output('ctl2 측창', otype='actuator_paired')
+        self._capture_returns(fail=True)
+        got = S.operate_device_tool(device_id=vent.unique_id, state='set_value', value=10,
+                                    duration_seconds=900)
+        self.assertIn('Could not schedule the return', got.get('error', ''), got)
+        self.assertIs(False, got['dispatched'])
+        self.assertEqual([], _Daemon.calls)
+
+    def test_failed_send_withdraws_the_return(self):
+        from aot.tools.aot_data_tool_service import AoTDataToolService as S
+        vent = self._output('ctl2 측창', otype='actuator_paired')
+        made, removed = self._capture_returns()
+        with mock.patch.object(_Daemon, 'output_on_off', lambda *a, **k: (True, 'daemon busy')):
+            got = S.operate_device_tool(device_id=vent.unique_id, state='set_value', value=10,
+                                        duration_seconds=900)
+        self.assertIn('daemon busy', got.get('error', ''), got)
+        self.assertEqual(['scheduler_meta_900'], removed)
+        self.assertEqual('ARCHIVED', made[0].state)
+
+    def test_device_set_value_with_duration_is_read_back_with_its_return(self):
+        """도메인 표면: 승인 앞에서 거절하지 않고, 되읽기에 '15분 뒤 닫기' 가 든다."""
+        vent = self._output('ctl2 측창', otype='actuator_paired')
+        made, _ = self._capture_returns()
+        first = self._call('control', {'op': 'device_set', 'target': vent.name,
+                                       'state': 'set_value', 'value': 10, 'duration': 900})
+        self.assertEqual('pending_approval', first.get('status'), first)
+        self.assertIn('개도 10%', first['say']['ask'])
+        self.assertIn('15분 뒤 닫기', first['say']['ask'])
+        self.assertNotIn('동안', first['say']['ask'])
+        self.assertEqual([], _Daemon.calls)
+        done = self._call('control', {'op': 'confirm', 'target': first['confirmation_id'],
+                                      'decision': 'approve'})
+        self.assertTrue(done.get('executed'), done)
+        self.assertEqual(10.0, _Daemon.calls[-1]['amount'])
+        self.assertEqual({'state': 'close'}, made[0].kw['params'])
 
     def test_timed_on_still_reports_its_run_time(self):
         from aot.tools.aot_data_tool_service import AoTDataToolService as S

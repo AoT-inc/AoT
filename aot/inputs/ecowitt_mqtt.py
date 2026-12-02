@@ -10,6 +10,7 @@ from aot.databases.models import Conversion
 from aot.databases.models import InputChannel
 from aot.inputs.base_input import AbstractInput
 from aot.utils.constraints_pass import constraints_pass_positive_value
+from aot.utils.constraints_pass import constraints_pass_positive_or_zero_value
 from aot.utils.database import db_retrieve_table_daemon
 from aot.utils.influx import add_measurements_influxdb
 from aot.utils.inputs import parse_measurement
@@ -203,6 +204,22 @@ INPUT_INFORMATION = {
             'phrase': lazy_gettext('Use websockets to connect to the server.')
         },
         {
+            'id': 'mqtt_min_interval',
+            'type': 'integer',
+            'default_value': 0,
+            'required': False,
+            'constraints_pass': constraints_pass_positive_or_zero_value,
+            'name': lazy_gettext('Minimum Store Interval (seconds)'),
+            'phrase': lazy_gettext(
+                'MQTT publishers push values on their own schedule. To keep the '
+                'database from filling with near-duplicates, messages that arrive '
+                'sooner than this many seconds after the last stored one are '
+                'ignored. 0 (default) stores every message. Common publisher '
+                'intervals: 10-60 s for fast sensors, 300 s (5 min) for typical '
+                'Tasmota/Zigbee/Shelly telemetry, 600-900 s for slow environmental '
+                'sensors.')
+        },
+        {
             'id': 'mqtt_store_retained',
             'type': 'bool',
             'default_value': False,
@@ -281,6 +298,8 @@ class InputModule(AbstractInput):
         self.mqtt_password = None
         self.mqtt_use_websockets = None
         self.mqtt_store_retained = None
+        self.mqtt_min_interval = None
+        self._last_store = {}
 
         # Communication status (comm_* contract) — see comm_is_fault() below.
         self._comm_connected = False
@@ -390,8 +409,7 @@ class InputModule(AbstractInput):
         self.subscribe()
 
     def on_disconnect(self, client, userdata, rc):
-        self._comm_connected = False
-        self.logger.debug(f"Disconnected: {rc}")
+        self.mqtt_note_disconnect(rc)
 
     # ------------------------------------------------------------------ #
     # Communication status (AbstractBaseController.comm_*, consumed through
@@ -407,7 +425,7 @@ class InputModule(AbstractInput):
         return self._comm_last_ts
 
     def comm_is_fault(self, channel=None):
-        return not self._comm_connected
+        return self.mqtt_link_fault()      # 최근 메시지는 링크가 살아 있다는 증거(AbstractInput)
 
     def comm_is_pending(self, channel=None):
         return False
@@ -456,6 +474,11 @@ class InputModule(AbstractInput):
                 json_values = {key: unquote_plus(value) for key, value in items}
         except Exception as err:
             self.logger.error("Error parsing payload '{}': {}".format(payload, err))
+            return
+
+        if self._throttled('input'):
+            self.logger.debug(
+                "Skipping message on '{}': inside minimum store interval".format(msg.topic))
             return
 
         allowed = self._allowed_json_names
@@ -507,6 +530,21 @@ class InputModule(AbstractInput):
             self.unique_id,
             measurement,
             use_same_timestamp=INPUT_INFORMATION['measurements_use_same_timestamp'])
+
+    def _throttled(self, key):
+        """True if a message for `key` arrives inside the minimum store interval.
+
+        Records the store time when it lets the message through. 0 = off.
+        """
+        interval = self.mqtt_min_interval or 0
+        if interval <= 0:
+            return False
+        now = time.monotonic()
+        last = self._last_store.get(key)
+        if last is not None and now - last < interval:
+            return True
+        self._last_store[key] = now
+        return False
 
     def check_conversion(self, channel, measurement):
         # Convert value/unit is conversion_id present and valid

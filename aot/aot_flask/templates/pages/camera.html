@@ -36,6 +36,8 @@
   </div>
 
   <div class="aot-vspace"></div>
+  <a class="btn aot-pill-btn aot-pill-btn-secondary" href="{{ url_for('routes_camera.camera_grid') }}">{{ _('Camera overview') }}</a>
+  <div class="aot-vspace"></div>
 
   <!-- Camera selection and add form -->
   <form class="pb-2" id="new_camera_form" method="post" action="/camera">
@@ -103,6 +105,25 @@
     </div>
     {%- endfor -%}
   </div>
+
+  {% set cam_page_storage = camera_storage.get('_page', {}) %}
+  {% if cam_page_storage.get('orphans') %}
+  {# Folders left by deleted cameras (camera_retention.find_orphans): only their own files are deleted. #}
+  <div class="aot-vspace"></div>
+  <form method="post" action="/camera">
+    {{form_mod_camera.csrf_token}}
+    <input type="hidden" name="camera_orphans_delete" value="1">
+    <div class="aot-modal-container">
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Files left by deleted cameras: %(s)s', s=cam_page_storage.get('orphan_total'))}}</label>
+        <div class="aot-modal-option-control">
+          <button type="submit" class="btn aot-pill-btn aot-pill-btn-danger"
+                  onclick="return confirm({{ _('Delete the files of deleted cameras? This cannot be undone.')|tojson|forceescape }});">{{_('Delete')}}</button>
+        </div>
+      </div>
+    </div>
+  </form>
+  {% endif %}
 
   {% include 'admin/dependencies_install.html' %}
 
@@ -291,7 +312,9 @@
     var ptzWrap = document.getElementById('vigi_ptz_' + uid);
     if (ptzWrap && window.AoTPtz) {
       var ptzRoot = ptzWrap.querySelector('.aot-ptz');
-      window.AoTPtz.applyFeatures(ptzRoot, st === 'ok' ? feats : []);
+      var ptzOmit = (ptzWrap.getAttribute('data-ptz-omit') || '').split(',');
+      var ptzFeats = feats.filter(function(f) { return ptzOmit.indexOf(f) < 0; });
+      window.AoTPtz.applyFeatures(ptzRoot, st === 'ok' ? ptzFeats : []);
       ptzWrap.hidden = ptzRoot.hidden;
     }
     var info = d.device_info || {};
@@ -361,6 +384,12 @@
       'stream': null
     };
 
+    if (mode === 'timelapse') {
+      // Send the interval shown in the modal so an unsaved change still applies.
+      var iv = $('#form_camera_options_' + uid + ' [name="timelapse_interval"]').val();
+      dataMap.timelapse = JSON.stringify({action: 'start', interval: iv});
+    }
+
     if (window.showToast) window.showToast({{ _("Starting...")|tojson }}, 'info');
 
     $.ajax({
@@ -371,6 +400,8 @@
       success: function(response) {
         if (response.status === 'success') {
           if (window.showToast) window.showToast({{ _("Capture started")|tojson }}, 'success');
+          // A timelapse runs in the background; keep whatever preview (often live) is showing.
+          if (mode === 'timelapse') return;
           // Refresh preview image
           var $img = $('#preview_img_' + uid);
           $img.attr('src', '/camera/last_image/' + uid + '?t=' + Date.now());

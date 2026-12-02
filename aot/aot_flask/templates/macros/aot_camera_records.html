@@ -1,0 +1,104 @@
+{#- Camera records viewer — one shared part for the settings modal 'Records' tab and the camera widget.
+    CSS: static/css/aot-modal-modern.css (SECTION 11) · JS: static/js/common/aot-camera-records.js (app-shell)
+    Data: GET /camera/<uid>/files/<kind>?day=YYYY-MM-DD (routes_general.camera_files_list).
+
+    camera_records(uid)        the viewer itself; JS fills it when it first becomes visible.
+    camera_records_modal(uid)  the viewer inside a modal (widget). JS moves it under <body> on open,
+                               because a modal inside a dashboard grid item would be clipped.
+-#}
+{% macro camera_records(uid) -%}
+{%- set texts = {
+  'loading': _('Loading...'),
+  'empty': _('Nothing saved yet.'),
+  'failed': _('Could not read the saved files.'),
+  'denied': _('You are not allowed to see this camera.'),
+  'recording': _('Recording now'),
+  'play': _('Play'),
+  'show': _('Show'),
+  'playing': _('Playing'),
+  'more': _('Show more'),
+  'files': _('%(n)s files', n='{n}'),
+  'truncated': _('Only the newest %(n)s of this day are listed.', n='{n}'),
+  'cannotPlay': _('This browser cannot play this video. Download it to watch.'),
+  'minSec': _('%(m)s min %(s)s s', m='{m}', s='{s}'),
+  'sec': _('%(s)s s', s='{s}'),
+  'render': _('Make a video of this day'),
+  'rendering': _('Making the video (%(n)s frames)...', n='{n}'),
+  'renderDone': _('Video ready. It is listed under Videos.'),
+  'renderFailed': _('The video could not be made.'),
+  'r_heavy': _('Not now: the system is too busy for this. Try again later.'),
+  'r_busy': _('Another video is being made. Try again when it is done.'),
+  'r_exists': _('A video of this day already exists. It is listed under Videos.'),
+  'r_ffmpeg': _('This server cannot make videos (ffmpeg is missing).'),
+  'r_disk': _('Not enough free disk space.'),
+  'r_no_frames': _('There are no frames on this day.'),
+  'r_denied': _('You are not allowed to do this.')
+} -%}
+<div class="aot-cam-records" data-cam-records="{{ uid }}" data-texts="{{ texts|tojson|forceescape }}">
+  <div class="aot-modal-container">
+    <div class="aot-modal-option-row">
+      <label class="aot-modal-option-label">{{ _('Kind') }}</label>
+      <div class="aot-modal-option-control">
+        <select class="form-control aot-modern-select" data-rec-kind>
+          <option value="video" selected>{{ _('Videos') }}</option>
+          <option value="still">{{ _('Photos') }}</option>
+          <option value="timelapse">{{ _('Timelapse') }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="aot-modal-option-row">
+      <label class="aot-modal-option-label">{{ _('Date') }}</label>
+      <div class="aot-modal-option-control">
+        <select class="form-control aot-modern-select" data-rec-day></select>
+      </div>
+    </div>
+    <div class="aot-modal-option-row" data-rec-render-row hidden>
+      <label class="aot-modal-option-label">{{ _('Video') }}</label>
+      <div class="aot-modal-option-control">
+        <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary aot-pill-btn-sm" data-rec-render></button>
+      </div>
+    </div>
+    <div class="aot-option-tip" data-rec-note></div>
+  </div>
+
+  <div class="aot-modal-container" data-rec-player hidden>
+    <div class="aot-cam-records-stage" data-rec-stage></div>
+    <div class="aot-modal-option-row">
+      <label class="aot-modal-option-label" data-rec-current></label>
+      <div class="aot-modal-option-control">
+        <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary aot-pill-btn-sm" data-rec-prev>{{ _('Previous') }}</button>
+        <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary aot-pill-btn-sm" data-rec-next>{{ _('Next') }}</button>
+      </div>
+    </div>
+    <div class="aot-modal-option-row">
+      <label class="aot-modal-option-label">{{ _('File') }}</label>
+      <div class="aot-modal-option-control">
+        <a class="btn aot-pill-btn aot-pill-btn-secondary aot-pill-btn-sm" data-rec-download download>{{ _('Download') }}</a>
+      </div>
+    </div>
+    <div class="aot-option-tip" data-rec-player-note hidden></div>
+  </div>
+
+  <div class="aot-modal-container" data-rec-list></div>
+</div>
+{%- endmacro %}
+
+{% macro camera_records_modal(uid, title='') -%}
+<div class="modal fade aot-option-modal" id="cam_records_modal_{{ uid }}" tabindex="-1" role="dialog" aria-hidden="true"
+     data-cam-records-modal="{{ uid }}">
+  <div class="modal-dialog modal-lg aot-modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ _('Recordings') }}{% if title %}: {{ title }}{% endif %}</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="{{ _('Close') }}"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="modal-body">
+        {{ camera_records(uid) }}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn aot-pill-btn" data-dismiss="modal">{{ _('Close') }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+{%- endmacro %}

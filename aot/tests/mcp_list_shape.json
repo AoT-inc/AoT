@@ -1,0 +1,896 @@
+{
+ "configure": {
+  "props": {
+   "branch_mm": {
+    "enum": null,
+    "type": null
+   },
+   "duration": {
+    "enum": null,
+    "type": null
+   },
+   "entry_id": {
+    "enum": null,
+    "type": null
+   },
+   "function_type": {
+    "enum": null,
+    "type": null
+   },
+   "height": {
+    "enum": null,
+    "type": null
+   },
+   "input_type": {
+    "enum": null,
+    "type": null
+   },
+   "interface": {
+    "enum": null,
+    "type": null
+   },
+   "kind": {
+    "enum": null,
+    "type": null
+   },
+   "lat": {
+    "enum": null,
+    "type": null
+   },
+   "layer_type": {
+    "enum": null,
+    "type": null
+   },
+   "lng": {
+    "enum": null,
+    "type": null
+   },
+   "main_mm": {
+    "enum": null,
+    "type": null
+   },
+   "map_id": {
+    "enum": null,
+    "type": null
+   },
+   "name": {
+    "enum": null,
+    "type": null
+   },
+   "op": {
+    "enum": [
+     "input_create",
+     "edit",
+     "activate",
+     "output_create",
+     "function_create",
+     "sequence_create",
+     "gis_input_create",
+     "widget_create",
+     "tab_create",
+     "ai_agent_create",
+     "device_location_set",
+     "pipe_diameters_set",
+     "library_source",
+     "tool_profile_set"
+    ],
+    "type": "string"
+   },
+   "operations": {
+    "enum": null,
+    "type": null
+   },
+   "options": {
+    "enum": null,
+    "type": null
+   },
+   "output_type": {
+    "enum": null,
+    "type": null
+   },
+   "page_type": {
+    "enum": null,
+    "type": null
+   },
+   "params": {
+    "enum": null,
+    "type": null
+   },
+   "pause_seconds": {
+    "enum": null,
+    "type": null
+   },
+   "preset_key": {
+    "enum": null,
+    "type": null
+   },
+   "profile": {
+    "enum": null,
+    "type": null
+   },
+   "source_id": {
+    "enum": null,
+    "type": null
+   },
+   "state": {
+    "enum": null,
+    "type": null
+   },
+   "system_prompt": {
+    "enum": null,
+    "type": null
+   },
+   "target": {
+    "enum": null,
+    "type": null
+   },
+   "widget_type": {
+    "enum": null,
+    "type": null
+   },
+   "width": {
+    "enum": null,
+    "type": null
+   }
+  },
+  "required": [
+   "op"
+  ]
+ },
+ "control": {
+  "props": {
+   "action_id": {
+    "enum": null,
+    "type": null
+   },
+   "at": {
+    "enum": null,
+    "type": "string"
+   },
+   "confirmation_ids": {
+    "enum": null,
+    "type": null
+   },
+   "day": {
+    "enum": null,
+    "type": null
+   },
+   "decision": {
+    "enum": null,
+    "type": null
+   },
+   "duration": {
+    "enum": null,
+    "type": null
+   },
+   "op": {
+    "enum": [
+     "device_set",
+     "output_timed",
+     "device_schedule",
+     "function_set",
+     "function_options",
+     "sequence_schedule",
+     "sequence_step",
+     "sequence_day",
+     "confirm"
+    ],
+    "type": "string"
+   },
+   "params": {
+    "enum": null,
+    "type": null
+   },
+   "period_seconds": {
+    "enum": null,
+    "type": null
+   },
+   "repeat": {
+    "enum": null,
+    "type": null
+   },
+   "slots": {
+    "enum": null,
+    "type": null
+   },
+   "state": {
+    "enum": [
+     "on",
+     "off",
+     "set_value"
+    ],
+    "type": "string"
+   },
+   "target": {
+    "enum": null,
+    "type": null
+   },
+   "value": {
+    "enum": null,
+    "type": null
+   },
+   "weekdays": {
+    "enum": null,
+    "type": null
+   },
+   "window_end": {
+    "enum": null,
+    "type": null
+   },
+   "window_start": {
+    "enum": null,
+    "type": null
+   }
+  },
+  "required": [
+   "op"
+  ]
+ },
+ "cultivate": {
+  "props": {
+   "action": {
+    "enum": [
+     "confirm",
+     "reschedule",
+     "guidance",
+     "add",
+     "undo"
+    ],
+    "type": "string"
+   },
+   "after": {
+    "enum": null,
+    "type": null
+   },
+   "auto_advance": {
+    "enum": null,
+    "type": null
+   },
+   "base_temp_c": {
+    "enum": null,
+    "type": null
+   },
+   "color": {
+    "enum": null,
+    "type": null
+   },
+   "days": {
+    "enum": null,
+    "type": null
+   },
+   "ended_on": {
+    "enum": null,
+    "type": null
+   },
+   "expected_end_on": {
+    "enum": null,
+    "type": null
+   },
+   "geometry": {
+    "enum": null,
+    "type": null
+   },
+   "map_id": {
+    "enum": null,
+    "type": null
+   },
+   "name": {
+    "enum": null,
+    "type": null
+   },
+   "notes": {
+    "enum": null,
+    "type": null
+   },
+   "op": {
+    "enum": [
+     "plot_create",
+     "plot_edit",
+     "plot_split_apply",
+     "plot_copy",
+     "plot_end",
+     "stage",
+     "plot_resources",
+     "plot_to_program",
+     "program_create",
+     "program_edit"
+    ],
+    "type": "string"
+   },
+   "program_id": {
+    "enum": null,
+    "type": null
+   },
+   "reason": {
+    "enum": null,
+    "type": null
+   },
+   "resource_defs": {
+    "enum": null,
+    "type": null
+   },
+   "shift_days": {
+    "enum": null,
+    "type": null
+   },
+   "source_note": {
+    "enum": null,
+    "type": null
+   },
+   "stage_key": {
+    "enum": null,
+    "type": null
+   },
+   "stages": {
+    "enum": null,
+    "type": null
+   },
+   "started_on": {
+    "enum": null,
+    "type": null
+   },
+   "subject": {
+    "enum": null,
+    "type": null
+   },
+   "subject_kind": {
+    "enum": null,
+    "type": null
+   },
+   "tab_id": {
+    "enum": null,
+    "type": null
+   },
+   "target": {
+    "enum": null,
+    "type": null
+   },
+   "target_defs": {
+    "enum": null,
+    "type": null
+   },
+   "text": {
+    "enum": null,
+    "type": "string"
+   },
+   "variety": {
+    "enum": null,
+    "type": null
+   }
+  },
+  "required": [
+   "op"
+  ]
+ },
+ "detail": {
+  "props": {
+   "_show_on_screen": {
+    "enum": null,
+    "type": null
+   },
+   "device_type": {
+    "enum": null,
+    "type": null
+   },
+   "fields": {
+    "enum": null,
+    "type": "array"
+   },
+   "kind": {
+    "enum": null,
+    "type": null
+   },
+   "op": {
+    "enum": [
+     "device",
+     "plot",
+     "plot_history",
+     "function",
+     "program",
+     "widget",
+     "map_equipment",
+     "device_type_options",
+     "plot_split_preview"
+    ],
+    "type": "string"
+   },
+   "target": {
+    "enum": null,
+    "type": null
+   }
+  },
+  "required": [
+   "op"
+  ]
+ },
+ "find": {
+  "props": {
+   "at": {
+    "enum": null,
+    "type": "string"
+   },
+   "candidates": {
+    "enum": null,
+    "type": null
+   },
+   "detail": {
+    "enum": null,
+    "type": null
+   },
+   "include_ended": {
+    "enum": null,
+    "type": null
+   },
+   "kind": {
+    "enum": null,
+    "type": null
+   },
+   "limit": {
+    "enum": null,
+    "type": "integer"
+   },
+   "measurement": {
+    "enum": null,
+    "type": "string"
+   },
+   "offset": {
+    "enum": null,
+    "type": "integer"
+   },
+   "op": {
+    "enum": [
+     "resolve",
+     "devices",
+     "tree",
+     "plots",
+     "map_equipment",
+     "nearest",
+     "address",
+     "location",
+     "favorites",
+     "functions",
+     "programs",
+     "dashboards",
+     "tabs",
+     "widget_types",
+     "device_types",
+     "ai_agents",
+     "gis_inputs",
+     "lookup_sources",
+     "aliases",
+     "library_source_types",
+     "controllable"
+    ],
+    "type": "string"
+   },
+   "page_type": {
+    "enum": null,
+    "type": null
+   },
+   "query": {
+    "enum": null,
+    "type": "string"
+   },
+   "subject_kind": {
+    "enum": null,
+    "type": null
+   },
+   "target": {
+    "enum": null,
+    "type": null
+   }
+  },
+  "required": [
+   "op"
+  ]
+ },
+ "help": {
+  "props": {
+   "target": {
+    "enum": null,
+    "type": null
+   }
+  },
+  "required": []
+ },
+ "measure": {
+  "props": {
+   "_show_on_screen": {
+    "enum": null,
+    "type": null
+   },
+   "duration": {
+    "enum": null,
+    "type": null
+   },
+   "include_fresh": {
+    "enum": null,
+    "type": null
+   },
+   "measurement": {
+    "enum": null,
+    "type": "string"
+   },
+   "op": {
+    "enum": [
+     "latest",
+     "history",
+     "channels",
+     "freshness",
+     "energy",
+     "cumulative",
+     "output_state",
+     "soil_forecast",
+     "water_delivered",
+     "water_estimate"
+    ],
+    "type": "string"
+   },
+   "period": {
+    "enum": null,
+    "type": "string"
+   },
+   "samples": {
+    "enum": null,
+    "type": "integer"
+   },
+   "target": {
+    "enum": null,
+    "type": null
+   }
+  },
+  "required": [
+   "op"
+  ]
+ },
+ "overview": {
+  "props": {
+   "detail": {
+    "enum": null,
+    "type": null
+   },
+   "op": {
+    "enum": [
+     "place",
+     "brief",
+     "anomalies",
+     "control_state",
+     "facility_capacity",
+     "failure",
+     "update_status",
+     "storage_status",
+     "confirmations"
+    ],
+    "type": "string"
+   },
+   "target": {
+    "enum": null,
+    "type": null
+   }
+  },
+  "required": [
+   "op"
+  ]
+ },
+ "record": {
+  "props": {
+   "alias": {
+    "enum": null,
+    "type": null
+   },
+   "archive": {
+    "enum": null,
+    "type": null
+   },
+   "at": {
+    "enum": null,
+    "type": "string"
+   },
+   "attach": {
+    "enum": null,
+    "type": null
+   },
+   "duration": {
+    "enum": null,
+    "type": null
+   },
+   "entries": {
+    "enum": null,
+    "type": null
+   },
+   "granularity": {
+    "enum": null,
+    "type": null
+   },
+   "op": {
+    "enum": [
+     "note",
+     "alias_add",
+     "notice_add",
+     "notice_edit",
+     "journal_create",
+     "schedule_add",
+     "schedule_edit",
+     "advice_submit",
+     "knowledge_shelve"
+    ],
+    "type": "string"
+   },
+   "period": {
+    "enum": null,
+    "type": "string"
+   },
+   "pinned": {
+    "enum": null,
+    "type": null
+   },
+   "tags": {
+    "enum": null,
+    "type": null
+   },
+   "target": {
+    "enum": null,
+    "type": null
+   },
+   "target_id": {
+    "enum": null,
+    "type": null
+   },
+   "target_name": {
+    "enum": null,
+    "type": null
+   },
+   "target_type": {
+    "enum": null,
+    "type": null
+   },
+   "text": {
+    "enum": null,
+    "type": "string"
+   },
+   "time": {
+    "enum": null,
+    "type": null
+   },
+   "title": {
+    "enum": null,
+    "type": "string"
+   },
+   "worker": {
+    "enum": null,
+    "type": null
+   }
+  },
+  "required": [
+   "op"
+  ]
+ },
+ "records": {
+  "props": {
+   "archived": {
+    "enum": null,
+    "type": null
+   },
+   "at": {
+    "enum": null,
+    "type": "string"
+   },
+   "filename": {
+    "enum": null,
+    "type": null
+   },
+   "granularity": {
+    "enum": null,
+    "type": null
+   },
+   "include_past": {
+    "enum": null,
+    "type": null
+   },
+   "limit": {
+    "enum": null,
+    "type": "integer"
+   },
+   "offset": {
+    "enum": null,
+    "type": "integer"
+   },
+   "op": {
+    "enum": [
+     "notes",
+     "note_attachment",
+     "camera_image",
+     "notices",
+     "journals",
+     "schedule",
+     "advice",
+     "knowledge",
+     "ai_entries",
+     "data_source",
+     "reference_table"
+    ],
+    "type": "string"
+   },
+   "operation": {
+    "enum": null,
+    "type": null
+   },
+   "period": {
+    "enum": null,
+    "type": "string"
+   },
+   "query": {
+    "enum": null,
+    "type": "string"
+   },
+   "source_id": {
+    "enum": null,
+    "type": null
+   },
+   "target": {
+    "enum": null,
+    "type": null
+   }
+  },
+  "required": [
+   "op"
+  ]
+ },
+ "remove": {
+  "props": {
+   "alias": {
+    "enum": null,
+    "type": null
+   },
+   "kind": {
+    "enum": null,
+    "type": null
+   },
+   "op": {
+    "enum": [
+     "alias_delete",
+     "delete",
+     "stage_remove"
+    ],
+    "type": "string"
+   },
+   "reason": {
+    "enum": null,
+    "type": null
+   },
+   "stage_key": {
+    "enum": null,
+    "type": null
+   },
+   "target": {
+    "enum": null,
+    "type": null
+   }
+  },
+  "required": [
+   "op"
+  ]
+ },
+ "screen": {
+  "props": {
+   "action": {
+    "enum": [
+     "navigate",
+     "highlight",
+     "open_map_item",
+     "open_notes",
+     "open_widget_settings",
+     "modal_tab",
+     "map_control",
+     "close_modal",
+     "close_card",
+     "read",
+     "reload"
+    ],
+    "type": "string"
+   },
+   "attach": {
+    "enum": null,
+    "type": null
+   },
+   "card": {
+    "enum": null,
+    "type": null
+   },
+   "confirm_token": {
+    "enum": null,
+    "type": null
+   },
+   "map_op": {
+    "enum": null,
+    "type": null
+   },
+   "op": {
+    "enum": [
+     "act",
+     "card"
+    ],
+    "type": "string"
+   },
+   "page": {
+    "enum": null,
+    "type": null
+   },
+   "screen": {
+    "enum": null,
+    "type": null
+   },
+   "target": {
+    "enum": null,
+    "type": null
+   },
+   "text": {
+    "enum": null,
+    "type": "string"
+   },
+   "title": {
+    "enum": null,
+    "type": null
+   },
+   "value": {
+    "enum": null,
+    "type": null
+   }
+  },
+  "required": [
+   "op"
+  ]
+ },
+ "screen_view": {
+  "props": {
+   "op": {
+    "enum": [
+     "current"
+    ],
+    "type": "string"
+   }
+  },
+  "required": [
+   "op"
+  ]
+ },
+ "weather": {
+  "props": {
+   "at": {
+    "enum": null,
+    "type": "string"
+   },
+   "detail": {
+    "enum": null,
+    "type": null
+   },
+   "focus": {
+    "enum": null,
+    "type": "string"
+   },
+   "measurement": {
+    "enum": null,
+    "type": "string"
+   },
+   "op": {
+    "enum": [
+     "now",
+     "forecast",
+     "local_time"
+    ],
+    "type": "string"
+   },
+   "period": {
+    "enum": null,
+    "type": "string"
+   },
+   "target": {
+    "enum": null,
+    "type": null
+   }
+  },
+  "required": [
+   "op"
+  ]
+ }
+}

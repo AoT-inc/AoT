@@ -48,7 +48,8 @@ jobs:
   e2e:
     # 비공개 저장소(AoT-dev)에서는 수동 실행일 때만 돈다 — 건너뛴 잡은 분(分)을 쓰지 않는다.
     # 공개 저장소(AoT-inc/AoT)에서는 push(릴리스 발행)마다 자동으로 돈다(무료).
-    if: github.repository == 'AoT-inc/AoT' || github.event_name == 'workflow_dispatch'
+    # 이 파일은 공개 저장소(AoT-inc/AoT)의 GitHub 호스트 러너용이다. 비공개 AoT-dev 는 자체 러너용 e2e-nas.yml 을 쓴다(2026-11-24).
+    if: github.repository == 'AoT-inc/AoT'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

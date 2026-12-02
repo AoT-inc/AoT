@@ -26,7 +26,7 @@ DOMAIN_TOOLS = READ_TOOLS + WRITE_TOOLS
 KINDS = ('map', 'site', 'zone', 'facility', 'plot', 'input', 'output',
          'device', 'function', 'program', 'note', 'notice', 'schedule',
          'widget', 'dashboard', 'tab', 'shape', 'gis_layer', 'ai_agent',
-         'journal', 'confirmation', 'none')
+         'journal', 'confirmation', 'camera', 'none')
 PLACE_KINDS = ('map', 'site', 'zone', 'facility', 'plot')
 #: id 로만 가리키는 종류 — 대상 해석기(장소·장치·화면)가 모르는 기록·설정 행이다. 이 종류를
 #: 하나만 받는 operation 에 해석기가 못 찾은 값이 오면 그 종류의 id 로 안쪽 도구에 넘긴다 —

@@ -70,7 +70,6 @@ class Camera(BaseCamera):
 
             stream_url = build_stream_url(
                 raw_url, settings.auth_username, settings.auth_password)
-            wait_period = 1.0 / (settings.stream_fps or 5)
 
             capture = open_capture(stream_url, cv2)
             if not capture.isOpened():
@@ -107,12 +106,16 @@ class Camera(BaseCamera):
                                        "reconnecting: %s", redact_url(stream_url))
                         break
                     now = time.time()
+                    # re-read each frame so a pressure change applies without reconnecting
+                    wait_period = BaseCamera.stream_interval(settings.stream_fps)
                     if now - last_sent < wait_period:
                         continue
                     ret, img = capture.retrieve()
                     if not ret or img is None:
                         break
                     last_sent = now
+                    img = BaseCamera.fit_frame(img, getattr(settings, 'resolution_stream_width', None),
+                                               getattr(settings, 'resolution_stream_height', None))
                     yield cv2.imencode('.jpg', img)[1].tobytes()
             finally:
                 capture.release()

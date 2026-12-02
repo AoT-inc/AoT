@@ -9,6 +9,7 @@ import time
 import threading
 from flask_login import login_required
 from flask_babel import gettext as _
+from aot.aot_flask.utils import utils_device_catalog
 from aot.aot_flask.utils import utils_general
 from aot.aot_flask.utils import utils_http
 from aot.databases.models import GeoSetting, GeoLayer, Input
@@ -20,7 +21,9 @@ from aot.aot_flask.access import scope
 from aot.aot_flask.routes_geo import blueprint  # noqa: E402
 from aot.utils.kma_clock import kma_wall
 from aot.utils.timekit import utc_now
+import logging
 
+_log = logging.getLogger(__name__)
 
 
 # WMS layer info cache: avoids parse_input_information() + module load per tile
@@ -812,7 +815,113 @@ def api_geo_proxy_wms(unique_id):
         )
 
 
-_OVERLAY_TILE_TTL = 600        # 날씨 오버레이는 자주 바뀐다 — 10분.
+_OVERLAY_TILE_TTL = 600        # 날씨 오버레이는 자주 바뀐다 — 10분(브라우저 수명·신선 판정).
+# 신선 기간이 지난 타일을 서버가 얼마나 더 들고 있을지(초). 이 안에서 만료된 타일은
+# **있는 그림을 먼저 보내고 뒤에서 새로 받는다**(stale-while-revalidate).
+#
+# 왜: 맥미니 8084 실측(2026-11-28) — OpenWeatherMap 상류는 장당 1.3초인데 앱 안에서는
+# 6~11초가 걸렸다. 지도를 열 때 구획 내용·대지 요약·데이터 묶음과 함께 워커 스레드
+# 16개를 다투는데, 서버 캐시가 10분 만에 사라지면 브라우저가 이미 가진 그림의 재검증
+# (304)마저 상류 왕복을 기다렸다. 상류를 기다리는 동안 그 스레드도, 브라우저의 같은
+# 호스트 연결(6개)도 묶인다. 뒤에서 받으면 응답은 캐시 읽기 시간으로 끝난다.
+# 대가: 만료 뒤 첫 화면 한 번은 최대 이 시간만큼 지난 그림일 수 있다(다음 요청부터 새 그림).
+_OVERLAY_TILE_STALE_TTL = 3 * 3600
+
+# 프로세스 안에서 같은 타일을 동시에 두 번 받으러 가지 않는다 — 지도 하나가 같은 타일을
+# 여러 번 부르거나 여러 사람이 같은 화면을 열 때, 상류 왕복이 겹쳐 스레드가 더 묶인다.
+_overlay_inflight = {}          # {cache_key: threading.Event}
+_overlay_inflight_lock = threading.Lock()
+
+
+def _overlay_tile_get(url, params):
+    """`(bytes, content_type, fetched_at)` 또는 None. 옛 2칸 항목은 신선 시각 미상(0)."""
+    try:
+        hit = _tile_cache().get(_tile_cache_key(url, params))
+    except Exception:
+        return None
+    if isinstance(hit, (tuple, list)) and len(hit) in (2, 3) and isinstance(hit[0], bytes):
+        fetched_at = float(hit[2]) if len(hit) == 3 else 0.0
+        return (hit[0], hit[1], fetched_at)
+    return None
+
+
+def _fetch_overlay_tile(url, params, referer):
+    """상류에서 타일을 받아 서버 캐시에 넣는다. 성공이면 `(bytes, ct)`, 실패면 None.
+
+    실패는 캐시하지 않는다(상류가 잠깐 흔들린 것을 빈 타일로 굳히지 않는다).
+    요청 맥락(`current_app`)을 쓰지 않는다 — 뒤에서 도는 갱신 스레드도 부른다.
+    """
+    resp = _tile_http().get(url, timeout=8, headers={'Referer': referer})
+    content_type = resp.headers.get('Content-Type', 'image/png')
+    if resp.status_code != 200 or 'image' not in content_type:
+        _log.warning('[Tile Proxy] Upstream %s for %s', resp.status_code,
+                     url.split('?')[0])
+        return None
+    value = (resp.content, content_type)
+    _tile_cache_set(url, params, value + (time.time(),),
+                    timeout=_OVERLAY_TILE_STALE_TTL)
+    return value
+
+
+def _overlay_claim(key):
+    """이 키를 받으러 갈 차례면 (True, event), 누가 이미 받는 중이면 (False, event)."""
+    with _overlay_inflight_lock:
+        ev = _overlay_inflight.get(key)
+        if ev is not None:
+            return False, ev
+        ev = threading.Event()
+        _overlay_inflight[key] = ev
+        return True, ev
+
+
+def _overlay_release(key, ev):
+    with _overlay_inflight_lock:
+        if _overlay_inflight.get(key) is ev:
+            del _overlay_inflight[key]
+    ev.set()
+
+
+def _refresh_overlay_tile_later(url, params, referer):
+    """만료된 타일을 뒤에서 새로 받는다. 이미 누가 받는 중이면 아무것도 안 한다."""
+    key = _tile_cache_key(url, params)
+    mine, ev = _overlay_claim(key)
+    if not mine:
+        return
+
+    def _run():
+        try:
+            _fetch_overlay_tile(url, params, referer)
+        except Exception as e:  # 뒤에서 실패해도 지금 가진 그림을 계속 쓴다.
+            _log.warning('[Tile Proxy] background refresh failed: %s', e)
+        finally:
+            _overlay_release(key, ev)
+
+    threading.Thread(target=_run, name='overlay-tile-refresh', daemon=True).start()
+
+
+def _overlay_tile(url, params, referer):
+    """오버레이 타일 바이트 `(bytes, ct)` 또는 None(상류 실패).
+
+    - 신선(10분 안): 캐시 그대로.
+    - 만료됐지만 보관 기간 안: 캐시를 바로 돌려주고 뒤에서 갱신.
+    - 없음: 받아 온다. 같은 타일을 이미 받는 중이면 그 결과를 기다린다(최대 상류 시간 제한).
+    """
+    cached = _overlay_tile_get(url, params)
+    if cached is not None:
+        if time.time() - cached[2] >= _OVERLAY_TILE_TTL:
+            _refresh_overlay_tile_later(url, params, referer)
+        return cached[0], cached[1]
+
+    key = _tile_cache_key(url, params)
+    mine, ev = _overlay_claim(key)
+    if not mine:
+        ev.wait(9)
+        cached = _overlay_tile_get(url, params)
+        return (cached[0], cached[1]) if cached is not None else None
+    try:
+        return _fetch_overlay_tile(url, params, referer)
+    finally:
+        _overlay_release(key, ev)
 
 
 # @manual geo/api-reference#proxy-services
@@ -830,8 +939,10 @@ def api_geo_tile_xyz(layer_id, z, x, y):
     밀린다. 오버레이는 장수가 적어 그 비용이 작다(적용 범위는
     utils_geo.proxy_overlay_tile_urls 가 정한다).
 
-    캐시는 WMS 프록시와 같은 두 겹이다 — 서버 `_tile_cache` + 브라우저 조건부
-    캐시. 상류가 실패하면 투명 타일을 200 으로 돌려준다(재요청 폭주 방지).
+    캐시는 두 겹이다 — 서버 `_tile_cache` + 브라우저 조건부 캐시. 서버 쪽은
+    만료돼도 바로 버리지 않고 있는 그림을 먼저 보낸 뒤 뒤에서 갱신한다
+    (`_OVERLAY_TILE_STALE_TTL` 주석). 상류가 실패하면 투명 타일을 200 으로
+    돌려준다(재요청 폭주 방지).
     """
     try:
         url_tmpl = utils_geo.resolve_layer_upstream_url(layer_id)
@@ -849,22 +960,14 @@ def api_geo_tile_xyz(layer_id, z, x, y):
             # 아직 풀리지 않은 자리표시자가 남았다 — 상류를 부르면 404 만 받는다.
             return Response('Unresolved tile URL', status=400)
 
-        cache_params = {'z': z, 'x': x, 'y': y}
-        cached = _tile_cache_get(url, cache_params)
-        if cached is None:
-            resp = _tile_http().get(url, timeout=8, headers={'Referer': request.host_url})
-            content_type = resp.headers.get('Content-Type', 'image/png')
-            if resp.status_code != 200 or 'image' not in content_type:
-                current_app.logger.warning(
-                    f'[Tile Proxy] Upstream {resp.status_code} for layer {layer_id}')
-                return Response(_TRANSPARENT_1X1_PNG, status=200,
-                                content_type='image/png',
-                                headers={'Cache-Control': 'no-cache'})
-            cached = (resp.content, content_type)
-            _tile_cache_set(url, cache_params, cached, timeout=_OVERLAY_TILE_TTL)
+        tile = _overlay_tile(url, {'z': z, 'x': x, 'y': y}, request.host_url)
+        if tile is None:
+            return Response(_TRANSPARENT_1X1_PNG, status=200,
+                            content_type='image/png',
+                            headers={'Cache-Control': 'no-cache'})
 
         return utils_http.tile_conditional(
-            request, cached[0], cached[1], _OVERLAY_TILE_TTL)
+            request, tile[0], tile[1], _OVERLAY_TILE_TTL)
     except Exception as e:
         current_app.logger.warning(f'[Tile Proxy] Exception for {layer_id}: {e}')
         return Response(_TRANSPARENT_1X1_PNG, status=200, content_type='image/png',
@@ -1207,6 +1310,7 @@ def page_layer():
                            gis_inputs=geo_layers,
                            dict_inputs=dict_inputs,
                            form_add_gis=form_add,
+                           gis_picker=utils_device_catalog.gis_picker_data(dict_inputs),
                            form_mod_gis=form_mod,
                            get_custom_option=_geo_layer_get_custom_option,
                            csrf_token=generate_csrf)

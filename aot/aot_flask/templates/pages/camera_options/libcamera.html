@@ -78,14 +78,12 @@
     <select class="form-control" id="picamera_awb" name="picamera_awb">
       <option value="off"{% if 'off' == each_camera.picamera_awb %} selected{% endif %}>{{ _('Off') }}</option>
       <option value="auto"{% if 'auto' == each_camera.picamera_awb %} selected{% endif %}>{{ _('Auto') }}</option>
-      <option value="sun"{% if 'sunlight' == each_camera.picamera_awb %} selected{% endif %}>{{ _('Sunlight') }}</option>
-      <option value="cloud"{% if 'cloudy' == each_camera.picamera_awb %} selected{% endif %}>{{ _('Cloud') }}</option>
-      <option value="shade"{% if 'shade' == each_camera.picamera_awb %} selected{% endif %}>{{ _('Shade') }}</option>
+      <option value="daylight"{% if each_camera.picamera_awb in ('daylight', 'sun', 'sunlight') %} selected{% endif %}>{{ _('Sunlight') }}</option>
+      <option value="cloudy"{% if each_camera.picamera_awb in ('cloudy', 'cloud') %} selected{% endif %}>{{ _('Cloud') }}</option>
       <option value="tungsten"{% if 'tungsten' == each_camera.picamera_awb %} selected{% endif %}>{{ _('Tungsten') }}</option>
       <option value="fluorescent"{% if 'fluorescent' == each_camera.picamera_awb %} selected{% endif %}>{{ _('Fluorescent') }}</option>
       <option value="incandescent"{% if 'incandescent' == each_camera.picamera_awb %} selected{% endif %}>{{ _('Incandescent') }}</option>
-      <option value="flash"{% if 'flash' == each_camera.picamera_awb %} selected{% endif %}>{{ _('Flash') }}</option>
-      <option value="horizon"{% if 'horizon' == each_camera.picamera_awb %} selected{% endif %}>{{ _('Horizon') }}</option>
+      <option value="indoor"{% if 'indoor' == each_camera.picamera_awb %} selected{% endif %}>{{ _('Indoor') }}</option>
     </select>
   </div>
 </div>

@@ -319,6 +319,9 @@ class VigiOpenApi:
         code = _code_of(obj)
         res = _result_of(obj) if obj else None
         stok = res.get('stok') if isinstance(res, dict) else None
+        if not stok and isinstance(obj, dict):
+            # Real VIGI firmware answers {"method","stok","errCode":0} with stok at the top level.
+            stok = obj.get('stok')
         if code == 0 and stok:
             self._stok, self._stok_at = stok, self._mono()
             self._ever_authed = True

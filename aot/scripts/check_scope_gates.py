@@ -80,6 +80,7 @@ GATED_CONTROL_VIEWS = {
     ('aot/widgets/widget_trigger_sequence.py', 'sequence_func_activate_toggle'),
     ('aot/aot_flask/routes_function.py', 'sequence_activate_toggle'),
     ('aot/aot_flask/routes_camera_driver.py', 'driver_control'),
+    ('aot/aot_flask/api/camera.py', 'post'),   # 공유 카메라 PTZ (C3a) — 대상 카메라 탭을 직접 묻는다
 }
 
 #: 제어 호출이 있지만 스코프를 묻지 않아도 되는 자리. **근거를 함께 적을 것** —

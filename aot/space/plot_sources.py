@@ -405,11 +405,43 @@ def resolve(plot, start, end):
             src['rank'] = None
     indoor.sort(key=lambda s: (TIER_ORDER[s['tier']], s['device_id']))
 
-    outdoor = [{'device_id': dev, 'tier': 'weather', 'rank': None,
-                'scope': 'outdoor', 'periods': _merge(spans),
-                'distance_m': None}
-               for dev, spans in sorted(outdoor_found.items())]
+    outdoor = _outdoor_sources(outdoor_found)
     return {'indoor': indoor + zone, 'outdoor': outdoor}
+
+
+def _outdoor_sources(outdoor_found):
+    """실외 출처 목록 — 실측 기상대가 먼저, 예보 모델은 뒤(`origin`), 미래 시각 예보 입력은 뺀다.
+
+    지금 기상 출처 순서(`weather_source`, 2026-11-18)와 같은 표식이다. 지난 날씨의 대표는 관측이다 —
+    대지에 기상대와 예보 모델을 함께 지정한 설치에서 적산(일사)이 둘을 더하거나 모델을 쓰지 않게,
+    소비처가 ``origin`` 으로 실측을 먼저 고른다(`choose_outdoor`).
+    """
+    from aot.space import weather_source
+    from aot.utils.inputs import input_driver_of
+
+    models, future = weather_source._driver_sets()
+    services = weather_source._service_drivers()
+    out = []
+    for dev, spans in sorted(outdoor_found.items()):
+        origin = weather_source.origin_of_driver(input_driver_of(dev), models, future, services)
+        if origin == weather_source.FORECAST:
+            continue
+        out.append({'device_id': dev, 'tier': 'weather', 'rank': None,
+                    'scope': 'outdoor', 'periods': _merge(spans),
+                    'distance_m': None, 'origin': origin})
+    out.sort(key=lambda s: weather_source.ORIGIN_RANK.get(s['origin'], len(weather_source.ORIGIN_RANK)))
+    return out
+
+
+def choose_outdoor(candidates, has_data):
+    """실외 후보 → 쓸 것만: 값이 있는 **실측**이 있으면 실측만, 없으면 값이 있는 모델, 둘 다 없으면 전부.
+
+    ``origin`` 이 없는 후보는 실측으로 본다(예전 출처 — 동작을 바꾸지 않는다).
+    """
+    cands = list(candidates or [])
+    with_data = [c for c in cands if has_data(c)]
+    observed = [c for c in with_data if c.get('origin', 'observed') == 'observed']
+    return observed or with_data or cands
 
 
 def choose(candidates, has_data):

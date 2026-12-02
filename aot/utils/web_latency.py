@@ -117,7 +117,8 @@ def end(token, now=None, keep=True):
 
 
 #: 원래 느려서 "대기" 신호가 아닌 경로 — 로그인(비밀번호 해시)·로그아웃.
-_EXCLUDED_PREFIXES = ('/static/', '/login', '/logout')
+# /video_feed: 영상 스트림 — 첫 프레임 대기와 열려 있는 시간이 응답 시간이 아니다(압박 되먹임 방지)
+_EXCLUDED_PREFIXES = ('/static/', '/login', '/logout', '/video_feed')
 
 
 def is_excluded(path, headers):
@@ -130,6 +131,9 @@ def is_excluded(path, headers):
     """
     path = path or ''
     if path.startswith(_EXCLUDED_PREFIXES):
+        return True
+    # 하위 AoT 가 상위에 내주는 공유 영상 스트림도 같다(열려 있는 시간 = 응답 시간 아님)
+    if path.startswith('/api/cameras/shared/') and path.endswith('/stream'):
         return True
     # 스크립트 요청(XHR·fetch)은 HTML 조각을 받더라도(`dataType:'html'` 폴링) 페이지가 아니다
     if is_fetch(headers):

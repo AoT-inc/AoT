@@ -451,7 +451,7 @@ def test_no_secret_in_logs_results_exceptions_or_wire(mock, guard, store, caplog
     good = make_client(mock, guard, GOOD, camera_id='camG')
     results.append(good.connect())
     results.append(good.call('getDeviceInfo'))
-    results.append(good.call('cruiseMove', {'x': 1}))
+    results.append(good.call('cruiseMove', {'coord': 'x'}))
     full_stoks = list(mock._stoks)
     bad = make_client(mock, guard, BAD, camera_id='camB')
     results.append(bad.connect())
@@ -480,12 +480,12 @@ def test_no_secret_in_logs_results_exceptions_or_wire(mock, guard, store, caplog
 # ---------------------------------------------------------------------------
 def test_accepted_requires_error_code_zero(mock, guard):
     c = make_client(mock, guard, GOOD)
-    r = c.call('cruiseMove', {'x': 1})
+    r = c.call('cruiseMove', {'coord': 'x'})
     assert r.accepted and r.code == 0
-    assert mock.commands[-1] == ('cruiseMove', {'x': 1})
+    assert mock.commands[-1] == ('cruiseMove', {'coord': 'x'})
 
     mock.overrides['cruiseMove'] = -40210                  # HTTP 200 + error_code != 0
-    r = c.call('cruiseMove', {'x': 1})
+    r = c.call('cruiseMove', {'coord': 'x'})
     assert r.state is CamState.FAILED and r.code == -40210 and not r.accepted
 
     mock.overrides['cruiseMove'] = 'empty'                 # 빈 본문
@@ -530,7 +530,7 @@ def test_capabilities_pt_camera(guard):
               'record.playback', 'event.enhance.people', 'event.enhance.vehicle'):
         assert caps.has(f), f
     assert not caps.has('ptz.zoom')
-    assert caps.attr('ptz.preset_max') == 8 and caps.attr('ptz.speed_max') == 7
+    assert caps.attr('ptz.preset_max') == 8 and caps.attr('ptz.speed_x_max') == 1.0
     assert caps.event_kinds() == ['motion', 'people', 'vehicle', 'tamper']
 
 
@@ -540,7 +540,7 @@ def test_capabilities_fixed_camera_draws_no_ptz_or_alarm(guard):
                                          'audio.speaker'))
     assert caps.has('storage.sd') and caps.has('day_night')
     assert caps.event_kinds() == ['motion', 'tamper']
-    assert caps.attr('ptz.speed_max') is None
+    assert caps.attr('ptz.speed_x_max') is None
 
 
 def test_capabilities_zoom_camera(guard):
@@ -556,7 +556,7 @@ def test_negotiation_partial_failure_keeps_what_was_read(mock, guard):
     r = CM.negotiate(c.call)
     assert r.accepted and r.data.has('ptz.pan_tilt')
     assert r.data.attr('partial') == ['getPTZCapability']
-    assert r.data.attr('ptz.speed_max') is None
+    assert r.data.attr('ptz.speed_x_max') is None
 
 
 def test_negotiation_failure_of_module_list_is_returned_as_is(mock, guard):
@@ -591,3 +591,13 @@ def test_mock_subscribe_streams_events_and_heartbeats_then_closes(mock, guard):
     rest = resp.read()                                     # 서버가 끊으면 EOF
     assert isinstance(rest, bytes)
     conn.close()
+
+
+def test_stok_at_top_level_is_accepted(guard, store):
+    # Real VIGI firmware: {"method":"doAuth","stok":"...","errCode":0}. Treating it as
+    # "not understood" latched a correct password as failed.
+    with MockVigiServer(stok_top_level=True) as m:
+        c = make_client(m, guard, GOOD)
+        assert c.connect().accepted
+        assert store.load('cam1').auth_state == AG.OK
+        assert c.call('getDeviceInfo').accepted

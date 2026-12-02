@@ -12,6 +12,7 @@ from aot.utils.inputs import parse_input_information
 from aot.aot_flask.utils import utils_geo
 from aot.utils import maplibre
 from aot.functions.utils.water_net import parts as water_parts
+from aot.functions.utils import equipment_kinds as _equipment_kinds
 from aot.aot_flask.access import scope
 from aot.aot_flask.routes_geo import blueprint  # noqa: E402
 
@@ -19,6 +20,15 @@ from aot.aot_flask.routes_geo import blueprint  # noqa: E402
 
 
 # @manual geo/api-reference#design-maps
+def _equipment_catalog(translate):
+    """패널 카탈로그: 물 보기(`groups`, 기존 패널 호환) + 전체 영역(`domains`)."""
+    cat = water_parts.panel_catalog(translate)
+    full = _equipment_kinds.panel_catalog(translate)
+    cat['domains'] = full['domains']
+    cat['ratings'].update(full['ratings'])
+    return cat
+
+
 @blueprint.route('/api/geo/init_design', methods=['GET'])
 @login_required
 def api_geo_init_design():
@@ -584,7 +594,7 @@ def page_design():
                            active_page='geo_design',
                            map_configs=design_maps,
                            geo_config=utils_geo.get_geo_config(),
-                           equipment_parts=water_parts.panel_catalog(_),
+                           equipment_parts=_equipment_catalog(_),
                            design_search_inputs=design_search_inputs))
     resp.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     resp.headers['Pragma'] = 'no-cache'

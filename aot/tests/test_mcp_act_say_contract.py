@@ -390,7 +390,9 @@ class ApprovalTest(ContractShapeMixin, unittest.TestCase):
         ask = body['say']['ask']
         self.assertIn('동쪽 측창 켜기', ask)                         # 서버가 푼 대상 이름
         self.assertIn('duration seconds 30', ask)                    # 값도 되읽는다(호출 문법 없이)
-        self.assertIn('please approve', ask)
+        # 끝의 괄호(인자)는 끝맺음 언어를 정하지 않는다 — 한국어 본문이면 한국어로 묻는다(2026-11-13 리허설).
+        self.assertIn('맞으면 승인해 주세요', ask)
+        self.assertNotIn('please approve', ask)
         self.assertEqual('done', body['say']['avoid'])
         nxt = body['next']
         self.assertEqual("control(op='confirm', target='%s', decision='approve')" % self.CID, nxt['after_user'])

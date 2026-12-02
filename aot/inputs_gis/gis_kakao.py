@@ -12,7 +12,7 @@ CHANNELS = {
 INPUT_INFORMATION = {
     'input_name_unique': 'gis_kakao',
     'input_manufacturer': 'Kakao',
-    'country': ['KO'],
+    'country': ['KR'],
     'input_name': 'Kakao Map',
     'input_library': 'gis_kakao',
     'measurements_name': 'Status',

@@ -32,8 +32,6 @@ def test_dependency_names_are_import_names():
     deps = {(kind, name): spec
             for kind, name, spec in AoT_camera.WIDGET_INFORMATION['dependencies_module']}
     assert ('pip-pypi', 'cv2') in deps
-    assert ('pip-pypi', 'onvif') in deps
-    assert deps[('pip-pypi', 'onvif')].startswith('onvif-zeep')
 
 
 def test_global_js_has_no_per_widget_variables():
@@ -57,19 +55,78 @@ def test_snapshot_revalidates_instead_of_busting_cache():
 
 
 def test_live_stream_is_cut_while_tab_hidden():
-    """MJPEG <img> 는 숨긴 탭에서도 프레임을 계속 받는다. 숨으면 src 를 지워 끊고,
-    그 끊김을 실패로 세어 다시 붙지 않는다."""
+    """A live stream keeps receiving frames in a hidden tab. Hiding aborts the fetch
+    without counting a failure; showing the tab opens it again."""
     js = AoT_camera.WIDGET_INFORMATION['widget_dashboard_js']
-    assert "img.removeAttribute('src')" in js
-    error_handler = js.split("img.addEventListener('error'")[1].split('});')[0]
-    assert 'document.hidden' in error_handler
+    handler = js.split("addEventListener('visibilitychange'")[1].split('});')[0]
+    assert 'aotCameraStopLive(st)' in handler and 'aotCameraLive(' in handler
+    retry = js.split('function retry()')[1].split('st.fails += 1')[0]
+    assert 'document.hidden' in retry
 
 
-def test_live_stream_reconnects_after_layout_change_and_errors():
-    """MJPEG 는 <img> 하나가 연결 하나라, 화면 폭 전환·탭 전환에서 브라우저가
-    끊으면 멈춘 채 남는다(2026-11-02 모바일 전체폭 전환에서 재현). 이벤트마다
-    다시 열고, 실패가 이어질 때는 재시도 간격을 늘려야 카메라를 두드리지 않는다."""
+def test_live_view_reads_stream_with_fetch_and_backs_off():
+    """An MJPEG <img> fires 'load' once and nothing when its stream ends or stalls,
+    so the picture froze and never reconnected (2026-11-28). The widget reads the
+    stream itself, notices end and stall, and backs off between reconnects."""
     js = AoT_camera.WIDGET_INFORMATION['widget_dashboard_js']
-    for event in ("'resize'", "'visibilitychange'", "'error'", "'load'"):
-        assert event in js
-    assert 'Math.pow(2' in js and '60000' in js
+    live = js.split('function aotCameraLive(')[1].split('function aotCameraBindLive(')[0]
+    assert "fetch('/video_feed/'" in live
+    # Safari fails fetch() of multipart/x-mixed-replace; ?raw=1 gets a plain type (2026-11-30)
+    assert "'?raw=1&t='" in live
+    assert "img.src = '/video_feed/" not in js
+    assert 'AOT_CAMERA_STALL_MS' in live and "'stream ended'" in live
+    assert 'Math.pow(2' in live and '60000' in live
+    assert 'revokeObjectURL' in js
+
+
+_NODE = r"""
+const js = require('fs').readFileSync(0, 'utf8');
+eval(js.replace(/var aotCameraState/, 'global.aotCameraState'));
+const enc = s => Buffer.from(s, 'latin1');
+const part = jpg => Buffer.concat([enc('--frame\r\nContent-Type: image/jpeg\r\nContent-Length: '
+  + jpg.length + '\r\n\r\n'), jpg, enc('\r\n')]);
+const a = Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]), b = Buffer.from([0xff, 0xd8, 13, 10, 13, 10, 0xff, 0xd9]);
+let buf = new Uint8Array(Buffer.concat([part(a), part(b), part(a).subarray(0, 20)]));
+const out = [];
+let p;
+while ((p = aotCameraTakePart(buf))) { out.push(Buffer.from(p.jpeg).toString('hex')); buf = p.rest; }
+console.log(JSON.stringify({frames: out, left: buf.length}));
+"""
+
+
+def _run_node(script, stdin):
+    import shutil
+    import subprocess
+    import pytest
+    if not shutil.which('node'):
+        pytest.skip('node required')
+    res = subprocess.run(['node', '-e', script], input=stdin, capture_output=True,
+                         text=True, timeout=20)
+    assert res.returncode == 0, res.stderr
+    return res.stdout
+
+
+def test_multipart_parser_splits_parts_by_content_length():
+    """Frames are cut by Content-Length, so CRLF bytes inside a JPEG do not split it,
+    and a half-received part waits for the rest."""
+    import json
+    js = AoT_camera.WIDGET_INFORMATION['widget_dashboard_js']
+    js = js.replace("{{_(", "(String(").replace(")}}", "))")
+    got = json.loads(_run_node(_NODE, js))
+    assert got['frames'] == ['ffd80102ffd9', 'ffd80d0a0d0affd9']
+    assert got['left'] == 22   # the previous part's trailing CRLF + 20 bytes
+
+
+def test_widget_does_not_require_onvif_zeep():
+    # Nothing imports `onvif` (ONVIF uses our own SOAP client). Requiring it blocked
+    # adding the widget wherever onvif-zeep was not installed.
+    from aot.widgets.AoT_camera import WIDGET_INFORMATION
+    names = [dep[1] for dep in WIDGET_INFORMATION['dependencies_module']]
+    assert 'onvif' not in names and 'cv2' in names
+
+
+def test_timelapse_display_mode_fetches_timelapse_frames():
+    # The 'timelapse' display mode used to fall through and show nothing.
+    js = AoT_camera.WIDGET_INFORMATION['widget_dashboard_js']
+    assert "mode === 'timelapse'" in js
+    assert "?type=timelapse" in js

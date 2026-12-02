@@ -73,8 +73,8 @@ IMPORTANT: This is the SOURCE TEMPLATE file.
   </script>
   <!-- 폴링 가시성 관리자 (배터리 Step 2-A): 백그라운드 시 모든 setInterval 폴링 정지. 반드시 최상단 로드. -->
   <script src="{{ asset('app-early') }}"></script>
-  <script src="{{ url_for('static', filename='js/vendor/jquery-3.4.1.min.js') }}"></script>
-  <script>window.jQuery || document.write('<script src="https://code.jquery.com/jquery-3.6.0.min.js"><\/script>')</script>
+  <script src="{{ url_for('static', filename='js/vendor/jquery-3.7.1.min.js') }}"></script>
+  <script>window.jQuery || document.write('<script src="https://code.jquery.com/jquery-3.7.1.min.js"><\/script>')</script>
   <!-- app-jq 번들 — jQuery 직후 로드 필수. 셋 다 $.ajax 를 감싸는 레이어라 어떤 소비처보다 먼저 실행돼야 한다.
        · aot-data-batch      위젯 /last·/past 요청 코얼레서. 폴링 틱마다 다수 요청을 /data_batch 1회로 합쳐 6커넥션 직렬화 병목 제거.
        · aot-conditional-get 주기 폴링 GET 조건부 요청 레이어(ETag/304). 안 바뀐 주기의 본문 전송과 JSON.parse 제거.
@@ -848,7 +848,7 @@ IMPORTANT: This is the SOURCE TEMPLATE file.
         </li>
         {% endif %}
         <li
-          class="nav-item dropdown {% if active_page in ['input', 'output', 'function', 'method_list', 'geo_design', 'geo_layer', 'geo_programs'] %} active{% endif %}">
+          class="nav-item dropdown {% if active_page in ['input', 'output', 'function', 'method_list', 'geo_design', 'geo_layer', 'geo_programs', 'geo_equipment_library', 'geo_model_assets'] %} active{% endif %}">
           <a class="nav-link dropdown-toggle" href="#" id="dropdownSettings" data-toggle="dropdown" aria-haspopup="true"
             aria-expanded="false">
             {{ _('Settings') }}
@@ -861,6 +861,10 @@ IMPORTANT: This is the SOURCE TEMPLATE file.
             <a class="dropdown-item {% if active_page == 'geo_facility' %} active{% endif %}"
               href="{{ url_for('routes_geo.page_facility') }}">
               {{ _('Facility') }}
+            </a>
+            <a class="dropdown-item {% if active_page in ['geo_equipment_library', 'geo_model_assets'] %} active{% endif %}"
+              href="{{ url_for('routes_general.geo_equipment_library_page') }}">
+              {{ _('Equipment Library') }}
             </a>
             <a class="dropdown-item {% if active_page == 'geo_programs' %} active{% endif %}"
               href="{{ url_for('routes_geo.page_programs') }}">

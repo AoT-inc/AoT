@@ -109,10 +109,10 @@ def _enrich_job_display(job):
     def _fmt(dt, pattern):
         if not dt:
             return None
-        if anchor:
-            from aot.utils.timekit import to_tz
-            return to_tz(dt, anchor).strftime(pattern)
-        return to_tz(dt, FARM).strftime(pattern)
+        # Uses the module-level to_tz. A local `from ... import to_tz` here made
+        # to_tz local to the whole function, so rows without an anchor raised
+        # UnboundLocalError and /scheduler returned 500 (v26.11.2-3).
+        return to_tz(dt, anchor or FARM).strftime(pattern)
 
     job.display_created_at = _fmt(job.created_at, '%m/%d %H:%M') or '-'
     job.display_schedule_time = _fmt(job.schedule_time, '%Y-%m-%d %H:%M')

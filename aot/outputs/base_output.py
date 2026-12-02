@@ -572,6 +572,26 @@ class AbstractOutput(AbstractBaseController, ConfirmableOutputMixin):
         except Exception:
             return True
 
+    def on_timer_retargeted(self, output_channel, seconds, renew=False):
+        """이미 켜진 출력의 타이머가 장치 명령 없이 바뀌었을 때 불린다.
+
+        연장(반복 ON)·이어받기(`renew_session`)·"기한 없이 켜짐 → 기한 있음"
+        세 경로는 `output_switch()` 를 부르지 않고 이 서버의 타이머만 고친다.
+        타이머를 장치 쪽에서도 들고 있는 드라이버(원격 AoT 출력)는 여기서 새
+        길이를 장치에 알려야 한다 — 안 그러면 장치는 옛 끝 시각에 스스로 끈다.
+        기본은 아무것도 하지 않는다.
+        """
+        return None
+
+    def _notify_timer_retargeted(self, output_channel, seconds, renew=False):
+        # 알림 실패가 타이머 갱신 결과를 바꾸면 안 된다 — 로그만 남긴다.
+        try:
+            self.on_timer_retargeted(output_channel, seconds, renew=renew)
+        except Exception as err:
+            self.logger.error(
+                f"Output {self.unique_id} CH{output_channel}: timer retarget "
+                f"notification failed: {err}")
+
     @staticmethod
     def _switch_failed(out_ret):
         """Opt-in failure signalling from output_switch().
@@ -836,6 +856,8 @@ class AbstractOutput(AbstractBaseController, ConfirmableOutputMixin):
                                f"renewed while awaiting confirmation: {abs(amount):.2f} s "
                                f"from confirmation (no command sent).")
                         self.logger.debug(msg)
+                        self._notify_timer_retargeted(
+                            output_channel, abs(amount), renew=True)
                         return 0, msg
 
                     # Cap the new end time to session_start + session_max to enforce max on duration.
@@ -860,6 +882,14 @@ class AbstractOutput(AbstractBaseController, ConfirmableOutputMixin):
                     self.logger.debug(msg)
                     self.output_on_until[output_channel] = proposed_until
                     self.output_last_duration[output_channel] = amount
+                    # 끝 시각이 실제로 늦춰졌을 때만 알린다. 상한에 닿아 그대로인
+                    # 반복 ON(PID 매 주기)마다 알리면 원격 출력은 주기마다 요청을
+                    # 보내게 된다.
+                    if renew or until is None or proposed_until > until:
+                        self._notify_timer_retargeted(
+                            output_channel,
+                            (proposed_until - current_time).total_seconds(),
+                            renew=renew)
 
                     # Write the amount the output was ON to the
                     # database at the timestamp it turned ON
@@ -896,6 +926,8 @@ class AbstractOutput(AbstractBaseController, ConfirmableOutputMixin):
                     msg = f"Output {self.unique_id} CH{output_channel} ({self.output_name}) is " \
                           f"currently on without an amount. Turning into an amount of {abs(amount):.1f} seconds."
                     self.logger.debug(msg)
+                    self._notify_timer_retargeted(
+                        output_channel, abs(amount), renew=False)
                     return 0, msg
 
                 # Output is not already on

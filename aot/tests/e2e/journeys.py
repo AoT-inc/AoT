@@ -4,6 +4,8 @@
 여기 있는 것은 **사람이 하는 동작**이지 단언이 아니다. 단언은 각 시나리오가 한다.
 """
 
+import re
+
 
 def open_dashboard(page, base_url, name):
     """대시보드 목록에서 이름으로 찾아 연다 — 사람이 하는 그대로.
@@ -95,3 +97,43 @@ def choose_option(page, select_id, label):
     # 감싸지 않은 평범한 셀렉트.
     page.select_option(f'#{select_id}', label=label)
     page.wait_for_timeout(300)
+
+
+def pick_device(page, key, value):
+    """장치 추가 「고르는 창」에서 `value` 장치를 골라 창의 [추가] 를 누른다 — 사람이 하는 그대로.
+
+    입력·출력·함수·지도 레이어 화면은 장치 종류 `<select>` 와 [추가] 단추를 숨기고
+    `#<key>_picker_open` 단추로 창을 연다. 창에서 검색해 카드를 누르고, 연결 방식이
+    여럿이면 칩을 고른 뒤 [추가] 를 누르면 창이 숨긴 select 에 값을 넣고 숨긴
+    [추가] 단추를 누른다(저장 요청은 예전과 같다). 저장 응답을 기다리려면 이 호출을
+    `page.expect_response(...)` 로 감싼다.
+
+    `value` 는 select 의 option 값이다. 카드에는 값이 적혀 있지 않으므로 창이 쓰는
+    데이터(`#<key>_picker_data`)에서 그 값을 가진 카드 이름과 연결 방식을 찾는다.
+    """
+    found = page.evaluate(
+        """([key, value]) => {
+             const raw = document.getElementById(key + '_picker_data');
+             if (!raw) return null;
+             const items = JSON.parse(raw.textContent).items || [];
+             for (const it of items) {
+               const ci = (it.c || []).findIndex(c => c.v === value);
+               if (ci >= 0) return {name: it.n, choice: ci, many: it.c.length > 1};
+             }
+             return null;
+           }""", [key, value])
+    assert found, f'고르는 창({key})에 값 {value!r} 인 장치가 없습니다'
+
+    page.click(f'#{key}_picker_open')
+    modal = page.locator('.aot-device-picker.show')
+    search = modal.locator('.aot-device-picker__search')
+    search.wait_for(state='visible', timeout=15000)
+    search.fill(found['name'])
+    page.wait_for_timeout(300)
+    exact = re.compile('^' + re.escape(found['name']) + '$')
+    card = modal.locator('.aot-device-picker__card').filter(
+        has=page.locator('.aot-device-picker__name').filter(has_text=exact)).first
+    card.click()
+    if found['many']:
+        modal.locator('.aot-device-picker__chip').nth(found['choice']).click()
+    modal.locator('.modal-footer .aot-pill-btn-primary').click()

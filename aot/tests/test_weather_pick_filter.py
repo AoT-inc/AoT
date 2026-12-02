@@ -19,6 +19,7 @@ from aot.tools.aot_data_tool_service import AoTDataToolService as S
 
 MODEL_DRIVER = 'OPEN_METEO_FORECAST'
 OBS_DRIVER = 'KMA_weather_500'
+SVC_DRIVER = 'OPENWEATHERMAP_CALL_WEATHER'
 
 
 def _inp(uid, name, device=OBS_DRIVER, active=True, status='ok', period=600,
@@ -67,6 +68,8 @@ class TestWeatherPickFilter(unittest.TestCase):
                    return_value=(list(site), site_kind)), \
              patch('aot.utils.inputs.model_input_drivers',
                    return_value={MODEL_DRIVER}), \
+             patch('aot.space.weather_source._service_drivers',
+                   return_value=frozenset({SVC_DRIVER})), \
              patch.object(S, '_last_seen_seconds', side_effect=_age), \
              patch.object(device_tz, 'resolve_location_coords',
                           side_effect=lambda i: coords.get(i, (None, None))):
@@ -152,14 +155,43 @@ class TestWeatherPickFilter(unittest.TestCase):
         self.assertEqual('sim', c.unique_id)
         self.assertEqual('model_only', info['picked_because'])
 
-    def test_human_bound_site_source_stays_first(self):
+    def test_bound_observed_station_stays_first(self):
+        kma = _inp('kma', '기상청')
+        st = _inp('st', '현장 기상대')
+        c, scope, _, info = self._pick(
+            {'kma': kma, 'st': st},
+            {'kma': (35.8601, 126.88), 'st': (35.9, 126.9)},
+            site=['st'], site_kind='bound')
+        self.assertEqual(('st', 'site'), (c.unique_id, scope))
+        self.assertEqual('bound_site', info['picked_because'])
+
+    def test_bound_model_ranks_after_observed_station_d4(self):
+        """예보 모델을 대지에 지정해도 신선한 실측 기상대가 먼저다(2026-11-18 D4)."""
         sim = _inp('sim', 'SIM 기상대', MODEL_DRIVER)
         kma = _inp('kma', '기상청')
-        c, scope, _, info = self._pick(
-            {'sim': sim, 'kma': kma},
-            {'sim': (35.86, 126.88), 'kma': (35.9, 126.9)},
-            site=['sim'], site_kind='bound')
+        cands = {'sim': sim, 'kma': kma}
+        coords = {'sim': (35.86, 126.88), 'kma': (35.9, 126.9)}
+        c, scope, _, info = self._pick(cands, coords, site=['sim'], site_kind='bound')
+        self.assertEqual(('kma', 'nearby'), (c.unique_id, scope))
+        self.assertEqual('nearest_observed', info['picked_because'])
+        # 실측이 끊기면 지정한 모델로 넘어간다.
+        c, scope, _, info = self._pick(cands, coords, site=['sim'], site_kind='bound',
+                                       ages={'kma': None})
         self.assertEqual(('sim', 'site'), (c.unique_id, scope))
+        self.assertEqual('bound_site', info['picked_because'])
+
+    def test_bound_service_ranks_after_installed_station(self):
+        """OpenWeather 를 대지에 지정해도 설치된 기상대가 먼저, 서비스는 모델보다 먼저다(2026-11-21)."""
+        owm = _inp('owm', 'OpenWeather', SVC_DRIVER)
+        om = _inp('om', 'Open-Meteo', MODEL_DRIVER)
+        st = _inp('st', '현장 기상대')
+        cands = {'owm': owm, 'om': om, 'st': st}
+        coords = {'owm': (35.86, 126.88), 'om': (35.86, 126.88), 'st': (35.9, 126.9)}
+        c, scope, _, _ = self._pick(cands, coords, site=['om', 'owm'], site_kind='bound')
+        self.assertEqual(('st', 'nearby'), (c.unique_id, scope))
+        c, _, _, info = self._pick(cands, coords, site=['om', 'owm'], site_kind='bound',
+                                   ages={'st': None})
+        self.assertEqual('owm', c.unique_id)
         self.assertEqual('bound_site', info['picked_because'])
 
     def test_no_candidate_left(self):

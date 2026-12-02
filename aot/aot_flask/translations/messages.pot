@@ -31200,3 +31200,270 @@ msgstr ""
 #: aot/aot_flask/templates/layout_default.html
 msgid "Makes the screen lighter on slow devices and connections: refreshes less often, turns off motion effects, and shows camera snapshots instead of live video."
 msgstr ""
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr ""
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr ""
+
+#, python-format
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr ""
+
+#, python-format
+msgid "About %(n)s frames and %(size)s a day."
+msgstr ""
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr ""
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr ""
+
+msgid "Camera stream recording"
+msgstr ""
+
+msgid "Check the connection settings, then save."
+msgstr ""
+
+msgid "Commands Before and After Capture"
+msgstr ""
+
+msgid "Custom folder"
+msgstr ""
+
+msgid "Default folder"
+msgstr ""
+
+msgid "Delete saved files with the camera"
+msgstr ""
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr ""
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr ""
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr ""
+
+#, python-format
+msgid "Files left by deleted cameras: %(s)s"
+msgstr ""
+
+#, python-format
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr ""
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr ""
+
+msgid "Free space on this device"
+msgstr ""
+
+#, python-format
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr ""
+
+msgid "Keep all"
+msgstr ""
+
+msgid "Keep frames for"
+msgstr ""
+
+msgid "Keep photos for"
+msgstr ""
+
+msgid "Keep recordings for"
+msgstr ""
+
+#, python-format
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr ""
+
+msgid "Length of one file (min)"
+msgstr ""
+
+msgid "Live FPS"
+msgstr ""
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr ""
+
+msgid "No limit"
+msgstr ""
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr ""
+
+#, python-format
+msgid "Oldest file: %(d)s"
+msgstr ""
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr ""
+
+#, python-format
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr ""
+
+msgid "Photo folder"
+msgstr ""
+
+#, python-format
+msgid "Recording failed: %(e)s."
+msgstr ""
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr ""
+
+msgid "Recording quality"
+msgstr ""
+
+#, python-format
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr ""
+
+msgid "Retrying automatically."
+msgstr ""
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr ""
+
+msgid "Save location"
+msgstr ""
+
+msgid "Save photos"
+msgstr ""
+
+msgid "Save recordings"
+msgstr ""
+
+#, python-format
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr ""
+
+msgid "Snapshot URL (JPEG)"
+msgstr ""
+
+msgid "Space limit for this camera (GB)"
+msgstr ""
+
+msgid "Space used"
+msgstr ""
+
+msgid "Starts when the camera is activated."
+msgstr ""
+
+msgid "Stopped: the disk is nearly full."
+msgstr ""
+
+msgid "Storage"
+msgstr ""
+
+msgid "Streaming"
+msgstr ""
+
+
+msgid "Take a frame every"
+msgstr ""
+
+msgid "Take a photo every"
+msgstr ""
+
+msgid "Take a photo now"
+msgstr ""
+
+msgid "Take timelapse frames"
+msgstr ""
+
+msgid "The live view connects only while someone is watching."
+msgstr ""
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr ""
+
+msgid "Timelapse folder"
+msgstr ""
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr ""
+
+msgid "URL that returns one JPEG image"
+msgstr ""
+
+msgid "Video folder"
+msgstr ""
+
+msgid "Videos"
+msgstr ""
+
+msgid "minutes"
+msgstr ""
+
+msgid "days"
+msgstr ""
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr ""
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr ""
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr ""
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr ""
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr ""
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr ""
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr ""
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr ""
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr ""
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr ""
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr ""
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr ""
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr ""
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr ""
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr ""

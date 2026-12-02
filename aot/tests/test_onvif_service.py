@@ -52,3 +52,20 @@ def test_wrong_password_latches_with_single_attempt():
         assert _row(cid)['auth_state'] == 'failed'
         svc.call('verify', cid)           # 래치가 걸려 있으면 카메라에 다시 가지 않는다
         assert srv.wrong_attempts() == 1
+
+
+def test_ptz_control_goes_through_service_and_plain_call_is_refused():
+    with MockOnvifServer() as srv:
+        cid = _make(srv.port)
+        svc = CameraDriverService()
+        assert svc.call('verify', cid)['ok']
+        assert svc.call('ptz_goto', cid, {'preset': 1})['state'] == 'unsupported'      # 제어 문을 거치지 않으면 거부
+        assert svc.call('ptz_set_preset', cid, {'preset': 1}, control=True)['ok']
+        assert svc.call('ptz_goto', cid, {'preset': 1}, control=True)['ok']
+        assert svc.call('ptz_presets', cid, None, control=True)['data'] == {
+            'presets': [{'token': '1', 'name': '1'}]}
+        srv.move_status = ['IDLE']
+        assert svc.call('ptz_status', cid, None, control=True)['data']['moving'] is False
+        assert svc.call('ptz_move', cid, {'vector': [0, 0, 1]}, control=True)['ok']
+        assert svc.call('ptz_stop', cid, None, control=True)['ok']
+        assert [op for op, _ in srv.ptz_log] == ['SetPreset', 'GotoPreset', 'ContinuousMove', 'Stop']

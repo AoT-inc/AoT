@@ -9,7 +9,7 @@
 import pytest
 
 from aot.tests.e2e import fixtures as F
-from aot.tests.e2e.journeys import choose_option
+from aot.tests.e2e.journeys import pick_device
 
 pytestmark = pytest.mark.e2e
 
@@ -36,9 +36,10 @@ def test_add_rename_and_delete_a_map_layer(page, admin_http, base_url):
     _open(page, base_url)
     before = set(_layer_ids(page))
 
-    choose_option(page, 'input_type', 'OpenStreetMap')
+    # OpenStreetMap 레이어(모듈 gis_osm). option 글자 'OpenStreetMap' 으로 값을 찾으면
+    # E2E 에서 찾지 못했다(2026-12-01). 모듈 값은 화면 글자와 달리 바뀌지 않으니 그대로 쓴다.
     with page.expect_response(lambda r: '/geo/input/submit' in r.url) as added:
-        page.click('input[name=input_add]')
+        pick_device(page, 'gis', 'gis_osm')
     assert added.value.status == 200, f'추가가 HTTP {added.value.status}'
     page.wait_for_load_state('domcontentloaded')   # 성공하면 화면이 새로 읽힌다
     page.wait_for_timeout(2500)

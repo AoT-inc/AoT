@@ -1,0 +1,14 @@
+{#- 설비 라이브러리 두 화면(제품 | 3D 모형)이 함께 쓰는 탭 머리.
+    한 화면 안에서 구획만 바꾸는 탭이 아니라 주소로 오가는 두 화면이므로 링크로 건다.
+    색·밑줄은 공용 `.nav-tabs`(aot-base-ui.css)가 입힌다. 쓰는 쪽이 `library_tab` 을
+    'products' 또는 'models' 로 정한다. -#}
+<ul class="nav nav-tabs eq-lib-tabs">
+  <li class="nav-item">
+    <a class="nav-link{% if library_tab == 'products' %} active{% endif %}"
+       href="{{ url_for('routes_general.geo_equipment_library_page') }}">{{ _('Products') }}</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link{% if library_tab == 'models' %} active{% endif %}"
+       href="{{ url_for('routes_general.geo_model_assets_page') }}">{{ _('3D Models') }}</a>
+  </li>
+</ul>

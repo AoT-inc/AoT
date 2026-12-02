@@ -1804,6 +1804,10 @@ def split_args_from(src):
             # 각도가 있으면 위 orientation 은 서버(split_shape)에서 무시된다 —
             # 대체가 아니라 공존이다. UI 는 둘 중 하나만 채워 보낸다.
             'angle_deg': _num('angle_deg'),
+            # 면적 기준 분할·통로 — 의미는 split_shape 독스트링이 정본.
+            'equal_area': str(src.get('equal_area') or '').lower() in ('1', 'true', 'yes', 'on'),
+            'area_m2': _num('area_m2'),
+            'gap_cm': _num('gap_cm'),
         }, None
     except ValueError as exc:
         return None, str(exc)
@@ -1820,7 +1824,8 @@ def split_kwargs_from(args):
         parts=args['parts'], strip_width_cm=args['strip_width_cm'],
         widths_cm=args.get('widths_cm'),
         edge_margin_m=args['edge_margin_m'], orientation=args['orientation'],
-        angle_deg=args.get('angle_deg'))
+        angle_deg=args.get('angle_deg'), equal_area=args.get('equal_area', False),
+        area_m2=args.get('area_m2'), gap_cm=args.get('gap_cm'))
     min_cm = args.get('min_length_cm')
     if min_cm is not None:
         kwargs['min_bed_length_m'] = float(min_cm) / 100.0

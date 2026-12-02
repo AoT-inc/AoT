@@ -697,10 +697,17 @@ def _run_http_server(app, port=5700):
         session_key = _session_header(request.headers)
         batch = isinstance(payload, list)
         eras = [_modern_version(m, protocol) for m in messages]
-        responses = [r for r in (_handle_rpc(m, agent_id, role, session_key, blocked,
-                                             protocol, modern)
-                                 for m, modern in zip(messages, eras))
-                     if r is not None]
+        # 사용자가 AoT 를 연 적 없어도 페이지 링크를 만들 수 있게, 이 요청이 들어온 도메인을 처리 동안 둔다.
+        from aot.utils import web_presence as _wp
+        _origin_token = _wp.set_request_origin(
+            _wp.origin_from_request(request.headers, request.scheme, request.host))
+        try:
+            responses = [r for r in (_handle_rpc(m, agent_id, role, session_key, blocked,
+                                                 protocol, modern)
+                                     for m, modern in zip(messages, eras))
+                         if r is not None]
+        finally:
+            _wp.reset_request_origin(_origin_token)
 
         # 알림만 담긴 요청에는 본문 없이 202 로 답한다(스펙 요구사항).
         if not responses:

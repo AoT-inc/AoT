@@ -840,6 +840,55 @@ def api_notes_update(unique_id):
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+@blueprint.route('/notes/<note_id>/captions', methods=['GET'])
+@login_required
+def api_note_captions(note_id):
+    """이 노트 사진들의 설명 {파일 이름: 설명}. 음성 모드 AI 가 읽는 글이다(media_caption)."""
+    note = Notes.query.filter_by(unique_id=note_id).first()
+    if not note:
+        return jsonify({'error': 'Note not found'}), 404
+    if note.target_id:
+        from aot.aot_flask.access import scope
+        if not scope.can_operate_uuid(note.target_id, user=current_user):
+            return jsonify({'error': 'Note not found'}), 404
+    from aot.utils import media_caption
+    files = [f.strip() for f in (note.files or '').split(',') if f.strip()]
+    got = media_caption.get_many([media_caption.note_ref(note.unique_id, f) for f in files])
+    prefix = 'note:%s/' % note.unique_id
+    return jsonify({'captions': {ref[len(prefix):]: text for ref, text in got.items()},
+                    'max_length': media_caption.MAX_LEN})
+
+
+@blueprint.route('/notes/<note_id>/caption', methods=['POST'])
+@login_required
+def api_note_caption_save(note_id):
+    """사진 한 장의 설명 저장(빈 글이면 지움). 노트 고치기와 같은 권한·그룹 스코프."""
+    try:
+        if not utils_general.user_has_permission('edit_settings'):
+            return jsonify({'error': 'Permission Denied'}), 403
+        note = Notes.query.filter_by(unique_id=note_id).first()
+        if not note:
+            return jsonify({'error': 'Note not found'}), 404
+        denied = _note_target_denial(note.target_id, 'update_note')
+        if denied:
+            return jsonify({'error': denied}), 403
+        data = request.get_json(silent=True) or {}
+        fname = str(data.get('file') or '').strip()
+        files = [f.strip() for f in (note.files or '').split(',') if f.strip()]
+        if fname not in files:
+            return jsonify({'error': _('That file is not attached to this note.')}), 400
+        import os
+        from aot.utils import media_caption
+        state = media_caption.put(
+            media_caption.note_ref(note.unique_id, fname), data.get('text'), 'human',
+            getattr(current_user, 'name', None),
+            path=os.path.join(PATH_NOTE_ATTACHMENTS, fname))
+        return jsonify({'ok': True, 'state': state})
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+
 @blueprint.route('/notes/delete/<unique_id>', methods=['DELETE', 'POST'])
 @login_required
 @csrf.exempt
@@ -864,6 +913,8 @@ def api_notes_delete(unique_id):
 
         db.session.delete(note)
         db.session.commit()
+        from aot.utils import media_caption
+        media_caption.forget_note(unique_id)
         return jsonify({'ok': True})
     except Exception as e:
         db.session.rollback()

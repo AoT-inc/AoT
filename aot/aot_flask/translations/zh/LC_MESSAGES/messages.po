@@ -31636,3 +31636,603 @@ msgstr "未启用地形。"
 
 msgid "Could not change the terrain. Try again."
 msgstr "无法更改地形，请重试。"
+
+msgid "Antenna mast"
+msgstr "天线杆"
+
+msgid "Battery bank"
+msgstr "电池组"
+
+msgid "Bin / silo"
+msgstr "料仓 / 筒仓"
+
+msgid "Building"
+msgstr "建筑"
+
+msgid "Communication"
+msgstr "通信"
+
+msgid "Control room"
+msgstr "控制室"
+
+msgid "Cooling capacity"
+msgstr "制冷量"
+
+msgid "Curtain motor"
+msgstr "窗帘电机"
+
+msgid "Dehumidifying capacity"
+msgstr "除湿量"
+
+msgid "Distribution"
+msgstr "配电"
+
+msgid "Dosing unit"
+msgstr "加药装置"
+
+msgid "Draws small parts at least 24 px long so they stay visible. Turn off to check real sizes."
+msgstr "将小部件绘制为最长边至少 24 px，以保持可见。关闭后可查看实际尺寸。"
+
+msgid "Energy capacity"
+msgstr "储能容量"
+
+msgid "Enlarge small items"
+msgstr "放大小部件"
+
+msgid "Equipment pad"
+msgstr "设备基座"
+
+msgid "Flow meter"
+msgstr "流量计"
+
+msgid "Force"
+msgstr "力"
+
+msgid "From product"
+msgstr "来自产品"
+
+msgid "Fuel capacity"
+msgstr "燃料容量"
+
+msgid "Gateway"
+msgstr "网关"
+
+msgid "Generator"
+msgstr "发电机"
+
+msgid "Heating and cooling"
+msgstr "供暖与制冷"
+
+msgid "Heating capacity"
+msgstr "供热量"
+
+msgid "Inverter"
+msgstr "逆变器"
+
+msgid "Junction box"
+msgstr "接线盒"
+
+msgid "Manifold"
+msgstr "分配器"
+
+msgid "Max flow (hourly)"
+msgstr "最大流量（每小时）"
+
+msgid "Metering"
+msgstr "计量"
+
+msgid "Mounting height"
+msgstr "安装高度"
+
+msgid "No product"
+msgstr "无产品"
+
+msgid "Operating pressure"
+msgstr "工作压力"
+
+msgid "Optional. Ratings and size come from the product."
+msgstr "可选。额定参数和尺寸取自产品。"
+
+msgid "Peak power"
+msgstr "峰值功率"
+
+msgid "Place"
+msgstr "放置"
+
+msgid "Power pole"
+msgstr "电线杆"
+
+msgid "Power source"
+msgstr "电源"
+
+msgid "Probe"
+msgstr "探头"
+
+msgid "Probe depth"
+msgstr "探头深度"
+
+msgid "Product page"
+msgstr "产品页面"
+
+msgid "Rain gauge"
+msgstr "雨量计"
+
+msgid "Rated apparent power"
+msgstr "额定视在功率"
+
+msgid "Rated current"
+msgstr "额定电流"
+
+msgid "Rated power"
+msgstr "额定功率"
+
+msgid "Rated voltage"
+msgstr "额定电压"
+
+msgid "Rotates the 3D model on the map. 0 faces north."
+msgstr "旋转地图上的 3D 模型。0 表示朝北。"
+
+msgid "Sensor and communication"
+msgstr "传感器与通信"
+
+msgid "Sensor node"
+msgstr "传感器节点"
+
+msgid "Soil probe"
+msgstr "土壤探头"
+
+msgid "Solar array"
+msgstr "光伏阵列"
+
+msgid "Solenoid valve"
+msgstr "电磁阀"
+
+msgid "Storage shed"
+msgstr "库房"
+
+msgid "Switchboard"
+msgstr "配电柜"
+
+msgid "Torque"
+msgstr "扭矩"
+
+msgid "Transformer"
+msgstr "变压器"
+
+msgid "Treatment"
+msgstr "处理"
+
+msgid "Vent motor"
+msgstr "通风电机"
+
+msgid "Vision"
+msgstr "影像"
+
+msgid "Facing direction"
+msgstr "朝向"
+
+msgid "%(n)s products"
+msgstr "%(n)s 个产品"
+
+msgid "%(n)s skipped (unknown kind, missing name, or built-in)."
+msgstr "已跳过 %(n)s 项（类型未知、缺少名称或为内置项）。"
+
+msgid "3D Models"
+msgstr "3D 模型"
+
+msgid "3D asset"
+msgstr "3D 资源"
+
+msgid "3D model"
+msgstr "3D 模型"
+
+msgid "Add link"
+msgstr "添加链接"
+
+msgid "Add photo"
+msgstr "添加照片"
+
+msgid "Add product"
+msgstr "添加产品"
+
+msgid "Add spec row"
+msgstr "添加规格行"
+
+msgid "All kinds"
+msgstr "所有类型"
+
+msgid "Browse equipment kinds and manage the products placed on the map."
+msgstr "浏览设备类型并管理放置在地图上的产品。"
+
+msgid "Built-in"
+msgstr "内置"
+
+msgid "Delete this product? This cannot be undone."
+msgstr "删除此产品？此操作无法撤销。"
+
+msgid "Enter all three sizes, or leave them empty."
+msgstr "请填写全部三个尺寸，或全部留空。"
+
+msgid "Equipment Library"
+msgstr "设备库"
+
+msgid "Equipment kinds"
+msgstr "设备类型"
+
+msgid "Export pack"
+msgstr "导出设备包"
+
+msgid "Import pack"
+msgstr "导入设备包"
+
+msgid "Imported"
+msgstr "已导入"
+
+msgid "Kind model"
+msgstr "类型模型"
+
+msgid "Leave empty to use the kind default."
+msgstr "留空则使用类型默认值。"
+
+msgid "Links"
+msgstr "链接"
+
+msgid "Links must start with http:// or https://."
+msgstr "链接必须以 http:// 或 https:// 开头。"
+
+msgid "Model name"
+msgstr "型号名称"
+
+msgid "Model name is required."
+msgstr "请输入型号名称。"
+
+msgid "No photos. The kind model is shown instead."
+msgstr "没有照片，将改为显示类型模型。"
+
+msgid "No products match."
+msgstr "没有符合条件的产品。"
+
+msgid "No products yet."
+msgstr "暂无产品。"
+
+msgid "Optional. Without one, the simple model for the kind is drawn."
+msgstr "可选。未设置时，绘制该类型的简易模型。"
+
+msgid "Photos"
+msgstr "照片"
+
+msgid "Products"
+msgstr "产品"
+
+msgid "Review before applying. Built-in products are never overwritten."
+msgstr "应用前请先检查。内置产品不会被覆盖。"
+
+msgid "Search products"
+msgstr "搜索产品"
+
+msgid "Size (m)"
+msgstr "尺寸 (m)"
+
+msgid "Specifications"
+msgstr "规格"
+
+msgid "The file is not valid JSON."
+msgstr "文件不是有效的 JSON。"
+
+msgid "This is not an equipment pack."
+msgstr "这不是设备包。"
+
+msgid "This kind has no standard ratings."
+msgstr "此类型没有标准额定参数。"
+
+msgid "Use cases"
+msgstr "应用场景"
+
+msgid "Newly added"
+msgstr "新添加"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr "允许 AI 查看"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr "开启后，已连接的 AI 可以查看此摄像头的照片和延时摄影画面。"
+
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr "每天约%(n)s帧。第一帧拍摄后显示大小。"
+
+msgid "About %(n)s frames and %(size)s a day."
+msgstr "每天约%(n)s帧，约%(size)s。"
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr "超过上限时先删除最旧的文件：延时摄影帧，然后照片，然后视频。留空表示不限制。"
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr "留空则使用默认文件夹。清理只删除本摄像头生成的文件，文件夹中的其他文件不受影响。"
+
+msgid "Camera stream recording"
+msgstr "摄像头流录像"
+
+msgid "Check the connection settings, then save."
+msgstr "请检查连接设置后保存。"
+
+msgid "Commands Before and After Capture"
+msgstr "拍摄前后的命令"
+
+msgid "Custom folder"
+msgstr "自定义文件夹"
+
+msgid "Default folder"
+msgstr "默认文件夹"
+
+msgid "Delete saved files with the camera"
+msgstr "删除摄像头时同时删除已保存的文件"
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr "删除已删除摄像头的文件？此操作无法撤销。"
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr "留空表示不自动拍摄。照片也会通过拍摄按钮、自动化和AI请求拍摄。"
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr "要录像，请在上方输入RTSP或HTTP流地址。"
+
+msgid "Files left by deleted cameras: %(s)s"
+msgstr "已删除摄像头留下的文件：%(s)s"
+
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr "已删除摄像头的文件已清除：%(n)d"
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr "超过保留期限的文件每小时删除一次。最新的照片和帧始终保留。"
+
+msgid "Free space on this device"
+msgstr "本设备剩余空间"
+
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr "剩余空间少于%(s)s或5%%时，将暂停拍摄新图像，直到有空间为止。不会因此删除任何文件。"
+
+msgid "Keep all"
+msgstr "全部保留"
+
+msgid "Keep frames for"
+msgstr "帧保留期限"
+
+msgid "Keep photos for"
+msgstr "照片保留期限"
+
+msgid "Keep recordings for"
+msgstr "录像保留期限"
+
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr "上次清理：%(d)s · 删除%(n)s个"
+
+msgid "Length of one file (min)"
+msgstr "单个文件时长（分钟）"
+
+msgid "Live FPS"
+msgstr "实时FPS"
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr "已暂停拍摄新图像：磁盘几乎已满。请缩短下方的保留期限或释放空间。"
+
+msgid "No limit"
+msgstr "不限制"
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr "关闭：只保留最新一张照片，供组件和AI使用。"
+
+msgid "Oldest file: %(d)s"
+msgstr "最旧文件：%(d)s"
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr "开启：不重新编码，持续将视频流保存为视频文件。"
+
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr "仅在按下删除时生效。关闭：文件保留（%(s)s）。"
+
+msgid "Photo folder"
+msgstr "照片文件夹"
+
+msgid "Recording failed: %(e)s."
+msgstr "录像失败：%(e)s。"
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr "录像需要ffmpeg，但尚未安装。"
+
+msgid "Recording quality"
+msgstr "录像画质"
+
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr "自%(d)s起录像中。每%(m)s分钟新建一个文件。"
+
+msgid "Retrying automatically."
+msgstr "将自动重试。"
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr "子码流每天约5-10 GB，主码流约20-40 GB。请设置保留期限和空间上限。"
+
+msgid "Save location"
+msgstr "保存位置"
+
+msgid "Save photos"
+msgstr "保存照片"
+
+msgid "Save recordings"
+msgstr "保存录像"
+
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr "当前已保存：%(n)s个，%(s)s。留空表示全部保留。"
+
+msgid "Snapshot URL (JPEG)"
+msgstr "快照URL (JPEG)"
+
+msgid "Space limit for this camera (GB)"
+msgstr "此摄像头的空间上限 (GB)"
+
+msgid "Space used"
+msgstr "已用空间"
+
+msgid "Starts when the camera is activated."
+msgstr "摄像头启用后开始。"
+
+msgid "Stopped: the disk is nearly full."
+msgstr "已停止：磁盘几乎已满。"
+
+msgid "Storage"
+msgstr "存储"
+
+msgid "Streaming"
+msgstr "视频流"
+
+
+msgid "Take a frame every"
+msgstr "拍摄间隔（帧）"
+
+msgid "Take a photo every"
+msgstr "自动拍照间隔"
+
+msgid "Take a photo now"
+msgstr "立即拍照"
+
+msgid "Take timelapse frames"
+msgstr "拍摄延时摄影帧"
+
+msgid "The live view connects only while someone is watching."
+msgstr "有人观看时才会连接实时画面。"
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr "此类摄像头无法录像。录像适用于VIGI、ONVIF和IP（RTSP/HTTP）摄像头。"
+
+msgid "Timelapse folder"
+msgstr "延时摄影文件夹"
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr "开启并保存即开始，直到关闭为止。"
+
+msgid "URL that returns one JPEG image"
+msgstr "返回一张JPEG图像的URL"
+
+msgid "Video folder"
+msgstr "视频文件夹"
+
+msgid "Videos"
+msgstr "视频"
+
+msgid "minutes"
+msgstr "分钟"
+
+msgid "days"
+msgstr "天"
+
+msgid "%(m)s min %(s)s s"
+msgstr "%(m)s分%(s)s秒"
+
+msgid "%(n)s files"
+msgstr "%(n)s 个文件"
+
+msgid "%(s)s s"
+msgstr "%(s)s秒"
+
+msgid "Could not read the saved files."
+msgstr "无法读取已保存的文件。"
+
+msgid "Live view"
+msgstr "实时画面"
+
+msgid "Nothing saved yet."
+msgstr "还没有保存任何内容。"
+
+msgid "Only the newest %(n)s of this day are listed."
+msgstr "只列出当天最新的 %(n)s 个。"
+
+msgid "Recording"
+msgstr "录像"
+
+msgid "Recording now"
+msgstr "正在录像"
+
+msgid "Recordings"
+msgstr "录像"
+
+msgid "This browser cannot play this video. Download it to watch."
+msgstr "此浏览器无法播放该视频。请下载后观看。"
+
+msgid "You are not allowed to see this camera."
+msgstr "您无权查看此摄像头。"
+
+msgid "Saving"
+msgstr "保存"
+
+msgid "Playing"
+msgstr "正在播放"
+
+#: aot/aot_flask/templates/tools/notes.html
+msgid "Photo description"
+msgstr "照片说明"
+
+#: aot/aot_flask/routes_notes_api.py
+msgid "That file is not attached to this note."
+msgstr "该文件未附加到此笔记。"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr "通用（可配置）"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr "地区"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr "水质"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr "距离与运动"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr "信号与模拟输入"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr "系统状态"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr "继电器与 GPIO"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr "智能插座与 Wi-Fi"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr "泵、电机与阀门"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr "模拟输出（DAC）"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr "远程与协议"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr "脚本与虚拟"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr "触发器与计划"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr "计算"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr "通信与系统"

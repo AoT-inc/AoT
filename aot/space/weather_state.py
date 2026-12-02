@@ -19,8 +19,10 @@ plans/handoff_20261019_map_ambient_p2b_sources.md.
   덮어쓴 모듈(레이어가 꺼져 있어도 쓴다). 그 입력의 "기상 데이터로 사용"
   (``use_for_ambient``, 기본 켬)을 끄면 빠진다. 같은 종류 안에서는 레이어 순서
   (레이어 페이지에서 정렬한 ``position_y``, 같으면 등록 순서).
-* **현장 장치** — 대지에 기상대로 **지정(bound)** 한 장치의 측정값. 측정값으로 추론한
-  장치는 쓰지 않는다. 같은 종류 안에서는 기상대 지정 순서.
+* **현장 장치** — 지금 기상 출처 순서(`weather_source.current_weather_sources`, 2026-11-18): 실측 기상대가
+  먼저(대지에 **지정** → 지정이 없으면 대지 안에서 **추론** → 대지 밖 30 km 안 **근처**, 가까운 순), 예보
+  모델 입력은 실측 뒤. 같은 순위 안에서는 기상대 지정 순서. 항목마다 ``origin``(observed|model)·``scope``
+  (bound|in_site|nearby)·``distance_km`` 가 실려 화면·AI 가 출처를 밝힐 수 있다.
 
 두 갈래 중 어느 쪽이 먼저인지는 위젯 옵션 ``ambient_source_order``(기본 현장 장치 먼저).
 항목마다 처음 값이 있는 출처를 쓰고, 관측 시각이 ``max_measure_age`` 보다 오래된 값은
@@ -45,8 +47,11 @@ gis-input 이 느리거나 키가 없어도 태양 위치와 있는 값만으로
 레이어·좌표별로 5분 캐시하고, 현장 장치 값은 매번 읽는다.
 """
 import logging
+import os
 import re
+import threading
 import time
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 
 from aot.utils.timekit import parse_utc
 
@@ -59,6 +64,14 @@ logger = logging.getLogger(__name__)
 CACHE_TTL_S = 300.0
 # gis-input 이 값을 못 줬을 때(시간 초과·키 없음)는 더 빨리 다시 시도한다.
 FAIL_RETRY_S = 60.0
+#: Consecutive failures double the retry gap up to this cap — a source that keeps timing out (KMA apihub
+#: hung for 40 s+ on 2026-11-27) must not make every request wait again once a minute.
+FAIL_RETRY_MAX_S = 600.0
+#: Longest a map/AI response waits for outside weather sources (seconds). A source that is not back by then
+#: is left out of this response; its fetch keeps running in the background and fills the cache for the next one.
+GIS_DEADLINE_S = 2.5
+#: Worker threads for outside weather calls (shared by every request in this process).
+GIS_POOL_WORKERS = 6
 # 관측이 이보다 오래되면 프런트가 강도를 0.5배로 낮추고 "관측 지연"을 표시한다.
 STALE_OBS_MIN = 30.0
 
@@ -207,7 +220,7 @@ def time_mode(t, now):
 
 # ── 항목 ────────────────────────────────────────────────────────────────────
 
-def _item(value, src, at_epoch=None, src_id=None):
+def _item(value, src, at_epoch=None, src_id=None, meta=None):
     v = _num(value)
     if v is None:
         return None
@@ -215,18 +228,31 @@ def _item(value, src, at_epoch=None, src_id=None):
           'at': int(at_epoch) if at_epoch is not None else None}
     if src_id is not None:
         it['src_id'] = src_id
+    if meta:
+        it.update(meta)
     return it
 
 
-def _cand(key, value, src, at, src_id, max_age=0.0, exact=False):
+#: 현장 장치 후보가 항목에 싣는 출처 표식(`weather_source`).
+_META_KEYS = ('origin', 'scope', 'distance_km')
+
+
+def _meta_of(source):
+    return {k: source[k] for k in _META_KEYS if source.get(k) is not None} if source else None
+
+
+def _cand(key, value, src, at, src_id, max_age=0.0, exact=False, meta=None):
     """후보 하나. ``at`` 가 None 이면 방금 받은 값(gis-input 이 관측 시각을 모를 때).
 
     ``exact``: ``max_age`` 가 사용자가 정한 값이라 위젯 옵션과 비교하지 않고 그대로 쓴다."""
     v = _num(value)
     if v is None or key not in ITEM_UNITS:
         return None
-    return {'key': key, 'value': v, 'src': src, 'at': at, 'src_id': src_id, 'max_age': max_age,
-            'exact': bool(exact)}
+    c = {'key': key, 'value': v, 'src': src, 'at': at, 'src_id': src_id, 'max_age': max_age,
+         'exact': bool(exact)}
+    if meta:
+        c['meta'] = meta
+    return c
 
 
 def pick_items(field, gis, order, max_age, now):
@@ -253,7 +279,7 @@ def pick_items(field, gis, order, max_age, now):
                     limit = max(max_age, c.get('max_age') or 0.0)
                 if c['at'] is not None and now - c['at'] > limit:
                     continue
-                it = _item(c['value'], c['src'], c['at'], c['src_id'])
+                it = _item(c['value'], c['src'], c['at'], c['src_id'], c.get('meta'))
                 if it:
                     out[key] = dict(it, unit=ITEM_UNITS[key])
                     done = True
@@ -493,27 +519,31 @@ def _effective_unit(row):
         return row.measurement, row.unit
 
 
-def collect_field(site_uuid, max_age, now):
-    """대지에 지정된 기상대 장치의 측정값 → ``{key: [후보, …]}`` (지정 순서).
+def _field_sources(site_uuid, lat=None, lon=None):
+    """지금 기상 출처(현장 장치) — `weather_source` 의 순서 그대로. 실패하면 빈 목록."""
+    if not site_uuid and (lat is None or lon is None):
+        return []
+    try:
+        from aot.space import weather_source
+        return weather_source.current_weather_sources(site_uuid, lat, lon, purpose='display')
+    except Exception:                                       # noqa: BLE001
+        logger.debug('[weather_state] 기상 출처 고르기 실패', exc_info=True)
+        return []
+
+
+def collect_field(site_uuid, max_age, now, lat=None, lon=None):
+    """현장 기상 장치의 측정값 → ``{key: [후보, …]}`` (`weather_source` 순서 — 실측 기상대 먼저).
 
     ``max_age`` 안에 측정된 값만 읽는다 — 오래된 값은 다음 후보·출처로 넘어간다.
-    지정이 없거나 대지가 없으면 {}. 측정값 추론으로 찾은 장치는 쓰지 않는다.
+    대지도 좌표도 없으면 {}. 미래 시각 예보 입력('+3h 기온')은 출처 목록에 들지 않는다.
     """
     out = {}
-    if not site_uuid:
-        return out
     try:
-        from aot.space import device_membership
         from aot.databases.models import DeviceMeasurements
         from aot.utils.influx import get_last_measurement
 
-        from aot.utils.inputs import forecast_time_input_drivers, input_driver_of
-
-        future = forecast_time_input_drivers()
-        for dev_id in device_membership.bound_weather_device_ids(site_uuid):
-            driver = input_driver_of(dev_id)
-            if driver in future:
-                continue            # '+3h 기온' 같은 미래 채널은 지금 값이 아니다 — 예보 출처(forecast_series)의 몫
+        for src in _field_sources(site_uuid, lat, lon):
+            dev_id, driver, meta = src['device_id'], src.get('driver'), _meta_of(src)
             rows = DeviceMeasurements.query.filter(
                 DeviceMeasurements.device_id == dev_id).order_by(DeviceMeasurements.id).all()
             for r in rows:
@@ -528,7 +558,7 @@ def collect_field(site_uuid, max_age, now):
                 if not last or last[1] is None or not isinstance(last[0], (int, float)):
                     continue
                 v = to_standard(key, last[1], unit, r.name, driver)
-                c = _cand(key, v, 'field', float(last[0]), r.unique_id) if v is not None else None
+                c = _cand(key, v, 'field', float(last[0]), r.unique_id, meta=meta) if v is not None else None
                 if c and now - c['at'] <= max_age:
                     out.setdefault(key, []).append(c)
     except Exception:                                       # noqa: BLE001
@@ -558,25 +588,17 @@ def _field_value_at(row, t, max_age):
     return float(got[0]), got[1]
 
 
-def collect_field_at(site_uuid, t, max_age, now):
-    """대지에 지정된 기상대 장치의 ``t`` 시각 측정 이력 → ``{key: [후보, …]}`` (지정 순서).
+def collect_field_at(site_uuid, t, max_age, now, lat=None, lon=None):
+    """현장 기상 장치의 ``t`` 시각 측정 이력 → ``{key: [후보, …]}`` (지금 값과 같은 출처 순서).
 
-    ``t`` 이전 ``max_age`` 초 안에 측정된 값만 쓴다(지금 값과 같은 규칙). 지정이 없거나 이력이 없으면 {}.
+    ``t`` 이전 ``max_age`` 초 안에 측정된 값만 쓴다(지금 값과 같은 규칙). 출처나 이력이 없으면 {}.
     """
     out = {}
-    if not site_uuid:
-        return out
     try:
-        from aot.space import device_membership
         from aot.databases.models import DeviceMeasurements
 
-        from aot.utils.inputs import forecast_time_input_drivers, input_driver_of
-
-        future = forecast_time_input_drivers()
-        for dev_id in device_membership.bound_weather_device_ids(site_uuid):
-            driver = input_driver_of(dev_id)
-            if driver in future:
-                continue            # '+3h 기온' 같은 미래 채널은 지금 값이 아니다 — 예보 출처(forecast_series)의 몫
+        for src in _field_sources(site_uuid, lat, lon):
+            dev_id, driver, meta = src['device_id'], src.get('driver'), _meta_of(src)
             rows = DeviceMeasurements.query.filter(
                 DeviceMeasurements.device_id == dev_id).order_by(DeviceMeasurements.id).all()
             for r in rows:
@@ -591,7 +613,7 @@ def collect_field_at(site_uuid, t, max_age, now):
                 if not got:
                     continue
                 v = to_standard(key, got[1], unit, r.name, driver)
-                c = _cand(key, v, 'field', got[0], r.unique_id) if v is not None else None
+                c = _cand(key, v, 'field', got[0], r.unique_id, meta=meta) if v is not None else None
                 if c and 0 <= t - c['at'] <= max_age:
                     out.setdefault(key, []).append(c)
     except Exception:                                       # noqa: BLE001
@@ -604,6 +626,100 @@ def collect_field_at(site_uuid, t, max_age, now):
 _GIS_CACHE = {}     # (layer uid, lat2, lon2[, mode, 시각 버킷]) -> (ts, {'values', 'at', 'max_age'} | None)
 _CAPABLE = {}       # (입력 종류, 메서드) -> bool (그 표준 메서드를 덮어썼는가)
 _TL_CACHE = {}      # layer uid -> (ts, {'forecast': 범위|None, 'history': 범위|None})
+_FAIL_COUNT = {}    # cache key -> consecutive failures (drives the retry back-off)
+_INFLIGHT = {}      # cache key -> Future of the outside call already running for it
+_LOCK = threading.RLock()
+_POOL = None
+_POOL_PID = None
+
+
+def _pool():
+    """Process-wide worker pool. Re-created after a fork: threads do not survive it, and a pool made in the
+    gunicorn master (startup prewarm) would otherwise never run anything in the workers."""
+    global _POOL, _POOL_PID
+    with _LOCK:
+        if _POOL is None or _POOL_PID != os.getpid():
+            _POOL = ThreadPoolExecutor(max_workers=GIS_POOL_WORKERS, thread_name_prefix='weather-gis')
+            _POOL_PID = os.getpid()
+            _INFLIGHT.clear()
+        return _POOL
+
+
+def _done(value):
+    fut = Future()
+    fut.set_result(value)
+    return fut
+
+
+def _fail_retry_s(key):
+    n = max(1, _FAIL_COUNT.get(key, 1))
+    return min(FAIL_RETRY_S * (2 ** (n - 1)), FAIL_RETRY_MAX_S)
+
+
+def _cache_fresh(key, now):
+    """(still valid?, cached value). Failures (None) expire after the back-off gap, values after CACHE_TTL_S."""
+    hit = _GIS_CACHE.get(key)
+    if hit is None:
+        return False, None
+    return now - hit[0] < (CACHE_TTL_S if hit[1] else _fail_retry_s(key)), hit[1]
+
+
+def _cache_store(key, now, res):
+    with _LOCK:
+        if res:
+            _FAIL_COUNT.pop(key, None)
+        else:
+            _FAIL_COUNT[key] = _FAIL_COUNT.get(key, 0) + 1
+        _GIS_CACHE[key] = (now, res)
+
+
+def _run_call(key, now, call):
+    """Worker thread: the outside call only (no DB, no app context). Always stores a result, even on error."""
+    res = None
+    try:
+        res = call()
+    except Exception:                                       # noqa: BLE001
+        logger.debug('[weather_state] gis-input 기상 값 실패: %s', key[0], exc_info=True)
+    with _LOCK:
+        _cache_store(key, now, res)
+        _INFLIGHT.pop(key, None)
+    return res
+
+
+def _start(key, now, prepare):
+    """Cached value, or the outside call for ``key`` handed to the pool → always a Future.
+
+    ``prepare()`` runs here in the caller (it may read the DB to build the module instance) and returns the
+    outside call to make, or None when this layer cannot answer. A fetch already running for the same key is not
+    started again and not waited on, so a slow source is asked once and holds up only the request that asked it.
+    An expired value is answered at once while the refresh runs behind it.
+    """
+    fresh, val = _cache_fresh(key, now)
+    if fresh:
+        return _done(val)
+    with _LOCK:
+        fut = _INFLIGHT.get(key)
+    if fut is not None:
+        # Another request is already asking: do not wait on it again — use what we had (or nothing) now.
+        return _done(val)
+    try:
+        call = prepare()
+    except Exception:                                       # noqa: BLE001
+        logger.debug('[weather_state] gis-input 준비 실패: %s', key[0], exc_info=True)
+        call = None
+    if call is None:
+        _cache_store(key, now, None)
+        return _done(None)
+    with _LOCK:
+        if key in _INFLIGHT:
+            return _done(val)
+        fut = _pool().submit(_run_call, key, now, call)
+        _INFLIGHT[key] = fut
+    if val:
+        # Expired value: refresh in the background and answer with it now. Observation age is still judged
+        # by its own ``at`` / ``max_age`` (see ``_cand``), so an old reading cannot pass for a fresh one.
+        return _done(val)
+    return fut
 
 
 def _ambient_instance(layer, method='get_ambient_values'):
@@ -619,51 +735,60 @@ def _ambient_instance(layer, method='get_ambient_values'):
     return inst if capable else None
 
 
-def _gis_values(layer, lat, lon, now):
-    """한 gis-input 의 표준 값(5분 캐시). 실패·무응답은 None."""
+def _gis_job(layer, lat, lon, now):
+    """한 gis-input 의 표준 값을 받는 Future(5분 캐시, 실패는 점점 길게 쉰다). 실패·무응답은 None."""
     key = (layer.unique_id, round(lat, 2), round(lon, 2))
-    hit = _GIS_CACHE.get(key)
-    if hit is not None and now - hit[0] < (CACHE_TTL_S if hit[1] else FAIL_RETRY_S):
-        return hit[1]
-    res = None
-    if _CAPABLE.get((layer.type, 'get_ambient_values')) is not False:
-        try:
-            inst = _ambient_instance(layer)
-            if inst is not None:
-                got = normalize_ambient_values(inst.get_ambient_values(lat, lon))
-                if got:
-                    got['max_age'] = float(inst.get_ambient_max_age() or 0)
-                    res = got
-        except Exception:                                   # noqa: BLE001
-            logger.debug('[weather_state] gis-input 기상 값 실패: %s', layer.unique_id, exc_info=True)
-    _GIS_CACHE[key] = (now, res)
-    return res
+
+    def prepare():
+        if _CAPABLE.get((layer.type, 'get_ambient_values')) is False:
+            return None
+        inst = _ambient_instance(layer)
+        if inst is None:
+            return None
+
+        def call():
+            got = normalize_ambient_values(inst.get_ambient_values(lat, lon))
+            if not got:
+                return None
+            got['max_age'] = float(inst.get_ambient_max_age() or 0)
+            return got
+        return call
+    return _start(key, now, prepare)
 
 
-def _gis_values_at(layer, lat, lon, t, mode, now):
-    """한 gis-input 의 ``t`` 시각 표준 값 — 미래는 ``get_ambient_forecast``, 과거는 ``get_ambient_history``.
+def _gis_values(layer, lat, lon, now):
+    """한 gis-input 의 표준 값(5분 캐시) — 끝까지 기다린다. 실패·무응답은 None."""
+    return _gis_job(layer, lat, lon, now).result()
+
+
+def _gis_job_at(layer, lat, lon, t, mode, now):
+    """한 gis-input 의 ``t`` 시각 표준 값을 받는 Future — 미래는 ``get_ambient_forecast``, 과거는 ``get_ambient_history``.
 
     같은 칸(시각 버킷)은 5분 캐시한다. 실패·무응답은 None.
     """
     method = 'get_ambient_forecast' if mode == 'forecast' else 'get_ambient_history'
     key = (layer.unique_id, round(lat, 2), round(lon, 2), mode, int(t // TIME_BUCKET_S))
-    hit = _GIS_CACHE.get(key)
-    if hit is not None and now - hit[0] < (CACHE_TTL_S if hit[1] else FAIL_RETRY_S):
-        return hit[1]
-    res = None
-    if _CAPABLE.get((layer.type, method)) is not False:
-        try:
-            inst = _ambient_instance(layer, method)
-            if inst is not None:
-                raw = getattr(inst, method)(lat, lon, t)
-                got = normalize_ambient_values(raw)
-                if got:
-                    got['max_age'] = float(inst.get_ambient_max_age() or 0)
-                    res = got
-        except Exception:                                   # noqa: BLE001
-            logger.debug('[weather_state] gis-input %s 실패: %s', method, layer.unique_id, exc_info=True)
-    _GIS_CACHE[key] = (now, res)
-    return res
+
+    def prepare():
+        if _CAPABLE.get((layer.type, method)) is False:
+            return None
+        inst = _ambient_instance(layer, method)
+        if inst is None:
+            return None
+
+        def call():
+            got = normalize_ambient_values(getattr(inst, method)(lat, lon, t))
+            if not got:
+                return None
+            got['max_age'] = float(inst.get_ambient_max_age() or 0)
+            return got
+        return call
+    return _start(key, now, prepare)
+
+
+def _gis_values_at(layer, lat, lon, t, mode, now):
+    """``_gis_job_at`` 을 끝까지 기다린 값."""
+    return _gis_job_at(layer, lat, lon, t, mode, now).result()
 
 
 def _ordered_gis_layers():
@@ -693,11 +818,22 @@ def _ordered_gis_layers():
     return [(layer, opts) for _pos, _id, layer, opts in sorted(parsed, key=lambda t: (t[0], t[1]))]
 
 
-def _gis_candidates(fetch):
-    """``fetch(layer) -> 정규화된 값 | None`` 를 사용자 순서대로 돌려 후보 목록을 모은다."""
+def _gis_candidates(start, deadline=None):
+    """``start(layer) -> Future(정규화된 값 | None)`` 를 모든 출처에 한꺼번에 걸고, 사용자 순서대로 후보 목록을 모은다.
+
+    ``deadline``(초): 이만큼만 기다린다 — 그때까지 답하지 않은 출처는 이번 결과에서 빠진다(받는 일은 뒤에서 계속돼
+    캐시를 채운다). None 이면 모두 끝날 때까지 기다린다(데몬의 예보 미리 채우기).
+    """
+    jobs = [(layer, opts, start(layer)) for layer, opts in _ordered_gis_layers()]
+    pending = [fut for _l, _o, fut in jobs if not fut.done()]
+    if pending:
+        wait(pending, timeout=deadline)
     out = {}
-    for layer, opts in _ordered_gis_layers():
-        res = fetch(layer)
+    for layer, opts, fut in jobs:
+        if not fut.done():
+            logger.debug('[weather_state] gis-input %s: %.1fs 안에 답이 없어 이번 응답에서 뺐다', layer.unique_id, deadline)
+            continue
+        res = fut.result()
         if not res:
             continue
         # 사용자가 이 입력에 준 지연 문턱이 모듈 기본값을 덮는다(옵션은 매번 읽어 바로 반영된다).
@@ -713,14 +849,16 @@ def _gis_candidates(fetch):
     return out
 
 
-def collect_gis(lat, lon, now):
-    """등록된 gis-input 의 표준 값 → ``{key: [후보, …]}`` (레이어 목록 순서)."""
-    return _gis_candidates(lambda layer: _gis_values(layer, lat, lon, now))
+def collect_gis(lat, lon, now, deadline=GIS_DEADLINE_S):
+    """등록된 gis-input 의 표준 값 → ``{key: [후보, …]}`` (레이어 목록 순서). 느린 출처는 ``deadline`` 초까지만 기다린다."""
+    return _gis_candidates(lambda layer: _gis_job(layer, lat, lon, now), deadline)
 
 
-def collect_gis_at(lat, lon, t, mode, now):
-    """``t`` 시각의 gis-input 표준 값 → ``{key: [후보, …]}`` (예보 또는 이력, 사용자 순서)."""
-    return _gis_candidates(lambda layer: _gis_values_at(layer, lat, lon, t, mode, now))
+def collect_gis_at(lat, lon, t, mode, now, deadline=None):
+    """``t`` 시각의 gis-input 표준 값 → ``{key: [후보, …]}`` (예보 또는 이력, 사용자 순서).
+
+    ``deadline`` 기본값 None = 끝까지 기다린다(예보 계열 미리 채우기). 화면·AI 응답은 ``GIS_DEADLINE_S`` 를 넘긴다."""
+    return _gis_candidates(lambda layer: _gis_job_at(layer, lat, lon, t, mode, now), deadline)
 
 
 def _time_range_of(layer, method, now):
@@ -739,7 +877,7 @@ def collect_timeline(site, now):
     """슬라이더가 값을 받을 수 있는 구간 ``{'forecast': {start_ms,end_ms,step_ms}|None, 'history': …}``.
 
     예보는 대지에 지정한 예보 계열(forecast_series — 시간별 뒤 일별)이 있으면 그 구간만, 없으면 gis-input 의
-    ``get_ambient_forecast_range`` 합집합(공통 폴백). 이력은 대지에 기상대 장치가 지정돼 있으면
+    ``get_ambient_forecast_range`` 합집합(공통 폴백). 이력은 대지에 실측 기상대(지정 또는 추론)가 있으면
     ``FIELD_HISTORY_S`` 만큼, 그리고 gis-input 의 ``get_ambient_history_range`` 합집합. 출처가 없으면 None.
     """
     spans = {'forecast': [], 'history': []}
@@ -770,8 +908,8 @@ def collect_timeline(site, now):
         spans['forecast'] = [designated]
     if site:
         try:
-            from aot.space import device_membership
-            if device_membership.bound_weather_device_ids(site):
+            from aot.space import weather_source
+            if any(s['origin'] == weather_source.OBSERVED for s in weather_source.site_sources(site)):
                 spans['history'].append({'start': now - FIELD_HISTORY_S, 'end': now, 'step_s': FIELD_STEP_S})
         except Exception:                                   # noqa: BLE001
             logger.debug('[weather_state] 기상대 이력 범위 실패', exc_info=True)
@@ -964,14 +1102,14 @@ def get_state(lat, lon, site=None, opts=None, now=None, t=None):
     opts = dict(OPTION_DEFAULTS, **(opts or {}))
     mode = time_mode(t, now)
     if mode == 'now':
-        field = collect_field(site, opts['max_measure_age'], now)
+        field = collect_field(site, opts['max_measure_age'], now, lat=lat, lon=lon)
         gis = collect_gis(lat, lon, now)
         return build_state(lat, lon, now=now, field=field, gis=gis, opts=opts, site=site,
                            timeline=collect_timeline(site, now))
     if mode == 'forecast':
         return _forecast_state(lat, lon, site, opts, t, now)
-    field = collect_field_at(site, t, opts['max_measure_age'], now)
-    gis = collect_gis_at(lat, lon, t, mode, now)
+    field = collect_field_at(site, t, opts['max_measure_age'], now, lat=lat, lon=lon)
+    gis = collect_gis_at(lat, lon, t, mode, now, deadline=GIS_DEADLINE_S)
     st = build_state(lat, lon, now=t, field=field, gis=gis, opts=opts, site=site, mode=mode, real_now=now)
     conf = _min_confidence(gis, st['items'])
     if conf is not None:
@@ -1002,7 +1140,7 @@ def _forecast_state(lat, lon, site, opts, t, now):
     if at is not None:
         field, gis = at['candidates'], {}
     else:
-        field, gis = {}, collect_gis_at(lat, lon, t, 'forecast', now)
+        field, gis = {}, collect_gis_at(lat, lon, t, 'forecast', now, deadline=GIS_DEADLINE_S)
     st = build_state(lat, lon, now=t, field=field, gis=gis, opts=opts, site=site, mode='forecast', real_now=now)
     if at is not None:
         st['forecast_source'] = {'basis': at['basis'], 'basis_text': at['info']['basis_text'],
@@ -1025,6 +1163,9 @@ def _forecast_state(lat, lon, site, opts, t, now):
 
 
 def clear_cache():
-    _GIS_CACHE.clear()
-    _CAPABLE.clear()
-    _TL_CACHE.clear()
+    with _LOCK:
+        _GIS_CACHE.clear()
+        _CAPABLE.clear()
+        _TL_CACHE.clear()
+        _FAIL_COUNT.clear()
+        _INFLIGHT.clear()

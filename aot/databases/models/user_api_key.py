@@ -26,6 +26,7 @@
 서버에서 백필이 끝나 폴백이 0 인 것을 확인한 뒤에 컬럼을 제거한다. 지금
 지우면 백필 전인 서버의 모든 API 연동이 즉시 끊긴다.
 """
+import re
 from datetime import datetime
 
 from aot.databases.sqla import db
@@ -37,7 +38,31 @@ from aot.utils.timekit import naive_utc, utc_now
 #: 때 컬럼을 다시 바꿔야 한다).
 SCOPE_FULL = 'full'
 SCOPE_READONLY = 'readonly'
-SCOPES = (SCOPE_FULL, SCOPE_READONLY)
+#: 장치 연결 — 다른 AoT(상위)가 이 서버를 하위 장치로 붙일 때 주는 키. **읽기 전용 +
+#: 출력 조작**이다. 설정 변경은 못 한다. 판정은 읽기 전용으로 시작한다(`is_readonly`
+#: 가 참) — 그래서 MCP 처럼 "읽기 전용인가" 만 보는 곳은 저절로 좁은 쪽으로 간다.
+#: 출력 조작 예외는 요청 가드 한 곳(`app.register_api_key_scope_guard`)에서
+#: `device_scope_allows()` 로만 연다. 예외를 넓힐 때는 그 함수 하나만 고친다.
+SCOPE_DEVICE = 'device'
+SCOPES = (SCOPE_FULL, SCOPE_READONLY, SCOPE_DEVICE)
+
+#: 장치 연결 키가 읽기 밖에서 할 수 있는 요청 — (메서드, 경로 정규식).
+#: 출력 하나를 켜고 끄는 REST 경로와, 공유된 카메라의 조작 경로(촬영·PTZ·타임랩스·녹화)다. 그 경로도 역할 권한(edit_controllers)과
+#: 그룹 범위(can_operate_device)를 그대로 지난다 — 스코프는 위에 얹는 제한이다.
+_DEVICE_SCOPE_WRITES = (
+    ('POST', re.compile(r'^/api/outputs/[A-Za-z0-9_-]+/?\Z')),
+    # Shared cameras (a camera with share_control on). The share flag is checked in the
+    # route - the guard only sees method and path. PTZ preset set / remove never match.
+    ('POST', re.compile(r'^/api/cameras/shared/[A-Za-z0-9_-]+/(capture|timelapse|record)/?\Z')),
+    ('POST', re.compile(r'^/api/cameras/shared/[A-Za-z0-9_-]+/ptz/(move|keepalive|stop|goto)/?\Z')),
+)
+
+
+def device_scope_allows(method, path):
+    """장치 연결 키가 이 쓰기 요청을 해도 되는지."""
+    method = (method or '').upper()
+    return any(m == method and pattern.match(path or '')
+               for m, pattern in _DEVICE_SCOPE_WRITES)
 #: 걷어 낸 범위 — 이 값으로 발급된 행이 남아 있어도 읽기 전용으로 본다(전체 권한으로 넓어지지 않게).
 #: 'twin_ingest': 옛 트윈 노드 키(읽기 전용 + `/api/twin/ingest` 쓰기). 수신 API 와 함께 걷어 냈다
 #: (2026-10-24, 트윈 계획서 §9.19). 새로 발급하지 않으며 마이그레이션은 없다.
@@ -173,7 +198,13 @@ class UserAPIKey(CRUDMixin, db.Model):
     def is_readonly(self):
         # 걷어 낸 범위(옛 트윈 키)도 읽기 전용으로 센다 — 요청 가드·MCP 쓰기 가드가 같은 판정을 쓴다.
         # 모르는 값은 여기서 좁히지 않는다(발급 한 곳에서 좁힌다 — test_unknown_scope_is_not_treated_as_readonly).
-        return self.scope == SCOPE_READONLY or self.scope in RETIRED_READONLY_SCOPES
+        # 장치 연결 키도 읽기 전용으로 센다 — 출력 조작 예외는 요청 가드만 연다(SCOPE_DEVICE 주석).
+        return (self.scope in (SCOPE_READONLY, SCOPE_DEVICE)
+                or self.scope in RETIRED_READONLY_SCOPES)
+
+    @property
+    def is_device_link(self):
+        return self.scope == SCOPE_DEVICE
 
     @property
     def effective_tool_profile(self):

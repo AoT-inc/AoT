@@ -1,349 +1,387 @@
 # coding=utf-8
-import csv
-import hashlib
+"""Anonymous usage statistics: collection and sending.
+
+Two tiers
+    basic    - sent unless ``misc.stats_opt_out`` is True
+    detailed - sent only when ``misc.stats_detail_opt_in`` is True
+
+Privacy rule: nothing the user typed is ever included - no farm/site/device/user
+names, emails, coordinates, measurement values or free text. Strings in the
+payload come from fixed vocabularies only (versions, catalog/driver ids, Flask
+endpoint names, logger names, exception class names, MCP tool names).
+
+``build_payload`` is process-agnostic (daemon or Flask); counters that live in
+other processes are read from files written by ``aot.utils.stats_usage``.
+"""
+import json
 import logging
 import os
-import pwd
-import resource
+import platform
+import re
+import threading
 import time
-from collections import OrderedDict
+import uuid
+from collections import Counter
+from functools import lru_cache
+from datetime import timedelta
 
-import distro
-import geocoder
+import pytz
 import requests
-from influxdb import InfluxDBClient
-from influxdb.exceptions import InfluxDBServerError
 
-from aot.config import ID_FILE
-from aot.config import INSTALL_DIRECTORY
-from aot.config import AOT_VERSION
-from aot.config import STATS_CSV
-from aot.config import STATS_DATABASE
-from aot.config import STATS_HOST
-from aot.config import STATS_PASSWORD
-from aot.config import STATS_PORT
-from aot.config import STATS_USER
-from aot.databases.models import Actions
-from aot.databases.models import AlembicVersion
-from aot.databases.models import Conditional
-from aot.databases.models import CustomController
-from aot.databases.models import Input
-from aot.databases.models import Method
-from aot.databases.models import Output
-from aot.databases.models import PID
-from aot.databases.models import Trigger
-from aot.utils.database import db_retrieve_table_daemon
+from aot import config
+from aot.config import AOT_VERSION, ID_FILE
+from aot.utils import stats_usage
+from aot.utils.timekit import naive_utc, utc_now
 
 logger = logging.getLogger("aot.stats")
 
+SCHEMA_VERSION = 2
+_ID_RE = re.compile(r'^[A-Za-z0-9_.\-]{1,64}$')
+_UUID_RE = re.compile(r'^[0-9a-f]{32}$')
+
 
 #
-# Anonymous usage statistics collection and transmission
+# Install id
 #
 
-def add_stat_dict(stats_dict, anonymous_id, measurement, value):
-    """Format statistics data for entry into Influxdb database."""
-    new_stat_entry = {
-        "measurement": measurement,
-        "tags": {
-            "anonymous_id": anonymous_id
-        },
-        "fields": {
-            "value": value
-        }
-    }
-    stats_dict.append(new_stat_entry)
-    return stats_dict
-
-
-def add_update_csv(csv_file, key, value):
-    """
-    Either add or update the value in the statistics file with the new value.
-    If the key exists, update the value.
-    If the key doesn't exist, add the key and value.
-    """
-    temp_file_name = ''
+def read_install_id():
+    """Existing install id or None. Never creates the file (use for display)."""
     try:
-        stats_dict = {key: value}
-        temp_file_name = os.path.splitext(csv_file)[0] + '.bak'
-        if os.path.isfile(temp_file_name):
-            try:
-                os.remove(temp_file_name)  # delete any existing temp file
-            except OSError:
-                pass  # no file to delete is normal
-        os.rename(csv_file, temp_file_name)
-
-        # create a temporary dictionary from the input file
-        with open(temp_file_name, mode='r') as infile:
-            reader = csv.reader(infile)
-            header = next(reader)  # skip and save header
-            temp_dict = OrderedDict((row[0], row[1]) for row in reader)
-
-        # only add items from my_dict that weren't already present
-        temp_dict.update({key: value for (key, value) in stats_dict.items()
-                          if key not in temp_dict})
-
-        # only update items from my_dict that are already present
-        temp_dict.update({key: value for (key, value) in stats_dict.items()})
-
-        # create updated version of file
-        with open(csv_file, mode='w') as outfile:
-            writer = csv.writer(outfile)
-            writer.writerow(header)
-            writer.writerows(temp_dict.items())
-
-        try:
-            uid_gid = pwd.getpwnam('aot').pw_uid
-            os.chown(csv_file, uid_gid, uid_gid)
-            os.chmod(csv_file, 0o664)
-        except KeyError:
-            pass  # 'aot' user not found, skip chown
-        except Exception:
-            pass # Ignore permission errors in dev
-        os.remove(temp_file_name)  # delete backed-up original
-    except Exception as except_msg:
-        logger.exception("Could not update stat csv: {}".format(except_msg))
-        try:
-            os.remove(csv_file)
-        except OSError:
-            logger.debug("Could not delete file")
-        try:
-            os.remove(temp_file_name)
-        except OSError:
-            logger.debug("Could not delete file")
-        recreate_stat_file()
+        with open(ID_FILE) as f:
+            value = f.read().strip()
+        return value if _UUID_RE.match(value) else None
+    except OSError:
+        return None
 
 
-def get_pi_revision():
-    """Return the Raspberry Pi board revision ID from /proc/cpuinfo."""
-    # Extract board revision from cpuinfo file
-    revision = "0000"
+def get_install_id():
+    """Random id, created once and persisted in ID_FILE. Not derived from hardware."""
     try:
-        f = open('/proc/cpuinfo', 'r')
-        for line in f:
-            if line[0:8] == 'Revision':
-                length = len(line)
-                revision = line[11:length - 1]
-        f.close()
+        with open(ID_FILE) as f:
+            value = f.read().strip()
+        if _UUID_RE.match(value):
+            return value
+    except OSError:
+        pass
+    value = uuid.uuid4().hex
+    try:
+        os.makedirs(os.path.dirname(ID_FILE) or '.', exist_ok=True)
+        with open(ID_FILE, 'w') as f:
+            f.write(value)
+        try:
+            os.chmod(ID_FILE, 0o664)
+        except OSError:
+            pass
+    except OSError:
+        logger.debug("Could not persist statistics id", exc_info=True)
+    return value
+
+
+#
+# Small helpers
+#
+
+def _platform_kind():
+    if config.DOCKER_CONTAINER:
+        return 'docker'
+    try:
+        with open('/proc/device-tree/model', 'rb') as f:
+            if b'Raspberry Pi' in f.read():
+                return 'pi'
+    except OSError:
+        pass
+    return 'other'
+
+
+def _os_family():
+    name = platform.system().lower()
+    return name if name in ('linux', 'darwin', 'windows') else 'other'
+
+
+def _country_of(tz_name):
+    """Country code of an IANA zone via pytz's zone table (no network lookup)."""
+    for cc, zones in pytz.country_timezones.items():
+        if tz_name in zones:
+            return cc
+    return None
+
+
+def _safe_id(value):
+    return value if isinstance(value, str) and _ID_RE.match(value) else None
+
+
+@lru_cache(maxsize=None)
+def _catalog_ids(kind):
+    """Built-in module ids (user-uploaded custom modules excluded)."""
+    if kind == 'input':
+        from aot.utils.inputs import parse_input_information as parse
+    elif kind == 'output':
+        from aot.utils.outputs import parse_output_information as parse
+    else:
+        from aot.utils.functions import parse_function_information as parse
+    try:
+        return frozenset(parse(exclude_custom=True))
     except Exception:
-        # Suppress errors on non-RPi systems (e.g. macOS)
-        revision = "0000"
-    return revision
+        logger.debug("Could not load %s catalog", kind, exc_info=True)
+        return frozenset()
 
 
-def increment_stat(stat, amount):
-    """
-    Increment the value in the statistics file by amount
-
-    """
-    stat_dict = return_stat_file_dict(STATS_CSV)
-    add_update_csv(STATS_CSV, stat, int(stat_dict[stat]) + amount)
-
-
-def return_stat_file_dict(csv_file):
-    """
-    Read the statistics file and return as keys and values in a dictionary
-
-    """
-    with open(csv_file, mode='r') as infile:
-        reader = csv.reader(infile)
-        return OrderedDict((row[0], row[1]) for row in reader)
+def _type_counts(values, kind):
+    """Catalog ids with counts; anything not in the built-in catalog -> 'custom'."""
+    allowed = _catalog_ids(kind)
+    out = Counter()
+    for v in values:
+        if not isinstance(v, str) or not v:
+            continue
+        out[v if v in allowed else 'custom'] += 1
+    return dict(out)
 
 
-def get_anonymous_id():
-    pid = "0"
+def _known_tool(name):
+    """Registered MCP/AI tool name (domain tools included), else False."""
     try:
-        f = open('/proc/cpuinfo', 'r')
-        for line in f:
-            if line[0:6] == 'Serial':
-              pid = line[10:26]
-        f.close()
-    except:
-        pid = "ER"
+        from aot.tools import tool_registry as reg
+        from aot.tools.domain.registry import DOMAIN_TOOLS
+        return (name in DOMAIN_TOOLS or reg.is_declared_tool(name)
+                or reg.mcp_profile_of(name) is not None)
+    except Exception:
+        return False
 
-    em = "0"
+
+def _tool_counts(calls):
+    out = Counter()
+    for name, n in calls.items():
+        out[name if _safe_id(name) and _known_tool(name) else 'other'] += n
+    return dict(out)
+
+
+def _read_state():
     try:
-        f = open('/sys/class/net/eth0/address', 'r')
-        for line in f:
-            em = line
-        f.close()
-    except:
-        em = "ER"
+        with open(config.STATS_STATE_FILE) as f:
+            return json.load(f)
+    except Exception:
+        return {}
 
+
+def _write_state(state):
     try:
-        hash_string = '{}_{}'.format(pid, em).encode('utf-8')
-        anon_id = hashlib.sha256(hash_string).hexdigest()[:10]
-    except:
-        anon_id = '0000000000'
+        tmp = config.STATS_STATE_FILE + '.tmp'
+        with open(tmp, 'w') as f:
+            json.dump(state, f)
+        os.replace(tmp, config.STATS_STATE_FILE)
+    except OSError:
+        logger.debug("Could not write statistics state", exc_info=True)
 
-    return anon_id
 
+#
+# Database reads (single place so tests can replace it)
+#
 
-def recreate_stat_file():
-    """
-    Create a statistics file with basic stats
+def _read_db(include_detailed):
+    """Return raw aggregates from the database. Never returns names or ids."""
+    from sqlalchemy import func
+    from aot.config import AOT_DB_PATH
+    from aot.databases.models import (
+        AlembicVersion, Conditional, CustomController, Input, Misc, Output,
+        PID, Trigger)
+    from aot.databases.utils import session_scope
 
-    if anonymous_id is not provided, generate one
+    out = {}
+    with session_scope(AOT_DB_PATH) as s:
+        misc = s.query(Misc).first()
+        out['stats_opt_out'] = bool(getattr(misc, 'stats_opt_out', False))
+        out['stats_detail_opt_in'] = bool(getattr(misc, 'stats_detail_opt_in', False))
+        out['timezone'] = getattr(misc, 'timezone', None)
+        # Area switch: own column, default ON (also when the column is missing/NULL).
+        out['stats_areas'] = getattr(misc, 'stats_areas', None) is not False
+        av = s.query(AlembicVersion).first()
+        out['alembic'] = av.version_num if av else None
 
-    """
-    try:
-        uid_gid = pwd.getpwnam('aot').pw_uid
-    except KeyError:
-        uid_gid = None
+        def counts(model):
+            total = s.query(model).count()
+            active = s.query(model).filter(model.is_activated.is_(True)).count()
+            return {'total': total, 'active': active}
 
-    if not os.path.isfile(ID_FILE):
-        anonymous_id = get_anonymous_id()
-        with open(ID_FILE, 'w') as write_file:
-            write_file.write('{}'.format(anonymous_id))
-        if uid_gid:
-            try:
-                os.chown(ID_FILE, uid_gid, uid_gid)
-                os.chmod(ID_FILE, 0o664)
-            except Exception:
-                pass
+        out['counts'] = {
+            'inputs': counts(Input),
+            'outputs': {'total': s.query(Output).count()},
+            'pids': counts(PID),
+            'conditionals': counts(Conditional),
+            'triggers': counts(Trigger),
+            'functions': counts(CustomController),
+        }
+        if not include_detailed:
+            return out
 
-    try:
-        os_version = float(distro.linux_distribution()[1])
-    except ValueError:
-        os_version = 0.0
+        out['input_types'] = [r[0] for r in s.query(Input.device).all()]
+        out['output_types'] = [r[0] for r in s.query(Output.output_type).all()]
+        out['function_types'] = [r[0] for r in s.query(CustomController.device).all()]
 
-    new_stat_data = [
-        ['stat', 'value'],
-        ['id', get_anonymous_id()],
-        ['uptime', 0.0],
-        ['os_version', os_version],
-        ['RPi_revision', get_pi_revision()],
-        ['AoT_revision', AOT_VERSION],
-        ['master_branch', int(os.path.exists(os.path.join(INSTALL_DIRECTORY, '.master')))],
-        ['alembic_version', 0],
-        ['country', 'None'],
-        ['daemon_startup_seconds', 0.0],
-        ['ram_use_mb', 0.0],
-        ['num_methods', 0],
-        ['num_methods_in_pid', 0],
-        ['num_setpoint_meas_in_pid', 0],
-        ['num_pids', 0],
-        ['num_pids_active', 0],
-        ['num_relays', 0],
-        ['num_sensors', 0],
-        ['num_sensors_active', 0],
-        ['num_conditionals', 0],
-        ['num_conditionals_active', 0],
-        ['num_triggers', 0],
-        ['num_triggers_active', 0],
-        ['num_functions', 0],
-        ['num_functions_active', 0],
-        ['num_actions', 0],
-    ]
-
-    with open(STATS_CSV, 'w') as csv_stat_file:
-        write_csv = csv.writer(csv_stat_file)
-        for row in new_stat_data:
-            write_csv.writerow(row)
-    if uid_gid:
         try:
-            os.chown(STATS_CSV, uid_gid, uid_gid)
-            os.chmod(STATS_CSV, 0o664)
+            from aot.databases.models.mcp_audit import MCPAuditLog
+            cutoff = naive_utc(utc_now() - timedelta(hours=24))
+            out['mcp_calls'] = {
+                r[0]: r[1] for r in s.query(MCPAuditLog.tool_name, func.count())
+                .filter(MCPAuditLog.timestamp >= cutoff)
+                .group_by(MCPAuditLog.tool_name).all()}
+        except Exception:
+            out['mcp_calls'] = {}
+        try:
+            from aot.databases.models.scheduler import SchedulerJobMeta
+            out['failed_jobs'] = s.query(SchedulerJobMeta).filter(
+                SchedulerJobMeta.state == 'FAILED').count()
+        except Exception:
+            out['failed_jobs'] = None
+    return out
+
+
+#
+# Payload
+#
+
+def detail_enabled():
+    """Detailed tier effectively on: not opted out, opted in, URL configured."""
+    raw = _read_db(False)
+    return bool(config.STATS_URL and not raw.get('stats_opt_out')
+                and raw.get('stats_detail_opt_in'))
+
+
+def _areas():
+    """``basic.areas`` (needs an app context; empty list without one)."""
+    try:
+        from flask import has_app_context
+        if not has_app_context():
+            return []
+        from aot.utils.stats_areas import load_areas
+        return load_areas()
+    except Exception:
+        logger.debug("Could not compute statistics areas", exc_info=True)
+        return []
+
+
+def build_payload(include_detailed, start_time=None, persist_id=False):
+    """Return exactly what would be sent. Safe to call from Flask or the daemon.
+
+    Detailed data is never included when the install is opted out. The install
+    id file is only created when ``persist_id`` is True (the send path), so
+    merely viewing the payload has no side effect.
+    """
+    raw = _read_db(include_detailed)
+    if raw.get('stats_opt_out'):
+        include_detailed = False
+    tz_name = raw.get('timezone')
+    tz_ok = tz_name in pytz.all_timezones_set and tz_name != 'UTC'
+    uptime_days = None
+    if start_time:
+        uptime_days = round((time.time() - start_time) / 86400.0, 3)
+
+    basic = {
+        'id': get_install_id() if persist_id else read_install_id(),
+        'aot_version': AOT_VERSION,
+        'alembic_version': _safe_id(raw.get('alembic')),
+        'platform': _platform_kind(),
+        'os_family': _os_family(),
+        'uptime_days': uptime_days,
+        'country': _country_of(tz_name) if tz_ok else None,
+        'timezone': tz_name if tz_ok else None,
+        'counts': raw.get('counts', {}),
+    }
+    if raw.get('stats_areas', True):
+        areas = _areas()
+        if areas:
+            basic['areas'] = areas
+    payload = {'v': SCHEMA_VERSION, 'basic': basic}
+
+    if include_detailed:
+        usage = stats_usage.read_usage()
+        errors = {}
+        for k, n in usage['errors'].items():
+            lg, ex = k.split('|')
+            errors.setdefault(lg, {})[ex] = n
+        payload['detailed'] = {
+            'input_types': _type_counts(raw.get('input_types', []), 'input'),
+            'output_types': _type_counts(raw.get('output_types', []), 'output'),
+            'function_types': _type_counts(raw.get('function_types', []), 'function'),
+            'pages': usage['pages'],
+            'mcp_calls_24h': _tool_counts(raw.get('mcp_calls', {})),
+            'errors': errors,
+            'failed_scheduler_jobs': raw.get('failed_jobs'),
+        }
+    return payload
+
+
+#
+# Sending
+#
+
+def send_anonymous_stats(start_time=None, now=None):
+    """Send one payload if enabled and due. Never raises. Returns True if sent."""
+    try:
+        url = config.STATS_URL
+        if not url:
+            logger.debug("Anonymous statistics URL not set; sending disabled")
+            return False
+        now = now if now is not None else time.time()
+        state = _read_state()
+        last = state.get('last_attempt')
+        if last is not None and now - float(last) < config.STATS_INTERVAL:
+            return False
+        raw = _read_db(False)
+        if raw.get('stats_opt_out'):
+            return False
+        state['last_attempt'] = now
+        _write_state(state)
+        payload = build_payload(bool(raw.get('stats_detail_opt_in')), start_time,
+                                 persist_id=True)
+        resp = requests.post(url, json=payload, timeout=(config.STATS_TIMEOUT, config.STATS_TIMEOUT))
+        if not 200 <= resp.status_code < 300:
+            raise RuntimeError('HTTP {}'.format(resp.status_code))
+        state = _read_state()
+        state['last_sent'] = now
+        state['window'] = uuid.uuid4().hex
+        state['failing'] = False
+        _write_state(state)
+        stats_usage.reset_window()
+        logger.debug("Sent anonymous usage statistics")
+        return True
+    except Exception as exc:
+        try:
+            state = _read_state()
+            if not state.get('failing'):
+                logger.warning("Could not send anonymous usage statistics: %s",
+                               type(exc).__name__)
+                state['failing'] = True
+                _write_state(state)
+            else:
+                logger.debug("Statistics send failed again: %s", type(exc).__name__)
         except Exception:
             pass
+        return False
 
 
-def send_anonymous_stats(start_time):
-    """
-    Send anonymous usage statistics
+_send_guard = threading.Lock()
 
-    Example use:
-        current_stat = return_stat_file_dict(csv_file)
-        add_update_csv(csv_file, 'stat', current_stat['stat'] + 5)
-    """
-    if not STATS_PASSWORD:
-        # The anonymous-stats credential is not shipped in the public source.
-        # Set AOT_NAS_SECRET to enable uploads; skip silently when unset.
-        return 0
+
+def send_anonymous_stats_async(start_time=None, app=None):
+    """Run the send in a daemon thread; skip if one is already running."""
+    if not config.STATS_URL:
+        return False
+    if not _send_guard.acquire(blocking=False):
+        return False
+
+    def _run():
+        try:
+            stats_usage.flush()
+            if app is not None:
+                with app.app_context():
+                    send_anonymous_stats(start_time)
+            else:
+                send_anonymous_stats(start_time)
+        finally:
+            _send_guard.release()
     try:
-        client = InfluxDBClient(
-            STATS_HOST, STATS_PORT, STATS_USER, STATS_PASSWORD, STATS_DATABASE,
-            ssl=True, verify_ssl=True)
-        # Prepare stats before sending
-        uptime = (time.time() - start_time) / 86400.0  # Days
-        add_update_csv(STATS_CSV, 'uptime', uptime)
-
-        version_num = db_retrieve_table_daemon(
-            AlembicVersion, entry='first')
-        version_send = version_num.version_num if version_num else 'None'
-        add_update_csv(STATS_CSV, 'alembic_version', version_send)
-
-        outputs = db_retrieve_table_daemon(Output)
-        add_update_csv(STATS_CSV, 'num_relays', outputs.count())
-
-        inputs = db_retrieve_table_daemon(Input)
-        add_update_csv(STATS_CSV, 'num_sensors', inputs.count())
-        add_update_csv(STATS_CSV, 'num_sensors_active',
-                       inputs.filter(Input.is_activated.is_(True)).count())
-
-        conditionals = db_retrieve_table_daemon(Conditional)
-        add_update_csv(STATS_CSV, 'num_conditionals', conditionals.count())
-        add_update_csv(STATS_CSV, 'num_conditionals_active',
-                       conditionals.filter(Conditional.is_activated.is_(True)).count())
-
-        pids = db_retrieve_table_daemon(PID)
-        add_update_csv(STATS_CSV, 'num_pids', pids.count())
-        add_update_csv(STATS_CSV, 'num_pids_active',
-                       pids.filter(PID.is_activated.is_(True)).count())
-
-        triggers = db_retrieve_table_daemon(Trigger)
-        add_update_csv(STATS_CSV, 'num_triggers', triggers.count())
-        add_update_csv(STATS_CSV, 'num_triggers_active',
-                       triggers.filter(Trigger.is_activated.is_(True)).count())
-
-        functions = db_retrieve_table_daemon(CustomController)
-        add_update_csv(STATS_CSV, 'num_functions', functions.count())
-        add_update_csv(STATS_CSV, 'num_functions_active',
-                       functions.filter(CustomController.is_activated.is_(True)).count())
-
-        actions = db_retrieve_table_daemon(Actions)
-        add_update_csv(STATS_CSV, 'num_actions', actions.count())
-
-        methods = db_retrieve_table_daemon(Method)
-        add_update_csv(STATS_CSV, 'num_methods', methods.count())
-        add_update_csv(STATS_CSV, 'num_methods_in_pid',
-                       pids.filter(PID.setpoint_tracking_type == 'method').count())
-        add_update_csv(STATS_CSV, 'num_setpoint_meas_in_pid',
-                       pids.filter(PID.setpoint_tracking_type == 'input-math').count())
-
-        country = geocoder.ip('me').country
-        if not country:
-            country = 'None'
-        add_update_csv(STATS_CSV, 'country', country)
-        add_update_csv(STATS_CSV, 'ram_use_mb',
-                       resource.getrusage(
-                           resource.RUSAGE_SELF).ru_maxrss / float(1000))
-
-        add_update_csv(STATS_CSV, 'AoT_revision', AOT_VERSION)
-        add_update_csv(STATS_CSV, 'master_branch', int(os.path.exists(os.path.join(INSTALL_DIRECTORY, '.master'))))
-
-        # Combine stats into list of dictionaries
-        new_stats_dict = return_stat_file_dict(STATS_CSV)
-        formatted_stat_dict = []
-        for each_key, each_value in new_stats_dict.items():
-            if each_key != 'stat':  # Do not send header row
-                formatted_stat_dict = add_stat_dict(formatted_stat_dict,
-                                                    new_stats_dict['id'],
-                                                    each_key,
-                                                    each_value)
-
-        # Send stats to secure, remote influxdb server (only write permission)
-        client.write_points(formatted_stat_dict)
-        logger.debug("Sent anonymous usage statistics")
-        return 0
-    except requests.ConnectionError:
-        logger.debug("Could not send anonymous usage statistics: Connection "
-                     "timed out (expected if there's no internet or the "
-                     "server is down)")
-    except InfluxDBServerError as except_msg:
-        logger.error("Statistics: InfluxDB server error: {}".format(except_msg['error']))
-    except Exception as except_msg:
-        logger.exception(
-            "Could not send anonymous usage statistics: {err}".format(
-                err=except_msg))
-    return 1
+        threading.Thread(target=_run, name='stats-send', daemon=True).start()
+    except Exception:
+        _send_guard.release()
+        return False
+    return True

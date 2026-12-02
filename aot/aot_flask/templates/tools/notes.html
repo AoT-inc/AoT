@@ -65,6 +65,12 @@
         object-fit: cover;
         border-radius: 2px;
     }
+    .note-edit-attachment-caption {
+        display: block;
+        width: 180px;
+        margin-top: 4px;
+        resize: vertical;
+    }
     .note-edit-attachment-file-icon {
         width: 60px;
         height: 60px;
@@ -626,12 +632,16 @@
                     html += '<div class="note-edit-attachment-delete" title="' + {{ _("Remove")|tojson }} + '"><i class="fas fa-times"></i></div>';
                     if (isImage) {
                         html += '<img src="/note_attachment/' + fileName + '" class="note-edit-attachment-preview" title="' + displayName + '">';
+                        // 사진 설명 — 음성 모드 AI 는 이미지를 못 보고 이 글을 읽는다(media_caption).
+                        html += '<textarea class="form-control form-control-sm note-edit-attachment-caption" rows="2" maxlength="300"'
+                             + ' placeholder="' + {{ _("Photo description")|tojson }} + '"></textarea>';
                     } else {
                         html += '<div class="note-edit-attachment-file-icon" title="' + displayName + '"><i class="fas fa-file"></i></div>';
                     }
                     html += '</div>';
                     $container.append(html);
                 });
+                loadNoteCaptions(uid, $container);
             } else {
                 $container.html('<small class="text-muted italic">' + {{ _("No attachments")|tojson }} + '</small>');
             }
@@ -686,6 +696,33 @@
                 $wrapper.find('.note-thumbnails-wrapper').removeClass('d-none'); // Show thumbnails
                 $btn.html({{ _("Fold")|tojson }} + ' <i class="fas fa-chevron-up ml-1"></i>');
             }
+        });
+
+        // 1c. 사진 설명 — 열 때 채우고, 고친 칸은 그 자리에서 저장한다(폼 저장과 별개).
+        function loadNoteCaptions(uid, $container) {
+            $container.data('note-id', uid);
+            $.getJSON('/notes/' + encodeURIComponent(uid) + '/captions', function(res) {
+                var caps = (res && res.captions) || {};
+                $container.find('.note-edit-attachment-item').each(function() {
+                    var text = caps[$(this).data('filename')];
+                    if (text) { $(this).find('.note-edit-attachment-caption').val(text); }
+                });
+            });
+        }
+        $(document).on('change', '.note-edit-attachment-caption', function() {
+            var $box = $(this);
+            var uid = $('#edit_attachments_container').data('note-id');
+            var fileName = $box.closest('.note-edit-attachment-item').data('filename');
+            $box.removeClass('is-invalid is-valid');
+            $.ajax({
+                url: '/notes/' + encodeURIComponent(uid) + '/caption',
+                method: 'POST',
+                contentType: 'application/json',
+                headers: { 'X-CSRFToken': $('#editNoteModal input[name="csrf_token"]').val() },
+                data: JSON.stringify({ file: fileName, text: $box.val() }),
+                success: function() { $box.addClass('is-valid'); },
+                error: function() { $box.addClass('is-invalid'); }
+            });
         });
 
         // 1b. Handle Attachment Deletion

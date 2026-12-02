@@ -42,15 +42,19 @@ def _gis_layer_def(layer_type):
                 return copy.deepcopy(hit[2])
         except OSError:
             pass
-    layer_def = parse_input_information().get(layer_type, {})
-    path = layer_def.get('file_path')
-    if path:
+    # One parse runs every input module, so keep every definition it returned — otherwise each new layer
+    # type pays a full parse again (12 map layers cost ~1.4 s on the first weather request).
+    all_defs = parse_input_information()
+    for each_type, each_def in all_defs.items():
+        path = each_def.get('file_path') if isinstance(each_def, dict) else None
+        if not path:
+            continue
         try:
             st = os.stat(path)
-            _GIS_LAYER_DEFS[layer_type] = (path, (st.st_mtime_ns, st.st_size), copy.deepcopy(layer_def))
         except OSError:
-            pass
-    return layer_def
+            continue
+        _GIS_LAYER_DEFS[each_type] = (path, (st.st_mtime_ns, st.st_size), copy.deepcopy(each_def))
+    return all_defs.get(layer_type, {})
 
 
 def _load_gis_layer_instance(unique_id):

@@ -16,6 +16,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from flask import Flask
+from flask_babel import Babel
 
 from aot.aot_flask import routes_camera
 
@@ -33,9 +34,11 @@ class LastImageTest(unittest.TestCase):
         self.dir = self.tmp.name
         routes_camera._LATEST_STILL_CACHE.clear()
         self.app = Flask(__name__)
+        Babel(self.app)   # routes_camera answers through gettext
         # 운영 앱과 같은 기본값 — 이 값이 그대로 실리면 안 된다.
         self.app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 31536000
-        camera = SimpleNamespace(path_still=self.dir)
+        self.tl_dir = tempfile.mkdtemp(dir=self.dir)
+        camera = SimpleNamespace(path_still=self.dir, path_timelapse=self.tl_dir)
         query = SimpleNamespace(filter_by=lambda **kw: SimpleNamespace(first=lambda: camera))
         self._p = patch.object(routes_camera, 'Camera', SimpleNamespace(query=query))
         self._p.start()
@@ -45,8 +48,8 @@ class LastImageTest(unittest.TestCase):
         self._p.stop()
         self.tmp.cleanup()
 
-    def _get(self, headers=None):
-        with self.app.test_request_context('/camera/last_image/cam', headers=headers or {}):
+    def _get(self, headers=None, query=''):
+        with self.app.test_request_context('/camera/last_image/cam' + query, headers=headers or {}):
             rv = self.view('cam')
             if isinstance(rv, tuple):
                 return rv[0], rv[1]
@@ -115,3 +118,18 @@ class LastImageTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LastTimelapseFrameTest(LastImageTest):
+    """`?type=timelapse` returns the newest timelapse frame, not the newest still."""
+
+    def test_timelapse_type_reads_timelapse_folder(self):
+        now = time.time()
+        _write(os.path.join(self.dir, 'still.jpg'), b'still', now - 1)
+        _write(os.path.join(self.tl_dir, 'img-00001.jpg'), b'tl1', now - 20)
+        _write(os.path.join(self.tl_dir, 'img-00002.jpg'), b'tl2', now - 10)
+        rv, status = self._get(query='?type=timelapse')
+        self.assertEqual(status, 200)
+        rv.direct_passthrough = False
+        self.assertEqual(rv.get_data(), b'tl2')
+        rv.close()

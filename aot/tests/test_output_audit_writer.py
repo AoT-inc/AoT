@@ -279,3 +279,54 @@ def test_origin_dict_survives_pyro5_serialization():
                     {'type': 'trigger', 'id': 'trg-1', 'name': None},
                     {}):
         assert serpent.loads(serpent.dumps(variant)) == variant
+
+
+# ---------------------------------------------------------------------------
+# 상위 AoT 가 보낸 명령 (장치화 계획 D4b)
+#
+# 하위 자동화와 상위 명령이 부딪칠 때 "마지막 명령을 따른다" 가 맞게 돌았는지는
+# 누가 마지막에 명령했는지가 남아 있어야 확인할 수 있다. 상위는 자기 설치 ID 를
+# X-AoT-Parent-Instance 헤더에 실어 보내고, 하위는 출처를 parent 로 남긴다.
+# ---------------------------------------------------------------------------
+
+class _KeyUser:
+    is_authenticated = True
+    id = 7
+    name = 'upstream'
+
+
+def _origin_with_header(app, monkeypatch, value):
+    from aot.utils.command_origin import resolve_origin
+    headers = {'X-AoT-Parent-Instance': value} if value is not None else {}
+    with app.test_request_context('/api/outputs/x', method='POST', headers=headers,
+                                  environ_base={'REMOTE_ADDR': '10.0.0.5'}):
+        import flask_login
+        monkeypatch.setattr(flask_login.utils, '_get_user', lambda: _KeyUser())
+        return resolve_origin()
+
+
+def test_origin_is_parent_when_the_parent_header_is_present(app, monkeypatch):
+    origin = _origin_with_header(app, monkeypatch, '0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0')
+    assert origin['type'] == 'parent'
+    assert origin['id'] == '0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0'
+    assert origin['user_id'] == 7 and origin['name'] == 'upstream'
+
+
+@pytest.mark.parametrize('value', [None, '', 'short', 'x' * 65, 'bad id with spaces', "a'; drop--"])
+def test_malformed_parent_header_falls_back_to_user(app, monkeypatch, value):
+    assert _origin_with_header(app, monkeypatch, value)['type'] == 'user'
+
+
+def test_parent_commands_are_audited_with_the_key_owner(app):
+    from aot.utils.command_origin import should_audit
+    origin = {'type': 'parent', 'id': '0f1e2d3c-4b5a', 'name': 'upstream',
+              'user_id': 7, 'ip': '10.0.0.5'}
+    assert should_audit(origin)
+    output_audit.start_writer(app)
+    output_audit.record({
+        'output_id': 'o', 'output_name': 'pump', 'channel': 0, 'state': 'on',
+        'output_type': 'sec', 'amount': 360, 'origin': origin,
+        'ip_address': '10.0.0.5', 'result': 'success'})
+    row = _wait_for_rows(app, 1)[0]
+    assert 'origin=parent' in row.detail and 'origin_id=0f1e2d3c-4b5a' in row.detail
+    assert row.user_id == 7 and row.username == 'upstream'

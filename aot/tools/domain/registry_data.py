@@ -391,11 +391,11 @@ OPS = (
     Op(
         tool='detail', op='device',
         use='One device in brief; fields adds options, connection, readings, bindings',
-        inner={'input': 'get_device_detail', 'output': 'get_device_detail', 'device': 'get_device_detail'},
+        inner={'input': 'get_device_detail', 'output': 'get_device_detail', 'device': 'get_device_detail', 'camera': 'get_device_detail'},
         effect='read',
         args={'fields': 'fields'},
-        target_arg={'input': 'device_id', 'output': 'device_id', 'device': 'device_id'},
-        defaults_by_kind={k: {'fields': []} for k in ('input', 'output', 'device')},
+        target_arg={'input': 'device_id', 'output': 'device_id', 'device': 'device_id', 'camera': 'device_id'},
+        defaults_by_kind={k: {'fields': []} for k in ('input', 'output', 'device', 'camera')},
         required=('target',),
     ),
     Op(
@@ -501,7 +501,7 @@ OPS = (
         inner={'zone': 'propose_plot_split', 'site': 'propose_plot_split'},
         effect='read',
         target_arg={'zone': 'zone_id', 'site': 'zone_id'},
-        extra_args={'parts': 'number of equal pieces', 'strip_width_cm': 'width of each piece in cm', 'widths_cm': 'explicit width of each piece in cm', 'edge_margin_m': 'free margin inside the outline in metres', 'orientation': 'which side the pieces run along', 'angle_deg': 'piece direction in degrees, overrides orientation'},
+        extra_args={'parts': 'number of equal pieces', 'strip_width_cm': 'width of each piece in cm', 'widths_cm': 'explicit width of each piece in cm', 'edge_margin_m': 'free margin inside the outline in metres', 'orientation': 'which side the pieces run along', 'angle_deg': 'piece direction in degrees, overrides orientation', 'equal_area': 'true: parts get equal AREA, not width', 'area_m2': 'area of each piece in m2, cut in order', 'gap_cm': 'aisle between pieces in cm, not a plot'},
         required=('target',),
     ),
     # ==================== records
@@ -525,6 +525,17 @@ OPS = (
         # 파일 이름은 스키마에 있어야 한다 — 없으면 모델은 query 에 넣는다(2026-10-14 리허설).
         # 필수는 아니다: 첨부가 하나면 이름 없이 열고, 여럿이면 안쪽 도구가 목록을 돌려준다.
         required=('target',), shown=('filename',),
+    ),
+    Op(
+        tool='records', op='camera_image',
+        use="A camera's saved photo; period tiles 9 frames; ref attaches it",
+        inner={'camera': 'get_camera_image'},
+        effect='read',
+        args={'at': 'time', 'period': 'time_range'},
+        period_form='range',
+        target_arg={'camera': 'device_id'},
+        extra_args={'max_dimension': 'Longest edge in px'},
+        required=('target',),
     ),
     Op(
         tool='records', op='notices',
@@ -633,7 +644,9 @@ OPS = (
             "PWM, dimmer, vent/curtain position and value outputs take a level, not only on/off: "
             "state='set_value', value=<number> (PWM duty or position 0-100 %; value outputs in their "
             "own unit). detail.device what.controls lists the states an output takes. value=0 = "
-            "lowest level; off stops it.")},
+            "lowest level; off stops it. With duration it goes back afterwards by itself: a "
+            "position output closes (0 %), a PWM output switches off; other value outputs "
+            "refuse a duration.")},
     ),
     Op(
         tool='control', op='output_timed',
@@ -737,7 +750,7 @@ OPS = (
         effect='record',
         args={'text': 'note', 'title': 'name'},
         target_arg={'site': 'target_id', 'zone': 'target_id', 'facility': 'target_id', 'plot': 'target_id', 'input': 'target_id', 'output': 'target_id', 'device': 'target_id', 'note': 'note_id'},
-        extra_args={'target_name': 'place name; with a note id it moves the note there', 'tags': 'comma-separated', 'category': "default 'general'", 'attach': '[{url, name}] links shown as thumbnails', 'archive': 'true hides the note, false shows it again'},
+        extra_args={'target_name': 'place name; with a note id it moves the note there', 'tags': 'comma-separated', 'category': "default 'general'", 'attach': '[{url, name}] links, or [{ref}] files (e.g. camera_image ref)', 'archive': 'true hides the note, false shows it again'},
         shown=('target_name', 'tags', 'attach', 'archive'),
     ),
     Op(
@@ -871,7 +884,7 @@ OPS = (
         inner={'zone': 'apply_plot_split', 'site': 'apply_plot_split'},
         effect='config',
         target_arg={'zone': 'zone_id', 'site': 'zone_id'},
-        extra_args={'subject': 'Subject for every piece', 'started_on': 'start date, YYYY-MM-DD', 'parts': 'number of equal pieces', 'strip_width_cm': 'width of each piece in cm', 'widths_cm': 'explicit width of each piece in cm', 'edge_margin_m': 'free margin inside the outline in metres', 'orientation': 'which side the pieces run along', 'angle_deg': 'piece direction in degrees, overrides orientation', 'variety': 'cultivar or breed', 'name': 'base name; pieces are numbered from it', 'expected_end_on': "'YYYY-MM-DD'", 'color': "'#rrggbb'"},
+        extra_args={'subject': 'Subject for every piece', 'started_on': 'start date, YYYY-MM-DD', 'parts': 'number of equal pieces', 'strip_width_cm': 'width of each piece in cm', 'widths_cm': 'explicit width of each piece in cm', 'edge_margin_m': 'free margin inside the outline in metres', 'orientation': 'which side the pieces run along', 'angle_deg': 'piece direction in degrees, overrides orientation', 'equal_area': 'true: parts get equal AREA, not width', 'area_m2': 'area of each piece in m2, cut in order', 'gap_cm': 'aisle between pieces in cm, not a plot', 'variety': 'cultivar or breed', 'name': 'base name; pieces are numbered from it', 'expected_end_on': "'YYYY-MM-DD'", 'color': "'#rrggbb'"},
         required=('target', 'subject', 'started_on'),
     ),
     Op(

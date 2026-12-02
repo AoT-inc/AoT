@@ -115,7 +115,7 @@ def _of_device(row, kind, matched='exact'):
     except Exception:                                       # noqa: BLE001
         pass
     kind = {'input': 'input', 'output': 'output'}.get(kind, kind)
-    if kind not in ('input', 'output'):
+    if kind not in ('input', 'output', 'camera'):
         kind = 'device' if kind == 'device' else 'function'
     return _target(kind, row.unique_id, row.name, path, map_name, matched)
 
@@ -191,9 +191,9 @@ def _by_id(token):
         row = model.query.filter(model.unique_id == token).first()
         if row is not None:
             return _of_function(row)
-    from aot.databases.models import CustomController, Input, Output
+    from aot.databases.models import Camera, CustomController, Input, Output
     if any(m.query.filter(m.unique_id == token).first() is not None
-           for m in (Input, Output, CustomController)):
+           for m in (Input, Output, CustomController, Camera)):
         row, kind, err = _svc()._resolve_device_target(token)
         if row is None:
             raise _Refused(err or {"error": "Device not available: %s" % token})
@@ -274,15 +274,15 @@ def _exact_candidates(text, accepts=()):
     if plots:
         idx = idx or _index()
         found.extend(_of_plot(p, idx) for p in plots)
-    # 장치·함수 — 지금 장치 해석(정확일치만, 'AI 판단에 포함' 을 끈 것은 뺀다).
-    from aot.databases.models import CustomController, Input, Output
+    # 장치·함수·카메라 — 지금 장치 해석(정확일치만, 'AI 판단에 포함' 을 끈 것은 뺀다).
+    from aot.databases.models import Camera, CustomController, Input, Output
     S = _svc()
     row, kind, err = S._resolve_device_target(text)
     if row is not None:
         found.append(_of_device(row, kind))
     elif err and err.get('needs_disambiguation'):
         for c in err.get('candidates') or []:
-            for model in (Input, Output, CustomController):
+            for model in (Input, Output, CustomController, Camera):
                 r = model.query.filter(model.unique_id == c.get('id')).first()
                 if r is not None:
                     found.append(_of_device(r, c.get('kind') or 'device'))

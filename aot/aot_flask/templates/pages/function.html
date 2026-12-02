@@ -1,5 +1,6 @@
 {% extends "layout.html" %}
 {% from 'macros/tabs.html' import render_tabs %}
+{% from 'macros/aot_device_picker.html' import device_picker, device_picker_assets with context %}
 {% set active_page = "function" %}
 {% set help_page = [manual_url("Functions/"), dict_translation['function']['title']] %}
 
@@ -26,6 +27,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/aot-entry-ui.css') }}" />
 <script src="{{ url_for('static', filename='js/vendor/gridstack-all.js') }}"></script>
 <script src="{{ asset('page-function-head') }}"></script>
+{{ device_picker_assets() }}
 
 
 {% include 'pages/map/map_assets.html' %}
@@ -58,28 +60,19 @@
 
     <div class="row aot-main-selection-row">
       <div class="col-auto">
-        {# 제어·자동화 / 트리거 / 사용자 함수로 묶어 그린다(routes_function 에서
-           utils_device_catalog.function_add_groups 로 만든 구조). data-tokens 는
-           모듈 이름으로도 검색이 걸리게 한다.
-           높이는 묶지 않는다 — 배치 훅이 창 높이의 80%%로 이미 상한을 두므로
-           화면을 덮지 않는다. 예전엔 data-size 로 12줄에 못 박아, 아래에
-           638px 가 비어 있어도 12줄만 보여 줬다(실측). #}
-        <select class="selectpicker aot-standard-select aot-device-select" data-style="btn aot-pill-btn aot-pill-btn-primary"
-          data-live-search="true" data-live-search-placeholder="{{ _('Search') }}"
-          title="{{ _('Function') }}: {{ _('Select') }}" id="function_type" name="function_type">
+        {# [추가] 하나 → 고르는 창(macros/aot_device_picker.html, 종류 칩 + 검색).
+           선택지는 utils_device_catalog.function_add_groups 가 묶는다. 숨긴 select·단추에
+           값을 넣어 누르므로 저장 경로(processRequest 'function_add')는 그대로다. #}
+        <select class="d-none" aria-hidden="true" tabindex="-1" id="function_type" name="function_type">
           {% for each_group in choices_functions_grouped -%}
-          <optgroup label="{{each_group['label']}}">
-            {% for each_controller in each_group['options'] -%}
-            <option value="{{each_controller['value']}}" data-tokens="{{each_controller['tokens']}}">{{each_controller['item']}}</option>
-            {% endfor -%}
-          </optgroup>
+          {% for each_controller in each_group['options'] -%}
+          <option value="{{each_controller['value']}}">{{each_controller['item']}}</option>
+          {% endfor -%}
           {% endfor -%}
         </select>
-      </div>
-
-      <div class="col-auto">
-        <input onclick="return $(this).processRequest(this, 'function_add');" name="function_add" value="{{_('Add')}}"
-          class="btn aot-pill-btn aot-pill-btn-primary" type="button" />
+        <input id="function_add_submit" onclick="return $(this).processRequest(this, 'function_add');" name="function_add" value="{{_('Add')}}"
+          class="d-none" type="button" tabindex="-1" aria-hidden="true" />
+        {{ device_picker('function', function_picker, 'function_type', 'function_add_submit') }}
       </div>
     </div>
 

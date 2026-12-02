@@ -761,6 +761,9 @@
 <!-- Facility 3D overlay on map (Three.js custom layer). three 는 vendor 라 밖에 둔다. -->
 <script src="{{ url_for('static', filename='js/widgets/AoT_facility/three.min.js') }}"></script>
 <script src="{{ asset('geo-design-facility3d') }}"></script>
+<!-- 설비 3D 모델 + 줌 단계 레이어(three 뒤). 못 돌면 기존 DOM 점이 그대로 보인다. -->
+<script src="{{ asset('equip-models') }}"></script>
+<script src="{{ asset('equip-map-layer') }}"></script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {

@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-import datetime
 import json
 import logging
 import os
@@ -8,6 +7,7 @@ from aot.config import PATH_CAMERAS
 from aot.databases.models import CustomController
 from aot.aot_flask.utils.utils_general import bytes2human
 from aot.utils.database import db_retrieve_table_daemon
+from aot.utils.timekit import FARM, to_tz
 
 logger = logging.getLogger("aot.camera_functions")
 
@@ -67,8 +67,7 @@ def get_camera_function_image_info(unique_id):
 
     if (('still_last_file' in custom_options and custom_options['still_last_file']) and
             ('still_last_ts' in custom_options and custom_options['still_last_ts'])):
-        latest_img_still_ts = datetime.datetime.fromtimestamp(
-            custom_options['still_last_ts']).strftime("%Y-%m-%d %H:%M:%S")
+        latest_img_still_ts = to_tz(custom_options['still_last_ts'], FARM).strftime("%Y-%m-%d %H:%M:%S")
         latest_img_still = custom_options['still_last_file']
         file_still_path = os.path.join(still_path, custom_options['still_last_file'])
         if os.path.exists(file_still_path):
@@ -79,8 +78,7 @@ def get_camera_function_image_info(unique_id):
 
     if (('video_last_file' in custom_options and custom_options['video_last_file']) and
             ('video_last_ts' in custom_options and custom_options['video_last_ts'])):
-        latest_img_video_ts = datetime.datetime.fromtimestamp(
-            custom_options['video_last_ts']).strftime("%Y-%m-%d %H:%M:%S")
+        latest_img_video_ts = to_tz(custom_options['video_last_ts'], FARM).strftime("%Y-%m-%d %H:%M:%S")
         latest_img_video = custom_options['video_last_file']
         file_video_path = os.path.join(video_path, custom_options['video_last_file'])
         if os.path.exists(file_video_path):
@@ -101,8 +99,7 @@ def get_camera_function_image_info(unique_id):
 
     if (('tl_last_file' in custom_options and custom_options['tl_last_file']) and
             ('tl_last_ts' in custom_options and custom_options['tl_last_ts'])):
-        latest_img_tl_ts = datetime.datetime.fromtimestamp(
-            custom_options['tl_last_ts']).strftime("%Y-%m-%d %H:%M:%S")
+        latest_img_tl_ts = to_tz(custom_options['tl_last_ts'], FARM).strftime("%Y-%m-%d %H:%M:%S")
         latest_img_tl = custom_options['tl_last_file']
         file_tl_path = os.path.join(tl_path, custom_options['tl_last_file'])
         if os.path.exists(file_tl_path):

@@ -184,6 +184,28 @@
           <div class="aot-settings-sub"><a href="/admin/statistics">{{_('View Collected Statistics')}}</a></div>
         </div>
 
+        <div class="aot-settings-row">
+          {{form_settings_general.stats_detail_opt_in.label(class_='aot-settings-label aot-toggle-label')}}
+          <div class="aot-settings-control">
+            <label class="btn-toggle">
+              <input type="checkbox" class="btn-toggle-input" id="stats_detail_opt_in" name="stats_detail_opt_in"{% if settings.stats_detail_opt_in == true %} checked{% endif %}>
+              <span class="btn-toggle-slider"><span class="btn-toggle-thumb"></span></span>
+            </label>
+          </div>
+          <div class="aot-settings-sub">{{_('Adds the types of devices in use, which screens are opened, AI tool call counts and error kinds. Names, measured values and message text are never sent. Has no effect while statistics are opted out.')}}</div>
+        </div>
+
+        <div class="aot-settings-row">
+          {{form_settings_general.stats_areas.label(class_='aot-settings-label aot-toggle-label')}}
+          <div class="aot-settings-control">
+            <label class="btn-toggle">
+              <input type="checkbox" class="btn-toggle-input" id="stats_areas" name="stats_areas"{% if settings.stats_areas != false %} checked{% endif %}>
+              <span class="btn-toggle-slider"><span class="btn-toggle-thumb"></span></span>
+            </label>
+          </div>
+          <div class="aot-settings-sub">{{_('Sends the approximate area (about 5 km) of each site that has inputs or outputs, so the map of AoT users can show where AoT is used. Exact coordinates, site names and addresses are never sent. Has no effect while statistics are opted out.')}}</div>
+        </div>
+
       </div>
 
       <!-- Section: AI Settings -->

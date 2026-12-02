@@ -39,7 +39,7 @@ from logging import handlers
 from Pyro5.api import Proxy, expose, serve
 
 from aot.config import (DAEMON_LOG_FILE, DOCKER_CONTAINER, AOT_DB_PATH,
-                           AOT_VERSION, STATS_CSV, STATS_INTERVAL,
+                           AOT_VERSION, STATS_INTERVAL,
                            UPGRADE_CHECK_INTERVAL, AI_SUMMARY_INTERVAL)
 from aot.controllers.controller_conditional import ConditionalController
 from aot.controllers.controller_function import FunctionController
@@ -65,8 +65,8 @@ from aot.utils.database import db_retrieve_table_daemon
 from aot.utils import docker_update
 from aot.utils.audit import audit_log
 from aot.utils.update_availability import check_upgrade_exists, updater_status
-from aot.utils.stats import (add_update_csv, recreate_stat_file,
-                                return_stat_file_dict, send_anonymous_stats)
+from aot.utils import stats_usage
+from aot.utils.stats import send_anonymous_stats_async
 from aot.utils import journal_limit
 from aot.utils.system_environment import detect as detect_system_environment
 from aot.utils.tools import generate_output_usage_report, next_schedule
@@ -217,6 +217,15 @@ class DaemonController:
         # 예보 현장 보정 점검(forecast_data.calibrate) — 부팅 10분 뒤부터 매시간 차례인 대지를 본다
         self.timer_fc_cal = time.time() + 600
         self.timer_data_retention = time.time() + 1200
+        # Camera file cleanup (aot/utils/camera_retention.py) — hourly, first run 15 min after boot
+        self.timer_camera_retention = time.time() + 900
+        self.timer_camera_recorder = time.time() + 30
+        # Photo-interval slots already taken per camera (in memory: no DB writes per photo)
+        self.still_slots = {}
+        # In-flight capture thread per camera (a slow capture must not stack threads)
+        self._capture_threads = {}
+        self._capture_skip_warned = set()
+        self._capture_lock = threading.Lock()
         # 물 회로 결과 저장 — 닫힌 작동 구간을 계산해 쓴다. 예보 보정 점검과 같은 시간 틱을 쓰지 않고 따로 둔다
         self.timer_water_net = time.time() + 900
 
@@ -289,6 +298,12 @@ class DaemonController:
                 # Capture time-lapse image (if enabled)
                 self.check_all_timelapses(now)
 
+                # Camera photos on a fixed interval, and stream recorders (camera_recorder)
+                self.check_still_schedule(now)
+                if now > self.timer_camera_recorder:
+                    self.timer_camera_recorder = now + 10
+                    self.start_camera_recorder()
+
                 # Generate output usage report (if enabled)
                 if (self.output_usage_report_gen and
                         self.output_usage_report_next_gen and
@@ -346,6 +361,12 @@ class DaemonController:
                     while now > self.timer_data_retention:
                         self.timer_data_retention += 3600
                     self.start_data_retention()
+
+                # Camera file cleanup — low-priority thread, hourly
+                if now > self.timer_camera_retention:
+                    while now > self.timer_camera_retention:
+                        self.timer_camera_retention += 3600
+                    self.start_camera_retention()
 
             except Exception:
                 self.logger.exception("Daemon Error")
@@ -1171,12 +1192,11 @@ class DaemonController:
         return None, None
 
     def startup_stats(self):
-        """Ensure existence of statistics file and save daemon startup time."""
-        # if statistics file doesn't exist, create it
-        if not os.path.isfile(STATS_CSV):
-            self.logger.debug(f"Statistics file doesn't exist, creating {STATS_CSV}")
-            recreate_stat_file()
-        add_update_csv(STATS_CSV, 'daemon_startup_seconds', self.startup_time)
+        """Start counting errors for the anonymous statistics (in memory only)."""
+        try:
+            stats_usage.install('daemon')
+        except Exception:
+            self.logger.debug("Could not install statistics counters", exc_info=True)
 
     def load_actions(self):
         self.actions = parse_action_information()
@@ -1262,6 +1282,11 @@ class DaemonController:
 
     def stop_all_controllers(self):
         """Stop all running controllers."""
+        try:
+            from aot.utils import camera_recorder
+            camera_recorder.stop_all()
+        except Exception:
+            self.logger.exception("Could not stop camera recorders")
         controller_running = {}
 
         # Reverse the list to shut down each controller in the
@@ -1508,11 +1533,40 @@ class DaemonController:
         svc.events_hub = hub
         hub.start_all()
 
+    def _start_capture(self, kind, unique_id):
+        """카메라별 촬영 스레드를 시작한다. 같은 카메라의 앞선 촬영이 아직 돌면 이번 틱은 건너뛴다.
+
+        느린 촬영(출력 대기 + 카메라 예열)이 주기보다 길면 스레드가 쌓였다. 건너뛴 틱이
+        이어지는 동안은 경고를 한 번만 남긴다.
+        """
+        with self._capture_lock:
+            running = self._capture_threads.get(unique_id)
+            if running is not None and running.is_alive():
+                if unique_id not in self._capture_skip_warned:
+                    self._capture_skip_warned.add(unique_id)
+                    self.logger.warning(
+                        "Camera %s: previous capture still running, skipping %s tick(s)",
+                        unique_id, kind)
+                return False
+            self._capture_skip_warned.discard(unique_id)
+            thread = threading.Thread(target=camera_record, args=(kind, unique_id), daemon=True)
+            self._capture_threads[unique_id] = thread
+            thread.start()
+            return True
+
     def check_all_timelapses(self, now):
         with session_scope(AOT_DB_PATH) as new_session:
             for each_camera in new_session.query(Camera).all():
                 try:
-                    if (each_camera.timelapse_started and
+                    if getattr(each_camera, 'library', None) == 'remote_aot':
+                        continue   # a child AoT runs its own timelapse; never capture here
+                    if not each_camera.timelapse_started:
+                        continue
+                    if (not each_camera.timelapse_interval or
+                            each_camera.timelapse_next_capture is None):
+                        # Started without a schedule (old start path): nothing to do.
+                        continue
+                    if (each_camera.timelapse_end_time is not None and
                             now > each_camera.timelapse_end_time):
                         each_camera.timelapse_started = False
                         each_camera.timelapse_paused = False
@@ -1534,13 +1588,11 @@ class DaemonController:
                         if abs(now - capture_now) < 60:
                             # Only capture if close to timelapse capture time
                             # This prevents an unscheduled timelapse capture upon resume.
-                            each_camera.timelapse_capture_number += 1
+                            each_camera.timelapse_capture_number = (
+                                each_camera.timelapse_capture_number or 0) + 1
                             new_session.commit()
                             self.logger.debug(f"Camera {each_camera.id}: Capturing time-lapse image")
-                            capture_image = threading.Thread(
-                                target=camera_record,
-                                args=('timelapse', each_camera.unique_id,))
-                            capture_image.start()
+                            self._start_capture('timelapse', each_camera.unique_id)
                         else:
                             self.logger.error(f"Camera {each_camera.id}: "
                                               f"Timelapse too far from scheduled time, not capturing.")
@@ -1591,6 +1643,53 @@ class DaemonController:
             water_job.run_in_thread(self.flask_app)
         except Exception:
             self.logger.exception("Could not start water net store job")
+
+    def check_still_schedule(self, now):
+        """Take a photo every N seconds on cameras with an automatic photo interval.
+
+        Slots are aligned to the epoch (interval 3600 → on the hour), so a restart neither
+        repeats nor skips a slot. The first slot after start is the next boundary.
+        """
+        try:
+            with session_scope(AOT_DB_PATH) as new_session:
+                cams = [(c.unique_id, c.is_activated, (c.capture_settings or {}).get('still') or {})
+                        for c in new_session.query(Camera).all()
+                        if getattr(c, 'library', None) != 'remote_aot']   # photos of a child AoT camera are never scheduled here
+        except Exception:
+            self.logger.exception("Could not read camera photo schedule")
+            return
+        for uid, active, still in cams:
+            try:
+                interval = float(still.get('interval') or 0)
+            except (TypeError, ValueError):
+                interval = 0
+            if not active or interval < 1:
+                self.still_slots.pop(uid, None)
+                continue
+            slot = int(now // interval)
+            last = self.still_slots.get(uid)
+            if last is None:
+                self.still_slots[uid] = slot
+                continue
+            if slot > last:
+                self.still_slots[uid] = slot
+                self._start_capture('photo', uid)
+
+    def start_camera_recorder(self):
+        """Start/stop stream recorders to match camera settings. The daemon keeps going on failure."""
+        try:
+            from aot.utils import camera_recorder
+            camera_recorder.reconcile_in_thread()
+        except Exception:
+            self.logger.exception("Could not run camera recorder")
+
+    def start_camera_retention(self):
+        """Hourly camera file cleanup (retention periods, size cap). The daemon keeps going on failure."""
+        try:
+            from aot.utils import camera_retention
+            camera_retention.run_in_thread(self.flask_app)
+        except Exception:
+            self.logger.exception("Could not start camera retention job")
 
     def start_data_retention(self):
         """데이터 보관 점검(설계 D6): 보존 설정 동기화·만료 시나리오 삭제·용량 점검. 하루 한 번만 실제로 돈다."""
@@ -1674,26 +1773,11 @@ class DaemonController:
             self.logger.exception("Calculating next report time")
 
     def send_stats(self):
-        """Collect and send statistics."""
-        # Check if stats file exists, recreate if not
+        """Send anonymous statistics (no-op when disabled, opted out or not due)."""
         try:
-            return_stat_file_dict(STATS_CSV)
+            send_anonymous_stats_async(self.start_time, app=self.flask_app)
         except Exception:
-            self.logger.exception("Reading stats file")
-            try:
-                os.remove(STATS_CSV)
-            except OSError:
-                pass
-            try:
-                recreate_stat_file()
-            except:
-                self.logger.exception("Recreating stats file")
-
-        # Send stats
-        try:
-            send_anonymous_stats(self.start_time)
-        except Exception:
-            self.logger.exception("Sending statistics")
+            self.logger.debug("Sending statistics", exc_info=True)
 
 
 @expose

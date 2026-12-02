@@ -8,7 +8,7 @@ from flask_babel import lazy_gettext as lg
 INPUT_INFORMATION = {
     'input_name_unique': 'gis_sgis',
     'input_manufacturer': 'Statistics Korea',
-    'country': ['KO'],
+    'country': ['KR'],
     'input_name': 'SGIS (Statistics Korea)',
     'input_library': 'gis_sgis',
     'measurements_name': 'Status',

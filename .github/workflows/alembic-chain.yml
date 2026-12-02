@@ -35,7 +35,7 @@ permissions:
 
 jobs:
   chain-head:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(github.repository == 'AoT-inc/AoT' && '"ubuntu-latest"' || '["self-hosted","aot-ci"]') }}
     steps:
       - uses: actions/checkout@v4
 

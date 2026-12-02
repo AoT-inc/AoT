@@ -336,30 +336,37 @@ class InputModule(AbstractInput):
         self.mqtt_client.on_disconnect = self._on_disconnect
 
         # Start background network loop
-        self._mqtt_thread = threading.Thread(target=self._mqtt_loop, daemon=True)
+        self._mqtt_thread = threading.Thread(
+            target=self._mqtt_loop, args=(self.mqtt_client, self._stop_event), daemon=True)
         self._mqtt_thread.start()
 
     # --------------- MQTT callbacks ---------------
 
-    def _mqtt_loop(self):
-        if not self.mqtt_client:
+    def _mqtt_loop(self, client=None, stop_event=None):
+        # client / stop_event are bound when the thread starts. stop_input()
+        # sets the attributes to None after a join() timeout; re-reading them
+        # here would turn this loop into a no-wait busy loop that logs an
+        # AttributeError hundreds of times a second.
+        client = client or self.mqtt_client
+        stop_event = stop_event or self._stop_event
+        if not client or stop_event is None:
             return
 
         backoff = 1
-        while not (self._stop_event and self._stop_event.is_set()):
+        while not stop_event.is_set():
             try:
-                self.mqtt_client.connect(self.mqtt_host, self.mqtt_port, keepalive=self.mqtt_keepalive)
-                self.mqtt_client.loop_forever()
+                client.connect(self.mqtt_host, self.mqtt_port, keepalive=self.mqtt_keepalive)
+                client.loop_forever()
                 backoff = 1
             except Exception as e:
+                if stop_event.is_set():
+                    break
                 self.logger.error(f"MQTT loop error: {e}")
-                if self._stop_event and self._stop_event.wait(backoff):
+                if stop_event.wait(backoff):
                     break
                 backoff = min(backoff * 2, 60)
             else:
-                if self._stop_event and self._stop_event.is_set():
-                    break
-                if self._stop_event and self._stop_event.wait(1):
+                if stop_event.wait(1):
                     break
 
         self.logger.debug("MQTT networking thread exiting")
@@ -378,11 +385,11 @@ class InputModule(AbstractInput):
             self.logger.error(f"MQTT connect failed: rc={rc}")
 
     def _on_disconnect(self, client, userdata, rc):
-        self._comm_connected = False
         if self._stop_event and self._stop_event.is_set():
+            self._comm_connected = False
             self.logger.debug(f"MQTT disconnected (shutdown): rc={rc}")
         else:
-            self.logger.warning(f"MQTT disconnected: rc={rc}")
+            self.mqtt_note_disconnect(rc)
 
     # --------------- Communication status (comm_* contract) ---------------
 
@@ -395,7 +402,7 @@ class InputModule(AbstractInput):
         return self._comm_last_ts
 
     def comm_is_fault(self, channel=None) -> bool:
-        return not self._comm_connected
+        return self.mqtt_link_fault()      # 최근 메시지는 링크가 살아 있다는 증거(AbstractInput)
 
     def comm_is_pending(self, channel=None) -> bool:
         return False
@@ -534,6 +541,8 @@ class InputModule(AbstractInput):
 
         if self._mqtt_thread and self._mqtt_thread.is_alive():
             self._mqtt_thread.join(timeout=5)
+            if self._mqtt_thread.is_alive():
+                self.logger.warning("MQTT thread did not stop within 5s; it exits on its own once its socket call returns")
             self._mqtt_thread = None
 
         self.mqtt_client = None

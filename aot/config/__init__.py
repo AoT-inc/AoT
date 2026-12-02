@@ -18,8 +18,8 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from config_translations import TRANSLATIONS as T
 
 MYCODO_VERSION = '8.16.0'
-ALEMBIC_VERSION = 'p7_11_ai_card_raised_at_20261109'
-AOT_VERSION = '26.11.3'
+ALEMBIC_VERSION = 'p7_18_media_caption_20261129'
+AOT_VERSION = '26.12.1'
 
 # FORCE UPGRADE MASTER
 # Set True to enable upgrading to the master branch of the AoT repository.
@@ -54,7 +54,6 @@ else:
 
 DATABASE_NAME = "aot.db"
 ALEMBIC_PATH = os.path.join(INSTALL_DIRECTORY, 'alembic_db')
-ALEMBIC_UPGRADE_POST = os.path.join(ALEMBIC_PATH, 'alembic_post_upgrade_versions')
 SQL_DATABASE_AOT = os.path.join(DATABASE_PATH, DATABASE_NAME)
 AOT_DB_PATH = f'sqlite:///{SQL_DATABASE_AOT}'
 KMA_PATH = os.path.join(DATABASE_PATH, 'kma')
@@ -211,14 +210,12 @@ def resolve_measurement_db_host(host):
 
 # Anonymous statistics
 STATS_INTERVAL = 86400
-STATS_HOST = 'stats.aotinc.co.kr'
-STATS_PORT = 443
-STATS_USER = 'aot_stats'
-# Anonymous-stats credential is NOT baked into the (public) source. Set
-# AOT_NAS_SECRET in the environment to enable uploads; unset = stats disabled.
-STATS_PASSWORD = os.getenv('AOT_NAS_SECRET', '')
-STATS_DATABASE = 'aot_stats'
-STATS_CSV = os.path.join(INSTALL_DIRECTORY, 'statistics.csv')
+# One HTTPS JSON POST per STATS_INTERVAL. Empty = sending disabled. No credential is sent.
+STATS_URL = os.getenv('AOT_STATS_URL', '')
+STATS_TIMEOUT = 5  # seconds, used for both connect and read
+# Counters persisted by daemon/Flask so any process can build the payload.
+STATS_USAGE_DIR = os.path.join(INSTALL_DIRECTORY, 'statistics_usage')
+STATS_STATE_FILE = os.path.join(INSTALL_DIRECTORY, 'statistics_state.json')
 ID_FILE = os.path.join(INSTALL_DIRECTORY, 'statistics.id')
 
 # Login restrictions
@@ -362,7 +359,7 @@ CAMERA_INFO = {
         'dependencies_module': [
             ('pip-pypi', 'imutils', 'imutils==0.5.4'),
             ('apt', 'libgl1', 'libgl1'),
-            ('pip-pypi', 'cv2', 'opencv-python-headless==4.9.0.80')
+            ('pip-pypi', 'cv2', 'opencv-python-headless==4.10.0.84')
         ],
         'capable_image': True,
         'capable_stream': True
@@ -386,7 +383,7 @@ CAMERA_INFO = {
         'dependencies_module': [
             ('pip-pypi', 'imutils', 'imutils==0.5.4'),
             ('apt', 'libgl1', 'libgl1'),
-            ('pip-pypi', 'cv2', 'opencv-python-headless==4.9.0.80')
+            ('pip-pypi', 'cv2', 'opencv-python-headless==4.10.0.84')
         ],
         'capable_image': True,
         'capable_stream': True
@@ -396,7 +393,7 @@ CAMERA_INFO = {
         'dependencies_module': [
             ('pip-pypi', 'imutils', 'imutils==0.5.4'),
             ('apt', 'libgl1', 'libgl1'),
-            ('pip-pypi', 'cv2', 'opencv-python-headless==4.9.0.80')
+            ('pip-pypi', 'cv2', 'opencv-python-headless==4.10.0.84')
         ],
         'capable_image': True,
         'capable_stream': False
@@ -408,6 +405,16 @@ CAMERA_INFO = {
         ],
         'capable_image': True,
         'capable_stream': True
+    },
+    # Not a camera type: the stream recorder (aot/utils/camera_recorder.py). Listed here so the
+    # dependency page (/admin/dependencies/camera_recording) can install ffmpeg.
+    'camera_recording': {
+        'name': lg('Camera stream recording'),
+        'dependencies_module': [
+            ('apt', 'ffmpeg', 'ffmpeg')
+        ],
+        'capable_image': False,
+        'capable_stream': False
     },
     'stream_direct': {
         'name': 'Direct Stream (Client-side HLS/Direct)',
@@ -460,7 +467,7 @@ METHOD_INFO = {
         # Docker 에선 dpkg 검사 실패 -> "has unmet dependencies" 로 Bezier
         # 메서드 생성만 막는 순수 오탐이었다.
         'dependencies_module': [
-            ('pip-pypi', 'numpy', 'numpy==1.26.4')
+            ('pip-pypi', 'numpy', 'numpy==2.2.6')
         ] + METHOD_DEP_BASE
     },
     'Cascade': {

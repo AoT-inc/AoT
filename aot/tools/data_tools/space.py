@@ -13,7 +13,7 @@ from aot.aot_flask.extensions import db
 from aot.databases.models import GeoLayer
 from aot.databases.models import GeoShape
 from sqlalchemy import or_
-from aot.functions.utils.water_net import parts as _water_parts
+from aot.functions.utils import equipment_kinds as _equip_kinds
 import json
 from aot.utils.timekit import iso_at, naive_utc, utc_now
 from aot.databases.geo_marker_kinds import MARKER_TYPES
@@ -1096,13 +1096,13 @@ class SpaceToolsMixin:
     # 배관 관경(diameter_mm)은 개별 항목이 아니라 배관 집계라 제외한다.
     _EQUIP_SPEC_FIELDS = ('flow_lph', 'pressure_kpa', 'capacity_kw', 'airflow_cmh',
                           'power_w', 'stroke_m', 'speed_m_per_min', 'coverage_pct', 'fuel'
-                          ) + _water_parts.rating_keys(include_pipes=False)
+                          ) + _equip_kinds.rating_keys()
 
     _EQUIP_DISCRETE_SUBTYPES = (
         'irrigation_valve', 'exhaust_fan', 'circulation_fan', 'heater', 'cooler',
         'heat_pump', 'side_window_motor', 'roof_vent_motor', 'thermal_curtain_motor',
         'shade_curtain_motor',
-    ) + _water_parts.kinds()
+    ) + _equip_kinds.kinds()
 
     _EQUIP_MAIN_SUBTYPES = ('pipe_main', 'main')
 
@@ -1291,6 +1291,7 @@ class SpaceToolsMixin:
 
         # 3) Classify.
         discrete = []
+        _product_cache = {}
         agg = {}
         _slant_cache, _terrain = {}, None
         _dup = {}
@@ -1365,12 +1366,19 @@ class SpaceToolsMixin:
                     slot['drip_flow_lph'] += dcount * dflow
             elif sub in S._EQUIP_DISCRETE_SUBTYPES:  # valves/fans/heaters/motors
                 specs = {k: props[k] for k in S._EQUIP_SPEC_FIELDS if props.get(k) not in (None, '')}
-                discrete.append({
+                _item = {
                     "name": props.get('name') or props.get('label') or sub,
                     "sub_type": sub,
                     "location": _locate(props, geom, _gid),
                     "specs": specs,
-                })
+                }
+                _k = _equip_kinds.get(sub)
+                if _k is not None:
+                    _item["domain"] = _k.domain
+                if props.get('product_id'):
+                    from aot.aot_flask.geo.equipment_product_io import product_brief
+                    _item.update(product_brief(props.get('product_id'), _product_cache))
+                discrete.append(_item)
             # else: bare 'sprinkler' center dots / ref_line / unknown → skip
 
         def _r1(x):
@@ -5003,7 +5011,8 @@ class SpaceToolsMixin:
     @classmethod
     def propose_plot_split(cls, zone_id=None, parts=None, strip_width_cm=None,
                                widths_cm=None, edge_margin_m=0, orientation=None,
-                               angle_deg=None, **extra):
+                               angle_deg=None, equal_area=False, area_m2=None,
+                               gap_cm=None, **extra):
         """[읽기전용] 구역/대지를 나눈 제안을 계산한다. 저장하지 않는다.
 
         **좌표를 만들지 않는 분할 경로다.** 사람이 이미 그려 둔 도형을 서버가
@@ -5031,6 +5040,11 @@ class SpaceToolsMixin:
         합이 도형의 짧은 축보다 크면 마지막 조각만 들어가는 만큼 줄어든다
         (`widths_clamped_from_cm` 로 원래 요청값을 알 수 있다).
 
+        `equal_area=true`(+`parts`)는 폭이 아니라 **면적**이 같게, `area_m2` 는
+        조각 하나를 그 면적으로 앞에서부터 자른다(자투리는 조각이 되지 않고
+        `unused_area_m2` 로 보고). `gap_cm` 는 조각 사이 통로 폭(조각 아님).
+        면적 모드는 `strip_width_cm`/`widths_cm` 와 함께 줄 수 없다(거부).
+
         폴리곤 자체는 돌려주지 않는다. 조각 수·길이·면적 같은 **요약만** 낸다 —
         좌표 수백 개를 컨텍스트에 실을 이유가 없고, 실제로 만들 때는
         `apply_plot_split` 가 같은 파라미터로 다시 계산한다(결정적이다).
@@ -5046,7 +5060,8 @@ class SpaceToolsMixin:
             strips, info = plot_split.split_shape(
                 shape, parts=parts, strip_width_cm=strip_width_cm,
                 widths_cm=widths_cm, edge_margin_m=edge_margin_m,
-                orientation=orientation, angle_deg=angle_deg)
+                orientation=orientation, angle_deg=angle_deg,
+                equal_area=equal_area, area_m2=area_m2, gap_cm=gap_cm)
             if strips is None:
                 return {"error": info}
             lengths = [s['length_m'] for s in strips]
@@ -5060,6 +5075,8 @@ class SpaceToolsMixin:
                 "source_area_m2": info['source_area_m2'],
                 "covered_area_m2": info['covered_area_m2'],
                 "dropped": info['dropped'],
+                "gap_area_m2": info['gap_area_m2'],
+                "unused_area_m2": info['unused_area_m2'],
                 "basis": info['note'],
                 "next": ("Nothing was created. Show these numbers to the grower "
                          "and tell them they can SEE the proposal on the map "
@@ -5078,6 +5095,7 @@ class SpaceToolsMixin:
     def apply_plot_split(cls, zone_id=None, subject=None, started_on=None,
                              parts=None, strip_width_cm=None, widths_cm=None,
                              edge_margin_m=0, orientation=None, angle_deg=None,
+                             equal_area=False, area_m2=None, gap_cm=None,
                              variety=None, name=None,
                              expected_end_on=None, color=None, **extra):
         """[쓰기] 분할 제안을 실제 구획으로 만든다. 사람 승인 필요.
@@ -5107,7 +5125,8 @@ class SpaceToolsMixin:
             strips, info = plot_split.split_shape(
                 shape, parts=parts, strip_width_cm=strip_width_cm,
                 widths_cm=widths_cm, edge_margin_m=edge_margin_m,
-                orientation=orientation, angle_deg=angle_deg)
+                orientation=orientation, angle_deg=angle_deg,
+                equal_area=equal_area, area_m2=area_m2, gap_cm=gap_cm)
             if strips is None:
                 return {"status": "error", "message": info}
 

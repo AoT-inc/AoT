@@ -32430,3 +32430,603 @@ msgstr "Рељеф није укључен."
 
 msgid "Could not change the terrain. Try again."
 msgstr "Рељеф није могао да се промени. Покушајте поново."
+
+msgid "Antenna mast"
+msgstr "Антенски стуб"
+
+msgid "Battery bank"
+msgstr "Банка батерија"
+
+msgid "Bin / silo"
+msgstr "Бункер / силос"
+
+msgid "Building"
+msgstr "Зграда"
+
+msgid "Communication"
+msgstr "Комуникација"
+
+msgid "Control room"
+msgstr "Контролна соба"
+
+msgid "Cooling capacity"
+msgstr "Капацитет хлађења"
+
+msgid "Curtain motor"
+msgstr "Мотор завесе"
+
+msgid "Dehumidifying capacity"
+msgstr "Капацитет одвлаживања"
+
+msgid "Distribution"
+msgstr "Дистрибуција"
+
+msgid "Dosing unit"
+msgstr "Дозатор"
+
+msgid "Draws small parts at least 24 px long so they stay visible. Turn off to check real sizes."
+msgstr "Црта мале делове дугачке најмање 24 px да остану видљиви. Искључите да бисте видели стварне величине."
+
+msgid "Energy capacity"
+msgstr "Енергетски капацитет"
+
+msgid "Enlarge small items"
+msgstr "Увећај мале делове"
+
+msgid "Equipment pad"
+msgstr "Постоље опреме"
+
+msgid "Flow meter"
+msgstr "Мерач протока"
+
+msgid "Force"
+msgstr "Сила"
+
+msgid "From product"
+msgstr "Из производа"
+
+msgid "Fuel capacity"
+msgstr "Капацитет горива"
+
+msgid "Gateway"
+msgstr "Мрежни пролаз"
+
+msgid "Generator"
+msgstr "Генератор"
+
+msgid "Heating and cooling"
+msgstr "Грејање и хлађење"
+
+msgid "Heating capacity"
+msgstr "Капацитет грејања"
+
+msgid "Inverter"
+msgstr "Инвертер"
+
+msgid "Junction box"
+msgstr "Прикључна кутија"
+
+msgid "Manifold"
+msgstr "Разводник"
+
+msgid "Max flow (hourly)"
+msgstr "Макс. проток (по сату)"
+
+msgid "Metering"
+msgstr "Мерење"
+
+msgid "Mounting height"
+msgstr "Висина монтаже"
+
+msgid "No product"
+msgstr "Нема производа"
+
+msgid "Operating pressure"
+msgstr "Радни притисак"
+
+msgid "Optional. Ratings and size come from the product."
+msgstr "Опционо. Називне вредности и величина преузимају се из производа."
+
+msgid "Peak power"
+msgstr "Максимална снага"
+
+msgid "Place"
+msgstr "Постави"
+
+msgid "Power pole"
+msgstr "Електрични стуб"
+
+msgid "Power source"
+msgstr "Извор напајања"
+
+msgid "Probe"
+msgstr "Сонда"
+
+msgid "Probe depth"
+msgstr "Дубина сонде"
+
+msgid "Product page"
+msgstr "Страница производа"
+
+msgid "Rain gauge"
+msgstr "Кишомер"
+
+msgid "Rated apparent power"
+msgstr "Називна привидна снага"
+
+msgid "Rated current"
+msgstr "Називна струја"
+
+msgid "Rated power"
+msgstr "Називна снага"
+
+msgid "Rated voltage"
+msgstr "Називни напон"
+
+msgid "Rotates the 3D model on the map. 0 faces north."
+msgstr "Ротира 3D модел на мапи. 0 је окренуто ка северу."
+
+msgid "Sensor and communication"
+msgstr "Сензори и комуникација"
+
+msgid "Sensor node"
+msgstr "Сензорски чвор"
+
+msgid "Soil probe"
+msgstr "Земљишна сонда"
+
+msgid "Solar array"
+msgstr "Соларни низ"
+
+msgid "Solenoid valve"
+msgstr "Соленоидни вентил"
+
+msgid "Storage shed"
+msgstr "Магацин"
+
+msgid "Switchboard"
+msgstr "Разводна табла"
+
+msgid "Torque"
+msgstr "Обртни момент"
+
+msgid "Transformer"
+msgstr "Трансформатор"
+
+msgid "Treatment"
+msgstr "Третман"
+
+msgid "Vent motor"
+msgstr "Мотор вентилације"
+
+msgid "Vision"
+msgstr "Видео"
+
+msgid "Facing direction"
+msgstr "Правац"
+
+msgid "%(n)s products"
+msgstr "Производа: %(n)s"
+
+msgid "%(n)s skipped (unknown kind, missing name, or built-in)."
+msgstr "Прескочено: %(n)s (непознат тип, недостаје назив или уграђено)."
+
+msgid "3D Models"
+msgstr "3D модели"
+
+msgid "3D asset"
+msgstr "3D ресурс"
+
+msgid "3D model"
+msgstr "3D модел"
+
+msgid "Add link"
+msgstr "Додај линк"
+
+msgid "Add photo"
+msgstr "Додај фотографију"
+
+msgid "Add product"
+msgstr "Додај производ"
+
+msgid "Add spec row"
+msgstr "Додај ред спецификације"
+
+msgid "All kinds"
+msgstr "Све врсте"
+
+msgid "Browse equipment kinds and manage the products placed on the map."
+msgstr "Прегледајте врсте опреме и управљајте производима постављеним на мапи."
+
+msgid "Built-in"
+msgstr "Уграђено"
+
+msgid "Delete this product? This cannot be undone."
+msgstr "Обрисати овај производ? Ово се не може опозвати."
+
+msgid "Enter all three sizes, or leave them empty."
+msgstr "Унесите све три димензије или их оставите празним."
+
+msgid "Equipment Library"
+msgstr "Библиотека опреме"
+
+msgid "Equipment kinds"
+msgstr "Врсте опреме"
+
+msgid "Export pack"
+msgstr "Извези пакет"
+
+msgid "Import pack"
+msgstr "Увези пакет"
+
+msgid "Imported"
+msgstr "Увезено"
+
+msgid "Kind model"
+msgstr "Модел врсте"
+
+msgid "Leave empty to use the kind default."
+msgstr "Оставите празно да бисте користили подразумевану вредност врсте."
+
+msgid "Links"
+msgstr "Линкови"
+
+msgid "Links must start with http:// or https://."
+msgstr "Линкови морају почињати са http:// или https://."
+
+msgid "Model name"
+msgstr "Назив модела"
+
+msgid "Model name is required."
+msgstr "Назив модела је обавезан."
+
+msgid "No photos. The kind model is shown instead."
+msgstr "Нема фотографија. Уместо тога приказује се модел врсте."
+
+msgid "No products match."
+msgstr "Нема одговарајућих производа."
+
+msgid "No products yet."
+msgstr "Још нема производа."
+
+msgid "Optional. Without one, the simple model for the kind is drawn."
+msgstr "Опционо. Без њега се црта једноставан модел врсте."
+
+msgid "Photos"
+msgstr "Фотографије"
+
+msgid "Products"
+msgstr "Производи"
+
+msgid "Review before applying. Built-in products are never overwritten."
+msgstr "Прегледајте пре примене. Уграђени производи се никада не преписују."
+
+msgid "Search products"
+msgstr "Претражи производе"
+
+msgid "Size (m)"
+msgstr "Величина (m)"
+
+msgid "Specifications"
+msgstr "Спецификације"
+
+msgid "The file is not valid JSON."
+msgstr "Датотека није исправан JSON."
+
+msgid "This is not an equipment pack."
+msgstr "Ово није пакет опреме."
+
+msgid "This kind has no standard ratings."
+msgstr "Ова врста нема стандардне називне вредности."
+
+msgid "Use cases"
+msgstr "Случајеви употребе"
+
+msgid "Newly added"
+msgstr "Недавно додато"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr "Дозволи ВИ да гледа"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr "Када је укључено, повезана ВИ може да види фотографије и кадрове тајмлапса ове камере."
+
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr "Око %(n)s кадрова дневно. Величина се приказује после првог кадра."
+
+msgid "About %(n)s frames and %(size)s a day."
+msgstr "Око %(n)s кадрова и %(size)s дневно."
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr "Изнад ограничења прво се бришу најстарије датотеке: кадрови тајмлапса, затим фотографије, затим видео снимци. Оставите празно за без ограничења."
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr "Празна фасцикла користи подразумевану. Чишћење брише само датотеке ове камере, па су остале датотеке у фасцикли безбедне."
+
+msgid "Camera stream recording"
+msgstr "Снимање тока камере"
+
+msgid "Check the connection settings, then save."
+msgstr "Проверите подешавања везе, па сачувајте."
+
+msgid "Commands Before and After Capture"
+msgstr "Команде пре и после снимања"
+
+msgid "Custom folder"
+msgstr "Сопствена фасцикла"
+
+msgid "Default folder"
+msgstr "Подразумевана фасцикла"
+
+msgid "Delete saved files with the camera"
+msgstr "Обриши сачуване датотеке заједно са камером"
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr "Обрисати датотеке обрисаних камера? Ово се не може опозвати."
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr "Празно: без аутоматских фотографија. Фотографије се снимају и дугметом, аутоматизацијама и на захтев вештачке интелигенције."
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr "Унесите изнад URL RTSP или HTTP тока да бисте снимали."
+
+msgid "Files left by deleted cameras: %(s)s"
+msgstr "Датотеке обрисаних камера: %(s)s"
+
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr "Обрисане датотеке обрисаних камера: %(n)d"
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr "Датотеке старије од периода чувања бришу се сваког сата. Најновија фотографија и кадар се увек чувају."
+
+msgid "Free space on this device"
+msgstr "Слободан простор на овом уређају"
+
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr "Ако остане мање од %(s)s или 5%%, нови снимци се заустављају док се не ослободи простор. Због тога се ништа не брише."
+
+msgid "Keep all"
+msgstr "Чувај све"
+
+msgid "Keep frames for"
+msgstr "Чувај кадрове"
+
+msgid "Keep photos for"
+msgstr "Чувај фотографије"
+
+msgid "Keep recordings for"
+msgstr "Чувај снимке"
+
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr "Последње чишћење: %(d)s · обрисано %(n)s"
+
+msgid "Length of one file (min)"
+msgstr "Дужина једне датотеке (мин)"
+
+msgid "Live FPS"
+msgstr "FPS уживо"
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr "Нови снимци су заустављени: диск је скоро пун. Скратите период чувања или ослободите простор."
+
+msgid "No limit"
+msgstr "Без ограничења"
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr "Искључено: чува се само најновија фотографија, за виџет и вештачку интелигенцију."
+
+msgid "Oldest file: %(d)s"
+msgstr "Најстарија датотека: %(d)s"
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr "Укључено: ток се стално чува као видео датотеке, без поновног кодирања."
+
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr "Користи се само када притиснете Обриши. Искључено: датотеке остају (%(s)s)."
+
+msgid "Photo folder"
+msgstr "Фасцикла фотографија"
+
+msgid "Recording failed: %(e)s."
+msgstr "Снимање није успело: %(e)s."
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr "За снимање је потребан ffmpeg, који није инсталиран."
+
+msgid "Recording quality"
+msgstr "Квалитет снимка"
+
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr "Снима се од %(d)s. Сваких %(m)s мин почиње нова датотека."
+
+msgid "Retrying automatically."
+msgstr "Поновни покушај ће бити аутоматски."
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr "Отприлике 5–10 GB дневно на споредном току, 20–40 GB на главном. Подесите период чувања и ограничење простора."
+
+msgid "Save location"
+msgstr "Место чувања"
+
+msgid "Save photos"
+msgstr "Чувај фотографије"
+
+msgid "Save recordings"
+msgstr "Чувај снимке"
+
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr "Сада сачувано: %(n)s, %(s)s. Празно: чувај све."
+
+msgid "Snapshot URL (JPEG)"
+msgstr "URL снимка (JPEG)"
+
+msgid "Space limit for this camera (GB)"
+msgstr "Ограничење простора за ову камеру (GB)"
+
+msgid "Space used"
+msgstr "Заузет простор"
+
+msgid "Starts when the camera is activated."
+msgstr "Почиње када се камера активира."
+
+msgid "Stopped: the disk is nearly full."
+msgstr "Заустављено: диск је скоро пун."
+
+msgid "Storage"
+msgstr "Складиштење"
+
+msgid "Streaming"
+msgstr "Стриминг"
+
+
+msgid "Take a frame every"
+msgstr "Кадар сваких"
+
+msgid "Take a photo every"
+msgstr "Фотографија сваких"
+
+msgid "Take a photo now"
+msgstr "Сними фотографију сада"
+
+msgid "Take timelapse frames"
+msgstr "Снимај кадрове тајмлапса"
+
+msgid "The live view connects only while someone is watching."
+msgstr "Приказ уживо се повезује само док неко гледа."
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr "Ова врста камере не може да снима. Снимање ради са VIGI, ONVIF и IP (RTSP/HTTP) камерама."
+
+msgid "Timelapse folder"
+msgstr "Фасцикла тајмлапса"
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr "Укључите и сачувајте да бисте почели. Траје док не искључите."
+
+msgid "URL that returns one JPEG image"
+msgstr "URL који враћа једну JPEG слику"
+
+msgid "Video folder"
+msgstr "Фасцикла видеа"
+
+msgid "Videos"
+msgstr "Видео снимци"
+
+msgid "minutes"
+msgstr "минуте"
+
+msgid "days"
+msgstr "дани"
+
+msgid "%(m)s min %(s)s s"
+msgstr "%(m)s мин %(s)s с"
+
+msgid "%(n)s files"
+msgstr "Датотека: %(n)s"
+
+msgid "%(s)s s"
+msgstr "%(s)s с"
+
+msgid "Could not read the saved files."
+msgstr "Није могуће прочитати сачуване датотеке."
+
+msgid "Live view"
+msgstr "Приказ уживо"
+
+msgid "Nothing saved yet."
+msgstr "Још ништа није сачувано."
+
+msgid "Only the newest %(n)s of this day are listed."
+msgstr "Приказано је само најновијих %(n)s за овај дан."
+
+msgid "Recording"
+msgstr "Снимање"
+
+msgid "Recording now"
+msgstr "Снима се"
+
+msgid "Recordings"
+msgstr "Снимци"
+
+msgid "This browser cannot play this video. Download it to watch."
+msgstr "Овај прегледач не може да пусти овај видео. Преузмите га да бисте га погледали."
+
+msgid "You are not allowed to see this camera."
+msgstr "Немате дозволу да гледате ову камеру."
+
+msgid "Saving"
+msgstr "Чување"
+
+msgid "Playing"
+msgstr "Пушта се"
+
+#: aot/aot_flask/templates/tools/notes.html
+msgid "Photo description"
+msgstr "Опис фотографије"
+
+#: aot/aot_flask/routes_notes_api.py
+msgid "That file is not attached to this note."
+msgstr "Та датотека није приложена овој белешци."
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr "Опште намене (подесиво)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr "Регион"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr "Квалитет воде"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr "Растојање и кретање"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr "Сигнал и аналогни улаз"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr "Стање система"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr "Релеј и GPIO"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr "Паметна утичница и Wi-Fi"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr "Пумпа, мотор и вентил"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr "Аналогни излаз (DAC)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr "Удаљено и протокол"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr "Скрипта и виртуелно"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr "Окидачи и распоред"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr "Израчунавање"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr "Комуникација и систем"

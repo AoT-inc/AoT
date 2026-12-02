@@ -32620,3 +32620,603 @@ msgstr "No hay terreno activo."
 
 msgid "Could not change the terrain. Try again."
 msgstr "No se pudo cambiar el terreno. Inténtalo de nuevo."
+
+msgid "Antenna mast"
+msgstr "Mástil de antena"
+
+msgid "Battery bank"
+msgstr "Banco de baterías"
+
+msgid "Bin / silo"
+msgstr "Contenedor / silo"
+
+msgid "Building"
+msgstr "Edificio"
+
+msgid "Communication"
+msgstr "Comunicación"
+
+msgid "Control room"
+msgstr "Sala de control"
+
+msgid "Cooling capacity"
+msgstr "Capacidad de refrigeración"
+
+msgid "Curtain motor"
+msgstr "Motor de cortina"
+
+msgid "Dehumidifying capacity"
+msgstr "Capacidad de deshumidificación"
+
+msgid "Distribution"
+msgstr "Distribución"
+
+msgid "Dosing unit"
+msgstr "Dosificador"
+
+msgid "Draws small parts at least 24 px long so they stay visible. Turn off to check real sizes."
+msgstr "Dibuja las piezas pequeñas con al menos 24 px de largo para que sigan visibles. Desactívelo para comprobar los tamaños reales."
+
+msgid "Energy capacity"
+msgstr "Capacidad energética"
+
+msgid "Enlarge small items"
+msgstr "Ampliar piezas pequeñas"
+
+msgid "Equipment pad"
+msgstr "Base del equipo"
+
+msgid "Flow meter"
+msgstr "Caudalímetro"
+
+msgid "Force"
+msgstr "Fuerza"
+
+msgid "From product"
+msgstr "Del producto"
+
+msgid "Fuel capacity"
+msgstr "Capacidad de combustible"
+
+msgid "Gateway"
+msgstr "Puerta de enlace"
+
+msgid "Generator"
+msgstr "Generador"
+
+msgid "Heating and cooling"
+msgstr "Calefacción y refrigeración"
+
+msgid "Heating capacity"
+msgstr "Capacidad de calefacción"
+
+msgid "Inverter"
+msgstr "Inversor"
+
+msgid "Junction box"
+msgstr "Caja de conexiones"
+
+msgid "Manifold"
+msgstr "Colector"
+
+msgid "Max flow (hourly)"
+msgstr "Caudal máx. (por hora)"
+
+msgid "Metering"
+msgstr "Medición"
+
+msgid "Mounting height"
+msgstr "Altura de montaje"
+
+msgid "No product"
+msgstr "Sin producto"
+
+msgid "Operating pressure"
+msgstr "Presión de funcionamiento"
+
+msgid "Optional. Ratings and size come from the product."
+msgstr "Opcional. Las especificaciones nominales y el tamaño provienen del producto."
+
+msgid "Peak power"
+msgstr "Potencia máxima"
+
+msgid "Place"
+msgstr "Colocar"
+
+msgid "Power pole"
+msgstr "Poste eléctrico"
+
+msgid "Power source"
+msgstr "Fuente de alimentación"
+
+msgid "Probe"
+msgstr "Sonda"
+
+msgid "Probe depth"
+msgstr "Profundidad de la sonda"
+
+msgid "Product page"
+msgstr "Página del producto"
+
+msgid "Rain gauge"
+msgstr "Pluviómetro"
+
+msgid "Rated apparent power"
+msgstr "Potencia aparente nominal"
+
+msgid "Rated current"
+msgstr "Corriente nominal"
+
+msgid "Rated power"
+msgstr "Potencia nominal"
+
+msgid "Rated voltage"
+msgstr "Tensión nominal"
+
+msgid "Rotates the 3D model on the map. 0 faces north."
+msgstr "Gira el modelo 3D en el mapa. 0 apunta al norte."
+
+msgid "Sensor and communication"
+msgstr "Sensores y comunicación"
+
+msgid "Sensor node"
+msgstr "Nodo sensor"
+
+msgid "Soil probe"
+msgstr "Sonda de suelo"
+
+msgid "Solar array"
+msgstr "Campo solar"
+
+msgid "Solenoid valve"
+msgstr "Electroválvula"
+
+msgid "Storage shed"
+msgstr "Almacén"
+
+msgid "Switchboard"
+msgstr "Cuadro eléctrico"
+
+msgid "Torque"
+msgstr "Par"
+
+msgid "Transformer"
+msgstr "Transformador"
+
+msgid "Treatment"
+msgstr "Tratamiento"
+
+msgid "Vent motor"
+msgstr "Motor de ventilación"
+
+msgid "Vision"
+msgstr "Visión"
+
+msgid "Facing direction"
+msgstr "Orientación"
+
+msgid "%(n)s products"
+msgstr "%(n)s productos"
+
+msgid "%(n)s skipped (unknown kind, missing name, or built-in)."
+msgstr "%(n)s omitidos (tipo desconocido, sin nombre o integrado)."
+
+msgid "3D Models"
+msgstr "Modelos 3D"
+
+msgid "3D asset"
+msgstr "Recurso 3D"
+
+msgid "3D model"
+msgstr "Modelo 3D"
+
+msgid "Add link"
+msgstr "Añadir enlace"
+
+msgid "Add photo"
+msgstr "Añadir foto"
+
+msgid "Add product"
+msgstr "Añadir producto"
+
+msgid "Add spec row"
+msgstr "Añadir fila de especificaciones"
+
+msgid "All kinds"
+msgstr "Todos los tipos"
+
+msgid "Browse equipment kinds and manage the products placed on the map."
+msgstr "Explore los tipos de equipo y gestione los productos colocados en el mapa."
+
+msgid "Built-in"
+msgstr "Integrado"
+
+msgid "Delete this product? This cannot be undone."
+msgstr "¿Eliminar este producto? Esta acción no se puede deshacer."
+
+msgid "Enter all three sizes, or leave them empty."
+msgstr "Introduzca los tres tamaños o déjelos vacíos."
+
+msgid "Equipment Library"
+msgstr "Biblioteca de equipos"
+
+msgid "Equipment kinds"
+msgstr "Tipos de equipo"
+
+msgid "Export pack"
+msgstr "Exportar paquete"
+
+msgid "Import pack"
+msgstr "Importar paquete"
+
+msgid "Imported"
+msgstr "Importado"
+
+msgid "Kind model"
+msgstr "Modelo del tipo"
+
+msgid "Leave empty to use the kind default."
+msgstr "Déjelo vacío para usar el valor predeterminado del tipo."
+
+msgid "Links"
+msgstr "Enlaces"
+
+msgid "Links must start with http:// or https://."
+msgstr "Los enlaces deben empezar por http:// o https://."
+
+msgid "Model name"
+msgstr "Nombre del modelo"
+
+msgid "Model name is required."
+msgstr "El nombre del modelo es obligatorio."
+
+msgid "No photos. The kind model is shown instead."
+msgstr "Sin fotos. Se muestra el modelo del tipo."
+
+msgid "No products match."
+msgstr "Ningún producto coincide."
+
+msgid "No products yet."
+msgstr "Aún no hay productos."
+
+msgid "Optional. Without one, the simple model for the kind is drawn."
+msgstr "Opcional. Si no se indica, se dibuja el modelo simple del tipo."
+
+msgid "Photos"
+msgstr "Fotos"
+
+msgid "Products"
+msgstr "Productos"
+
+msgid "Review before applying. Built-in products are never overwritten."
+msgstr "Revise antes de aplicar. Los productos integrados nunca se sobrescriben."
+
+msgid "Search products"
+msgstr "Buscar productos"
+
+msgid "Size (m)"
+msgstr "Tamaño (m)"
+
+msgid "Specifications"
+msgstr "Especificaciones"
+
+msgid "The file is not valid JSON."
+msgstr "El archivo no es un JSON válido."
+
+msgid "This is not an equipment pack."
+msgstr "Esto no es un paquete de equipos."
+
+msgid "This kind has no standard ratings."
+msgstr "Este tipo no tiene especificaciones nominales estándar."
+
+msgid "Use cases"
+msgstr "Casos de uso"
+
+msgid "Newly added"
+msgstr "Añadidos recientemente"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Allow AI to View"
+msgstr "Permitir que la IA vea"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "When enabled, a connected AI can see the photos and timelapse frames of this camera."
+msgstr "Si está activado, una IA conectada puede ver las fotos y los fotogramas de timelapse de esta cámara."
+
+msgid "About %(n)s frames a day. The size shows after the first frame."
+msgstr "Unas %(n)s imágenes al día. El tamaño aparece tras la primera imagen."
+
+msgid "About %(n)s frames and %(size)s a day."
+msgstr "Unas %(n)s imágenes y %(size)s al día."
+
+msgid "Above the limit the oldest files go first: timelapse frames, then photos, then videos. Leave empty for no limit."
+msgstr "Por encima del límite se borran primero los archivos más antiguos: fotogramas del timelapse, luego fotos y luego vídeos. Déjelo vacío para no poner límite."
+
+msgid "An empty folder uses the default. Cleanup only deletes files this camera made, so other files in the folder are safe."
+msgstr "Una carpeta vacía usa la predeterminada. La limpieza solo borra archivos creados por esta cámara; los demás archivos de la carpeta están a salvo."
+
+msgid "Camera stream recording"
+msgstr "Grabación del stream de la cámara"
+
+msgid "Check the connection settings, then save."
+msgstr "Revise la configuración de conexión y guarde."
+
+msgid "Commands Before and After Capture"
+msgstr "Comandos antes y después de la captura"
+
+msgid "Custom folder"
+msgstr "Carpeta personalizada"
+
+msgid "Default folder"
+msgstr "Carpeta predeterminada"
+
+msgid "Delete saved files with the camera"
+msgstr "Borrar los archivos guardados con la cámara"
+
+msgid "Delete the files of deleted cameras? This cannot be undone."
+msgstr "¿Borrar los archivos de las cámaras eliminadas? No se puede deshacer."
+
+msgid "Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks."
+msgstr "Vacío: sin fotos automáticas. Las fotos también se toman con el botón, con automatizaciones y cuando la IA lo pide."
+
+msgid "Enter an RTSP or HTTP stream URL above to record."
+msgstr "Introduzca arriba una URL de stream RTSP o HTTP para grabar."
+
+msgid "Files left by deleted cameras: %(s)s"
+msgstr "Archivos de cámaras eliminadas: %(s)s"
+
+msgid "Files of deleted cameras removed: %(n)d"
+msgstr "Archivos de cámaras eliminadas borrados: %(n)d"
+
+msgid "Files past their keep period are deleted every hour. The newest photo and frame are always kept."
+msgstr "Los archivos que superan su periodo de conservación se borran cada hora. La foto y el fotograma más recientes se conservan siempre."
+
+msgid "Free space on this device"
+msgstr "Espacio libre en este dispositivo"
+
+msgid "If less than %(s)s or 5%% is left, new pictures stop until space is freed. Nothing is deleted for this."
+msgstr "Si queda menos de %(s)s o del 5%%, no se toman imágenes nuevas hasta que haya espacio. Por esto no se borra nada."
+
+msgid "Keep all"
+msgstr "Conservar todo"
+
+msgid "Keep frames for"
+msgstr "Conservar fotogramas durante"
+
+msgid "Keep photos for"
+msgstr "Conservar fotos durante"
+
+msgid "Keep recordings for"
+msgstr "Conservar grabaciones durante"
+
+msgid "Last cleanup: %(d)s · %(n)s deleted"
+msgstr "Última limpieza: %(d)s · %(n)s borrados"
+
+msgid "Length of one file (min)"
+msgstr "Duración de un archivo (min)"
+
+msgid "Live FPS"
+msgstr "FPS en directo"
+
+
+msgid "New pictures are stopped: the disk is nearly full. Shorten a keep period below or free space."
+msgstr "Las imágenes nuevas están detenidas: el disco está casi lleno. Acorte un periodo de conservación o libere espacio."
+
+msgid "No limit"
+msgstr "Sin límite"
+
+msgid "Off: only the newest photo is kept, for the widget and the AI."
+msgstr "Desactivado: solo se conserva la foto más reciente, para el widget y la IA."
+
+msgid "Oldest file: %(d)s"
+msgstr "Archivo más antiguo: %(d)s"
+
+msgid "On: the stream is saved as video files all the time, without re-encoding."
+msgstr "Activado: el stream se guarda siempre como archivos de vídeo, sin recodificar."
+
+msgid "Only used when you press Delete. Off: the files stay (%(s)s)."
+msgstr "Solo se usa al pulsar Eliminar. Desactivado: los archivos se conservan (%(s)s)."
+
+msgid "Photo folder"
+msgstr "Carpeta de fotos"
+
+msgid "Recording failed: %(e)s."
+msgstr "La grabación falló: %(e)s."
+
+msgid "Recording needs ffmpeg, which is not installed."
+msgstr "La grabación necesita ffmpeg, que no está instalado."
+
+msgid "Recording quality"
+msgstr "Calidad de grabación"
+
+msgid "Recording since %(d)s. A new file starts every %(m)s minutes."
+msgstr "Grabando desde %(d)s. Cada %(m)s minutos empieza un archivo nuevo."
+
+msgid "Retrying automatically."
+msgstr "Se reintentará automáticamente."
+
+msgid "Roughly 5-10 GB a day on the sub stream, 20-40 GB on the main stream. Set a keep period and a space limit."
+msgstr "Aproximadamente 5-10 GB al día con el stream secundario y 20-40 GB con el principal. Defina un periodo de conservación y un límite de espacio."
+
+msgid "Save location"
+msgstr "Ubicación de guardado"
+
+msgid "Save photos"
+msgstr "Guardar fotos"
+
+msgid "Save recordings"
+msgstr "Guardar grabaciones"
+
+msgid "Saved now: %(n)s, %(s)s. Empty: keep all."
+msgstr "Guardado ahora: %(n)s, %(s)s. Vacío: conservar todo."
+
+msgid "Snapshot URL (JPEG)"
+msgstr "URL de instantánea (JPEG)"
+
+msgid "Space limit for this camera (GB)"
+msgstr "Límite de espacio para esta cámara (GB)"
+
+msgid "Space used"
+msgstr "Espacio usado"
+
+msgid "Starts when the camera is activated."
+msgstr "Empieza cuando se activa la cámara."
+
+msgid "Stopped: the disk is nearly full."
+msgstr "Detenido: el disco está casi lleno."
+
+msgid "Storage"
+msgstr "Almacenamiento"
+
+msgid "Streaming"
+msgstr "Streaming"
+
+
+msgid "Take a frame every"
+msgstr "Tomar un fotograma cada"
+
+msgid "Take a photo every"
+msgstr "Tomar una foto cada"
+
+msgid "Take a photo now"
+msgstr "Tomar una foto ahora"
+
+msgid "Take timelapse frames"
+msgstr "Tomar fotogramas de timelapse"
+
+msgid "The live view connects only while someone is watching."
+msgstr "La vista en directo solo se conecta mientras alguien mira."
+
+msgid "This camera type cannot record. Recording works with VIGI, ONVIF and IP (RTSP/HTTP) cameras."
+msgstr "Este tipo de cámara no puede grabar. La grabación funciona con cámaras VIGI, ONVIF e IP (RTSP/HTTP)."
+
+msgid "Timelapse folder"
+msgstr "Carpeta de timelapse"
+
+msgid "Turn on and save to start. It runs until you turn it off."
+msgstr "Actívelo y guarde para empezar. Sigue hasta que lo desactive."
+
+msgid "URL that returns one JPEG image"
+msgstr "URL que devuelve una imagen JPEG"
+
+msgid "Video folder"
+msgstr "Carpeta de vídeos"
+
+msgid "Videos"
+msgstr "Vídeos"
+
+msgid "minutes"
+msgstr "minutos"
+
+msgid "days"
+msgstr "días"
+
+msgid "%(m)s min %(s)s s"
+msgstr "%(m)s min %(s)s s"
+
+msgid "%(n)s files"
+msgstr "%(n)s archivos"
+
+msgid "%(s)s s"
+msgstr "%(s)s s"
+
+msgid "Could not read the saved files."
+msgstr "No se pudieron leer los archivos guardados."
+
+msgid "Live view"
+msgstr "Vista en vivo"
+
+msgid "Nothing saved yet."
+msgstr "Aún no hay nada guardado."
+
+msgid "Only the newest %(n)s of this day are listed."
+msgstr "Solo se muestran los %(n)s más recientes de este día."
+
+msgid "Recording"
+msgstr "Grabación"
+
+msgid "Recording now"
+msgstr "Grabando ahora"
+
+msgid "Recordings"
+msgstr "Grabaciones"
+
+msgid "This browser cannot play this video. Download it to watch."
+msgstr "Este navegador no puede reproducir este video. Descárguelo para verlo."
+
+msgid "You are not allowed to see this camera."
+msgstr "No tiene permiso para ver esta cámara."
+
+msgid "Saving"
+msgstr "Guardado"
+
+msgid "Playing"
+msgstr "Reproduciendo"
+
+#: aot/aot_flask/templates/tools/notes.html
+msgid "Photo description"
+msgstr "Descripción de la foto"
+
+#: aot/aot_flask/routes_notes_api.py
+msgid "That file is not attached to this note."
+msgstr "Ese archivo no está adjunto a esta nota."
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "General Purpose (Configurable)"
+msgstr "Uso general (configurable)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Region"
+msgstr "Región"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Water Quality"
+msgstr "Calidad del agua"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Distance & Motion"
+msgstr "Distancia y movimiento"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Signal & Analog Input"
+msgstr "Señal y entrada analógica"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "System Status"
+msgstr "Estado del sistema"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Relay & GPIO"
+msgstr "Relé y GPIO"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Smart Plug & Wi-Fi"
+msgstr "Enchufe inteligente y Wi-Fi"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Pump, Motor & Valve"
+msgstr "Bomba, motor y válvula"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Analog Output (DAC)"
+msgstr "Salida analógica (DAC)"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Remote & Protocol"
+msgstr "Remoto y protocolo"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Script & Virtual"
+msgstr "Script y virtual"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Triggers & Schedule"
+msgstr "Disparadores y horario"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Calculation"
+msgstr "Cálculo"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Communication & System"
+msgstr "Comunicación y sistema"

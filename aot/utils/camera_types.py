@@ -19,7 +19,7 @@ CAMERA_TYPES = {
         'backend': 'vigi',
         'library': 'vigi',
         'requirements': [
-            ('pip-pypi', 'cv2', 'opencv-python-headless==4.9.0.80')
+            ('pip-pypi', 'cv2', 'opencv-python-headless==4.10.0.84')
         ],
         'supported_features': ['rtsp', 'openapi']
     },
@@ -35,9 +35,24 @@ CAMERA_TYPES = {
         'backend': 'onvif',
         'library': 'onvif',
         'requirements': [
-            ('pip-pypi', 'cv2', 'opencv-python-headless==4.9.0.80')
+            ('pip-pypi', 'cv2', 'opencv-python-headless==4.10.0.84')
         ],
         'supported_features': ['rtsp', 'onvif']
+    },
+
+    # 하위 AoT 가 공유한 카메라(C3). 사용자가 직접 추가하지 않는다 — 카테고리 'remote' 는 추가
+    # 화면(modern/legacy 만 그린다)에 나오지 않고, Remote AoT 장치 저장이 행을 만든다.
+    'remote_aot': {
+        'type': 'remote_aot',
+        'display_name': lg('Camera of a child AoT'),
+        'camera_name': lg('Camera of a child AoT'),
+        'description': lg('A camera shared by a child AoT server'),
+        'category': 'remote',
+        'platform': 'all',
+        'backend': 'remote_aot',
+        'library': 'remote_aot',
+        'requirements': [],
+        'supported_features': ['remote_access']
     },
 
     # Raspberry Pi
@@ -51,9 +66,9 @@ CAMERA_TYPES = {
         'library': 'picamera2',
         'requirements': [
             ('pip-pypi', 'picamera2', 'picamera2'),
-            ('pip-pypi', 'cv2', 'opencv-python-headless==4.9.0.80')
+            ('pip-pypi', 'cv2', 'opencv-python-headless==4.10.0.84')
         ],
-        'device_detection': 'libcamera-hello --list-cameras',
+        'device_detection': 'rpicam-hello --list-cameras',  # 옛 OS 는 libcamera-hello — camera_platform.resolve_camera_binary
         'supported_features': ['high_fps', 'hardware_acceleration', 'hdr']
     },
 
@@ -67,7 +82,7 @@ CAMERA_TYPES = {
         'backend': 'opencv',
         'library': 'opencv-python',
         'requirements': [
-            ('pip-pypi', 'cv2', 'opencv-python-headless==4.9.0.80')
+            ('pip-pypi', 'cv2', 'opencv-python-headless==4.10.0.84')
         ],
         'device_detection': 'v4l2-ctl --list-devices',
         'supported_features': ['auto_focus', 'auto_exposure']
@@ -83,7 +98,7 @@ CAMERA_TYPES = {
         'backend': 'opencv',
         'library': 'opencv-python',
         'requirements': [
-            ('pip-pypi', 'cv2', 'opencv-python-headless==4.9.0.80')
+            ('pip-pypi', 'cv2', 'opencv-python-headless==4.10.0.84')
         ],
         'device_detection': 'v4l2-ctl --list-devices',
         'supported_features': ['auto_focus', 'auto_exposure']
@@ -99,7 +114,7 @@ CAMERA_TYPES = {
         'backend': 'opencv',
         'library': 'opencv-python',
         'requirements': [
-            ('pip-pypi', 'cv2', 'opencv-python-headless==4.9.0.80'),
+            ('pip-pypi', 'cv2', 'opencv-python-headless==4.10.0.84'),
             ('apt', 'v4l2loopback-dkms', 'v4l2loopback-dkms')
         ],
         'device_detection': 'v4l2-ctl --list-devices | grep v4l2loopback',
@@ -116,7 +131,7 @@ CAMERA_TYPES = {
         'backend': 'onvif',
         'library': 'python-onvif-zeep',
         'requirements': [
-            ('pip-pypi', 'cv2', 'opencv-python-headless==4.9.0.80'),
+            ('pip-pypi', 'cv2', 'opencv-python-headless==4.10.0.84'),
             ('pip-pypi', 'onvif', 'onvif-zeep>=0.2.12')
         ],
         'device_detection': 'onvif_discovery',
@@ -133,7 +148,7 @@ CAMERA_TYPES = {
         'backend': 'opencv',
         'library': 'opencv-python',
         'requirements': [
-            ('pip-pypi', 'cv2', 'opencv-python-headless==4.9.0.80')
+            ('pip-pypi', 'cv2', 'opencv-python-headless==4.10.0.84')
         ],
         'device_detection': 'manual',
         'supported_features': ['remote_access', 'low_latency']
@@ -149,7 +164,7 @@ CAMERA_TYPES = {
         'backend': 'opencv',
         'library': 'opencv-python',
         'requirements': [
-            ('pip-pypi', 'cv2', 'opencv-python-headless==4.9.0.80')
+            ('pip-pypi', 'cv2', 'opencv-python-headless==4.10.0.84')
         ],
         'device_detection': 'v4l2-ctl --list-devices',
         'docker_config': {

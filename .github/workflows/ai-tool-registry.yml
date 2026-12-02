@@ -43,7 +43,7 @@ jobs:
   # 안전에 직결되는 쪽. 선언만 읽으므로 설치가 없다 — 그래서 무엇도 이 판정을
   # 가릴 수 없다. 승인 집합·config_only 면제·쓰기형 이름 게이팅이 여기 있다.
   gating:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(github.repository == 'AoT-inc/AoT' && '"ubuntu-latest"' || '["self-hosted","aot-ci"]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -59,7 +59,7 @@ jobs:
   # (2026-08-07 실측으로 뽑은 최소 집합이다). 모델에 새 최상위 import 가
   # 생기면 여기도 함께 늘려야 한다.
   dispatch-map:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(github.repository == 'AoT-inc/AoT' && '"ubuntu-latest"' || '["self-hosted","aot-ci"]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -86,7 +86,7 @@ jobs:
   # 깨져도 이 판정은 계속 나와야 한다. 이 모듈은 DB 를 못 읽으면 YAML 기본값으로
   # 떨어지도록 스스로 선언하고 있어 flask 없이도 의미 있는 판정이 된다.
   loader:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(github.repository == 'AoT-inc/AoT' && '"ubuntu-latest"' || '["self-hosted","aot-ci"]') }}
     steps:
       - uses: actions/checkout@v4
 

@@ -1,0 +1,120 @@
+name: E2E (NAS)
+
+# 비공개 AoT-dev 의 E2E — 나스 자체 러너(GitHub Actions, 라벨 aot-x64)에서 돈다(2026-11-24, 예전 Gitea 러너에서 옮김).
+# .github/workflows/e2e.yml 은 공개 저장소(AoT-inc/AoT)용이다.
+# 구성은 같다 — L0 라우트 스모크 → L1 페이지 부팅 · L2 사용자 여정 · L3 제어 폐루프.
+# 러너 작업 폴더가 호스트 경로가 아니라서 소스 바인드 마운트와 127.0.0.1 접속을 쓰지 않는다
+# (docker/docker-compose.e2e.ci.yml 머리 주석 참고).
+#
+# push 로는 돌지 않는다(2026-11-02~). 브랜치별 E2E 63회가 잡은 결함 후보가 1건인 데 비해(2026-10-26~11-01)
+# 작은 수정까지 23분 넘게 묶고 나스 시간을 가장 많이 썼다. main 은 하루 세 번 aot-infra 저장소의 묶음 검사가
+# workflow_dispatch 로 전체를 돌린다. 브랜치에서 돌리려면 Actions 탭 > E2E (NAS) > Run workflow, 또는 gh workflow run e2e-nas.yml --ref <브랜치>.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+# 러너가 여러 작업을 동시에 돌릴 수 있으므로(capacity>1) 스택·이미지 이름에 실행 번호를 넣는다.
+env:
+  AOT_E2E_COMPOSE: docker/docker-compose.e2e.ci.yml
+  COMPOSE_PROJECT_NAME: aot-ci-${{ github.run_id }}
+  AOT_CI_IMAGE: aot_ai:ci-${{ github.run_id }}
+  AOT_E2E_APP_CONTAINER: aot-ci-${{ github.run_id }}-aot-app-1
+  AOT_E2E_BASE_URL: http://aot-app:80
+  AOT_E2E_SKIP_MOUNT_CHECK: '1'
+
+jobs:
+  e2e:
+    if: github.repository == 'AoT-inc/AoT-dev'
+    # 나스 전용 라벨(aot-x64). 스택이 메모리를 쓰고 하드웨어를 바꿔도 2할 남짓만 빨라지므로, 항상 켜져 있는 나스에서
+    # 돌린다. 맥북 러너는 이동할 때가 있어 오래 도는 job 이 끊긴다(무거운 job 15건 중 2건).
+    runs-on: [self-hosted, aot-x64]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # 러너가 job 을 죽이면(취소·타임아웃) 아래 '스택 정리' 가 돌지 못해 스택이 남는다.
+      # 그래서 시작할 때 오래된 고아 스택을 치운다. 이름은 aot-ci-<숫자> 만, 현재 실행과
+      # 120분 안에 만든 것(동시 실행 중일 수 있음)은 건드리지 않는다.
+      - name: 오래된 E2E 고아 스택 정리
+        run: |
+          now=$(date +%s)
+          for net in $(docker network ls --format '{{.Name}}' | grep -E '^aot-ci-[0-9]+_default$' || true); do
+            proj=${net%_default}
+            [ "$proj" = "$COMPOSE_PROJECT_NAME" ] && continue
+            created=$(docker network inspect -f '{{.Created.Unix}}' "$net" 2>/dev/null || echo "$now")
+            [ $(( now - created )) -lt 7200 ] && continue
+            echo "고아 스택 정리: $proj"
+            ids=$(docker ps -aq --filter "label=com.docker.compose.project=$proj")
+            [ -n "$ids" ] && docker rm -f $ids || true
+            docker network rm "$net" || true
+            vols=$(docker volume ls -q --filter "label=com.docker.compose.project=$proj")
+            [ -n "$vols" ] && docker volume rm $vols || true
+          done
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 테스트 러너 의존성
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      # 나스 도커 데몬의 레이어 캐시가 남으므로 두 번째 실행부터 빠르다.
+      - name: 앱 이미지 빌드
+        run: docker build -f docker/Dockerfile -t "$AOT_CI_IMAGE" .
+
+      - name: E2E 스택 기동 (데몬 포함)
+        run: |
+          docker compose -f "$AOT_E2E_COMPOSE" --profile '*' down -v --remove-orphans || true
+          docker compose -f "$AOT_E2E_COMPOSE" --profile control up -d
+
+      # 작업 컨테이너를 스택 네트워크에 붙여 서비스 이름으로 접속한다.
+      - name: 작업 컨테이너를 스택 네트워크에 연결
+        run: docker network connect "${COMPOSE_PROJECT_NAME}_default" "$(hostname)"
+
+      - name: 앱이 뜰 때까지 대기
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null "$AOT_E2E_BASE_URL/"; then
+              echo "앱이 응답합니다 (${i}회차)"; exit 0
+            fi
+            sleep 5
+          done
+          echo "앱이 5분 안에 뜨지 않았습니다"
+          docker compose -f "$AOT_E2E_COMPOSE" logs --tail 100
+          exit 1
+
+      - name: 픽스처 시드
+        run: docker compose -f "$AOT_E2E_COMPOSE" exec -T aot-app python -m aot.tests.e2e.seed
+
+      # 데몬은 기동 시점의 DB 를 읽는다 — 시드가 새 장치를 만들었으므로 다시 읽힌다.
+      - name: 데몬에 새 픽스처를 읽힌다
+        run: docker compose -f "$AOT_E2E_COMPOSE" restart aot_daemon
+
+      - name: L0 라우트 스모크
+        run: python3 -m pytest aot/tests/e2e/test_route_smoke.py -q -p no:cacheprovider
+
+      # 디렉터리째 돌린다 — 파일을 하나씩 적으면 새 검사가 조용히 빠진다.
+      - name: L1 페이지 부팅 · L2 사용자 여정 · L3 제어 폐루프
+        run: |
+          python3 -m pytest aot/tests/e2e -q -p no:cacheprovider \
+            --ignore=aot/tests/e2e/test_route_smoke.py
+
+      - name: 앱 로그
+        if: failure()
+        run: docker compose -f "$AOT_E2E_COMPOSE" logs --tail 300
+
+      - name: 스택 정리
+        if: always()
+        run: |
+          # 작업 컨테이너가 스택 네트워크에 붙어 있으면 네트워크가 지워지지 않는다.
+          docker network disconnect -f "${COMPOSE_PROJECT_NAME}_default" "$(hostname)" || true
+          # daemon 은 profile(control) 서비스라 '*' 가 없으면 down 에서 빠진다.
+          docker compose -f "$AOT_E2E_COMPOSE" --profile '*' down -v --remove-orphans
+          docker rmi "$AOT_CI_IMAGE" || true

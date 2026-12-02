@@ -236,8 +236,9 @@
   /* 반투명은 이 겹침에만 쓴다(§3-3 투명도 예외 — 2026-11-04 사용자 승인).
      평소 면만 옅게, 누르는 동안의 면과 글자는 불투명이다. */
   --aot-ptz-face: color-mix(in srgb, var(--aot-btn-bg-secondary) 80%, transparent);
-  /* 영상 전체에 깔리고(누름은 통과) 모서리 둘에 나눠 앉는다: 프리셋은 오른쪽 위, 패드·줌은 왼쪽 아래.
-     왼쪽 위는 위젯의 상태 글자(LIVE 등) 자리라 비워 둔다. */
+  /* 영상 전체에 깔리고(누름은 통과) 모서리 둘에 나눠 앉는다(2026-11-29 사용자 결정):
+     왼쪽 위 = 프리셋 칩 + 부른 쪽이 준 동작(위젯의 「녹화」), 오른쪽 아래 = 패드·줌.
+     왼쪽 위 줄은 위젯 상태 글자(LIVE 등) 아래에서, 오른쪽 아래는 칸 크기 손잡이 위에서 시작한다(아래). */
   position: absolute;
   inset: var(--aot-space-3);
   z-index: var(--aot-z-raised);
@@ -254,13 +255,36 @@
   visibility: visible;
   transition: opacity 0.2s ease, visibility 0s;
 }
-.aot-ptz--overlay .aot-ptz-main { gap: var(--aot-space-3); align-items: flex-end; align-self: flex-start; }
-.aot-ptz--overlay .aot-ptz-presets {
-  order: -1;
+/* 오른쪽 아래: 패드·줌. 대시보드 칸의 오른쪽 아래 모서리는 칸 크기 손잡이 자리다
+   (gridstack-custom.css: 투명 30px·폰 40px, 내용보다 위) — 그 높이만큼 올려 눌림을 뺏기지 않는다. */
+.aot-ptz--overlay .aot-ptz-main {
+  gap: var(--aot-space-3);
+  align-items: flex-end;
   align-self: flex-end;
-  justify-content: flex-end;
-  /* 넷씩 두 줄 — 영상을 덜 가린다 */
+  margin-bottom: 30px;
+}
+/* 왼쪽 위: 프리셋(넷씩 두 줄 — 영상을 덜 가린다) 다음에 동작 칩. 좁으면 칩은 다음 줄로 */
+.aot-ptz--overlay .aot-ptz-top {
+  order: -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-self: flex-start;
+  gap: var(--aot-space-2);
+}
+.aot-ptz--overlay .aot-ptz-presets {
+  justify-content: flex-start;
   max-width: calc(var(--aot-ptz-key) * 4 + var(--aot-space-2) * 3);
+}
+@media (max-width: 768px) {
+  .aot-ptz--overlay .aot-ptz-main { margin-bottom: 40px; }
+}
+/* 글자 칩 — 프리셋 칩과 같은 면·글자·높이, 폭만 글자에 맞춘다(언어마다 낱말 길이가 다르다) */
+.aot-ptz-chip.aot-ptz-chip--text {
+  width: auto;
+  padding: 0 var(--aot-space-3);
+  border-radius: var(--aot-btn-pill-radius);
+  white-space: nowrap;
 }
 
 /* 좁은 위젯(반폭 타일 등): 패드·칩을 줄여 영상을 덜 가리고 판 밖으로 나가지 않게 한다 */
