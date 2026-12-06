@@ -80,7 +80,7 @@ def inject_functions():
             tz = tz_of(FARM)
             return datetime.datetime.fromtimestamp(epoch, tz).strftime(
                 "%Y-%m-%d %H:%M:%S")
-        except:
+        except Exception:
             return "EPOCH ERROR"
 
     return dict(epoch_to_time_string=epoch_to_time_string,

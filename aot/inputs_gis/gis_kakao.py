@@ -75,10 +75,10 @@ class InputModule(AbstractGisInput):
         layer_id = 0
         if isinstance(active_channels, list) and len(active_channels) > 0:
             try: layer_id = int(active_channels[0])
-            except: pass
+            except Exception: pass
         elif active_channels is not None:
             try: layer_id = int(active_channels)
-            except: pass
+            except Exception: pass
         return layer_id
 
     def _update_layer_properties(self):

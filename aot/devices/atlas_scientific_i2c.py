@@ -196,10 +196,10 @@ class AtlasScientificI2C(AbstractBaseAtlasScientific):
                 try:
                     if each_char.isalnum() or each_char in [".", ","]:
                         list_chars.append(each_char)
-                except:
+                except Exception:
                     pass
             return ''.join(list_chars)
-        except:
+        except Exception:
             return None
 
 

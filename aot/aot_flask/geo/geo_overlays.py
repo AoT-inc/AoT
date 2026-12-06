@@ -175,6 +175,19 @@ class GeoOverlayManager:
                 bound_devices = {}
                 bound_kinds = {}
 
+            # 카메라 마커의 바라보는 방향·지면 영역(`aot/space/camera_coverage.py`).
+            # 한 번에 읽는다 — 마커마다 조회하지 않는다.
+            cam_hfov = {}
+            cam_ids = {u for u, k in bound_kinds.items() if k == 'camera'}
+            if cam_ids:
+                try:
+                    from aot.databases.models import Camera
+                    cam_hfov = {c.unique_id: c.hfov_deg for c in Camera.query.filter(
+                        Camera.unique_id.in_(
+                            [bound_devices[u] for u in cam_ids if u in bound_devices])).all()}
+                except Exception as exc:
+                    current_app.logger.warning('[GeoOverlays] 카메라 hfov 읽기 실패: %s', exc)
+
             facility_meta = {}
             facility_shape_uuids = [s.unique_id for s in shapes if s.type == 'facility']
             if facility_shape_uuids:
@@ -218,10 +231,10 @@ class GeoOverlayManager:
                 # Normalize Feature dict
                 if isinstance(feat_raw, str):
                     try: feat = json.loads(feat_raw)
-                    except: continue
+                    except Exception: continue
                 else:
                     try: feat = json.loads(json.dumps(feat_raw))
-                    except: feat = dict(feat_raw) if isinstance(feat_raw, dict) else {}
+                    except Exception: feat = dict(feat_raw) if isinstance(feat_raw, dict) else {}
 
                 if not isinstance(feat, dict): continue
                     
@@ -259,6 +272,10 @@ class GeoOverlayManager:
                     bound_kind = bound_kinds.get(s.unique_id)
                     if bound_kind:
                         feat['properties']['device_type'] = bound_kind
+
+                if s.unique_id in cam_ids:
+                    GeoOverlayManager._inject_camera_view(
+                        s, feat, cam_hfov.get(resolved_device))
 
                 # Overwrite aot_type if missing OR null (old Leaflet data stored aot_type: null)
                 if not feat['properties'].get('aot_type'):
@@ -308,7 +325,25 @@ class GeoOverlayManager:
     # (clone_map_config 가 그 방식으로 도형 98개를 오염시켰다).
     # properties.unique_id 는 대상이 아니다 — 사본이 아니라 프런트의 식별
     # 계약이다(GB-5b, 별도 게이팅).
-    _STORED_STRUCT_PROPS = ('aot_type', 'device_id', 'channel_id')
+    # aim·aim_source·footprint·hfov_assumed 도 읽기 때 주입하는 파생값이다(aim 정본은
+    # meta_json['aim'], 쓰는 길은 장치 배치 엔드포인트).
+    _STORED_STRUCT_PROPS = ('aot_type', 'device_id', 'channel_id',
+                            'aim', 'aim_source', 'footprint', 'hfov_assumed')
+
+    @staticmethod
+    def _inject_camera_view(shape, feat, hfov_deg):
+        """카메라 마커 feature.properties 에 aim / aim_source / footprint / hfov_assumed."""
+        from aot.space import camera_aim, camera_coverage
+        props = feat['properties']
+        aim = camera_aim.marker_aim(shape)
+        coords = ((feat.get('geometry') or {}).get('coordinates') or [None, None])
+        foot = None
+        if aim is not None and len(coords) >= 2 and None not in coords[:2]:
+            foot = camera_coverage.footprint(coords[1], coords[0], aim, hfov_deg)
+        props['aim'] = aim
+        props['aim_source'] = 'marker' if aim else None
+        props['footprint'] = foot
+        props['hfov_assumed'] = not hfov_deg
 
     # @manual geo/api-reference#details-post-apigeooverlays
     @staticmethod
@@ -773,7 +808,7 @@ class GeoOverlayManager:
                 feat = row.feature
                 if isinstance(feat, str):
                     try: feat = json.loads(feat)
-                    except: feat = {}
+                    except Exception: feat = {}
                 node_id = feat.get('properties', {}).get('node_id')
                 if node_id:
                     id_map[node_id] = row.id
@@ -866,7 +901,7 @@ class GeoOverlayManager:
                             bundle = s.feature
                             if isinstance(bundle, str):
                                 try: bundle = json.loads(bundle)
-                                except: bundle = {}
+                                except Exception: bundle = {}
 
                             if bundle and 'features' in bundle:
                                 orig_count = len(bundle['features'])
@@ -887,7 +922,7 @@ class GeoOverlayManager:
                             feat = s.feature
                             if isinstance(feat, str):
                                 try: feat = json.loads(feat)
-                                except: feat = {}
+                                except Exception: feat = {}
                             if feat.get('properties', {}).get('node_id') in node_ids:
                                 to_del.append(s.id)
 
@@ -928,7 +963,7 @@ class GeoOverlayManager:
                     bundle = bundle_row.feature
                     if isinstance(bundle, str):
                         try: bundle = json.loads(bundle)
-                        except: bundle = None
+                        except Exception: bundle = None
                 if not bundle or 'features' not in bundle:
                     bundle = {'type': 'FeatureCollection', 'features': []}
 
@@ -969,7 +1004,7 @@ class GeoOverlayManager:
                         sf = s.feature
                         if isinstance(sf, str):
                             try: sf = json.loads(sf)
-                            except: sf = {}
+                            except Exception: sf = {}
                         if sf.get('properties', {}).get('node_id') in upserted_nids:
                             stray_del.append(s.id)
                     if stray_del:
@@ -995,7 +1030,7 @@ class GeoOverlayManager:
                         s_feat = s.feature
                         if isinstance(s_feat, str):
                             try: s_feat = json.loads(s_feat)
-                            except: s_feat = {}
+                            except Exception: s_feat = {}
                         if s_feat.get('properties', {}).get('node_id') == node_id:
                             row = s
                             break
@@ -1195,7 +1230,7 @@ class GeoOverlayManager:
                             try:
                                 res = split(p, mp_m)
                                 next_parts.extend(list(res.geoms))
-                            except:
+                            except Exception:
                                 next_parts.append(p)
                         all_parts = next_parts
                     
@@ -1249,7 +1284,7 @@ class GeoOverlayManager:
                     
                     if line:
                         process_segment(line)
-                except: continue
+                except Exception: continue
 
             return {
                 'type': 'FeatureCollection',
@@ -1367,7 +1402,7 @@ class GeoOverlayManager:
                 # Try to find specific channel 
                 ch_num = 0
                 try: ch_num = int(channel_id) if channel_id is not None else 0
-                except: pass
+                except Exception: pass
                 
                 channel_row = OutputChannel.query.filter_by(output_id=device_id, channel=ch_num).first()
                 if channel_row:
@@ -1379,7 +1414,7 @@ class GeoOverlayManager:
                             if isinstance(co, dict) and 'name' in co:
                                 co['name'] = new_name
                                 channel_row.custom_options = json.dumps(co)
-                        except:
+                        except Exception:
                             pass
                     # current_app.logger.info(f"[GeoSync] Updated OutputChannel {device_id}:{ch_num} name to {new_name}")
                 
@@ -1407,7 +1442,7 @@ class GeoOverlayManager:
                                 if isinstance(co, dict) and 'name' in co:
                                     co['name'] = new_name
                                     record.custom_options = json.dumps(co)
-                            except:
+                            except Exception:
                                 pass
                         # current_app.logger.info(f"[GeoSync] Updated {dev_type} {device_id} name to {new_name}")
                 elif dev_type == 'function':

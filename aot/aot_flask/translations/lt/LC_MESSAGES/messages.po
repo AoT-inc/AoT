@@ -33129,3 +33129,19 @@ msgstr "Skaičiavimas"
 #: aot/aot_flask/utils/utils_device_catalog.py
 msgid "Communication & System"
 msgstr "Ryšys ir sistema"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Move on map"
+msgstr "Perkelti žemėlapyje"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Delete equipment"
+msgstr "Ištrinti įrangą"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Drag it to the new spot, then press Save."
+msgstr "Nuvilkite į naują vietą ir paspauskite Išsaugoti."
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Delete this equipment?"
+msgstr "Ištrinti šią įrangą?"

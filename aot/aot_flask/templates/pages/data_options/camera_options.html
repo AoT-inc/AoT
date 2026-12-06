@@ -154,6 +154,17 @@
         </div>
       </div>
 
+      <!-- Horizontal field of view: the map draws the view area from it; empty = unknown (a default is assumed) -->
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Horizontal field of view (degrees)')}}</label>
+        <div class="aot-modal-option-control">
+          <input type="number" name="hfov_deg" class="form-control aot-modern-input" min="1" max="180" step="any"
+                 value="{{ each_camera.hfov_deg if each_camera.hfov_deg is not none else '' }}"
+                 title="{{ _('Horizontal field of view (degrees)') }}">
+        </div>
+      </div>
+      <div class="aot-option-tip">{{_('Used to draw the view area of the camera on the map. Leave empty if unknown; a typical angle is then assumed and the area is drawn dashed.')}}</div>
+
       <!-- Camera type (read-only) -->
       <div class="aot-modal-option-row">
         <label class="aot-modal-option-label">{{_('Camera Type')}}</label>
@@ -297,6 +308,11 @@
         <div class="aot-modal-option-control">{{ dur('still_interval', st.still.interval, ('min', 'h', 's'), _('Off')) }}</div>
       </div>
       <div class="aot-option-tip">{{_('Empty: no automatic photos. Photos are also taken with the button, by automations and when the AI asks.')}}</div>
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label">{{_('Wait before the photo')}}</label>
+        <div class="aot-modal-option-control">{{ dur('still_warmup', (st.still.warmup, 's'), ('s',), '0') }}</div>
+      </div>
+      <div class="aot-option-tip">{{_('Some cameras show a grey picture for the first seconds after connecting. Set how many seconds to wait before the photo is taken (up to 30). Empty or 0: take it at once. Also used for timelapse pictures.')}}</div>
       <div class="aot-modal-option-row">
         <label class="aot-modal-option-label">{{_('Keep photos for')}}</label>
         <div class="aot-modal-option-control">{{ dur('still_keep', st.keep.still, ('d', 'h'), '—') }}</div>

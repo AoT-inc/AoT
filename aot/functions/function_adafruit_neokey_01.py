@@ -319,7 +319,7 @@ class CustomModule(AbstractFunction):
                         list_action_ids.append(action_id)
                 self.options_channels['key_action_ids'][channel] = list_action_ids
             self.logger.debug(f"Parsed Action IDs: {self.options_channels['key_action_ids']}")
-        except:
+        except Exception:
             self.logger.exception("Parsing action IDs")
 
         self.logger.debug(f"Brightness: {self.key_led_brightness}")
@@ -425,7 +425,7 @@ class CustomModule(AbstractFunction):
                     debug=False)
                 if return_dict and "message" in return_dict:
                     self.logger.debug(f"Action {each_id} return message: {return_dict['message']}")
-            except:
+            except Exception:
                 self.logger.exception(f"Executing Action with ID {each_id}")
 
         time.sleep(self.options_channels['key_led_delay'][key])
@@ -450,7 +450,7 @@ class CustomModule(AbstractFunction):
                 if r < 0 or r > 255 or g < 0 or g > 255 or b < 0 or b > 255:
                     color_error = True
                 self.neokey.pixels[dict_payload["led_number"]] = r << 16 | g << 8 | b  # Each 0 - 255
-            except:
+            except Exception:
                 color_error = True
             if color_error:
                 self.logger.error(

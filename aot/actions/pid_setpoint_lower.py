@@ -80,12 +80,12 @@ class ActionModule(AbstractFunctionAction):
         """Decrease the PID setpoint by the configured amount."""
         try:
             controller_id = dict_vars["value"]["pid_id"]
-        except:
+        except Exception:
             controller_id = self.controller_id
 
         try:
             amount = dict_vars["value"]["amount"]
-        except:
+        except Exception:
             amount = self.amount
 
         pid = db_retrieve_table_daemon(

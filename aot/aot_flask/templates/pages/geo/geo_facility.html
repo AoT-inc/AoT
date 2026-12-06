@@ -92,6 +92,7 @@
           <button type="button" data-tool="heater"  data-action="place" class="dropdown-item tool-btn" title="{{ _('Heater/AC — click a position to place') }}">{{ _('Heater/AC') }}</button>
           <button type="button" data-tool="fogger"  data-action="place" class="dropdown-item tool-btn" title="{{ _('Humidifier/fogger — click a position to place') }}">{{ _('Humidifier') }}</button>
           <button type="button" data-tool="fixture" data-action="place" class="dropdown-item tool-btn" title="{{ _('Fixture — click a position to place') }}">{{ _('Fixture') }}</button>
+          <button type="button" data-tool="camera" data-action="place" class="dropdown-item tool-btn" title="{{ _('Camera — click a position to place') }}">{{ _('Camera') }}</button>
           <div class="dropdown-divider"></div>
           <button type="button" data-action="catalog" class="dropdown-item tool-btn" title="{{ _('Add components from what is drawn on the map') }}">{{ _('From the map…') }}</button>
           <button type="button" data-tool="sensor" data-action="place" class="dropdown-item tool-btn" title="{{ _('Sensor — click a position to place') }}">{{ _('Sensor') }}</button>
@@ -1118,6 +1119,7 @@
               <option value="fogger">{{ _('Humidifier') }}</option>
               <option value="sensor">{{ _('Sensor') }}</option>
               <option value="fixture">{{ _('Fixture') }}</option>
+              <option value="camera">{{ _('Camera') }}</option>
             </select>
           </div>
         </div>
@@ -1519,6 +1521,7 @@ window._IEC = {
   load_fail:{{ _('Load failed: ')|tojson }},
   integ_error:{{ _('Error: ')|tojson }},
   no_outputs:{{ _('— No outputs (add at Setup → Output) —')|tojson }},
+  no_cameras:{{ _('— No cameras (add at Setup → Camera) —')|tojson }},
   no_devices_opt:{{ _('— No devices (add at Setup → Input/Function) —')|tojson }},
   unlinked:{{ _('— Unlinked —')|tojson }},
   insp_location:{{ _('Location:')|tojson }},

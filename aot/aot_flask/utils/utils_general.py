@@ -1997,7 +1997,7 @@ def get_camera_function_paths(function):
 
     try:
         custom_options = json.loads(function.custom_options)
-    except:
+    except Exception:
         custom_options = {}
 
     camera_path = assure_path_exists(
@@ -2185,7 +2185,7 @@ def return_dependencies(device_type, sections=None):
                                         required_version = install_id.split("==")[1]
                                         try:
                                             installed_version = version(pypi_name)
-                                        except:
+                                        except Exception:
                                             installed_version = "NONE"
 
                                         logger.info(f"Pypi Package: {pypi_name}, "
@@ -2194,7 +2194,7 @@ def return_dependencies(device_type, sections=None):
                                                     f"Same: {required_version == installed_version}")
                                         if required_version != installed_version:
                                             version_mismatch = True
-                                    except:
+                                    except Exception:
                                         logger.exception(1)
 
                                 if module is None or version_mismatch:
@@ -2428,22 +2428,22 @@ def custom_command(controller_type, dict_device, unique_id, form):
                         if options[key]['type'] == 'integer':
                             try:
                                 args_dict[key] = int(value)
-                            except:
+                            except Exception:
                                 logger.error("옵션 '{}'의 값이 정수가 아닙니다: '{}'".format(key, value))
                         elif options[key]['type'] == 'float':
                             try:
                                 args_dict[key] = float(value)
-                            except:
+                            except Exception:
                                 logger.error("옵션 '{}'의 값이 실수가 아닙니다: '{}'".format(key, value))
                         elif options[key]['type'] == 'bool':
                             try:
                                 args_dict[key] = bool(value)
-                            except:
+                            except Exception:
                                 logger.error("옵션 '{}'의 값이 Bool 값이 아닙니다: '{}'".format(key, value))
                         elif options[key]['type'] in ['select', 'text']:
                             try:
                                 args_dict[key] = str(value)
-                            except:
+                            except Exception:
                                 logger.error("옵션 '{}'의 값이 문자열이 아닙니다: '{}'".format(key, value))
                         else:
                             messages["error"].append(gettext("Unknown key type. Key: {}, Type: {}").format(key, options[key]['type']))

@@ -76,6 +76,11 @@ class Placement(NamedTuple):
     # 점의 정밀도 — source='fitting' 이어도 좌표는 시설 중심이다(항목에는 자체
     # 좌표가 없다). 소비자가 "이 점은 대략"을 표시할 근거.
     precision: str = 'none'         # 'point'|'facility'|'area'|'site'|'none'
+    # 바라보는 방향 — 자리(슬롯)가 지닌 값. 없으면 None. 형식은
+    # `aot/space/camera_aim.py` (heading_deg 나침반·tilt_deg·mount_height_m).
+    aim: Optional[dict] = None
+    # 'marker' | 'fitting' | 'fitting_normal' (aim 이 None 이면 None)
+    aim_source: Optional[str] = None
 
 
 _NONE = Placement(None, (), None, 'none', None, 'none', 'none')
@@ -390,6 +395,34 @@ def _best(cx, bs):
     return best
 
 
+def _slot_aim(cx, b, shape, source):
+    """자리가 지닌 aim → (aim, aim_source). 없으면 (None, None)."""
+    from aot.space import camera_aim
+    if source == 'marker':
+        a = camera_aim.marker_aim(shape)
+        return (a, 'marker') if a else (None, None)
+    if source == 'fitting' and b.spatial_kind == 'fitting' and ':' in b.spatial_id:
+        fuid, item_id = b.spatial_id.split(':', 1)
+        fac = cx.facs.get(fuid)
+        if fac is None:
+            return None, None
+        from aot.space.device_binding import resolved_refs
+        cache = cx.__dict__.setdefault('_refs', {})
+        if fuid not in cache:
+            try:
+                cache[fuid] = resolved_refs(fac)
+            except Exception:
+                cache[fuid] = ([], [])
+        fits = cache[fuid][0]
+        if isinstance(fits, dict):
+            return None, None
+        g3d = fac.geometry_3d if isinstance(fac.geometry_3d, dict) else {}
+        for e in fits or ():
+            if isinstance(e, dict) and str(e.get('id')) == item_id:
+                return camera_aim.fitting_aim(e, g3d.get('orientation_deg'))
+    return None, None
+
+
 def _from_bindings(cx, device_id, channel_id, at):
     bs = cx.bindings.get(device_id) or []
     if at is None:
@@ -416,9 +449,11 @@ def _from_bindings(cx, device_id, channel_id, at):
     fac_anchor = b.spatial_kind != 'shape'
     chain, tz = _chain_and_tz(cx, shape, facility_anchor=fac_anchor,
                               bay_ref=_bay_ref(cx, b))
+    aim, aim_source = _slot_aim(cx, b, shape, source)
     return Placement(pt, chain, tz, source,
                      SlotRef(b.spatial_kind, b.spatial_id, b.role,
-                             b.channel_id), 'device', _PRECISION[source])
+                             b.channel_id), 'device', _PRECISION[source],
+                     aim, aim_source)
 
 
 def _site_fallback(cx, row):

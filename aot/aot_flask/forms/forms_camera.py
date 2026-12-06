@@ -122,6 +122,12 @@ class CameraAdd(FlaskForm):
 class CameraMod(FlaskForm):
     """카메라 수정 폼"""
     camera_id = HiddenField('Camera ID')
+    # Horizontal field of view in degrees (0 < x <= 180); empty = unknown.
+    hfov_deg = DecimalField(
+        lazy_gettext('Horizontal field of view'),
+        validators=[Optional()],
+        widget=NumberInput(step='any')
+    )
     name = StringField(
         lazy_gettext('Name'),
         validators=[DataRequired()]

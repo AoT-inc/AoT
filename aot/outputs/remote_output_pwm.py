@@ -399,7 +399,7 @@ class OutputModule(AbstractOutput):
                         try:
                             self.output_states[each_chan] = float(
                                 self.api_output['output states'][output_unique_id][str(device_channel)])
-                        except:
+                        except Exception:
                             self.output_states[each_chan] = None
 
     def send_remote_output(self, channel, state):

@@ -255,7 +255,7 @@ class FunctionController(AbstractController, threading.Thread):
             else:
                 return_val = self._run_then_wake(run_command, args_dict)
                 return 0, ["Command sent to Function Controller.", return_val]
-        except:
+        except Exception:
             self.logger.exception(f"Error executing function action '{action_string}'")
 
     def function_status(self):

@@ -171,7 +171,7 @@ class Misc(CRUDMixin, db.Model):
             if influx_info['influxdb_version'].startswith("2."):
                 db_version = '2'
                 db_retention_policy = 'infinite'
-    except:
+    except Exception:
         logger.exception("Determining influxdb version")
 
     measurement_db_retention_policy = db.Column(db.String(36), default=db_retention_policy)

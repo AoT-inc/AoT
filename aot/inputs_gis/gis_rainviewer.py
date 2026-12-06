@@ -242,7 +242,7 @@ class InputModule(AbstractGisInput):
         """
         try:
             scheme = int(self.get_custom_option('color_scheme', 2))
-        except:
+        except Exception:
             scheme = 2
 
         # Gradients Approximation

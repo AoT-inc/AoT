@@ -82,18 +82,18 @@ class ActionModule(AbstractFunctionAction):
         """Send the configured or provided volume to the output channel."""
         try:
             output_id = dict_vars["value"]["output_id"]
-        except:
+        except Exception:
             output_id = self.output_device_id
 
         try:
             channel = dict_vars["value"]["channel"]
-        except:
+        except Exception:
             channel = self.get_output_channel_from_channel_id(
                 self.output_channel_id)
 
         try:
             volume = dict_vars["value"]["volume"]
-        except:
+        except Exception:
             volume = self.volume
 
         output = db_retrieve_table_daemon(

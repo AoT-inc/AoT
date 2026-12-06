@@ -5,6 +5,31 @@ from ._shims import _FakeForm
 logger = logging.getLogger(__name__)
 
 
+def _terrain_of(feature):
+    """`place_terrain.terrain_for` that never raises (lookups must not fail on terrain)."""
+    try:
+        from aot.utils import place_terrain
+        return place_terrain.terrain_for(feature)
+    except Exception:                                       # noqa: BLE001
+        logger.debug("place terrain lookup failed", exc_info=True)
+        return None
+
+
+def _plot_terrain_of(row, containers=None):
+    """Plot terrain; a plot below a few DEM cells borrows its enclosing zone's (`basis`)."""
+    try:
+        from aot.space.plot_geometry import zone_for_plot
+        from aot.utils import place_terrain
+
+        def parent_of():
+            z = zone_for_plot(row, containers=containers)
+            return (z.feature, getattr(z, 'type', None)) if z is not None else None
+        return place_terrain.plot_terrain(row.feature, parent_of=parent_of)
+    except Exception:                                       # noqa: BLE001
+        logger.debug("plot terrain lookup failed", exc_info=True)
+        return None
+
+
 from aot.aot_flask.extensions import db
 from aot.databases.models import DeviceMeasurements
 from aot.databases.models import GeoShape
@@ -66,8 +91,18 @@ class CommonToolsMixin:
         return page, info
 
     @staticmethod
+    def _terrain_of(feature):
+        """Slope/aspect summary of a drawn outline (`place_terrain`); cache read only, None if no DEM."""
+        return _terrain_of(feature)
+
+    @staticmethod
+    def _plot_terrain_of(row, containers=None):
+        """`_terrain_of` for a plot row; small plots answer with the enclosing zone's terrain."""
+        return _plot_terrain_of(row, containers)
+
+    @staticmethod
     def _place_geo(kind, ident, full=True):
-        """장소(대지·구역·시설)의 좌표 요약 — {center:[lat,lng], bbox, area_m2}.
+        """장소(대지·구역·시설)의 좌표 요약 — {center:[lat,lng], bbox, area_m2, terrain}.
 
         도형 전체(GeoJSON)는 싣지 않는다. full=False 면 center 만(목록용).
         좌표를 알 수 없으면(도형 없음·점이 아님 등) 해당 필드를 뺀다 —
@@ -99,6 +134,10 @@ class CommonToolsMixin:
                 area = db_._area_m2(feat)
                 if area:
                     out["area_m2"] = area
+                # Sites and zones only: a facility floor is built level.
+                ter = _terrain_of(feat) if kind in ('site', 'zone') else None
+                if ter:
+                    out["terrain"] = ter
             return out
         except Exception:                                   # noqa: BLE001
             logger.debug("place geo lookup failed", exc_info=True)

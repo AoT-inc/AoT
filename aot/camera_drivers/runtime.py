@@ -52,17 +52,20 @@ def live_hub(camera_id, **kw):
     return F.get_hub(camera_id, source_factory(camera_id, **kw))
 
 
-def snapshot_jpeg(camera_id, store=None, cv2_module=None, directory=None):
-    """설계 §7 제안 A. 실패하면 SnapshotError(벤더별 — 호출자는 `snapshot_errors()` 로 잡는다)."""
+def snapshot_jpeg(camera_id, store=None, cv2_module=None, directory=None, warmup=0):
+    """설계 §7 제안 A. 실패하면 SnapshotError(벤더별 — 호출자는 `snapshot_errors()` 로 잡는다).
+
+    `warmup`: seconds of a freshly opened stream to skip (camera photo setting `still.warmup`)."""
     cfg = load_config(camera_id)
     if cfg is not None and cfg['vendor'] == 'onvif':
         return onvif_src.take_snapshot(
             camera_id, cfg['credential'], cfg['host'], cfg['openapi_port'],
             AuthGuard(store or DbAuthStore()), S.fp_key(),
-            source_factory(camera_id, 'sub', store=store, cv2_module=cv2_module), directory=directory)
+            source_factory(camera_id, 'sub', store=store, cv2_module=cv2_module), directory=directory,
+            warmup=warmup)
     return snap.take_snapshot(
         camera_id, source_factory(camera_id, 'mjpeg', store=store, cv2_module=cv2_module),
-        directory=directory)
+        directory=directory, warmup=warmup)
 
 
 def snapshot_errors():

@@ -366,7 +366,7 @@ def user_add(form):
                 if len(str(code_int)) < 4:
                     error.append("Keypad code must be a numerical value of 4 or more digits")
                 new_user.code = code_int
-            except:
+            except Exception:
                 error.append("Keypad code must be a numerical value of 4 or more digits")
 
         if not error:
@@ -727,7 +727,7 @@ def user_mod(form):
                 if len(str(code_int)) < 4:
                     messages["error"].append("Keypad code must be a numerical value of 4 or more digits")
                 mod_user.code = code_int
-            except:
+            except Exception:
                 messages["error"].append("Keypad code must be a numerical value of 4 or more digits")
 
         # Only change the password if it's entered in the form

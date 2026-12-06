@@ -28,7 +28,7 @@ def test_canonical_kind_global_and_geo():
     assert canonical_kind('custom', vocabulary='geo') == 'device'
     assert canonical_kind('generic_function', vocabulary='geo') == 'function'
     assert canonical_kind('INPUT') == 'input'
-    for bad in ('custom', 'camera', '', None):
+    for bad in ('custom', '', None):
         with pytest.raises(ValueError):
             canonical_kind(bad)
     with pytest.raises(ValueError):

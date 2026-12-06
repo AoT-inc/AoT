@@ -18,7 +18,7 @@ from dataclasses import replace
 import logging
 import re
 
-from aot.tools.domain import act_say, contract, renames, server_card, server_viz, session_rules, slim, targets
+from aot.tools.domain import act_say, contract, renames, server_board, server_card, server_viz, session_rules, slim, targets
 from aot.utils.timekit import FARM, today_at
 from aot.tools.domain.registry import (
     ID_ONLY_KINDS, PLACE_KINDS, READ_TOOLS, WRITE_TOOLS, find_op)
@@ -1735,7 +1735,9 @@ def _run_call(app, tool, arguments, ctx):
     # 날씨·장소 요약 카드는 서버가 올린다(카드 결정 A, 2026-10-29) — 올렸으면 안내(card_hint)를 뗀다.
     out = server_card.post_for(app, tool, arguments.get('op'), out, ctx, show)
     # 값 조회(measure.latest·history)는 게이지·미니그래프 카드를 서버가 올린다(2026-11-06, 같은 결정) — 텍스트는 병행.
-    out = server_viz.post_for(app, tool, arguments.get('op'), out, ctx, show)
+    out = server_viz.post_for(app, tool, arguments.get('op'), out, ctx, show, arguments)
+    # 조합 화면(board) — 같은 호출의 결과에서 화면 블록을 파생해 큐에 넣는다. 응답은 바꾸지 않고 예외도 내보내지 않는다.
+    out = server_board.post_for(app, tool, arguments.get('op'), out, ctx, show, arguments)
     # 출구 한 곳 — 시범 op 는 행동(next)·말하기(say)·사실(data)로 나눈다(act_say, 설계 §2-4).
     out = act_say.shape(out, tool, arguments.get('op'))
     # 꼭 할 호출이 있으면 그 하나만 맨 앞 `must` 한 줄로(F-16 ①) — 모든 op 에.

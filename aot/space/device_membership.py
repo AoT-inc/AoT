@@ -1122,10 +1122,10 @@ class PlaceIndex(object):
             hit = self.by_uid.get(puid)
             if hit is not None and hit.geo_id == plot.geo_id:
                 return hit
+        # 고른 구역 규칙까지 함께 따르려면 판정 정본(`zone_for_plot`)을 지난다.
         from aot.space import plot_geometry
-        geom = plot_geometry.geometry_of(plot)
-        return container_for_geometry(plot.geo_id, geom,
-                                      containers=self.containers(plot.geo_id))
+        return plot_geometry.zone_for_plot(
+            plot, containers=self.containers(plot.geo_id))
 
     def plot_path(self, plot):
         container = self.plot_container(plot)

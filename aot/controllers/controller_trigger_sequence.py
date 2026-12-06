@@ -167,7 +167,7 @@ class SequenceTriggerController(AbstractController, threading.Thread):
         for act in self.all_actions_cache:
              try:
                  opts = json.loads(act.custom_options) if act.custom_options else {}
-             except:
+             except Exception:
                  opts = {}
              
              # Find in schedule to get start/end times if scheduled
@@ -189,7 +189,7 @@ class SequenceTriggerController(AbstractController, threading.Thread):
              try:
                  if 'action_duration' in opts: display_duration = str(opts['action_duration'])
                  elif 'duration' in opts: display_duration = str(opts['duration'])
-             except: pass
+             except Exception: pass
 
              steps.append({
                  'unique_id': act.unique_id,
@@ -808,7 +808,7 @@ class SequenceTriggerController(AbstractController, threading.Thread):
         for a in actions:
             try:
                 opts = json.loads(a.custom_options) if a.custom_options else {}
-            except:
+            except Exception:
                 opts = {}
 
             if day_action_enabled(self.schedule, day_idx, a.unique_id, opts.get('enabled', True)):

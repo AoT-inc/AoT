@@ -118,7 +118,7 @@ def generate_page_variables(widget_unique_id, widget_options):
                 colors_gauge_solid_form.append({
                     'stop': each_range.split(',')[0],
                     'hex': each_range.split(',')[1]})
-        except:
+        except Exception:
             # Prevent mathematical errors from preventing proper page render
             for each_range in color_areas:
                 colors_gauge_solid.append({
@@ -454,7 +454,7 @@ def gauge_reformat_stops(current_stops, new_stops, current_colors=None):
     if new_stops > current_stops:
         try:
             stop = float(colors[-1].split(",")[0])
-        except:
+        except Exception:
             stop = 80
         for _ in range(new_stops - current_stops):
             stop += 20

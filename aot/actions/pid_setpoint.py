@@ -81,12 +81,12 @@ class ActionModule(AbstractFunctionAction):
         """Apply the configured setpoint value to the PID controller."""
         try:
             controller_id = dict_vars["value"]["pid_id"]
-        except:
+        except Exception:
             controller_id = self.controller_id
 
         try:
             setpoint = dict_vars["value"]["setpoint"]
-        except:
+        except Exception:
             setpoint = self.setpoint
 
         pid = db_retrieve_table_daemon(

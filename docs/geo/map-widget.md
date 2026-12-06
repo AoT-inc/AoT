@@ -18,7 +18,7 @@
 
 ### Device Markers { #device-markers }
 
-Input, Output, and Function devices placed in **Device** mode in `/geo/design` appear as markers on the map.
+Input, Output, and Function devices placed in **Device** mode in `/geo/design`, as well as cameras placed on the map, appear as markers on the map.
 
 - **Marker color**: Changes automatically based on the device's active/inactive/error state.
 - **Overlap handling**: When markers overlap at a low zoom level, they collapse into a single badge showing the count; zooming in spreads them back out into individual markers.

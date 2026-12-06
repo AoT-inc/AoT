@@ -280,16 +280,9 @@ _MEAS_WINDDIR_NAMES = {'wind_dir', 'wind_direction', 'wind_bearing', 'wind_deg',
 # 채널 종류를 'wind_gust' 로 고르면 직접 조회로 읽힌다(`_read_one_sensor`).
 _MEAS_GUST_NAMES    = {'gust', 'wind_gust', 'wind_gusts', 'wind_gusts_10m', 'gust_speed',
                        'wind_gust_ms'}
-_MEAS_RAIN_NAMES    = {'rain', 'rainfall', 'rainrate', 'rain_rate', 'precipitation',
-                        'length', 'depth'}
-# length/depth: ecowitt 계열 강수 채널의 raw measurement 이름
-_RAIN_UNITS         = {'mm', 'mm_h', 'in_h', 'in'}
-# mm: 누적 강수량, mm_h: 시간당 강수율, in_h/in: 변환 전 원시 단위
-# ⚠ 단위가 mm 여도 강우가 아닌 채널 — 단위로 강우 채널을 찾을 때 건너뛴다(NASA POWER 의
-#   증발산 채널 0 이 강우 채널 5 보다 먼저 잡혔다). 'percent' 인 'precipitation' 은 강수
-#   **확률**(KMA_forecast POP)이라 이름이 맞아도 강우량이 아니다.
-_NOT_RAIN_MEASUREMENTS = {'evapotranspiration', 'snowfall', 'snow_depth'}
-_NOT_RAIN_UNITS        = {'percent', '%'}
+# 강우 판정(이름·단위·제외 목록)의 정본은 `aot.utils.inputs.is_rain_channel` 하나다 — AI 날씨 도구도
+# 같은 것을 쓴다(2026-12-05). length/depth 는 ecowitt·MQTT 기상대 강수 채널의 raw measurement 이름.
+from aot.utils.inputs import RAIN_MEASUREMENT_NAMES as _MEAS_RAIN_NAMES  # noqa: E402
 
 # measurement_type → (이름 집합, 결과 소수점 자리수)
 _MTYPE_MAP: Dict[str, Tuple[set, int]] = {
@@ -706,11 +699,8 @@ def _normalise_light(value, dm):
 def _is_rain_channel(dm) -> bool:
     """이름이나 저장 단위로 이 채널을 강우로 읽어도 되는가(사용자가 채널을 직접 고르지
     않은 경로 — measurement_type 만 있거나 자동 스캔). 확률(%)·증발산은 강우가 아니다."""
-    meas_lower = (getattr(dm, 'measurement', '') or '').lower()
-    unit = _effective_raw_unit(dm).lower()
-    if unit in _NOT_RAIN_UNITS or meas_lower in _NOT_RAIN_MEASUREMENTS:
-        return False
-    return meas_lower in _MEAS_RAIN_NAMES or unit in _RAIN_UNITS
+    from aot.utils.inputs import is_rain_channel
+    return is_rain_channel(getattr(dm, 'measurement', ''), _effective_raw_unit(dm))
 
 
 def _normalise_rain(value, dm):

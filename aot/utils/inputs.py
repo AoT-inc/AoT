@@ -652,6 +652,32 @@ def rain_origin_of(device_ids) -> str:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# 강우 채널인가 — 제어(`facility_sensors`)와 AI 날씨 도구가 같은 판정을 쓴다 (2026-12-05)
+# ─────────────────────────────────────────────────────────────────────────────
+# 예전엔 제어만 'length'·'depth'(ecowitt·MQTT 기상대가 강수에 쓰는 원시 측정 이름)를 강수로
+# 알아봤고, 날씨 도구는 측정 이름에 'rain'·'precipitation' 이 있는지만 봤다 — aot-006 구례
+# 기상대의 '강수' 채널(length, mm)이 날씨 응답에서 통째로 빠져 AI 가 "강수 측정이 없다" 고 답했다.
+RAIN_MEASUREMENT_NAMES = frozenset({'rain', 'rainfall', 'rainrate', 'rain_rate', 'precipitation',
+                                    'length', 'depth'})
+RAIN_CHANNEL_UNITS = frozenset({'mm', 'mm_h', 'in_h', 'in'})
+# 단위가 mm 여도 강우가 아닌 채널(NASA POWER 증발산이 강우보다 먼저 잡혔다). 'percent' 인
+# 'precipitation' 은 강수 **확률**(KMA_forecast POP)이다.
+NOT_RAIN_MEASUREMENTS = frozenset({'evapotranspiration', 'snowfall', 'snow_depth'})
+NOT_RAIN_UNITS = frozenset({'percent', '%'})
+
+
+def is_rain_channel(measurement, unit):
+    """측정 이름이나 **저장 단위**(변환이 걸렸으면 변환 단위)로 이 채널을 강우로 읽어도 되는가. 순수 함수.
+
+    단위만으로도 참이 되므로(mm 수위 센서) 기상 장치가 아닌 곳에 쓰려면 부르는 쪽이 장치를 좁힌다."""
+    meas = (str(measurement or '')).strip().lower()
+    u = (str(unit or '')).strip().lower()
+    if u in NOT_RAIN_UNITS or meas in NOT_RAIN_MEASUREMENTS:
+        return False
+    return meas in RAIN_MEASUREMENT_NAMES or u in RAIN_CHANNEL_UNITS
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # 강우 단위 — 강우 게이트는 **mm/h** 로 본다 (2026-10-10)
 # ─────────────────────────────────────────────────────────────────────────────
 # 실외 강우 채널은 단위가 제각각이다:

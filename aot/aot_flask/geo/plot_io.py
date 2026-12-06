@@ -297,7 +297,7 @@ def save_plot(data):
     **건드리지 않는다** — 부분 저장에서 "빠진 것 = 지운 것" 이 되면 멀쩡한
     값이 조용히 날아간다(save_overlays I9 와 같은 원칙).
 
-    ## 상위 zone 을 받지도, 경계로 자르지도 않는다
+    ## 상위 zone 은 필수가 아니고, 경계로 자르지도 않는다
 
     equipment 와 같은 모델이다: **그냥 그리면 되고 상위는 시스템이 판정한다**
     (`recalculateSpatialRelationships` 가 배관·장치에 대해 하는 일과 같다).
@@ -308,6 +308,11 @@ def save_plot(data):
     나빴다 — 사용자가 zone 을 먼저 골라야 한다는 절차가 생겼는데 식생 모드에서
     zone 도형은 **클릭조차 되지 않았고**(다른 모드의 레이어다), 두둑이 구역
     경계에 걸치는 것은 실제 농사에서 흔한 일이라 자를 이유도 없었다.
+
+    다만 대지 안에 구역이 둘 이상이면 사람이 구역을 **고를 수 있다**
+    (`chosen_zone_uuid`, p7_20). 고르지 않으면 종전처럼 공간 포함으로 정하고,
+    고르면 그 구역이 이긴다. 기하는 여전히 자르지 않는다. 후보는
+    `plot_context.zone_choices` 가 정하고 저장도 같은 후보로 검사한다.
 
     ## 시설 구획은 기하 대신 부모를 받는다 (p6_39)
 
@@ -449,6 +454,37 @@ def save_plot(data):
             logger.info('[Plot] feature.properties 에서 금지 키 제거: %s',
                         ', '.join(removed))
 
+    # ── 고른 구역 (p7_20) ─────────────────────────────────────────────
+    # 페이로드에 키가 있을 때만 건드린다(부분 저장 원칙). 기하만 바뀐 저장은
+    # 고른 구역이 새 자리의 후보에서 빠졌으면 지운다 — 남겨 두면 다른 대지로
+    # 옮긴 구획이 옛 구역 소속으로 남는다.
+    eff_chosen = row.chosen_zone_uuid if row else None
+    if 'chosen_zone_uuid' in data or (feature is not None and eff_chosen):
+        if 'chosen_zone_uuid' in data:
+            cand = (data.get('chosen_zone_uuid') or '').strip() or None
+        else:
+            cand = eff_chosen
+        if cand:
+            if feature is not None:
+                geom = feature.get('geometry')
+            elif row is not None:
+                geom = plot_context.geometry_of(row)
+            else:
+                geom = None
+            if not geom:
+                return None, '구역을 고르려면 구획 기하가 필요합니다'
+            choices = plot_context.zone_choices(map_uuid, geom)
+            allowed = {z.unique_id for z in choices['zones']}
+            if cand not in allowed:
+                if 'chosen_zone_uuid' in data:
+                    return None, ('고른 구역이 이 구획이 있는 대지의 구역이 '
+                                  '아닙니다: %s' % cand)
+                cand = None
+        if not is_new and row.ended_on is not None and cand != eff_chosen:
+            return None, ('종료된 작기의 구역은 수정할 수 없습니다 '
+                          '(이력 보호 — VP-6). 새 작기를 만드세요.')
+        eff_chosen = cand
+
     # ── 날짜 ──────────────────────────────────────────────────────────
     started_on, err = _parse_date(data.get('started_on'), 'started_on')
     if err:
@@ -511,6 +547,7 @@ def save_plot(data):
                 color=(data.get('color') or None),
                 allocation=eff_allocation,
                 auto_advance=bool(data.get('auto_advance')),
+                chosen_zone_uuid=eff_chosen,
             )
             db.session.add(row)
         else:
@@ -518,6 +555,7 @@ def save_plot(data):
                 row.feature = feature
             row.facility_uuid = eff_facility
             row.bay_id = eff_bay
+            row.chosen_zone_uuid = eff_chosen
             row.program_uuid = eff_program
             row.program_version = eff_program_version
             row.kind = eff_kind
@@ -627,7 +665,13 @@ def delete_plot(unique_id):
     except Exception as exc:
         logger.warning('[Plot] 일정 정리 실패: %s', exc)
 
+    # 단계 전환 원장도 함께 지운다. 되돌리기가 행을 남기는 것은 구획이 살아
+    # 있어서이고, 오기입 삭제로 구획이 사라지면 그 행은 가리킬 곳이 없다
+    # (plot_uuid 는 문자열 참조라 FK 연쇄가 없다).
+    from aot.databases.models import GeoPlotStageEvent
     try:
+        stage_events = GeoPlotStageEvent.query.filter_by(
+            plot_uuid=unique_id).delete(synchronize_session=False)
         db.session.delete(row)
         db.session.commit()
     except Exception as exc:
@@ -638,6 +682,7 @@ def delete_plot(unique_id):
     from aot.utils import data_retention
     twin = data_retention.on_target_deleted('plot', unique_id)
     return {'ok': True, 'deleted': unique_id, 'archived_jobs': orphaned,
+            'deleted_stage_events': stage_events,
             'twin_history_kept': twin['history_kept']}, None
 
 

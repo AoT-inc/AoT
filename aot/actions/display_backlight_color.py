@@ -77,12 +77,12 @@ class ActionModule(AbstractFunctionAction):
         """Send the display_backlight_color command with the target RGB value."""
         try:
             controller_id = dict_vars["value"]["display_id"]
-        except:
+        except Exception:
             controller_id = self.controller_id
 
         try:
             color = dict_vars["value"]["color"]
-        except:
+        except Exception:
             color = self.color
 
         display = db_retrieve_table_daemon(

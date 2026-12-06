@@ -748,7 +748,7 @@ class OutputModule(AbstractOutput):
                 ms = int(args_dict['hue_transition_ms'])
                 if ms > 0:
                     transition_ms = ms
-            except:
+            except Exception:
                 self.logger.error("Could not parse transition period")
 
         measure_dict = copy.deepcopy(measurements_dict)
@@ -781,7 +781,7 @@ class OutputModule(AbstractOutput):
                 ms = int(args_dict['saturation_transition_ms'])
                 if ms > 0:
                     transition_ms = ms
-            except:
+            except Exception:
                 self.logger.error("Could not parse transition period")
 
         measure_dict = copy.deepcopy(measurements_dict)
@@ -814,7 +814,7 @@ class OutputModule(AbstractOutput):
                 ms = int(args_dict['brightness_transition_ms'])
                 if ms > 0:
                     transition_ms = ms
-            except:
+            except Exception:
                 self.logger.error("Could not parse transition period")
 
         measure_dict = copy.deepcopy(measurements_dict)
@@ -842,7 +842,7 @@ class OutputModule(AbstractOutput):
             hue = int(list_hsv[0])
             saturation = int(list_hsv[1])
             brightness = int(list_hsv[2])
-        except:
+        except Exception:
             self.logger.error('Could not parse hsv. Needs to be in the format "hue, saturation, brightness", e.g. "20, 30, 100".')
             return
 
@@ -852,7 +852,7 @@ class OutputModule(AbstractOutput):
                 ms = int(args_dict['hsv_transition_ms'])
                 if ms > 0:
                     transition_ms = ms
-            except:
+            except Exception:
                 self.logger.error("Could not parse transition period")
 
         measure_dict = copy.deepcopy(measurements_dict)
@@ -888,7 +888,7 @@ class OutputModule(AbstractOutput):
                 ms = int(args_dict['color_temperature_transition_ms'])
                 if ms > 0:
                     transition_ms = ms
-            except:
+            except Exception:
                 self.logger.error("Could not parse transition period")
 
         measure_dict = copy.deepcopy(measurements_dict)
@@ -905,7 +905,7 @@ class OutputModule(AbstractOutput):
                 ms = int(args_dict['on_transition_ms'])
                 if ms > 0:
                     transition_ms = ms
-            except:
+            except Exception:
                 self.logger.error("Could not parse transition period")
 
         self.bulb_change(True, transition_ms)
@@ -918,7 +918,7 @@ class OutputModule(AbstractOutput):
                 ms = int(args_dict['off_transition_ms'])
                 if ms > 0:
                     transition_ms = ms
-            except:
+            except Exception:
                 self.logger.error("Could not parse transition period")
 
         self.bulb_change(False, transition_ms)

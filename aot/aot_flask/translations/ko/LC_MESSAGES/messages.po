@@ -39880,3 +39880,118 @@ msgstr "통로 면적"
 
 msgid "Left unused"
 msgstr "남는 면적"
+
+msgid "AI board"
+msgstr "AI 화면"
+
+msgid "Just now"
+msgstr "방금"
+
+msgid "%s min ago"
+msgstr "%s분 전"
+
+msgid "%s h ago"
+msgstr "%s시간 전"
+
+msgid "Stale: %s"
+msgstr "오래됨: %s"
+
+msgid "Measured %s"
+msgstr "측정 %s"
+
+msgid "Target %s"
+msgstr "목표 %s"
+
+msgid "Now %s"
+msgstr "지금 %s"
+
+msgid "As of %s"
+msgstr "%s 기준"
+
+msgid "Remaining %s"
+msgstr "남은 시간 %s"
+
+msgid "Request sent"
+msgstr "요청을 보냈습니다"
+
+msgid "Requested %s, device reports %s"
+msgstr "요청 %s, 장치는 %s 로 보고합니다"
+
+msgid "Checked %s"
+msgstr "%s 확인"
+
+msgid "Direction (degrees, 0 = north, clockwise)"
+msgstr "방향 (도, 0 = 북쪽, 시계 방향)"
+
+msgid "Tilt (degrees, 0 = level, negative = down)"
+msgstr "기울기 (도, 0 = 수평, 음수 = 아래)"
+
+msgid "Tilt (degrees)"
+msgstr "기울기 (도)"
+
+msgid "Mounting height (m)"
+msgstr "설치 높이 (m)"
+
+msgid "Direction must be between 0 and 360."
+msgstr "방향은 0에서 360 사이여야 합니다."
+
+msgid "Tilt must be between -90 and 30."
+msgstr "기울기는 -90에서 30 사이여야 합니다."
+
+msgid "Mounting height must be 0 or more."
+msgstr "설치 높이는 0 이상이어야 합니다."
+
+msgid "Clear direction"
+msgstr "방향 지우기"
+
+msgid "Camera direction"
+msgstr "카메라 방향"
+
+msgid "Select Camera"
+msgstr "카메라 선택"
+
+msgid "Pick which cameras appear on the map. Select a camera marker on the map to set where it looks."
+msgstr "지도에 표시할 카메라를 고릅니다. 지도에서 카메라 마커를 선택하면 바라보는 방향을 정할 수 있습니다."
+
+msgid "Camera — click a position to place"
+msgstr "카메라 — 놓을 위치를 누르세요"
+
+msgid "— No cameras (add at Setup → Camera) —"
+msgstr "— 카메라 없음 (설정 → 카메라에서 추가) —"
+
+msgid "Horizontal field of view"
+msgstr "수평 화각"
+
+msgid "Horizontal field of view (degrees)"
+msgstr "수평 화각 (도)"
+
+msgid "Used to draw the view area of the camera on the map. Leave empty if unknown; a typical angle is then assumed and the area is drawn dashed."
+msgstr "지도에 카메라가 보는 범위를 그리는 데 씁니다. 모르면 비워 두세요. 일반적인 각도로 가정하고 범위를 점선으로 그립니다."
+
+msgid "The field of view must be more than 0 and at most 180 degrees."
+msgstr "화각은 0보다 크고 180도 이하여야 합니다."
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Move on map"
+msgstr "지도에서 옮기기"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Delete equipment"
+msgstr "설비 삭제"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Drag it to the new spot, then press Save."
+msgstr "새 자리로 끌어 놓은 뒤 저장을 누르세요."
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Delete this equipment?"
+msgstr "이 설비를 삭제할까요?"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Wait before the photo"
+msgstr "촬영 전 대기"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid ""
+"Some cameras show a grey picture for the first seconds after connecting. Set how many seconds to wait before the photo is taken (up to 30). Empty or 0: take it at once. Also used for timelapse pictures."
+msgstr "일부 카메라는 연결 직후 몇 초 동안 회색 화면을 보냅니다. 사진을 찍기 전에 몇 초 기다릴지 정합니다(최대 30초). 비우거나 0이면 바로 찍습니다. 타임랩스 사진에도 적용됩니다."

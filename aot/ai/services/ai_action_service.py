@@ -1719,7 +1719,7 @@ class AIActionService:
                                 # 1. Direct Model Attributes
                                 if hasattr(record, p_key):
                                     try: setattr(record, p_key, p_val) 
-                                    except: pass
+                                    except Exception: pass
                                 
                                 # 2. Custom Options (JSON)
                                 if hasattr(record, 'custom_options'):
@@ -1728,7 +1728,7 @@ class AIActionService:
                                         if isinstance(co, dict):
                                             co[p_key] = p_val
                                             record.custom_options = json.dumps(co)
-                                    except: pass
+                                    except Exception: pass
                             
                             # Priority for coordinates: 1. Passed in params, 2. Centroid of parent
                             p_lat = params.get('latitude')
@@ -1746,7 +1746,7 @@ class AIActionService:
                                         parent_geom = shape(parent_node.feature['geometry'])
                                         center = parent_geom.centroid
                                         c_lat, c_lng = center.y, center.x
-                                    except: pass
+                                    except Exception: pass
                                     
                                     # Use parent centroid if not provided in params
                                     final_lat = p_lat if p_lat is not None else c_lat

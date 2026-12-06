@@ -63,14 +63,22 @@ def build_marker_feature(device_id, channel_id, lat, lng,
     }
 
 
+#: place_device 의 aim 인자 "건드리지 않음" 표시. None 은 "aim 지움"이다.
+AIM_UNSET = object()
+
+
 # @manual geo/design-tool#device-a
 def place_device(device_id, map_uuid, lat, lng, channel_id=0,
-                 device_type=None, name=None, commit=False):
+                 device_type=None, name=None, commit=False, aim=AIM_UNSET):
     """장치를 지도에 배치(또는 이동)한다. 마커 GeoShape 를 반환.
 
     같은 (지도, 장치, 채널) 마커가 있으면 갱신한다 — 추가하지 않는다.
     좌표가 없으면 배치 해제로 간주해 unplace_device 로 위임한다.
     commit=False 가 기본: 호출자의 트랜잭션에 합류한다.
+
+    `aim`: 마커 슬롯의 바라보는 방향(`aot/space/camera_aim.py`). 생략하면 기존 값을
+    그대로 두고, dict 면 검증해 `meta_json['aim']` 에 쓰고, None 이면 지운다.
+    범위를 벗어나면 `AimError`(ValueError)를 올린다 — 마커를 만들기 전에.
     """
     if not device_id or not map_uuid:
         return None
@@ -83,6 +91,9 @@ def place_device(device_id, map_uuid, lat, lng, channel_id=0,
     # 바인딩이 마커의 정체다(L4) — 컬럼으로 찾지도, 쓰지도 않는다. 바인딩을 만들
     # 수 없는 장치(어느 표에도 없음)는 마커를 만들지 않는다: 바인딩 없는 마커는
     # 어느 장치의 것도 아니라 화면에서 주인 없는 점이 된다.
+    if aim is not AIM_UNSET and aim is not None:
+        from aot.space.camera_aim import validate_aim
+        aim = validate_aim(aim)
     kind = device_binding.resolve_device_kind(device_id)
     if kind is None:
         logger.warning('place_device: 장치 %s 를 어느 테이블에서도 찾지 못해 '
@@ -102,6 +113,13 @@ def place_device(device_id, map_uuid, lat, lng, channel_id=0,
         marker.feature = feature
         logger.info('place_device: 마커 이동 device=%s ch=%s map=%s',
                     device_id, ch, map_uuid)
+    if aim is not AIM_UNSET:
+        meta = dict(marker.meta_json or {})
+        if aim is None:
+            meta.pop('aim', None)
+        else:
+            meta['aim'] = aim
+        marker.meta_json = meta or None
     marker.updated_at = naive_utc(utc_now())
     _record_marker_binding(marker, device_id, ch, kind)
     if commit:

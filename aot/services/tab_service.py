@@ -635,6 +635,8 @@ class TabService:
         from aot.aot_flask.utils.utils_camera import _stop_stream
         CameraEvent.query.filter_by(camera_id=camera_id).delete()
         CameraDriver.query.filter_by(camera_id=camera_id).delete()
+        from aot.space.device_binding import end_all_for_device
+        end_all_for_device(camera_id)
         Camera.query.filter_by(unique_id=camera_id).delete()
         _stop_stream(camera_id)
 

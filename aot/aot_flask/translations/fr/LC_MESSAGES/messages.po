@@ -33782,3 +33782,19 @@ msgstr "Calcul"
 #: aot/aot_flask/utils/utils_device_catalog.py
 msgid "Communication & System"
 msgstr "Communication et système"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Move on map"
+msgstr "Déplacer sur la carte"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Delete equipment"
+msgstr "Supprimer l'équipement"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Drag it to the new spot, then press Save."
+msgstr "Faites-le glisser au nouvel emplacement, puis appuyez sur Enregistrer."
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Delete this equipment?"
+msgstr "Supprimer cet équipement ?"

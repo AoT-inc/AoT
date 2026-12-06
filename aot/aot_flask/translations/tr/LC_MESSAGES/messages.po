@@ -33084,3 +33084,19 @@ msgstr "Hesaplama"
 #: aot/aot_flask/utils/utils_device_catalog.py
 msgid "Communication & System"
 msgstr "İletişim ve sistem"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Move on map"
+msgstr "Haritada taşı"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Delete equipment"
+msgstr "Ekipmanı sil"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Drag it to the new spot, then press Save."
+msgstr "Yeni yere sürükleyin, ardından Kaydet'e basın."
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Delete this equipment?"
+msgstr "Bu ekipman silinsin mi?"

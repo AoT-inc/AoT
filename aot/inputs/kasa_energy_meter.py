@@ -313,7 +313,7 @@ class InputModule(AbstractInput):
                 for key, value in msg.items():
                     try:
                         return_dict[key] = json.loads(value)
-                    except:
+                    except Exception:
                         return_dict[key] = None
 
         loop = asyncio.new_event_loop()

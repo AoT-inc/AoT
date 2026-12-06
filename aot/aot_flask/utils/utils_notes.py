@@ -427,7 +427,7 @@ def note_mod(form):
          # Fallback to form data if raw string was somehow missing but object exists (rare)
          try:
             mod_note.date_time = datetime_time_to_utc(form.date_time.data, mod_note.target_id)
-         except:
+         except Exception:
             error.append("Error while parsing date/time object")
 
     if form.files.data:
@@ -526,7 +526,7 @@ def file_rename(form):
                 PATH_NOTE_ATTACHMENTS, form.file_selected.data)
             new_file_path = os.path.join(PATH_NOTE_ATTACHMENTS, new_file_name)
             os.rename(full_file_path, new_file_path)
-        except:
+        except Exception:
             error.append("Could not remove file from filesystem")
 
     if not error:
@@ -762,7 +762,7 @@ def export_notes(form):
                     try:
                          # Log warning or inform user? For now just skip to prevent crash
                          logger.warning(f"Skipping missing attachment: {path_attachment}")
-                    except:
+                    except Exception:
                          pass
     data.seek(0)
 

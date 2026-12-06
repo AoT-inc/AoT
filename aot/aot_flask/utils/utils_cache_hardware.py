@@ -23,7 +23,7 @@ def get_cached_1wire_devices():
     # but here it's likely fine. However, safely check config.
     try:
         testing = current_app.config.get('TESTING', False)
-    except:
+    except Exception:
         testing = False
 
     if testing:
@@ -50,7 +50,7 @@ def get_cached_ftdi_devices():
     """
     try:
         testing = current_app.config.get('TESTING', False)
-    except:
+    except Exception:
         testing = False
 
     if testing:

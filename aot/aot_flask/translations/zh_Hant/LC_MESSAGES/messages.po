@@ -32247,3 +32247,19 @@ msgstr "計算"
 #: aot/aot_flask/utils/utils_device_catalog.py
 msgid "Communication & System"
 msgstr "通訊與系統"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Move on map"
+msgstr "在地圖上移動"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Delete equipment"
+msgstr "刪除設備"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Drag it to the new spot, then press Save."
+msgstr "拖到新位置後按儲存。"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Delete this equipment?"
+msgstr "刪除此設備?"

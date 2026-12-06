@@ -137,7 +137,7 @@ def api_geo_settings():
                     val = data.get(field)
                     if val is not None:
                         setattr(global_settings, field, int(val))
-                except:
+                except Exception:
                     pass
 
             float_fields = {
@@ -151,7 +151,7 @@ def api_geo_settings():
                     if val is not None:
                         attr_name = 'zoom' if field == 'default_zoom' else field
                         setattr(global_settings, attr_name, float(val))
-                except:
+                except Exception:
                     pass
 
             # Boolean: digital_zoom, smooth_zoom, tile_fade_animation, prefer_canvas

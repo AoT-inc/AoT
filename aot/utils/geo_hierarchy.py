@@ -479,7 +479,10 @@ def _plot_ids_inside(shape_ids, geo_ids=None, use_cache=True):
     # 후보는 구획과 **같은 지도** 의 것만 — 다른 지도의 구역이 기하로 감싸도
     # 부모가 아니다(build_geo_parent_map 주석, 2026-10-08).
     named_by_map = {}
+    zone_ids_by_map = {}
     for row in cand_q.all():
+        if row.type == 'zone':
+            zone_ids_by_map.setdefault(row.geo_id, set()).add(row.unique_id)
         try:
             g = _parse_geometry(row)
             if g is not None and not g.is_empty:
@@ -495,8 +498,15 @@ def _plot_ids_inside(shape_ids, geo_ids=None, use_cache=True):
             pt = containment_point(_shapely_shape(geom))
             if pt is None:
                 continue
-            # 동점 규칙은 정본 하나로 — 자체 루프는 면적 0 도형을 거르지 않았다.
-            parent = pick_smallest_container(pt, named_by_map.get(pl.geo_id, ()))
+            # 사람이 고른 구역이 같은 지도에 있으면 그것이 이긴다 —
+            # `plot_geometry.zone_for_plot` 과 같은 규칙(그쪽 docstring).
+            chosen = getattr(pl, 'chosen_zone_uuid', None)
+            if chosen and chosen in zone_ids_by_map.get(pl.geo_id, ()):
+                parent = chosen
+            else:
+                # 동점 규칙은 정본 하나로 — 자체 루프는 면적 0 도형을 거르지 않았다.
+                parent = pick_smallest_container(
+                    pt, named_by_map.get(pl.geo_id, ()))
             # 반환 판정은 **이번 질의 범위**로, 캐시는 절대값으로.
             if parent is not None and parent in want:
                 out.append(pl.unique_id)

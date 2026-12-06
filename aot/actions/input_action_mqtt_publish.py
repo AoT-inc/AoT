@@ -165,7 +165,7 @@ class ActionModule(AbstractFunctionAction):
 
         try:
             payload = dict_vars["measurements_dict"][channel]['value']
-        except:
+        except Exception:
             payload = None
 
         self.logger.debug(f"Input channel: {channel}, payload: {payload}")

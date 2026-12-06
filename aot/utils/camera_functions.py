@@ -21,7 +21,7 @@ def get_camera_function_paths(unique_id):
 
     try:
         custom_options = json.loads(function.custom_options)
-    except:
+    except Exception:
         custom_options = {}
 
     if 'custom_path_still' in custom_options and custom_options['custom_path_still']:
@@ -62,7 +62,7 @@ def get_camera_function_image_info(unique_id):
 
     try:
         custom_options = json.loads(function.custom_options)
-    except:
+    except Exception:
         custom_options = {}
 
     if (('still_last_file' in custom_options and custom_options['still_last_file']) and

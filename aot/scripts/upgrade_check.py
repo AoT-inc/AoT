@@ -11,5 +11,5 @@ if __name__ == "__main__":
             if sys.version_info.major == int(sys.argv[2].split('.')[0]) and sys.version_info.minor < int(sys.argv[2].split('.')[1]):
                 sys.exit(1)
 
-    except:
+    except Exception:
         sys.exit(1)

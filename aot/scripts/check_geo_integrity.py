@@ -117,8 +117,8 @@ from collections import defaultdict
 
 from aot.start_flask_ui import app
 from aot.databases.models import (
-    Conditional, CustomController, Function, GeoBinding, GeoFacility, GeoMap,
-    GeoShape, Input, Output, PID, Trigger)
+    Camera, Conditional, CustomController, Function, GeoBinding, GeoFacility,
+    GeoMap, GeoShape, Input, Output, PID, Trigger)
 
 
 # map_overlay_id 를 들고 있는 모델 전부. 하나라도 빠지면 그 모델의 끊어진
@@ -131,11 +131,12 @@ OVERLAY_LINK_MODELS = (
 # FeatureCollection 을 통째로 담는 번들이라 기하 비교 대상이 아니다.
 DUP_EXEMPT_TYPES = {'equipment_collection'}
 
-# 장치 uuid 를 담을 수 있는 모델 전부(= geo_integrity_ddl.DEVICE_LINK_TABLES).
+# 장치 uuid 를 담을 수 있는 모델 전부(= geo_integrity_ddl.BINDABLE_DEVICE_TABLES).
 # 도형 마커는 Function·PID·Trigger 에도 붙으므로 Input/Output 만 보면
 # 정상 마커를 고아로 오진한다.
 DEVICE_MODELS = (
-    Input, Output, CustomController, Function, PID, Trigger, Conditional)
+    Input, Output, CustomController, Function, PID, Trigger, Conditional,
+    Camera)
 
 # GeoFacility 안에서 장치를 가리키는 (컬럼, 키) 전부. 2026-08-08 실측으로
 # JSON 을 전수 순회해 뽑았다 — fittings 와 actuators 는 컬럼도 키 이름도

@@ -44,7 +44,7 @@ from aot.utils.lazy_text import lazy_format
 
 try:
     host_name = socket.gethostname().replace(' ', '_')
-except:
+except Exception:
     host_name = 'MY_HOST_NAME'
 
 FUNCTION_INFORMATION = {

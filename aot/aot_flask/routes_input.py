@@ -356,7 +356,7 @@ def page_input():
     for each_action_dev in action:
         try:
             custom_options_values_actions[each_action_dev.unique_id] = json.loads(each_action_dev.custom_options)
-        except:
+        except Exception:
             custom_options_values_actions[each_action_dev.unique_id] = {}
 
     custom_commands = {}

@@ -104,11 +104,25 @@ def decode_rgb(rgb, encoding):
     return z.astype(np.float32)
 
 
+def _native_size_ok(w, h, tile_size):
+    """Square tile whose side is tile_size x 2^k (k = -2..2).
+
+    The layer's tileSize is MapLibre's logical grid; providers may send denser pixels for the
+    same tile (MapTiler terrain-rgb-v2 sends 512 px webp for tileSize 256). Screen scales it,
+    so the sampler must accept it too instead of discarding every tile.
+    """
+    if w != h or w <= 0:
+        return False
+    r = w / float(tile_size)
+    return any(abs(r - 2.0 ** k) < 1e-9 for k in (-2, -1, 0, 1, 2))
+
+
 def _decode_png(data, encoding, tile_size):
+    """PNG/WebP bytes -> (n, n) elevation array at the tile's own pixel size, or None."""
     from PIL import Image
     with Image.open(io.BytesIO(data)) as im:
         im = im.convert('RGB')
-        if im.size != (tile_size, tile_size):
+        if not _native_size_ok(im.size[0], im.size[1], tile_size):
             return None
         return decode_rgb(np.asarray(im), encoding)
 
@@ -182,6 +196,7 @@ class Sampler:
         self._lock = threading.Lock()
         self._key_locks = {}
         self._template = None        # {z}{x}{y} 가 든 실제 URL(키 포함, 메모리에만)
+        self._px = None              # pixels per tile actually served (learned from the first decoded tile)
         self._template_failed_at = 0.0
 
     def __repr__(self):
@@ -189,7 +204,9 @@ class Sampler:
 
     # -- 크기
     def cell_m(self, lat=0.0):
-        return _EQUATOR_M * math.cos(math.radians(lat)) / (self.tile_size * 2 ** self.max_zoom)
+        """Ground size of one DEM pixel. Uses the served pixel size once a tile has been read."""
+        px = self._px or self.tile_size
+        return _EQUATOR_M * math.cos(math.radians(lat)) / (px * 2 ** self.max_zoom)
 
     def suggest_step_m(self, lat=0.0):
         return suggest_step_m(self.cell_m(lat))
@@ -328,10 +345,19 @@ class Sampler:
     def elevation(self, lng, lat, fetch=True, _deadline=None):
         """고도[m]. 쌍선형 보간, 못 읽으면 None."""
         deadline = _deadline if _deadline is not None else time.time() + self._budget
-        T = self.tile_size
-        n = T * (2 ** self.max_zoom)
-        px, py = self._world_px(lng, lat)
-        fx, fy = px - 0.5, py - 0.5            # 픽셀 중심 기준
+        ntiles = 2 ** self.max_zoom
+        lx, ly = self._world_px(lng, lat)      # logical px (layer tileSize grid)
+        ty = int(ly // self.tile_size)
+        if ty < 0 or ty >= ntiles:
+            return None
+        first = self._tile(self.max_zoom, int(lx // self.tile_size) % ntiles, ty, fetch, deadline)
+        if first is None:
+            return None
+        T = int(first.shape[0])                # served pixels per tile
+        self._px = T
+        scale = T / float(self.tile_size)
+        n = T * ntiles
+        fx, fy = lx * scale - 0.5, ly * scale - 0.5   # 픽셀 중심 기준
         x0, y0 = math.floor(fx), math.floor(fy)
         tx, ty = fx - x0, fy - y0
         vals = []
@@ -342,7 +368,7 @@ class Sampler:
                     return None
                 gx %= n
                 arr = self._tile(self.max_zoom, gx // T, gy // T, fetch, deadline)
-                if arr is None:
+                if arr is None or arr.shape[0] != T:
                     return None
                 vals.append(float(arr[gy % T, gx % T]))
         top = vals[0] * (1 - tx) + vals[1] * tx

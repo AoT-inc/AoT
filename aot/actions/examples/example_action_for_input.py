@@ -81,7 +81,7 @@ class ActionModule(AbstractFunctionAction):
 
         try:
             measurement = dict_vars["value"][channel]['value']
-        except:
+        except Exception:
             measurement = None
 
         self.logger.debug(f"Input channel: {channel}, measurement: {measurement}")

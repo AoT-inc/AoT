@@ -480,9 +480,8 @@ class MeasurementToolsMixin:
                     return rows
                 if normalized_type == 'weather':
                     # 'weather' 는 대기 관련 측정 여러 개를 한꺼번에 가리킨다.
-                    _words = _WEATHER_METRIC_KEYWORDS + (_WEATHER_SKY_KEYWORDS if wide else ())
-                    return [m for m in rows
-                            if any(wm in (m.measurement or "").lower() for wm in _words)]
+                    from aot.tools.data_tools.weather_summary import weather_rows
+                    return weather_rows(dev, rows, _WEATHER_METRIC_KEYWORDS + (_WEATHER_SKY_KEYWORDS if wide else ()))
                 return [m for m in rows
                         if normalized_type in (m.measurement or "").lower()]
 

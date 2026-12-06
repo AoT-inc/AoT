@@ -516,6 +516,38 @@ class RecordToolsMixin:
             return {"status": "error",
                     "message": f"Error while reading the attachment: {str(e)}"}
 
+    @staticmethod
+    def _camera_facts(device_id):
+        try:
+            from aot.space.camera_coverage import camera_facts
+            return camera_facts(device_id)
+        except Exception:
+            return {}
+
+    @staticmethod
+    def _cameras_seeing_place(token):
+        """`device_id` 가 카메라가 아니라 도형(구획·구역·시설) 이름이면 그곳을 보는 카메라.
+        도형이 아니면 None. 응답에는 uuid 대신 이름만 내보낸다(첫 항목의 unique_id 는 내부용)."""
+        try:
+            from aot.databases.models import GeoShape
+            from aot.space.camera_coverage import cameras_seeing
+            shape = GeoShape.query.filter_by(unique_id=token).first()
+            if shape is None:
+                for sh in GeoShape.query.filter(GeoShape.type.in_(
+                        ['plot', 'zone', 'facility', 'site'])).all():
+                    f = sh.feature if isinstance(sh.feature, dict) else {}
+                    if str((f.get('properties') or {}).get('name') or '') == token:
+                        shape = sh
+                        break
+            if shape is None:
+                return None
+            from aot.aot_flask.access import scope
+            rows = cameras_seeing(shape, allow=scope.can_operate_device)
+        except Exception:
+            return None
+        return [{"unique_id": r["unique_id"], "name": r["name"], "distance_m": r["distance_m"],
+                 "where": r["where"], "looking": r["looking"]} for r in rows]
+
     @classmethod
     def get_camera_image_tool(cls, device_id=None, time=None, time_range=None,
                               max_dimension=1024, **extra):
@@ -539,14 +571,23 @@ class RecordToolsMixin:
             cam = (Camera.query.filter_by(unique_id=token).first()
                    or Camera.query.filter_by(name=token).first())
             if cam is None:
-                return {"status": "error", "reason_code": "unknown_target",
-                        "message": "No camera named or with id %r." % token}
+                seen = cls._cameras_seeing_place(token)
+                if seen is None:
+                    return {"status": "error", "reason_code": "unknown_target",
+                            "message": "No camera named or with id %r." % token}
+                if len(seen) != 1:
+                    return {"status": "success", "place": token,
+                            "cameras_seeing": [{k: v for k, v in r.items() if k != "unique_id"}
+                                               for r in seen],
+                            "note": ("No single camera sees this place; pass one camera's name."
+                                     if not seen else "Several cameras see it; pass one name.")}
+                cam = Camera.query.filter_by(unique_id=seen[0]["unique_id"]).first()
             if not getattr(cam, 'is_ai_view_enabled', False):
                 return {"status": "refused", "reason_code": "camera_ai_view_off",
                         "camera": cam.name,
                         "message": ("AI viewing is off for this camera. A person can turn "
                                     "on 'Allow AI to View' in its camera settings.")}
-            base = {"status": "success", "camera": cam.name}
+            base = {"status": "success", "camera": cam.name, **cls._camera_facts(cam.unique_id)}
             if time_range not in (None, ''):
                 try:
                     t0, t1 = cm.parse_window(time_range)

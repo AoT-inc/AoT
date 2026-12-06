@@ -337,7 +337,7 @@ def install_dependencies(dependencies):
 
                     if cmd_status != 0:
                         failures.append(each_command)
-                except:
+                except Exception:
                     logger.exception("Executing command")
         else:
             now = to_tz(utc_now(), FARM).strftime("[%Y-%m-%d %H:%M:%S %Z]")

@@ -29,7 +29,7 @@ def execute_at_modification(mod_widget, request_form, custom_options_presave, cu
     try:
         if mod_widget.custom_options:
             options = json.loads(mod_widget.custom_options) if isinstance(mod_widget.custom_options, str) else dict(mod_widget.custom_options)
-    except: pass
+    except Exception: pass
 
     final_options = options.copy()
     

@@ -105,7 +105,7 @@ def index_page():
                 elif flask_login.current_user.index_page == 'info':
                     return redirect(url_for('routes_page.page_info'))
                 return redirect(url_for('routes_page.page_live'))
-    except:
+    except Exception:
         logger.error("User may not be logged in. Clearing cookie auth.")
     return clear_cookie_auth()
 
@@ -573,7 +573,7 @@ def camera_img_return_path(unique_id, img_type, filename):
     elif function:
         try:
             custom_options = json.loads(function.custom_options)
-        except:
+        except Exception:
             custom_options = {}
 
         camera_path = assure_path_exists(
@@ -719,7 +719,7 @@ def gpio_state_unique_id(unique_id, channel_id):
         # This is a fallback for legacy or mismatched data
         try:
              chan_idx = int(channel_id)
-        except:
+        except Exception:
              chan_idx = 0
     state = daemon_control.output_state(unique_id, chan_idx)
 
@@ -964,7 +964,7 @@ def past_data(unique_id, measure_type, measurement_id, past_seconds):
     """
     try:
         past_sec_int = int(past_seconds)
-    except:
+    except Exception:
         return '', 204
 
     if past_sec_int <= 0:

@@ -95,7 +95,7 @@ def create_admin():
                 language_read = f.read().split(":")[0]
                 if language_read and language_read in LANGUAGES:
                     language = language_read
-    except:
+    except Exception:
         pass
 
     if session.get('language'):
@@ -153,7 +153,7 @@ def create_admin():
                 if os.path.exists(lang_path):
                     try:
                         os.remove(lang_path)
-                    except:
+                    except Exception:
                         pass
 
             try:
@@ -231,7 +231,7 @@ def login_password():
                 language_read = f.read().split(":")[0]
                 if language_read and language_read in LANGUAGES:
                     language = language_read
-    except:
+    except Exception:
         pass
 
     if session.get('language'):

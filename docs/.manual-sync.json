@@ -747,17 +747,17 @@
       "stamped": "2026-11-02"
     },
     "ai/overview#device-ai-toggle": {
-      "code": "e714bd94bc9d438f",
+      "code": "d5f474d1674add33",
       "units": {
         "aot/ai/services/ai_action_service.py::AIActionService.get_registered_devices": "53665721a0b54725",
         "aot/ai/services/ai_context_service.py::AIContextService.get_device_list_summary": "1297546ab11fcc4a",
-        "aot/ai/services/ai_context_service.py::AIContextService.get_sensor_context": "d9d88ff2d5a54270",
+        "aot/ai/services/ai_context_service.py::AIContextService.get_sensor_context": "af77dd103db130a0",
         "aot/aot_flask/routes_ai_agent.py::api_ai_device_toggle": "0850096dfdf95fe6",
         "aot/aot_flask/templates/pages/data_options/input_options.html#L190": "ec17d4abdc50323c",
         "aot/aot_flask/templates/pages/output_options.html#L158": "8cc443a96bf1b48a"
       },
-      "commit": "49119740a74a99fc7084c3bf0a3b5dceabf7d08d",
-      "stamped": "2026-12-01"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "ai/overview#embedded-auth": {
       "code": "f4398f9b0bd78edc",
@@ -1097,14 +1097,14 @@
       "stamped": "2026-11-09"
     },
     "geo/api-reference#details-post-apigeooverlays": {
-      "code": "b3afd523d590e530",
+      "code": "43a815f81af5cfae",
       "units": {
         "aot/aot_flask/api/geo.py::GeoOverlays.post": "b7523f1249572497",
         "aot/aot_flask/geo/geo_overlays.py::GeoOverlayManager._keep_layout_geometry": "fda9c6d1bf2a971a",
-        "aot/aot_flask/geo/geo_overlays.py::GeoOverlayManager.save_overlays": "9eee69ea19b54501"
+        "aot/aot_flask/geo/geo_overlays.py::GeoOverlayManager.save_overlays": "f7381c8c9c639775"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "66927ace580214191548f573ad6eb8976c70b7e6",
+      "stamped": "2026-12-01"
     },
     "geo/api-reference#device-binding": {
       "code": "b2c0a1ed7271290d",
@@ -1119,9 +1119,9 @@
       "stamped": "2026-11-09"
     },
     "geo/api-reference#device-location-lists-detail": {
-      "code": "64d149ecc785f7c2",
+      "code": "671e4515be2355e3",
       "units": {
-        "aot/aot_flask/api/geo.py::GeoDeviceLocation.post": "15202fa3613dd507",
+        "aot/aot_flask/api/geo.py::GeoDeviceLocation.post": "06c2d3c071484593",
         "aot/aot_flask/routes_geo_device.py::api_geo_devices_list": "d4bea75a8040e760",
         "aot/aot_flask/routes_geo_device.py::api_geo_inputs": "dcda4acc0f22dd63",
         "aot/aot_flask/routes_geo_device.py::api_geo_link_status": "0cfb3866652818f1",
@@ -1129,8 +1129,8 @@
         "aot/aot_flask/routes_geo_device_split.py::api_device_split_apply": "778046b5fbbf0693",
         "aot/aot_flask/routes_geo_summary.py::api_geo_device_detail": "1a317ab69a233a73"
       },
-      "commit": "95704de6c772f60c66f0405107d0b2aeda6b0949",
-      "stamped": "2026-11-09"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/api-reference#facilities": {
       "code": "5b63deb41ceef49e",
@@ -1278,11 +1278,11 @@
       "stamped": "2026-11-10"
     },
     "geo/api-reference#overlays-shapes-geojson": {
-      "code": "341f08a6fbab2f5a",
+      "code": "33aa82a6a3972b4d",
       "units": {
         "aot/aot_flask/api/geo.py::GeoOverlays.get": "f7c73d0b6083866d",
-        "aot/aot_flask/geo/geo_overlays.py::GeoOverlayManager.get_overlays": "31d3133467c779a7",
-        "aot/aot_flask/geo/geo_overlays.py::GeoOverlayManager.save_delta": "44e01acedc958d66",
+        "aot/aot_flask/geo/geo_overlays.py::GeoOverlayManager.get_overlays": "38a1465f16758841",
+        "aot/aot_flask/geo/geo_overlays.py::GeoOverlayManager.save_delta": "a38bc3a1a888f4b1",
         "aot/aot_flask/routes_geo_layer.py::api_geo_generate_pipes": "a7216b6e3b3edddd",
         "aot/aot_flask/routes_geo_layer.py::api_geo_overlays_delta": "955dd74dfbf01e87",
         "aot/aot_flask/routes_geo_layer.py::api_geo_overlays_list": "eecd9859bfceba56",
@@ -1290,8 +1290,8 @@
         "aot/aot_flask/routes_geo_shape.py::api_geo_sites": "060171ea63217e54",
         "aot/aot_flask/routes_geo_shape.py::api_geo_zones": "0f39ca9ece892a14"
       },
-      "commit": "e74c959053837336ccd6fd5caabf69b9f87bdcf3",
-      "stamped": "2026-11-12"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/api-reference#parcel-import": {
       "code": "36aeb20c66115967",
@@ -1358,13 +1358,13 @@
       "stamped": "2026-11-04"
     },
     "geo/api-reference#settings": {
-      "code": "2dc9ddf5b0e1fe04",
+      "code": "2b30a62a4d99bfbf",
       "units": {
         "aot/aot_flask/routes_general.py::api_geo_length_unit": "7f6fbc53e30c0605",
-        "aot/aot_flask/routes_geo_map.py::api_geo_settings": "c4c721109876e37b"
+        "aot/aot_flask/routes_geo_map.py::api_geo_settings": "6ce3e59138f9c544"
       },
-      "commit": "360273022cfd50e02e58b7d42b5503110d1fff39",
-      "stamped": "2026-11-04"
+      "commit": "66927ace580214191548f573ad6eb8976c70b7e6",
+      "stamped": "2026-12-01"
     },
     "geo/api-reference#sites": {
       "code": "998ac91f666252fd",
@@ -1424,13 +1424,13 @@
       "stamped": "2026-11-02"
     },
     "geo/design-tool#auto-save": {
-      "code": "386a865f7c36125d",
+      "code": "0306d7e2094b3fca",
       "units": {
-        "aot/aot_flask/geo/geo_overlays.py::GeoOverlayManager.save_delta": "44e01acedc958d66",
+        "aot/aot_flask/geo/geo_overlays.py::GeoOverlayManager.save_delta": "a38bc3a1a888f4b1",
         "aot/aot_flask/routes_geo_layer.py::api_geo_overlays_delta": "955dd74dfbf01e87"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "66927ace580214191548f573ad6eb8976c70b7e6",
+      "stamped": "2026-12-01"
     },
     "geo/design-tool#bed-layout": {
       "code": "efd12f0cddd886cb",
@@ -1450,61 +1450,61 @@
       "stamped": "2026-11-09"
     },
     "geo/design-tool#device-a": {
-      "code": "8ad8c54d39ddbd0a",
+      "code": "22ecbe595023f2e6",
       "units": {
-        "aot/aot_flask/api/geo.py::GeoDeviceLocation.post": "15202fa3613dd507",
-        "aot/aot_flask/geo/device_placement.py::place_device": "6619adfc645651af",
+        "aot/aot_flask/api/geo.py::GeoDeviceLocation.post": "06c2d3c071484593",
+        "aot/aot_flask/geo/device_placement.py::place_device": "7083ccaa87dfa6a4",
         "aot/aot_flask/geo/device_placement.py::unplace_device": "6a54e55876655ea6",
         "aot/aot_flask/geo/geo_overlays.py::GeoOverlayManager._record_bindings": "cc0fe85ad2af7586"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/design-tool#equipment": {
-      "code": "ce5a55404e053ca5",
+      "code": "ecf8ebff484165bd",
       "units": {
-        "aot/aot_flask/geo/geo_overlays.py::GeoOverlayManager.generate_pipes": "46295fe3cb5a9ea1",
+        "aot/aot_flask/geo/geo_overlays.py::GeoOverlayManager.generate_pipes": "514e67a8c534e72f",
         "aot/aot_flask/routes_geo_layer.py::api_geo_generate_pipes": "a7216b6e3b3edddd"
       },
-      "commit": "1197c8023b4d2119e491889c8990a13716341bb9",
-      "stamped": "2026-11-02"
+      "commit": "66927ace580214191548f573ad6eb8976c70b7e6",
+      "stamped": "2026-12-01"
     },
     "geo/design-tool#layer-control": {
-      "code": "7e776203643033d2",
+      "code": "98edee3ee014e27a",
       "units": {
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L565": "806926808ba2ac77",
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L582": "a791d28859673329"
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L571": "806926808ba2ac77",
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L588": "a791d28859673329"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/design-tool#left-toolbar": {
-      "code": "0a495820ebdec2cd",
+      "code": "609855cb8611a44a",
       "units": {
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L520": "e702a7ad6cc1a24c"
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L526": "e702a7ad6cc1a24c"
       },
-      "commit": "2845f7105587a1fa8ff9eb97188b76aa27e6d991",
-      "stamped": "2026-11-04"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/design-tool#manual-save": {
-      "code": "6c4953ba96fc2079",
+      "code": "547d4885ff7a8591",
       "units": {
         "aot/aot_flask/api/geo.py::GeoDesigns.post": "8b21d779e9901faf",
         "aot/aot_flask/api/geo.py::GeoOverlays.post": "b7523f1249572497",
         "aot/aot_flask/geo/geo_design.py::GeoDesignManager.save_design_map": "6167a8843067c809",
-        "aot/aot_flask/geo/geo_overlays.py::GeoOverlayManager.save_overlays": "9eee69ea19b54501",
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L505": "9da10d4db0bfd130"
+        "aot/aot_flask/geo/geo_overlays.py::GeoOverlayManager.save_overlays": "f7381c8c9c639775",
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L511": "9da10d4db0bfd130"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/design-tool#map-lock": {
-      "code": "35efbb8ef0f4a4a5",
+      "code": "d66910e6e959ea76",
       "units": {
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L540": "f95fb995219627c8"
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L546": "f95fb995219627c8"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/design-tool#migrating-crops-from-facility-bays": {
       "code": "9ceee597523147fb",
@@ -1526,23 +1526,23 @@
       "stamped": "2026-11-02"
     },
     "geo/design-tool#plot": {
-      "code": "459dcb8936b176f0",
+      "code": "4fbbb257eece0331",
       "units": {
         "aot/aot_flask/geo/plot_io.py::_resolve_program": "d8b8b396a030df7a",
-        "aot/aot_flask/geo/plot_io.py::save_plot": "8ab17223943bb9c7",
-        "aot/space/plot_geometry.py::zone_for_plot": "3c7c9f4fddb0a3f5"
+        "aot/aot_flask/geo/plot_io.py::save_plot": "dabcf9644457926f",
+        "aot/space/plot_geometry.py::zone_for_plot": "6e4fd2b58b2ef836"
       },
-      "commit": "46983568f56883dc6633b796d64ce2dcd538924e",
-      "stamped": "2026-11-09"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/design-tool#screen-layout": {
-      "code": "c91f799612e5caca",
+      "code": "9533eda23dbafce6",
       "units": {
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L590": "e0424bd4186804c2",
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L599": "af9be4d9f7e2ac6a"
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L596": "e0424bd4186804c2",
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L605": "af9be4d9f7e2ac6a"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/design-tool#site": {
       "code": "ed05d4fa200e39d4",
@@ -1567,12 +1567,12 @@
       "stamped": "2026-12-01"
     },
     "geo/design-tool#statistics-panel": {
-      "code": "7b12f04c54a90795",
+      "code": "e7c273b7d0429adf",
       "units": {
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L662": "3959f15ccf6f7930"
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L668": "3959f15ccf6f7930"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/design-tool#zone": {
       "code": "65007f83501954a6",
@@ -1598,32 +1598,32 @@
       "stamped": "2026-11-07"
     },
     "geo/facility#3d-preview": {
-      "code": "0493de42bb52a0cd",
+      "code": "2e3ff6b5c9feb112",
       "units": {
-        "aot/aot_flask/templates/pages/geo/geo_facility.html#L214": "99675d267419e915"
+        "aot/aot_flask/templates/pages/geo/geo_facility.html#L215": "99675d267419e915"
       },
-      "commit": "e74c959053837336ccd6fd5caabf69b9f87bdcf3",
-      "stamped": "2026-11-12"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/facility#actuator-roles": {
-      "code": "c5ef58e34c93a266",
+      "code": "52aa497c34c55b89",
       "units": {
-        "aot/aot_flask/templates/pages/geo/geo_facility.html#L1207": "fac760bdedd11e04",
-        "aot/aot_flask/templates/pages/geo/geo_facility.html#L1247": "e3b0c44298fc1c14",
+        "aot/aot_flask/templates/pages/geo/geo_facility.html#L1209": "fac760bdedd11e04",
+        "aot/aot_flask/templates/pages/geo/geo_facility.html#L1249": "e3b0c44298fc1c14",
         "aot/space/facility_integration.py::_fitting_actuator_kind": "d2f5da6c4c7b9fe4",
         "aot/space/facility_integration.py::_irrigation_actuator_kind": "fdd40e571bb2e4c7"
       },
-      "commit": "e74c959053837336ccd6fd5caabf69b9f87bdcf3",
-      "stamped": "2026-11-12"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/facility#bay-configuration": {
-      "code": "6614185ef972d59b",
+      "code": "edd3ad085f15f3ec",
       "units": {
-        "aot/aot_flask/templates/pages/geo/geo_facility.html#L447": "7931d2ce17aa455b",
-        "aot/aot_flask/templates/pages/geo/geo_facility.html#L522": "07338f627f24cb16"
+        "aot/aot_flask/templates/pages/geo/geo_facility.html#L448": "7931d2ce17aa455b",
+        "aot/aot_flask/templates/pages/geo/geo_facility.html#L523": "07338f627f24cb16"
       },
-      "commit": "e74c959053837336ccd6fd5caabf69b9f87bdcf3",
-      "stamped": "2026-11-12"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/facility#covering-materials": {
       "code": "878db5ce941aa5c1",
@@ -1634,31 +1634,31 @@
       "stamped": "2026-11-08"
     },
     "geo/facility#device-check": {
-      "code": "ea350ed885076a30",
+      "code": "549b35a9aad8c2f1",
       "units": {
         "aot/aot_flask/routes_geo_commissioning.py::_apply_commissioning_actions": "5e32ae15c7aa50b9",
         "aot/aot_flask/routes_geo_commissioning.py::api_commissioning_result": "1f53e443570cae4b",
         "aot/aot_flask/routes_geo_commissioning.py::api_commissioning_start": "f0cfd540ebd9ee2a",
         "aot/aot_flask/routes_geo_commissioning.py::api_commissioning_verdict": "84c244f32b4483b7",
-        "aot/aot_flask/templates/pages/geo/geo_facility.html#L1020": "0603ff308cf5a67c",
+        "aot/aot_flask/templates/pages/geo/geo_facility.html#L1021": "0603ff308cf5a67c",
         "aot/functions/utils/env_control/commissioning.py::_evaluate": "5747d7f1edd590b9",
         "aot/functions/utils/env_control/commissioning.py::start_check": "ada55a9d71fb220c",
         "aot/functions/utils/env_control/commissioning.py::submit_verdict": "ae1c24636c7a193a"
       },
-      "commit": "e74c959053837336ccd6fd5caabf69b9f87bdcf3",
-      "stamped": "2026-11-12"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/facility#engineering-calculations": {
-      "code": "5b6eb3deb00c42c0",
+      "code": "aa11a9e73615ae0b",
       "units": {
         "aot/aot_flask/routes_geo_facility.py::api_facility_compute": "6b326ad5c61721aa",
-        "aot/aot_flask/templates/pages/geo/geo_facility.html#L569": "9e3211511c4fd391",
+        "aot/aot_flask/templates/pages/geo/geo_facility.html#L570": "9e3211511c4fd391",
         "aot/space/facility_calc.py::_aggregate_actuators": "ad24f341f5608a0a",
         "aot/space/facility_calc.py::compute_capacity": "9c5c7c8a11b41926",
         "aot/space/facility_calc.py::effective_u": "9ddf02d489354cfa"
       },
-      "commit": "e74c959053837336ccd6fd5caabf69b9f87bdcf3",
-      "stamped": "2026-11-12"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/facility#facility-registration-flow": {
       "code": "e6c2f1a4962ca8ce",
@@ -1688,48 +1688,48 @@
       "stamped": "2026-11-09"
     },
     "geo/facility#plan-drawing": {
-      "code": "857d9905b3e5ceb2",
+      "code": "01dbd6fdba0a0c1e",
       "units": {
-        "aot/aot_flask/templates/pages/geo/geo_facility.html#L432": "b5b5e9ea3b816464"
+        "aot/aot_flask/templates/pages/geo/geo_facility.html#L433": "b5b5e9ea3b816464"
       },
-      "commit": "e74c959053837336ccd6fd5caabf69b9f87bdcf3",
-      "stamped": "2026-11-12"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/facility#sensor-actuator-binding": {
-      "code": "f7a4e2821e19b648",
+      "code": "48b23eefb2369c8f",
       "units": {
-        "aot/aot_flask/templates/pages/geo/geo_facility.html#L754": "2ef5a5c4100009d5"
+        "aot/aot_flask/templates/pages/geo/geo_facility.html#L755": "2ef5a5c4100009d5"
       },
-      "commit": "e74c959053837336ccd6fd5caabf69b9f87bdcf3",
-      "stamped": "2026-11-12"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/facility#sensor-roles": {
-      "code": "0f797e220a9c3804",
+      "code": "5f84d57876e5f332",
       "units": {
-        "aot/aot_flask/templates/pages/geo/geo_facility.html": "b04c249dcd3f1b2d",
+        "aot/aot_flask/templates/pages/geo/geo_facility.html": "5da4dea9e6352e56",
         "aot/space/facility_integration.py::_infer_mtype_from_dm": "133a0b4999a4527a",
         "aot/space/facility_integration.py::auto_channels_for_device": "a2395671dc4a273b",
         "aot/space/facility_integration.py::site_station_outdoor": "392d963514c01ece",
         "aot/space/facility_sensors.py::read_outdoor_sensors": "a7e0e4dd7b8cb483"
       },
-      "commit": "d147ebada2b602c984d43adc206fb3343bf9eb30",
-      "stamped": "2026-11-18"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/facility#structure-type": {
-      "code": "9e3990b6de709002",
+      "code": "8b471490d066ed69",
       "units": {
-        "aot/aot_flask/templates/pages/geo/geo_facility.html#L413": "bacfa23fe15234eb"
+        "aot/aot_flask/templates/pages/geo/geo_facility.html#L414": "bacfa23fe15234eb"
       },
-      "commit": "e74c959053837336ccd6fd5caabf69b9f87bdcf3",
-      "stamped": "2026-11-12"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/facility#weather-forecast-bindings": {
-      "code": "9d6aa6ed7cfe381c",
+      "code": "96ce88de2bc680a8",
       "units": {
-        "aot/aot_flask/templates/pages/geo/geo_facility.html#L895": "88966d6511c23fcb"
+        "aot/aot_flask/templates/pages/geo/geo_facility.html#L896": "88966d6511c23fcb"
       },
-      "commit": "e74c959053837336ccd6fd5caabf69b9f87bdcf3",
-      "stamped": "2026-11-12"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/facility-widget#0-status-strip": {
       "code": "179370cebebbb7ca",
@@ -1816,12 +1816,12 @@
       "stamped": "2026-11-09"
     },
     "geo/getting-started#create-a-new-map": {
-      "code": "d23113a9a237843c",
+      "code": "ba68d23a536f125b",
       "units": {
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L472": "0ed9519df9d76748"
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L478": "0ed9519df9d76748"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/journal#adding-comments": {
       "code": "b51e1e4a4aa4eb60",
@@ -1961,19 +1961,19 @@
       "stamped": "2026-11-02"
     },
     "geo/journal#irrigation": {
-      "code": "ecd7076a04814b5f",
+      "code": "bb0786b781881a9e",
       "units": {
         "aot/aot_flask/geo/plot_journal/calc.py::_merge_bucket_group": "0a91c504276f02e2",
         "aot/aot_flask/geo/plot_journal/calc.py::control_rows_by_bucket": "4811a9e6522cab75",
         "aot/aot_flask/geo/plot_journal/mapview.py::_allocation_share": "b4b04b5cce8274ba",
         "aot/aot_flask/geo/plot_journal/mapview.py::_map_sprinklers": "62a8b365d883388c",
-        "aot/aot_flask/geo/plot_journal/mapview.py::_open_field_flow": "6539fe31cfc7ffbf",
+        "aot/aot_flask/geo/plot_journal/mapview.py::_open_field_flow": "f51cf339df806c7a",
         "aot/aot_flask/geo/plot_journal/mapview.py::irrigation_flow_for_plot": "b8d0b33c8463d573",
         "aot/aot_flask/templates/pages/geo/journal_view.html#L1005": "e3b0c44298fc1c14",
         "aot/aot_flask/templates/pages/geo/journal_view.html#L1530": "e3b0c44298fc1c14"
       },
-      "commit": "95704de6c772f60c66f0405107d0b2aeda6b0949",
-      "stamped": "2026-11-09"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/journal#output-formats": {
       "code": "9012437f7f4dc87d",
@@ -2034,17 +2034,17 @@
       "stamped": "2026-11-02"
     },
     "geo/layers#google-maps": {
-      "code": "48db47345a6e7dab",
+      "code": "87a8e4e402aa635c",
       "units": {
         "aot/inputs_gis/gis_google.py::INPUT_INFORMATION": "ac8395b40e6aeb6a",
-        "aot/inputs_gis/gis_google.py::InputModule._get_active_layer_type": "bc0ee0b722753f2f",
+        "aot/inputs_gis/gis_google.py::InputModule._get_active_layer_type": "bb9b07b19437d2f8",
         "aot/inputs_gis/gis_google.py::InputModule.get_url": "6be88b8d5b112871"
       },
-      "commit": "1197c8023b4d2119e491889c8990a13716341bb9",
-      "stamped": "2026-11-02"
+      "commit": "9cd9bde66d0011c75acd1473775f2efe531a4008",
+      "stamped": "2026-12-01"
     },
     "geo/layers#how-to-register-a-layer": {
-      "code": "8033d55ef66fe339",
+      "code": "cd1e2c88dc3a7095",
       "units": {
         "aot/aot_flask/forms/forms_geo.py::GISInputAdd": "3185228250d39966",
         "aot/aot_flask/routes_geo_layer.py::page_layer": "e47c083530250e60",
@@ -2052,10 +2052,10 @@
         "aot/aot_flask/templates/pages/geo_input.html#L48": "1f8b5446c42e662e",
         "aot/aot_flask/templates/pages/geo_input_components/geo_input_entry.html#L20": "7419d0a5a7a0cc56",
         "aot/aot_flask/utils/utils_geo.py::geo_layer_activate": "5d3a5708d6565bfa",
-        "aot/aot_flask/utils/utils_geo.py::geo_layer_add": "7bb144b6e4425ba7",
-        "aot/aot_flask/utils/utils_geo.py::geo_layer_mod": "1ff4eb3795ca0360"
+        "aot/aot_flask/utils/utils_geo.py::geo_layer_add": "4d54562dc731eb8e",
+        "aot/aot_flask/utils/utils_geo.py::geo_layer_mod": "b645467cb4b749c6"
       },
-      "commit": "3dcdb5c0b95b3433769449b3aeed33a745d94339",
+      "commit": "66927ace580214191548f573ad6eb8976c70b7e6",
       "stamped": "2026-12-01"
     },
     "geo/layers#international-general": {
@@ -2075,23 +2075,23 @@
       "stamped": "2026-12-01"
     },
     "geo/layers#isric-soilgrids": {
-      "code": "9f8150aab71708c9",
+      "code": "2780f430ae19bfb5",
       "units": {
         "aot/inputs_gis/gis_isric.py::INPUT_INFORMATION": "0af1ddbfe1f1cac5",
-        "aot/inputs_gis/gis_isric.py::InputModule.get_leaflet_options": "224e393ea49f9195",
-        "aot/inputs_gis/gis_isric.py::InputModule.get_url": "8d7f806312430871"
+        "aot/inputs_gis/gis_isric.py::InputModule.get_leaflet_options": "809f4d7d14d4a294",
+        "aot/inputs_gis/gis_isric.py::InputModule.get_url": "9b78ac283f307a53"
       },
-      "commit": "1197c8023b4d2119e491889c8990a13716341bb9",
-      "stamped": "2026-11-02"
+      "commit": "9cd9bde66d0011c75acd1473775f2efe531a4008",
+      "stamped": "2026-12-01"
     },
     "geo/layers#layer-order-and-visibility": {
-      "code": "cc52df83333461bc",
+      "code": "5d333050d4feaff0",
       "units": {
-        "aot/aot_flask/routes_geo_layer.py::page_layer_save_layout": "74c5aad552448ed1",
+        "aot/aot_flask/routes_geo_layer.py::page_layer_save_layout": "7b8e79aef008e382",
         "aot/aot_flask/templates/pages/geo_input.html#L116": "d0603dab1f3f6e79",
         "aot/aot_flask/utils/utils_geo.py::geo_layer_activate": "5d3a5708d6565bfa"
       },
-      "commit": "3dcdb5c0b95b3433769449b3aeed33a745d94339",
+      "commit": "66927ace580214191548f573ad6eb8976c70b7e6",
       "stamped": "2026-12-01"
     },
     "geo/layers#layer-preview": {
@@ -2103,17 +2103,17 @@
       "stamped": "2026-11-02"
     },
     "geo/layers#mapbox-maptiler": {
-      "code": "938084fd5b19c8dc",
+      "code": "73e67fcf7aebabdd",
       "units": {
         "aot/inputs_gis/gis_mapbox.py::INPUT_INFORMATION": "9345e83d1cfd2da8",
-        "aot/inputs_gis/gis_mapbox.py::InputModule._get_active_layer_id": "1b0241eaf78dbafe",
+        "aot/inputs_gis/gis_mapbox.py::InputModule._get_active_layer_id": "aa18f722c319de2d",
         "aot/inputs_gis/gis_mapbox.py::InputModule.get_url": "cdb032f924b1a92e",
         "aot/inputs_gis/gis_maptiler_vector.py::INPUT_INFORMATION": "4f282b63eda82288",
-        "aot/inputs_gis/gis_maptiler_vector.py::InputModule._get_active_style": "e470672eb051b7f9",
+        "aot/inputs_gis/gis_maptiler_vector.py::InputModule._get_active_style": "808a25600edf29b5",
         "aot/inputs_gis/gis_maptiler_vector.py::InputModule.get_url": "60594950f175d5ae"
       },
-      "commit": "1197c8023b4d2119e491889c8990a13716341bb9",
-      "stamped": "2026-11-02"
+      "commit": "9cd9bde66d0011c75acd1473775f2efe531a4008",
+      "stamped": "2026-12-01"
     },
     "geo/layers#rainviewer": {
       "code": "78cca0dc0f1f8901",
@@ -2238,36 +2238,36 @@
       "stamped": "2026-11-02"
     },
     "geo/map-widget#device-filter": {
-      "code": "1d615e87b14fd8c0",
+      "code": "2da3ac5067c176ed",
       "units": {
         "aot/aot_flask/geo/widget/maps.py::_bearing_kind_of": "35c4f7d23348a52b",
-        "aot/aot_flask/utils/utils_geo.py::collect_devices": "77c4f3d0cca4df9d",
-        "aot/widgets/AoT_map.py::execute_at_modification": "8a16c84742cfb948"
+        "aot/aot_flask/utils/utils_geo.py::collect_devices": "aa73803c5bd32e3f",
+        "aot/widgets/AoT_map.py::execute_at_modification": "696ccb8eaf6f00d0"
       },
-      "commit": "3a67379df71348cf59ce6a14cb99eea1e02b64f6",
-      "stamped": "2026-11-11"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/map-widget#device-markers": {
-      "code": "3f025ceaa6b622ef",
+      "code": "4a4e27b8c828ba36",
       "units": {
         "aot/aot_flask/routes_geo_device.py::api_geo_devices_list": "d4bea75a8040e760",
-        "aot/aot_flask/utils/utils_geo.py::collect_devices": "77c4f3d0cca4df9d"
+        "aot/aot_flask/utils/utils_geo.py::collect_devices": "aa73803c5bd32e3f"
       },
-      "commit": "3a67379df71348cf59ce6a14cb99eea1e02b64f6",
-      "stamped": "2026-11-11"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/map-widget#map": {
-      "code": "136ff204d49c1e77",
+      "code": "b12404c4fcd1542e",
       "units": {
         "aot/aot_flask/geo/widget/maps.py::_get_latest_geomap_cached": "f57ab559d6f89b36",
-        "aot/aot_flask/geo/widget/maps.py::generate_page_variables_logic": "240a9f158dc8e1d1",
+        "aot/aot_flask/geo/widget/maps.py::generate_page_variables_logic": "9e419ab10247e8d8",
         "aot/aot_flask/routes_geo_schedule.py::api_geo_local_time": "8ea66555d54e5713",
         "aot/aot_flask/routes_geo_schedule.py::api_geo_sun_event": "42cfdcaabe2059ca",
         "aot/aot_flask/routes_geo_schedule.py::api_geo_weather_state": "9211c7618292c3ee",
-        "aot/widgets/AoT_map.py::execute_at_modification": "8a16c84742cfb948"
+        "aot/widgets/AoT_map.py::execute_at_modification": "696ccb8eaf6f00d0"
       },
-      "commit": "3a67379df71348cf59ce6a14cb99eea1e02b64f6",
-      "stamped": "2026-11-11"
+      "commit": "9cd9bde66d0011c75acd1473775f2efe531a4008",
+      "stamped": "2026-12-01"
     },
     "geo/map-widget#measurement-panel": {
       "code": "a171186145dad68f",
@@ -2366,13 +2366,13 @@
       "stamped": "2026-11-02"
     },
     "geo/map-widget#values-saved-automatically": {
-      "code": "3c47c46dde471f89",
+      "code": "08d1ae0754976cac",
       "units": {
-        "aot/aot_flask/geo/widget/maps.py::generate_page_variables_logic": "240a9f158dc8e1d1",
+        "aot/aot_flask/geo/widget/maps.py::generate_page_variables_logic": "9e419ab10247e8d8",
         "aot/aot_flask/routes_dashboard.py::save_widget_custom_options": "b9316ba37bda595f"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "66927ace580214191548f573ad6eb8976c70b7e6",
+      "stamped": "2026-12-01"
     },
     "geo/map-widget#widget-settings": {
       "code": "e3f1b1b5b2012a51",
@@ -2383,15 +2383,15 @@
       "stamped": "2026-11-02"
     },
     "geo/parcel-import#address-input": {
-      "code": "d4293627348b63ff",
+      "code": "1fac1b9bb89409e5",
       "units": {
         "aot/aot_flask/routes_geo_map.py::api_geo_parcel_from_address": "3ef5daebc1774497",
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L1131": "13c8043ef6c71a62",
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L881": "dc71dfddd2fa7a2a",
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L1137": "13c8043ef6c71a62",
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L887": "dc71dfddd2fa7a2a",
         "aot/inputs_gis/gis_vworld.py::InputModule.parcel_from_address": "3228ef5b96f75a86"
       },
-      "commit": "054a12bb846f5eff4dbec67806e798d6ca529287",
-      "stamped": "2026-12-01"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/parcel-import#csv-batch-import_1": {
       "code": "e839b92ca9512c3f",
@@ -2411,15 +2411,15 @@
       "stamped": "2026-11-02"
     },
     "geo/parcel-import#how-to-import": {
-      "code": "0b7404bad65f81b9",
+      "code": "a0d486a67eb1c563",
       "units": {
         "aot/aot_flask/routes_geo_map.py::api_geo_parcel_from_csv": "e5f4297fbd3263de",
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L1227": "bb088775be9ea45b",
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L922": "51531ef1a7da34f7",
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L1233": "bb088775be9ea45b",
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L928": "51531ef1a7da34f7",
         "aot/inputs_gis/gis_vworld.py::InputModule.parcels_from_addresses": "8b5d0ee886259daa"
       },
-      "commit": "054a12bb846f5eff4dbec67806e798d6ca529287",
-      "stamped": "2026-12-01"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/parcel-import#import-by-address": {
       "code": "e5acd13c434fc60f",
@@ -2440,12 +2440,12 @@
       "stamped": "2026-11-12"
     },
     "geo/parcel-import#opening-the-import-dialog": {
-      "code": "6a2c3f7a879ca765",
+      "code": "b5bc93fa56c099e8",
       "units": {
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L848": "6dfbde4ca99556c1"
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L854": "6dfbde4ca99556c1"
       },
-      "commit": "054a12bb846f5eff4dbec67806e798d6ca529287",
-      "stamped": "2026-12-01"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/parcel-import#prerequisites": {
       "code": "fc4716304d9fb16b",
@@ -2456,17 +2456,17 @@
       "stamped": "2026-11-02"
     },
     "geo/parcel-import#reviewing-and-saving": {
-      "code": "5c92b37a165f095f",
+      "code": "59b937a9569acf37",
       "units": {
         "aot/aot_flask/routes_geo_map.py::_find_duplicate_site": "06c0de76c419d068",
         "aot/aot_flask/routes_geo_map.py::_parcel_geom_key": "de534a6623f78b60",
         "aot/aot_flask/routes_geo_map.py::api_geo_parcel_save_as_site": "59daead5937e7ccd",
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L1058": "bdf1435a77eaeb90",
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L1260": "1a2e6e141c736906",
-        "aot/aot_flask/templates/pages/geo/geo_design.html#L964": "275ec24b82c2bfef"
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L1064": "bdf1435a77eaeb90",
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L1266": "1a2e6e141c736906",
+        "aot/aot_flask/templates/pages/geo/geo_design.html#L970": "275ec24b82c2bfef"
       },
-      "commit": "054a12bb846f5eff4dbec67806e798d6ca529287",
-      "stamped": "2026-12-01"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/parcel-import#save-as-site": {
       "code": "ac879ba12ca1cf79",
@@ -2569,16 +2569,16 @@
       "stamped": "2026-11-09"
     },
     "geo/plots#edit": {
-      "code": "bae03f15b1a731fc",
+      "code": "277e593446ed9ef0",
       "units": {
-        "aot/aot_flask/geo/plot_io.py::save_plot": "8ab17223943bb9c7",
+        "aot/aot_flask/geo/plot_io.py::save_plot": "dabcf9644457926f",
         "aot/aot_flask/routes_geo_plot.py::api_plot_save": "1f822d7e018f2b57",
         "aot/aot_flask/routes_geo_plot.py::api_programs": "2e2a11710d707b13",
         "aot/aot_flask/templates/pages/geo/plots.html": "544ca90b551b84fb",
         "aot/space/plot_context.py::expected_end": "3f49c62020ecb434"
       },
-      "commit": "95704de6c772f60c66f0405107d0b2aeda6b0949",
-      "stamped": "2026-11-09"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/plots#kind": {
       "code": "24262bedc8e0e4db",
@@ -2589,18 +2589,18 @@
       "stamped": "2026-11-02"
     },
     "geo/plots#lifecycle": {
-      "code": "1d1d00d7af370ba7",
+      "code": "1a7afd9d7e598e9c",
       "units": {
         "aot/aot_flask/geo/plot_io.py::copy_plot": "e7b7427d41c801fd",
-        "aot/aot_flask/geo/plot_io.py::delete_plot": "24d9c2076c8889cc",
+        "aot/aot_flask/geo/plot_io.py::delete_plot": "0e862a15156951a7",
         "aot/aot_flask/geo/plot_io.py::end_plot": "021daa919cadb717",
         "aot/aot_flask/geo/plot_io.py::succeed_plot": "4579e3e670d41f2a",
         "aot/aot_flask/routes_geo_plot.py::api_plot_delete": "a911c286d553a8c2",
         "aot/aot_flask/routes_geo_plot.py::api_plot_end": "5c8bca8bdb692808",
         "aot/aot_flask/routes_geo_plot.py::api_plot_succeed": "346932b3beabe1dd"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "3d94635dc2d4e6b9f029a38a12460135ff006c7b",
+      "stamped": "2026-12-06"
     },
     "geo/plots#location": {
       "code": "fded69acbac38f97",
@@ -2831,46 +2831,46 @@
       "stamped": "2026-11-11"
     },
     "geo/settings#api": {
-      "code": "ab3ca08914c4daf2",
+      "code": "e62375723a64cfe3",
       "units": {
-        "aot/aot_flask/routes_geo_map.py::api_geo_settings": "c4c721109876e37b",
+        "aot/aot_flask/routes_geo_map.py::api_geo_settings": "6ce3e59138f9c544",
         "aot/databases/models/geo.py::GeoSetting.state_dict": "ec1be36c53c353a8"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "66927ace580214191548f573ad6eb8976c70b7e6",
+      "stamped": "2026-12-01"
     },
     "geo/settings#default-start-location": {
-      "code": "1ded4b29b6f423f1",
+      "code": "5c2d543d6387bc16",
       "units": {
-        "aot/aot_flask/routes_geo_map.py::api_geo_settings": "c4c721109876e37b",
+        "aot/aot_flask/routes_geo_map.py::api_geo_settings": "6ce3e59138f9c544",
         "aot/aot_flask/templates/modals/geo_settings_modal.html#L214": "7fa8ab5259a68877",
         "aot/aot_flask/templates/modals/geo_settings_modal.html#L28": "a51a3ff46e0fee19",
         "aot/databases/models/geo.py::GeoSetting": "bc3cb53cd4ee50d4"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "66927ace580214191548f573ad6eb8976c70b7e6",
+      "stamped": "2026-12-01"
     },
     "geo/settings#design-theme-colors": {
-      "code": "5c1f0d59a1bad0b0",
+      "code": "630eba0fc8300ebd",
       "units": {
-        "aot/aot_flask/routes_geo_map.py::api_geo_settings": "c4c721109876e37b",
+        "aot/aot_flask/routes_geo_map.py::api_geo_settings": "6ce3e59138f9c544",
         "aot/aot_flask/templates/modals/geo_settings_modal.html#L263": "73e962543dad22d4",
         "aot/aot_flask/templates/modals/geo_settings_modal.html#L78": "6d9f788b63e42afc"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "66927ace580214191548f573ad6eb8976c70b7e6",
+      "stamped": "2026-12-01"
     },
     "geo/settings#performance-rendering": {
-      "code": "ac21986ad41cd697",
+      "code": "4244474e85705997",
       "units": {
-        "aot/aot_flask/routes_geo_map.py::api_geo_settings": "c4c721109876e37b",
+        "aot/aot_flask/routes_geo_map.py::api_geo_settings": "6ce3e59138f9c544",
         "aot/aot_flask/templates/layout.html#L311": "bc5b10303f7299ba",
         "aot/aot_flask/templates/layout_default.html#L311": "bc5b10303f7299ba",
         "aot/aot_flask/templates/modals/geo_settings_modal.html": "db389fa7c73ec66f",
         "aot/databases/models/geo.py::GeoSetting": "bc3cb53cd4ee50d4"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "66927ace580214191548f573ad6eb8976c70b7e6",
+      "stamped": "2026-12-01"
     },
     "geo/settings#polygon-display-limits": {
       "code": "079f70487535acb8",
@@ -2893,25 +2893,25 @@
       "stamped": "2026-12-01"
     },
     "geo/settings#zoom-method": {
-      "code": "82f55ff138e61957",
+      "code": "283fadad848531bc",
       "units": {
-        "aot/aot_flask/routes_geo_map.py::api_geo_settings": "c4c721109876e37b",
+        "aot/aot_flask/routes_geo_map.py::api_geo_settings": "6ce3e59138f9c544",
         "aot/aot_flask/templates/modals/geo_settings_modal.html#L122": "e3b0c44298fc1c14",
         "aot/databases/models/geo.py::GeoSetting": "bc3cb53cd4ee50d4"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "66927ace580214191548f573ad6eb8976c70b7e6",
+      "stamped": "2026-12-01"
     },
     "geo/settings#zoom-settings": {
-      "code": "04c27332b6731bd2",
+      "code": "7ab032ce8fcdcf58",
       "units": {
-        "aot/aot_flask/routes_geo_map.py::api_geo_settings": "c4c721109876e37b",
+        "aot/aot_flask/routes_geo_map.py::api_geo_settings": "6ce3e59138f9c544",
         "aot/aot_flask/templates/modals/geo_settings_modal.html": "db389fa7c73ec66f",
         "aot/aot_flask/templates/modals/geo_settings_modal.html#L193": "e3b0c44298fc1c14",
         "aot/databases/models/geo.py::GeoSetting": "bc3cb53cd4ee50d4"
       },
-      "commit": "c53d7c9799962ecbd3f1945230375c9a5ef59e0f",
-      "stamped": "2026-11-10"
+      "commit": "66927ace580214191548f573ad6eb8976c70b7e6",
+      "stamped": "2026-12-01"
     }
   }
 }

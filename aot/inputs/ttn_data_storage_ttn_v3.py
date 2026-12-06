@@ -162,7 +162,7 @@ class InputModule(AbstractInput):
     def get_new_data(self, past_seconds):
         try:
             seconds = int(past_seconds)
-        except:
+        except Exception:
             self.logger.error("past_seconds does not represent an integer")
             return
 
@@ -204,7 +204,7 @@ class InputModule(AbstractInput):
 
             try:
                 resp_json = json.loads(each_resp)
-            except:
+            except Exception:
                 resp_json = {}
             self.logger.debug("resp_json: {}".format(resp_json))
 
@@ -247,7 +247,7 @@ class InputModule(AbstractInput):
 
                     try:
                         measurements[channel]['value'] = float(payload[var_name])
-                    except:
+                    except Exception:
                         self.logger.error(f"Value doesn't represent float: {payload[var_name]}")
 
                     # Convert value/unit is conversion_id present and valid

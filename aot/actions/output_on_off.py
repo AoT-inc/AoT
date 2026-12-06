@@ -95,23 +95,23 @@ class ActionModule(AbstractFunctionAction):
         """Set the output state to on or off, optionally for a duration."""
         try:
             output_id = dict_vars["value"]["output_id"]
-        except:
+        except Exception:
             output_id = self.output_device_id
 
         try:
             channel = dict_vars["value"]["channel"]
-        except:
+        except Exception:
             channel = self.get_output_channel_from_channel_id(
                 self.output_channel_id)
 
         try:
             state = dict_vars["value"]["state"]
-        except:
+        except Exception:
             state = self.state
 
         try:
             duration = dict_vars["value"]["duration"]
-        except:
+        except Exception:
             duration = self.duration
 
         # `value={"duration": "300"}` 처럼 문자열·None 이 오면 출력 쪽의

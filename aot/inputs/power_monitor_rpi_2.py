@@ -440,7 +440,7 @@ class InputModule(AbstractInput):
         if lf.lock_acquire(self.lock_file, timeout=10):
             try:
                 self.set_custom_option("kwh_saved", self.kwh_saved)
-            except:
+            except Exception:
                 self.logger.exception("acquiring measurements")
             finally:
                 lf.lock_release(self.lock_file)
@@ -466,7 +466,7 @@ class InputModule(AbstractInput):
                         self.kwh_saved[int(args_dict['channel_to_clear'])] = 0
 
                     self.set_custom_option("kwh_saved", self.kwh_saved)
-                except:
+                except Exception:
                     self.logger.exception(f"Clearing kWH for channel: {args_dict['channel_to_clear']}")
                 finally:
                     lf.lock_release(self.lock_file)

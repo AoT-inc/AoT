@@ -981,7 +981,7 @@ class AbstractOutput(AbstractBaseController, ConfirmableOutputMixin):
 
                 try:
                     force_output_channel = self.options_channels["command_force"][output_channel]
-                except:
+                except Exception:
                     force_output_channel = False
 
                 # Don't turn on if already on, except if it can be forced on

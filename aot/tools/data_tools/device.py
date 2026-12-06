@@ -302,7 +302,8 @@ class DeviceToolsMixin:
                 ).all():
                     if item.unique_id not in seen_ids:
                         seen_ids.add(item.unique_id)
-                        results.append({"id": item.unique_id, "name": item.name, "type": "camera", "device": item.camera_type})
+                        results.append({"id": item.unique_id, "name": item.name, "type": "camera", "device": item.camera_type,
+                                        **cls._camera_facts(item.unique_id)})
 
                 # v26.10: Include GeoShapes (Sites/Zones) in search results
                 # v26.11: Also check feature.properties.name (GeoJSON standard field)
@@ -452,11 +453,10 @@ class DeviceToolsMixin:
         dup = {k: rows for k, rows in groups.items() if len(rows) > 1}
         if not dup:
             return out
-        # 도구 어휘: 'function'=CustomController(지도 어휘와 같다), 'camera' 는 이 자리만.
+        # 도구 어휘: 'function'=CustomController(지도 어휘와 같다). camera 는 정본 8종.
         from aot.space.device_kind import models_for
-        models = {**models_for(('input', 'output', 'device', 'function'),
-                               vocabulary='geo'),
-                  'camera': Camera}
+        models = models_for(('input', 'output', 'device', 'function', 'camera'),
+                            vocabulary='geo')
         for rows in dup.values():
             pairs = []
             for r in rows:
@@ -1461,6 +1461,15 @@ class DeviceToolsMixin:
             out["more"] = "fields=[%s] adds the rest (all = everything)" % ", ".join(left)
         return out
 
+    @staticmethod
+    def _camera_facts(device_id):
+        """카메라의 `where`(자리 이름 사슬)·`looking`(방향). 못 구하면 빈 dict."""
+        try:
+            from aot.space.camera_coverage import camera_facts
+            return camera_facts(device_id)
+        except Exception:
+            return {}
+
     @classmethod
     def _camera_detail(cls, cam):
         """카메라 한 대의 요약 — 무엇을 찍는지와 저장된 사진 수·시각. 사진 자체는
@@ -1480,6 +1489,7 @@ class DeviceToolsMixin:
             "capture_mode": cam.capture_mode,
             "timelapse_running": bool(cam.timelapse_started),
             "ai_view_enabled": bool(getattr(cam, 'is_ai_view_enabled', False)),
+            **cls._camera_facts(cam.unique_id),
             "saved": {k: {"count": n, "first": cm.stamp(a), "last": cm.stamp(b)}
                       for k, (a, b, n) in by_kind.items()},
         }
@@ -1562,6 +1572,11 @@ class DeviceToolsMixin:
                 rng = value_range(module_type)
                 if rng:
                     what["value_range"] = rng
+                # 밸브면 1시간 켰을 때 나올 물 — 승인 요청 없이 장치를 볼 때 바로 안다(물 회로가 아니면 없다).
+                from aot.utils.water_estimate import hourly_for_output
+                hourly = hourly_for_output(row)
+                if hourly:
+                    what["water_per_hour"] = hourly
             if kind in ('input', 'output'):
                 what.update(_sim_fields(kind, module_type, row.name))
 

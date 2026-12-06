@@ -33162,3 +33162,19 @@ msgstr "Обчислення"
 #: aot/aot_flask/utils/utils_device_catalog.py
 msgid "Communication & System"
 msgstr "Зв'язок і система"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Move on map"
+msgstr "Перемістити на мапі"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Delete equipment"
+msgstr "Видалити обладнання"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Drag it to the new spot, then press Save."
+msgstr "Перетягніть на нове місце й натисніть «Зберегти»."
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Delete this equipment?"
+msgstr "Видалити це обладнання?"

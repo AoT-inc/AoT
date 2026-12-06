@@ -56,7 +56,7 @@ def discover_and_query_for_ai(active_layers, lat, lng):
                         settings = GeoSetting.query.first()
                         if settings and settings.keys:
                             instance.global_api_keys = json.loads(settings.keys) or {}
-                    except: pass
+                    except Exception: pass
 
                     readings = instance.get_ai_reading(lat, lng)
                     if not readings:

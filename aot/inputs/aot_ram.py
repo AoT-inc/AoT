@@ -93,7 +93,7 @@ class InputModule(AbstractInput):
                 self.value_set(0, system.available / (1024.0 ** 2))
             if self.is_enabled(1):
                 self.value_set(1, system.used / (1024.0 ** 2))
-        except:
+        except Exception:
             self.logger.exception("getting system ram")
 
         if self.is_enabled(2):
@@ -104,7 +104,7 @@ class InputModule(AbstractInput):
                 import requests
                 response = requests.get(self.endpoint_frontend_ram, verify=False)
                 self.value_set(3, float(response.content))
-            except:
+            except Exception:
                 self.logger.exception("getting frontend ram usage")
 
         return self.return_dict

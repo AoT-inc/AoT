@@ -74,5 +74,5 @@ def update_layout(custom_layout):
                 shutil.copy(PATH_TEMPLATE_LAYOUT_DEFAULT, PATH_TEMPLATE_LAYOUT)
             except PermissionError:
                 logger.warning("Could not copy default layout on SMB (Read-Only). Skipping.")
-    except:
+    except Exception:
         logger.exception("Generating layout")

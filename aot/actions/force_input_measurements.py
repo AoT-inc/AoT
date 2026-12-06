@@ -69,7 +69,7 @@ class ActionModule(AbstractFunctionAction):
         """Trigger forced measurement acquisition for the selected input."""
         try:
             input_id = dict_vars["value"]["input_id"]
-        except:
+        except Exception:
             input_id = self.input_id
 
         this_input = db_retrieve_table_daemon(

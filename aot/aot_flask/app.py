@@ -1072,7 +1072,7 @@ def extension_babel(app):
             from flask import session
             if session.get("language") and session['language'] in LANGUAGES:
                 return session['language']
-        except:
+        except Exception:
             pass
 
         # Check for the presence of AoT/.language with a language
@@ -1083,7 +1083,7 @@ def extension_babel(app):
                     language = f.read().split(":")[0]
                     if language and language in LANGUAGES:
                         return language
-        except:
+        except Exception:
             pass
 
         # 요청 밖(트윈·데몬처럼 앱 문맥만 있는 곳)에는 Accept-Language 가 없다 — None 이면 Babel 이 기본 언어를 쓴다.

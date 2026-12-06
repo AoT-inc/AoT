@@ -82,18 +82,18 @@ class ActionModule(AbstractFunctionAction):
         """Set the PWM output to the configured or provided duty cycle."""
         try:
             output_id = dict_vars["value"]["output_id"]
-        except:
+        except Exception:
             output_id = self.output_device_id
 
         try:
             channel = dict_vars["value"]["channel"]
-        except:
+        except Exception:
             channel = self.get_output_channel_from_channel_id(
                 self.output_channel_id)
 
         try:
             duty_cycle = dict_vars["value"]["duty_cycle"]
-        except:
+        except Exception:
             duty_cycle = self.duty_cycle
 
         output = db_retrieve_table_daemon(

@@ -44,6 +44,11 @@ DEVICE_LINK_TABLES = (
     'custom_controller', 'function',
 )
 
+# 바인딩(geo_binding.device_id)이 가리킬 수 있는 장치 테이블 전부 = 위 목록 +
+# camera. camera 는 map_overlay_id 컬럼이 없으므로 I4/I5(오버레이 해제)용
+# DEVICE_LINK_TABLES 에는 넣지 않고, 장치 삭제 트리거(GB-3)만 이 목록을 쓴다.
+BINDABLE_DEVICE_TABLES = DEVICE_LINK_TABLES + ('camera',)
+
 _TYPES_SQL = ', '.join("'%s'" % t for t in VALID_SHAPE_TYPES)
 
 
@@ -214,10 +219,10 @@ for _when, _suffix in (('INSERT', 'ins'), ('UPDATE OF geo_id', 'upd')):
 # 는 같은 시설의 다른 JSON 컬럼이라 합치지 않는다.
 VALID_SPATIAL_KINDS = ('shape', 'fitting', 'actuator', 'sensor_role', 'weather')
 
-# device_kind 어휘 = DEVICE_LINK_TABLES 와 같은 7종('device' = custom_controller).
+# device_kind 어휘 = BINDABLE_DEVICE_TABLES 와 같은 8종('device' = custom_controller).
 # 마커는 Function·PID·Trigger 에도 붙으므로 좁히면 백필이 조용히 버린다.
 VALID_DEVICE_KINDS = ('input', 'output', 'device', 'function', 'pid',
-                      'trigger', 'conditional')
+                      'trigger', 'conditional', 'camera')
 
 VALID_END_REASONS = ('replaced', 'device_deleted', 'unbound', 'spatial_deleted')
 
@@ -306,7 +311,7 @@ _END_SET = ("valid_to = max(valid_from, {now}), ended_reason = '{{reason}}'"
             .format(now=_NOW_SQL))
 
 # GB-3 — 장치 삭제 → 그 장치의 현재 바인딩 전부 종료.
-for _table in DEVICE_LINK_TABLES:
+for _table in BINDABLE_DEVICE_TABLES:
     BINDING_STATEMENTS += [
         _drop('geo_itg_gb3_%s' % _table),
         """

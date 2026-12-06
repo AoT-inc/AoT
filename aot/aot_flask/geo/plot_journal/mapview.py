@@ -235,17 +235,7 @@ def _open_field_flow(plot):
 
     out = {}
     for oid in output_ids:
-        region = None
-        for sh in _device_area_shapes(oid):
-            try:
-                area = _shape((sh.feature or {}).get('geometry') or {})
-            except Exception:
-                continue
-            if area.is_empty:
-                continue
-            # 한 밸브가 담당 도형을 여럿 가질 수 있다(구역이 나뉜 배치).
-            # 합집합으로 모아야 겹치는 노즐을 두 번 세지 않는다.
-            region = area if region is None else region.union(area)
+        region, _map_uuid = output_region(oid)
         if region is None:
             continue
         region = region.intersection(poly)
@@ -265,6 +255,66 @@ def _open_field_flow(plot):
         out[oid] = {'lph': round(lph, 1), 'share': 1.0,
                     'source': 'map-equipment'}
     return out
+
+
+def output_region(output_id):
+    """출력의 담당 폴리곤 합집합 → ``(region | None, map_uuid | None)``.
+
+    한 밸브가 담당 도형을 여럿 가질 수 있다(구역이 나뉜 배치). 합집합으로 모아야
+    겹치는 노즐을 두 번 세지 않는다. 구획 쪽(`_open_field_flow`)과 출력 쪽
+    (`output_flow`)이 같은 합집합을 쓴다 — 여기 한 곳에서만 모은다.
+    ``map_uuid`` 는 첫 담당 도형의 지도다.
+    """
+    from shapely.geometry import shape as _shape
+
+    region, map_uuid = None, None
+    for sh in _device_area_shapes(output_id):
+        try:
+            area = _shape((sh.feature or {}).get('geometry') or {})
+        except Exception:
+            continue
+        if area.is_empty:
+            continue
+        region = area if region is None else region.union(area)
+        map_uuid = map_uuid or getattr(sh, 'geo_id', None)
+    return region, map_uuid
+
+
+def output_flow(output_id):
+    """출력 하나가 내는 설계 유량 — **구획과 무관하게** → ``(flow | None, region, map_uuid)``.
+
+    구획 쪽은 담당 폴리곤 ∩ 구획 안의 노즐만 센다. 여기는 그 밸브가 실제로 여는
+    물 전체라 자르지 않는다 — 담당 폴리곤 안 노즐 전부(노지), 담당 폴리곤이 없으면
+    시설 배관 도면에서 그 밸브의 노즐 전부(`nozzles_by_actuator`, 몫 1.0).
+    구획이 끝나거나 지워져도 밸브·배관·노즐은 지도에 남으므로 이 값은 남는다.
+    """
+    region, map_uuid = output_region(output_id)
+    if region is not None and map_uuid:
+        sprinklers = _map_sprinklers(map_uuid)
+        lph = sum(flow for pt, flow in sprinklers if region.contains(pt))
+        return ({'lph': round(lph, 1), 'share': 1.0, 'source': 'map-equipment'},
+                region, map_uuid)
+    return _facility_output_flow(output_id), None, None
+
+
+def _facility_output_flow(output_id):
+    """시설 배관 도면에서 이 밸브가 맡은 노즐의 합 유량. 없으면 None."""
+    from aot.space import irrigation_nozzles
+    from aot.space.device_binding import resolved_refs
+    from aot.databases.models import GeoFacility
+
+    lph = 0.0
+    for facility in GeoFacility.query.all():
+        try:
+            summary = irrigation_nozzles.nozzles_by_actuator(
+                resolved_refs(facility)[0]).get(output_id) or {}
+        except Exception:
+            logger.exception('journal: 노즐 유량 조회 실패 (%s)', facility.unique_id)
+            continue
+        lph += float(summary.get('total_flow_lph') or 0.0)
+    if lph <= 0:
+        return None
+    return {'lph': lph, 'share': 1.0, 'source': 'design'}
 
 
 def _device_area_shapes(output_id):

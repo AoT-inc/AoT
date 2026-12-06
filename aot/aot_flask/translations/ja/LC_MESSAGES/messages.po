@@ -39681,3 +39681,118 @@ msgstr "通路面積"
 
 msgid "Left unused"
 msgstr "未使用面積"
+
+msgid "AI board"
+msgstr "AI 画面"
+
+msgid "Just now"
+msgstr "たった今"
+
+msgid "%s min ago"
+msgstr "%s 分前"
+
+msgid "%s h ago"
+msgstr "%s 時間前"
+
+msgid "Stale: %s"
+msgstr "古い値: %s"
+
+msgid "Measured %s"
+msgstr "計測 %s"
+
+msgid "Target %s"
+msgstr "目標 %s"
+
+msgid "Now %s"
+msgstr "現在 %s"
+
+msgid "As of %s"
+msgstr "%s 時点"
+
+msgid "Remaining %s"
+msgstr "残り %s"
+
+msgid "Request sent"
+msgstr "要求を送信しました"
+
+msgid "Requested %s, device reports %s"
+msgstr "要求 %s、機器の報告は %s"
+
+msgid "Checked %s"
+msgstr "%s 確認"
+
+msgid "Direction (degrees, 0 = north, clockwise)"
+msgstr "向き（度、0 = 北、時計回り）"
+
+msgid "Tilt (degrees, 0 = level, negative = down)"
+msgstr "傾き（度、0 = 水平、負 = 下向き）"
+
+msgid "Tilt (degrees)"
+msgstr "傾き（度）"
+
+msgid "Mounting height (m)"
+msgstr "取り付け高さ (m)"
+
+msgid "Direction must be between 0 and 360."
+msgstr "向きは0から360の間にしてください。"
+
+msgid "Tilt must be between -90 and 30."
+msgstr "傾きは-90から30の間にしてください。"
+
+msgid "Mounting height must be 0 or more."
+msgstr "取り付け高さは0以上にしてください。"
+
+msgid "Clear direction"
+msgstr "向きを消す"
+
+msgid "Camera direction"
+msgstr "カメラの向き"
+
+msgid "Select Camera"
+msgstr "カメラを選択"
+
+msgid "Pick which cameras appear on the map. Select a camera marker on the map to set where it looks."
+msgstr "地図に表示するカメラを選びます。地図上のカメラマーカーを選ぶと向きを設定できます。"
+
+msgid "Camera — click a position to place"
+msgstr "カメラ — 置く位置をクリックしてください"
+
+msgid "— No cameras (add at Setup → Camera) —"
+msgstr "— カメラなし（設定 → カメラで追加）—"
+
+msgid "Horizontal field of view"
+msgstr "水平画角"
+
+msgid "Horizontal field of view (degrees)"
+msgstr "水平画角（度）"
+
+msgid "Used to draw the view area of the camera on the map. Leave empty if unknown; a typical angle is then assumed and the area is drawn dashed."
+msgstr "地図にカメラの視野を描くために使います。不明なら空欄にしてください。一般的な角度を仮定し、視野は破線で描かれます。"
+
+msgid "The field of view must be more than 0 and at most 180 degrees."
+msgstr "画角は0より大きく180度以下にしてください。"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Move on map"
+msgstr "地図上で移動"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Delete equipment"
+msgstr "設備を削除"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Drag it to the new spot, then press Save."
+msgstr "新しい位置へドラッグしてから保存を押してください。"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Delete this equipment?"
+msgstr "この設備を削除しますか?"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid "Wait before the photo"
+msgstr "撮影前の待機"
+
+#: aot/aot_flask/templates/pages/data_options/camera_options.html
+msgid ""
+"Some cameras show a grey picture for the first seconds after connecting. Set how many seconds to wait before the photo is taken (up to 30). Empty or 0: take it at once. Also used for timelapse pictures."
+msgstr "カメラによっては接続直後の数秒間、灰色の画面になります。撮影前に何秒待つかを設定します（最大30秒）。空欄または0ならすぐに撮影します。タイムラプスの写真にも使われます。"

@@ -166,8 +166,11 @@ class TestTheRainUnitRecheckActuallyRuns(unittest.TestCase):
                          '강수 판정을 부르는 자리가 늘거나 줄었다')
         # `_NOT_RAIN_UNITS`(확률 % 제외)는 다른 이름이다 — `_code_only` 가 공백을 지워
         #   낱말 경계로 가를 수 없으니 그 이름의 수를 뺀다.
-        self.assertEqual(code.count('_RAIN_UNITS') - code.count('_NOT_RAIN_UNITS'), 2,
-                         '강수 단위 집합을 읽는 자리가 판정 함수 밖으로 새었다')
+        # 이름·단위·제외 집합은 `utils.inputs.is_rain_channel` 한 곳으로 옮겼다(2026-12-05 — AI
+        # 날씨 도구도 같은 판정을 쓴다). 이 파일은 그 함수에 저장 단위만 넘긴다.
+        self.assertEqual(code.count('_RAIN_UNITS'), 0,
+                         '강수 단위 집합이 facility_sensors 에 다시 생겼다 — 정본은 utils.inputs')
+        self.assertEqual(code.count('is_rain_channel(') - code.count('_is_rain_channel('), 1)
         self.assertNotIn('return_measurement_info', code)
 
 

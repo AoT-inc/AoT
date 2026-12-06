@@ -411,7 +411,7 @@ def generate_page_variables_logic(widget_unique_id, widget_options):
     if w_zoom is not None and str(w_zoom).strip() != '':
         try:
              default_zoom = float(w_zoom)
-        except:
+        except Exception:
              default_zoom = MAP_DEFAULT_ZOOM
     elif selected_map and selected_map.zoom is not None:
          default_zoom = selected_map.zoom
@@ -622,7 +622,7 @@ def generate_page_variables_logic(widget_unique_id, widget_options):
     if isinstance(theme_config, str):
         try:
             theme_config = json.loads(theme_config)
-        except:
+        except Exception:
             theme_config = {}
 
     map_global_style = {}
@@ -781,7 +781,7 @@ def generate_page_variables_logic(widget_unique_id, widget_options):
 
     try:
         default_zoom = round(float(default_zoom), 2)
-    except:
+    except Exception:
         default_zoom = MAP_DEFAULT_ZOOM
 
     label_position = widget_options.get('label_position', 'bottom') if widget_options else 'bottom'

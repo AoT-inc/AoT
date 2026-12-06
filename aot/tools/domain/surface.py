@@ -107,10 +107,13 @@ VOCAB_HELP = {
     'kind': "a kind of target (KINDS); the crop/subject kind is `subject_kind`",
 }
 
-#: 화면 따라가기를 호출마다 정하는 인자(`_show_on_screen`)를 스키마에 싣는 도구 — 읽기 중 사고가 난 둘뿐이다
-#: (2026-11-03 사용자 결정; 나머지 읽기는 서버 안내문 한 문장). 값은 양방향: 'off' 는 끄고 'on' 은 켠다.
+#: 화면 따라가기를 호출마다 정하는 인자(`_show_on_screen`)를 스키마에 싣는 도구 — 화면을 따라가는 조회 전부.
+#: 2026-11-03 에는 measure·detail 둘만 싣고 나머지는 서버 안내문 한 문장에 맡겼으나, 스키마로 인자를 거르는
+#: 클라이언트(Claude Code + mcp-remote 실측)는 스키마에 없는 인자를 보내기 전에 지운다 — overview 에 'off' 를
+#: 줘도 서버에 닿지 않아 화면이 움직였다(2026-12-05 사용자 결정: 조회 도구 전부). 값은 양방향: 'off' 는 끄고
+#: 'on' 은 켠다. screen_view 는 자기 `screen` 인자로 받고, help 는 화면을 움직이지 않는다.
 SHOW_ARG = '_show_on_screen'
-SHOW_ARG_TOOLS = ('measure', 'detail')
+SHOW_ARG_TOOLS = ('overview', 'measure', 'weather', 'find', 'detail', 'records')
 SHOW_ARG_SCHEMA = {"description": "off|on: follow on screen"}
 
 #: 고르는 값이 정해진 고유 인자 — 스키마에 enum 으로 싣는다(모델은 목록에 있는 값만 안심하고 쓴다).

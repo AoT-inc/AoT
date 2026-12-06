@@ -36,6 +36,7 @@ services:
       - DOCKER_CONTAINER=TRUE
       - HARDWARE_PROFILE=LOW
       - AOT_LOCAL_DIR=/app/aot_local
+      - AOT_STATS_URL=${AOT_STATS_URL:-}  # dev/test hosts must not report to the public stats receiver
       # 이 컨테이너에는 nginx 가 없으므로 `/mcp`·`/.well-known/oauth-protected-resource` 를
       # 웹 앱이 직접 MCP 컨테이너로 넘긴다(aot/aot_flask/mcp_forward.py). 공개 주소 하나로
       # 웹과 MCP 가 같이 닿는다 — 직접 설치의 nginx 와 같은 동작.
@@ -175,6 +176,7 @@ services:
       - DOCKER_CONTAINER=TRUE
       - HARDWARE_PROFILE=LOW
       - AOT_LOCAL_DIR=/app/aot_local
+      - AOT_STATS_URL=${AOT_STATS_URL:-}  # dev/test hosts must not report to the public stats receiver
       # Same influxdb sidecar as aot-app (see that service for rationale).
       - INFLUXDB_HOST=influxdb
       - INFLUXDB_PORT=8086

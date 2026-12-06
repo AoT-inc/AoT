@@ -171,7 +171,7 @@ class ActionModule(AbstractFunctionAction):
         """Perform an example epoch-time calculation using custom options."""
         try:
             integer_1 = int(dict_vars["value"]["integer_1"])
-        except:
+        except Exception:
             integer_1 = self.integer_1
 
         # These log lines will appear in teh Daemon Log.

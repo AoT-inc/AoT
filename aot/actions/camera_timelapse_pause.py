@@ -70,7 +70,7 @@ class ActionModule(AbstractFunctionAction):
         """Set the timelapse_paused flag to True for the target camera."""
         try:
             controller_id = dict_vars["value"]["camera_id"]
-        except:
+        except Exception:
             controller_id = self.controller_id
 
         this_camera = db_retrieve_table_daemon(

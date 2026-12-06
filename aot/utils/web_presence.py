@@ -789,6 +789,78 @@ def add_command(user_id, key, action, args, confirmed, now=None, source=None,
     return cid, token
 
 
+def client_flag(row, name):
+    """화면이 동기화로 알려 온 상태(`client_state`)의 한 칸이 참인가 — 예: 조합 화면 실행기를 실은 화면은 `board`."""
+    import json
+    try:
+        st = json.loads((row or {}).get('client_state') or '{}')
+    except (TypeError, ValueError):
+        return False
+    return isinstance(st, dict) and bool(st.get(name))
+
+
+#: 조합 화면(board) 명령 — 한 화면에 쌓이지 않고 끝나지 않은 것에 합쳐진다. 블록 상한은 계약 문서와 같다.
+BOARD_ACTION = 'board'
+BOARD_SOURCE = 'board'
+BOARD_MAX_BLOCKS = 6
+
+
+def _merge_board_ops(old_ops, new_ops):
+    """두 ops 목록을 차례대로 적용한 결과를 ops 하나로 — clear 는 앞을 비우고, 같은 key 는 뒤가 이기며, 6 개를 넘으면
+    확인(confirm) 아닌 오래된 블록부터 뗀다."""
+    blocks = {}
+    cleared = False
+    for op in list(old_ops or ()) + list(new_ops or ()):
+        if not isinstance(op, dict):
+            continue
+        kind = op.get('op')
+        if kind == 'clear':
+            blocks.clear()
+            cleared = True
+        elif kind == 'remove':
+            blocks.pop(op.get('key'), None)
+        elif kind == 'upsert' and isinstance(op.get('block'), dict) and op['block'].get('key'):
+            blocks.pop(op['block']['key'], None)          # 다시 넣어 맨 뒤(가장 새것)로
+            blocks[op['block']['key']] = op['block']
+    while len(blocks) > BOARD_MAX_BLOCKS:
+        victim = next((k for k, b in blocks.items() if b.get('kind') != 'confirm'), next(iter(blocks)))
+        blocks.pop(victim)
+    ops = [{'op': 'clear'}] if cleared else []
+    return ops + [{'op': 'upsert', 'block': b} for b in blocks.values()]
+
+
+def queue_board(user_id, key, args, confirmed, now=None):
+    """board 명령을 넣는다. 같은 화면에 끝나지 않은 board 명령이 있으면(같은 대화) 거기에 합쳐 새로 쌓지 않는다.
+    합칠 것이 없는데 사람당 분당 한도(`RATE_PER_MIN`)를 넘으면 넣지 않고 None. (명령 id | None, 'merged'|'added'|'rate')"""
+    import json
+    now = _now(now)
+    conn = _connect()
+    try:
+        with conn:
+            row = conn.execute(
+                "SELECT id, args FROM command WHERE user_id=? AND browser_key=? AND action=? AND source=?"
+                " AND status IN ('queued','proposed') AND expires_at>? ORDER BY created_at DESC LIMIT 1",
+                (user_id, key, BOARD_ACTION, BOARD_SOURCE, now)).fetchone()
+            if row is not None:
+                try:
+                    old = json.loads(row['args'] or '{}') or {}
+                except ValueError:
+                    old = {}
+                merged = dict(args)
+                if old.get('session') == args.get('session'):
+                    merged['ops'] = _merge_board_ops(old.get('ops'), args.get('ops'))
+                conn.execute('UPDATE command SET args=?, expires_at=? WHERE id=?',
+                             (json.dumps(merged, ensure_ascii=False), now + QUEUE_TTL_S, row['id']))
+                return row['id'], 'merged'
+    finally:
+        conn.close()
+    if recent_command_count(user_id, now=now) + 1 > RATE_PER_MIN:
+        return None, 'rate'
+    cid, _tok = add_command(user_id, key, BOARD_ACTION, args, confirmed=confirmed, now=now,
+                            source=BOARD_SOURCE)
+    return cid, 'added'
+
+
 def confirm_by_token(user_id, token, now=None):
     """대화로 받은 동의 — token 이 맞는 확인 대기 명령을 실행 대기로 올리고, 그
     화면에 GRANT_S 를 준다. 명령 행(dict) 또는 None."""

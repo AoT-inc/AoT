@@ -31,7 +31,7 @@ def read_json_safe(path, default=None):
                 current_app.logger.error(f"Failed to read JSON safely from {path}: {e}")
             else:
                 print(f"Failed to read JSON safely from {path}: {e}")
-        except:
+        except Exception:
             pass
         return default
 
@@ -66,6 +66,6 @@ def write_json_safe(path, payload):
                 current_app.logger.error(f"Failed to write JSON safely to {path}: {e}")
             else:
                 print(f"Failed to write JSON safely to {path}: {e}")
-        except:
+        except Exception:
             pass
         return False

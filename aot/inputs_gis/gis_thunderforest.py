@@ -93,12 +93,12 @@ class InputModule(AbstractGisInput):
         if isinstance(active_channels, list) and len(active_channels) > 0:
             try:
                 layer_id = int(active_channels[0])
-            except:
+            except Exception:
                 pass
         elif active_channels is not None:
             try:
                 layer_id = int(active_channels)
-            except:
+            except Exception:
                 pass
         
         from aot.inputs_gis.gis_thunderforest import CHANNELS

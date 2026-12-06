@@ -195,7 +195,7 @@ def execute_at_modification(mod_widget, request_form, custom_options_presave, cu
     try:
         if mod_widget.custom_options:
             options = json.loads(mod_widget.custom_options) if isinstance(mod_widget.custom_options, str) else dict(mod_widget.custom_options)
-    except: pass
+    except Exception: pass
 
     final_options = options.copy()
     
@@ -254,7 +254,7 @@ def execute_at_modification(mod_widget, request_form, custom_options_presave, cu
                     # Normalize function value to widget's format
                     try:
                         val_func_norm = db_cast(val_func) if val_func is not None else (0 if db_cast in [int, float] else "")
-                    except:
+                    except Exception:
                         val_func_norm = val_func
 
                     # Normalize submitted and stored for comparison (as strings usually safe for equality)

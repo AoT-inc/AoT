@@ -421,20 +421,21 @@ OPS = (
         defaults_by_kind={'plot': {'detail': 'twin_soil'}},
     ),
     # 같은 방식: 기존 이름 `detail` 에 값 하나(water_delivered). 기간은 `recent_days`(오늘까지 거슬러 N일).
+    # 출력(밸브)도 대상이다 — 구획과 무관하게 그 밸브의 담당 구역 전체(작기가 끝나도·구획을 지워도 답한다).
     Op(
         tool='measure', op='water_delivered',
-        use='Water a plot received lately: litres, mm, pump kWh, caveats',
-        inner={'plot': 'get_plot'},
+        use='Water a plot or valve gave lately: litres, mm, pump kWh, caveats',
+        inner={'plot': 'get_plot', 'output': 'get_plot'},
         effect='read',
         args={'period': 'recent_days'},
         period_form='days',
-        target_arg={'plot': 'plot_id'},
-        defaults_by_kind={'plot': {'detail': 'water_delivered'}},
+        target_arg={'plot': 'plot_id', 'output': 'device_ids'},
+        defaults_by_kind={k: {'detail': 'water_delivered'} for k in ('plot', 'output')},
     ),
     # 같은 방식(detail=water_estimate): 켜기 전 읽기 전용 사전 계산. 켤 Output 은 대상, 시간은 duration_*.
     Op(
         tool='measure', op='water_estimate',
-        use='Dry run: water a valve gives in `duration` - litres, mm, tank',
+        use='Water a valve would give if turned on, no approval: litres, mm, tank (default 1h)',
         inner={'plot': 'get_plot', 'output': 'get_plot'},
         effect='read',
         target_arg={'plot': 'plot_id', 'output': 'device_ids'},
@@ -1343,7 +1344,7 @@ OPS = (
     # ==================== screen
     Op(
         tool='screen', op='act',
-        use="Show on the user's screen: target alone opens it (map, widget, dashboard)",
+        use="Show on screen: target opens it (map, widget, dashboard); a place/device adds its controls",
         inner={'none': 'screen_action', 'site': 'screen_action', 'zone': 'screen_action', 'facility': 'screen_action', 'plot': 'screen_action', 'input': 'screen_action', 'output': 'screen_action', 'device': 'screen_action', 'widget': 'screen_action', 'dashboard': 'screen_action', 'tab': 'screen_action'},
         effect='screen',
         args={'value': 'value', 'map_op': 'op'},

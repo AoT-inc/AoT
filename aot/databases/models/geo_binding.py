@@ -72,7 +72,7 @@ class GeoBinding(CRUDMixin, db.Model):
     role = db.Column(db.String(32), nullable=False)
 
     # ── 장치 측 ────────────────────────────────────────────────────────
-    # geo_integrity_ddl.DEVICE_LINK_TABLES 와 같은 7종. 마커는 Function·PID·
+    # geo_integrity_ddl.BINDABLE_DEVICE_TABLES 와 같은 8종. 마커는 Function·PID·
     # Trigger 에도 붙으므로(place_device) input/output/device 3종으로 좁히면
     # 백필이 나머지를 조용히 버린다.
     device_kind = db.Column(db.String(16), nullable=False)

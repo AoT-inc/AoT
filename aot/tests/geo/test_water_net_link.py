@@ -489,6 +489,110 @@ def test_planned_water_with_nothing_to_run_has_no_result(linkdb):
     assert _planned({'v1': []}).result is None
 
 
+# ── 출력(밸브) 기준 물량 — 구획이 없어도 답한다 ─────────────────────────────
+
+def _output_water(runs, oid='v1'):
+    from aot.utils import water_net_link
+
+    def _read(o, *_a, **_k):
+        return runs.get(o, [])
+
+    with mock.patch('aot.utils.runtime.get_operational_intervals', side_effect=_read):
+        return water_net_link.output_water(oid, T0, T1, 'UTC')
+
+
+def test_output_water_counts_its_whole_area_without_any_plot(linkdb):
+    """구획 행이 하나도 없어도(작기 종료 뒤 삭제) 밸브 → 담당 폴리곤 → 노즐로 물량이 나온다."""
+    from aot.databases.models import GeoPlot
+    _map(rated=120)                                   # 수요 60 L/min < 펌프 120 — 공급 한계 없음
+    assert GeoPlot.query.count() == 0
+    water = _output_water({'v1': [(EPOCH, EPOCH + 600)]})
+    assert water.flows == {'v1': {'lph': 3600.0, 'share': 1.0, 'source': 'map-equipment'}}
+    run = water.result['runs'][0]
+    assert run['litres'] == 600.0 and run['design_litres'] == 600.0
+    assert water.result['target'] == {'kind': 'output', 'id': 'v1'}
+    assert water.area_m2 == pytest.approx(100.0, rel=0.02)          # 담당 폴리곤 10 m × 10 m
+    assert water.result['totals']['mm'] == pytest.approx(6.0, rel=0.02)
+
+
+def test_output_water_is_not_cut_by_a_plot(linkdb):
+    """구획 쪽은 구획 안 노즐만 센다. 출력 쪽은 같은 밸브의 노즐 전부 — 구획이 절반만 덮어도 줄지 않는다."""
+    from aot.aot_flask.geo.plot_journal import mapview
+
+    class _Half(_Plot):
+        feature = {'type': 'Feature', 'properties': {},
+                   'geometry': {'type': 'Polygon', 'coordinates': [_ring(10, 8, 30, 10.5)]}}
+
+    _map(rated=120)
+    with mock.patch('aot.space.plot_context.actuators_for_plot',
+                    return_value=([{'output_id': 'v1'}], [])):
+        plot_flow = mapview._open_field_flow(_Half())
+    assert plot_flow['v1']['lph'] == 1800.0                          # c1 만
+    assert mapview.output_flow('v1')[0]['lph'] == 3600.0            # c1 + c2
+
+
+def test_output_water_shares_the_pump_like_the_plot_reading(linkdb):
+    # v1(60)·v2(60) 겹침, 펌프 90 → 같은 계산이라 구획 읽기와 같은 0.75.
+    _map(rated=90)
+    water = _output_water({'v1': [(EPOCH, EPOCH + 600)], 'v2': [(EPOCH, EPOCH + 600)]})
+    run = water.result['runs'][0]
+    assert run['output_id'] == 'v1' and run['litres'] == 450.0 and run['design_litres'] == 600.0
+
+
+def test_output_without_area_or_pipe_design_has_no_result(linkdb):
+    from aot.databases.models import Output
+    _map(rated=30)
+    Output(unique_id='v9', name='v9').save()
+    water = _output_water({'v9': [(EPOCH, EPOCH + 600)]}, oid='v9')
+    assert water.flows == {} and water.result is None
+
+
+def test_facility_output_uses_its_pipe_design(linkdb):
+    from aot.databases.models import Output
+    from aot.space import irrigation_nozzles
+    Output(unique_id='v7', name='v7').save()
+    _facility(_ring(0, 0, 10, 10))
+    with mock.patch.object(irrigation_nozzles, 'nozzles_by_actuator',
+                           return_value={'v7': {'total_flow_lph': 1200.0}}):
+        water = _output_water({'v7': [(EPOCH, EPOCH + 600)]}, oid='v7')
+    assert water.flows['v7']['source'] == 'design'
+    assert water.result['runs'][0]['litres'] == 200.0
+    assert water.result['totals']['mm'] is None                     # 시설 밸브는 담당 면적을 모른다
+
+
+def test_output_summary_answers_with_the_valve_name(linkdb):
+    from aot.databases.models import Output
+    from aot.utils import water_net_link
+    _map(rated=120)
+    now = water_net_link.utc_now().timestamp()
+    with mock.patch('aot.utils.runtime.get_operational_intervals',
+                    side_effect=lambda o, *_a, **_k: [(now - 3600, now - 3000)] if o == 'v1' else []):
+        out = water_net_link.output_delivered_summary(Output.query.filter_by(unique_id='v1').first(), 7)
+    assert out['output'] == 'v1' and out['scope'] == 'output-area'
+    assert out['litres'] == 600.0 and out['runs'] == 1
+    assert out['outputs'][0]['output'] == 'v1' and 'plot' not in out
+
+
+def test_get_plot_water_delivered_takes_an_output(linkdb):
+    from aot.tools.aot_data_tool_service import AoTDataToolService as S
+    from aot.utils import water_net_link
+    row = mock.Mock(unique_id='v1')
+    with mock.patch.object(S, '_read_device', return_value=(row, 'output', None)) as read, \
+            mock.patch.object(water_net_link, 'output_delivered_summary',
+                              return_value={'output': 'v1', 'litres': 1.0}) as summary:
+        out = S.get_plot(detail='water_delivered', device_ids=['v1'], recent_days=3)
+    assert out == {'status': 'success', 'output': 'v1', 'litres': 1.0}
+    assert read.call_args.kwargs['kinds'] == ('output',)
+    summary.assert_called_once_with(row, 3)
+
+
+def test_water_delivered_op_names_output_as_a_target():
+    from aot.tools.domain.registry_data import OPS
+    op = next(o for o in OPS if (o.tool, o.op) == ('measure', 'water_delivered'))
+    assert op.target_arg == {'plot': 'plot_id', 'output': 'device_ids'}
+    assert all(d == {'detail': 'water_delivered'} for d in op.defaults_by_kind.values())
+
+
 # ── 트윈이 읽는 회로 사실 ───────────────────────────────────────────────────
 
 def _facility(ring):

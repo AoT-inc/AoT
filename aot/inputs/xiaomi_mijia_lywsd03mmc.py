@@ -203,7 +203,7 @@ class LYWSD03MMC:
                     }
                 except Exception:
                     self.logger.exception("MyDelegate")
-    except:
+    except Exception:
         pass
 
     LE_META_EVENT = 0x3E
@@ -263,7 +263,7 @@ class LYWSD03MMC:
             from bluepy import btle
             self.bluez = bluez
             self.btle = btle
-        except:
+        except Exception:
             pass
 
         self.logger.debug("LYWSD03MMC initialized")

@@ -72,7 +72,7 @@ class ActionModule(AbstractFunctionAction):
         """Pause the specified PID controller if it is active."""
         try:
             controller_id = dict_vars["value"]["pid_id"]
-        except:
+        except Exception:
             controller_id = self.controller_id
 
         pid = db_retrieve_table_daemon(

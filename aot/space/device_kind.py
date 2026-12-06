@@ -1,8 +1,8 @@
 # coding=utf-8
-"""장치 종류 어휘의 별칭 계층 — 정본 7종으로 수렴시킨다.
+"""장치 종류 어휘의 별칭 계층 — 정본 8종으로 수렴시킨다.
 
 정본: `VALID_DEVICE_KINDS` / `device_binding.device_kind_models()`
-(input·output·device·function·pid·trigger·conditional). 코드베이스에는 같은
+(input·output·device·function·pid·trigger·conditional·camera). 코드베이스에는 같은
 낱말이 다른 뜻으로 쓰이는 어휘가 있다 — 이 모듈이 그 차이를 한곳에 모은다.
 
   - 전역 별칭(정본과 충돌하지 않는다): 'custom_controller'→'device',
@@ -15,7 +15,7 @@
 """
 from aot.databases.geo_integrity_ddl import VALID_DEVICE_KINDS
 
-#: 정본 7종 — `device_binding.device_kind_models()` 와 같은 출처·같은 순서.
+#: 정본 8종 — `device_binding.device_kind_models()` 와 같은 출처·같은 순서.
 CANONICAL_KINDS = VALID_DEVICE_KINDS
 
 #: 어느 문맥에서나 같은 뜻인 별칭.

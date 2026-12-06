@@ -173,6 +173,22 @@ def camera_mod(form, camera_id):
         camera.stream_fps = form.fps.data
 
         from flask import request as _req
+        # Field of view (0 < x <= 180 degrees; empty = unknown). Checked before
+        # anything else is applied so a bad value saves nothing.
+        _hfov_raw = (_req.form.get('hfov_deg') or '').strip()
+        if _hfov_raw == '':
+            camera.hfov_deg = None
+        else:
+            try:
+                _hfov = float(_hfov_raw)
+            except ValueError:
+                _hfov = float('nan')
+            if not (0 < _hfov <= 180):
+                db.session.rollback()
+                flash(gettext('The field of view must be more than 0 and at most 180 degrees.'), 'error')
+                return False
+            camera.hfov_deg = _hfov
+
         # Photo / timelapse / recording cards (each: save on/off, interval, keep period)
         apply_capture_form(camera, _req.form)
 
@@ -295,6 +311,9 @@ def camera_delete(camera_id, delete_files=False):
             # SQLite 는 FK 연쇄 삭제가 꺼져 있을 수 있어 직접 지운다
             CameraEvent.query.filter_by(camera_id=camera_id).delete()
             CameraDriver.query.filter_by(camera_id=camera_id).delete()
+            # 장치가 사라지면 바인딩을 끝낸다(위치 마커만 같이 지운다) — 다른 장치 종류와 같다.
+            from aot.space.device_binding import end_all_for_device
+            end_all_for_device(camera_id)
             db.session.delete(camera)
             db.session.commit()
             _stop_stream(camera_id)
@@ -365,6 +384,13 @@ def timelapse_clear(camera):
 
 # ── Capture cards: photo / timelapse / recording ─────────────────────────────
 
+def _warmup_text(capture_settings):
+    """Photo warm-up seconds for the settings form: '' when off, '3' not '3.0'."""
+    from aot.camera_drivers.frames import still_warmup
+    v = still_warmup(capture_settings)
+    return '' if not v else ('%d' % v if v == int(v) else '%g' % v)
+
+
 def apply_capture_form(camera, req_form):
     """Save the three capture cards of the settings modal. Missing fields leave values as they are.
 
@@ -384,6 +410,22 @@ def apply_capture_form(camera, req_form):
         still['save'] = req_form.get('still_save') == 'y'
         sec = duration_s(req_form.get('still_interval_value'), req_form.get('still_interval_unit') or 'min')
         still['interval'] = sec if sec and sec >= TIMELAPSE_MIN_INTERVAL_SEC else None
+        cs['still'] = still
+
+    if 'still_warmup_value' in req_form:
+        # Seconds to wait after connecting before the picture (first frames can be grey). 0 = at once.
+        from aot.camera_drivers.frames import WARMUP_MAX_S
+        still = dict(cs.get('still') or {})
+        try:
+            wait = float(duration_s(req_form.get('still_warmup_value'),
+                                    req_form.get('still_warmup_unit') or 's') or 0)
+        except (TypeError, ValueError):
+            wait = 0.0
+        wait = max(0.0, min(float(WARMUP_MAX_S), wait)) if wait == wait else 0.0
+        if wait:
+            still['warmup'] = wait
+        else:
+            still.pop('warmup', None)
         cs['still'] = still
 
     interval = None
@@ -497,7 +539,8 @@ def storage_views(cameras):
             'keep': {k: cr.split_duration((rules[f'{k}_days'] or 0) * cr.DAY_S, ('d', 'h'))
                      for k in cr.KINDS},
             'still': {'save': still.get('save') is not False,
-                      'interval': cr.split_duration(still.get('interval'), ('h', 'min', 's'))},
+                      'interval': cr.split_duration(still.get('interval'), ('h', 'min', 's')),
+                      'warmup': _warmup_text(cam.capture_settings)},
             'tl': {'on': bool(cam.timelapse_started),
                    'interval': cr.split_duration(interval, ('h', 'min', 's'))},
             'rec': dict(rec, segment_min=(rec['segment'] // 60 if rec['segment'] % 60 == 0 else round(rec['segment'] / 60, 2)),

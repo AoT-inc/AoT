@@ -165,7 +165,7 @@ def get_geo_config(with_secrets=False):
     # [Fix] Locale-aware caching to support dynamic legends in different languages
     try:
         current_locale = str(get_locale())
-    except:
+    except Exception:
         current_locale = 'en'
 
     now = time.time()
@@ -501,13 +501,13 @@ def get_active_geo_layers(api_keys=None, layer_ids=None):
     if api_keys is None:
          try:
              api_keys = json.loads(settings.keys) if settings.keys else {}
-         except:
+         except Exception:
              api_keys = {}
 
     # Load Enabled Providers (Legacy)
     try:
         enabled_providers = json.loads(settings.providers) if settings.providers else {}
-    except:
+    except Exception:
         enabled_providers = {}
 
     layers_data = []
@@ -533,7 +533,7 @@ def get_active_geo_layers(api_keys=None, layer_ids=None):
                     c_opts_temp = json.loads(each_layer.options) if each_layer.options else {}
                     if c_opts_temp.get(kf_temp):
                         api_keys[gkf_temp] = c_opts_temp.get(kf_temp)
-                except:
+                except Exception:
                     pass
     
     # 호출 하나에 한 번 — 레이어 루프 안에서 만들면 매번 비어 적중하지 않는다.
@@ -545,7 +545,7 @@ def get_active_geo_layers(api_keys=None, layer_ids=None):
         # Merge custom options
         try:
             custom_opts = json.loads(layer.options) if layer.options else {}
-        except:
+        except Exception:
             custom_opts = {}
 
         # Determine Protocol Type (xyz vs wms)
@@ -605,7 +605,7 @@ def get_active_geo_layers(api_keys=None, layer_ids=None):
                         
                         _module_cache[cache_key] = inst
                         return inst
-            except:
+            except Exception:
                 pass
             return None
 
@@ -912,7 +912,7 @@ def geo_layer_add(form):
                     y = int(l_opts.get('position_y', 0))
                     if y > max_y:
                         max_y = y
-                except:
+                except Exception:
                     pass
             
             # 2. Update new options with max_y + 1
@@ -957,7 +957,7 @@ def geo_layer_mod(form, request_form):
         # Options
         try:
             curr_opts = json.loads(layer.options)
-        except:
+        except Exception:
             curr_opts = {}
             
         dict_inputs = parse_input_information()
@@ -975,7 +975,7 @@ def geo_layer_mod(form, request_form):
         # Parse return string to dict first
         try:
              new_opts_dict = json.loads(new_opts)
-        except:
+        except Exception:
              new_opts_dict = {}
 
         for key in request_form:
@@ -1289,7 +1289,7 @@ def collect_devices(device_ids, include_all, default_color='blue', map_uuid=None
             color = (getattr(record, 'marker_color', None) or '').strip() or default_color
             size = getattr(record, 'marker_size', 3) or 3
             try: size = int(size)
-            except: size = 3
+            except Exception: size = 3
             size = max(1, min(size, 5))
 
             # Always emit every known channel for an output device — the full
@@ -1405,7 +1405,7 @@ def collect_devices(device_ids, include_all, default_color='blue', map_uuid=None
                             if not dev_data.get('label_color'): dev_data['label_color'] = opts.get('label_color')
                             if not dev_data.get('font_size'): dev_data['font_size'] = opts.get('font_size')
                             if not dev_data.get('label_style'): dev_data['label_style'] = opts.get('label_style')
-                        except: pass
+                        except Exception: pass
                 
                 devices.append(dev_data)
 
@@ -1427,10 +1427,64 @@ def collect_devices(device_ids, include_all, default_color='blue', map_uuid=None
     process_records(triggers, 'function', Trigger)
     process_records(conditionals, 'function', Conditional)
 
+    try:
+        devices.extend(_camera_entries(map_uuid, device_loc_map, membership, default_color))
+    except Exception as exc:
+        logger.warning('collect_devices: 카메라 항목 실패: %s', exc)
+
     if exclude_entry_ids:
         devices = [d for d in devices if d.get('unique_id') not in exclude_entry_ids]
 
     return devices
+
+
+def _camera_entries(map_uuid, device_loc_map, membership, default_color):
+    """카메라 항목 — 다른 종류와 같은 모양에 aim·footprint·hfov_assumed 를 더한다.
+
+    지도가 주어지면 그 지도에 마커가 있는 카메라만(다른 종류와 같은 규칙), 없으면 전부.
+    위치의 정본은 locate(): 마커가 있으면 마커 점. 묶음(탭) 범위는 can_operate_device.
+    """
+    from aot.aot_flask.access import scope
+    from aot.databases.models import Camera
+    from aot.space import camera_coverage as cc
+    from aot.space import device_location as L
+    q = Camera.query
+    if map_uuid:
+        q = q.filter(Camera.unique_id.in_(list(device_loc_map.keys())))
+    cams = [c for c in q.all() if scope.can_operate_device(c.unique_id)]
+    if not cams:
+        return []
+    places = L.locate_many([('camera', c.unique_id) for c in cams])
+    out = []
+    for c in cams:
+        pl = places.get(('camera', c.unique_id))
+        view = cc.aim_view(pl, c.hfov_deg) if pl is not None else \
+            {'aim': None, 'aim_source': None, 'footprint': None,
+             'hfov_assumed': not c.hfov_deg}
+        pt = pl.point if pl is not None else None
+        on_map = c.unique_id in device_loc_map or \
+            (pl is not None and pl.source == 'marker' and pt is not None)
+        active = bool(c.is_activated)
+        color = (getattr(c, 'marker_color', None) or '').strip() or default_color
+        out.append({
+            'id': c.unique_id, 'unique_id': c.unique_id,
+            'output_type': None, 'control_kind': None, 'position_pct': None,
+            'int_id': c.id, 'device_unique_id': c.unique_id, 'channel_id': 0,
+            'name': c.name, 'device_name': c.name,
+            'type': 'camera', 'device_type': 'camera',
+            'lat': (device_loc_map.get(c.unique_id) or {}).get('lat', pt[0] if pt else None),
+            'lng': (device_loc_map.get(c.unique_id) or {}).get('lng', pt[1] if pt else None),
+            'status': 'active' if active else 'idle', 'is_activated': active,
+            'opacity': 0.8 if active else 0.2,
+            'color': color, 'glyph': 'C', 'marker_icon': None,
+            'marker_size': 3, 'marker_color': color,
+            'group_id': membership.get(c.unique_id), 'map_config_id': map_uuid,
+            'is_on_map': bool(on_map),
+            'last_status_change': None, 'last_duration': None,
+            'aim': view['aim'], 'aim_source': view['aim_source'],
+            'footprint': view['footprint'], 'hfov_assumed': view['hfov_assumed'],
+        })
+    return out
 
 def get_available_config_options():
     """

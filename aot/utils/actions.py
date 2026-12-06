@@ -491,7 +491,7 @@ def trigger_action(
 
                 if value and "message" in value:
                     message = value["message"]
-        except:
+        except Exception:
             message += " Exception executing action: {}".format(traceback.print_exc())
 
     logger_actions.debug("Message: {}".format(message))
@@ -523,7 +523,7 @@ def run_input_actions(unique_id, message, measurements_dict, debug=False):
             # if measurements_dict is returned, use that to store measurements
             if return_dict and 'measurements_dict' in return_dict and return_dict['measurements_dict']:
                 measurements_dict = return_dict['measurements_dict']
-        except:
+        except Exception:
             logger.exception(f"Running Input Action {each_action.unique_id}")
 
     # 전역 자동 VPD 서비스: 온습도 입력이면 VPD 채널을 계산해 함께 기록

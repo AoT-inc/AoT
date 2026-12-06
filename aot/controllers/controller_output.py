@@ -323,7 +323,7 @@ class OutputController(AbstractController, threading.Thread):
                         output_obj.init_post()
 
                 self.logger.debug(f"{each_output.unique_id.split('-')[0]} ({each_output.name}) Initialized")
-            except:
+            except Exception:
                 self.logger.exception(f"Could not initialize output {each_output.unique_id}")
 
         if deferred_startup:

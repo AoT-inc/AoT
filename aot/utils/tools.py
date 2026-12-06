@@ -137,7 +137,7 @@ def create_settings_export(save_path=None):
             try:
                 z.write(SQL_DATABASE_AOT,
                         os.path.basename(SQL_DATABASE_AOT))
-            except:
+            except Exception:
                 logger.error(f"Could not find database file {SQL_DATABASE_AOT}")
 
             export_directories = [

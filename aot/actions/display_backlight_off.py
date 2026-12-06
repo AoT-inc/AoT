@@ -70,7 +70,7 @@ class ActionModule(AbstractFunctionAction):
         """Send the backlight_off command to the target display."""
         try:
             controller_id = dict_vars["value"]["display_id"]
-        except:
+        except Exception:
             controller_id = self.controller_id
 
         display = db_retrieve_table_daemon(

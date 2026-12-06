@@ -209,7 +209,7 @@ class AbstractConditional:
                     Conditional.unique_id == self.function_id).first()
                 try:
                     dict_custom_options = json.loads(mod_cond.custom_options)
-                except:
+                except Exception:
                     dict_custom_options = {}
                 dict_custom_options[option] = value
                 mod_cond.custom_options = json.dumps(dict_custom_options)
@@ -222,7 +222,7 @@ class AbstractConditional:
         conditional = db_retrieve_table_daemon(Conditional, unique_id=self.function_id)
         try:
             dict_custom_options = json.loads(conditional.custom_options)
-        except:
+        except Exception:
             dict_custom_options = {}
         if option in dict_custom_options:
             return dict_custom_options[option]

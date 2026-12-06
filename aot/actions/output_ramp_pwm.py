@@ -146,33 +146,33 @@ class ActionModule(AbstractFunctionAction):
         """Ramp the PWM duty cycle from start to end in timed increments."""
         try:
             output_id = dict_vars["value"]["output_id"]
-        except:
+        except Exception:
             output_id = self.output_device_id
 
         try:
             channel = dict_vars["value"]["channel"]
-        except:
+        except Exception:
             channel = self.get_output_channel_from_channel_id(
                 self.output_channel_id)
 
         try:
             start = dict_vars["value"]["start"]
-        except:
+        except Exception:
             start = self.start
 
         try:
             end = dict_vars["value"]["end"]
-        except:
+        except Exception:
             end = self.end
 
         try:
             increment = dict_vars["value"]["increment"]
-        except:
+        except Exception:
             increment = self.increment
 
         try:
             duration = dict_vars["value"]["duration"]
-        except:
+        except Exception:
             duration = self.duration
 
         if 'message' not in dict_vars:

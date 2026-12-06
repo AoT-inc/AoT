@@ -573,6 +573,10 @@ class FacilityManager:
         forecast_error = _forecast_inputs_in_sensor_fittings(fittings_clean)
         if forecast_error:
             return None, forecast_error
+        from aot.space.camera_aim import validate_fittings_aim
+        aim_error = validate_fittings_aim(fittings_clean)
+        if aim_error:
+            return None, aim_error
         layout_error = _layout_error(data) if 'layout' in data else None
         if layout_error:
             return None, layout_error

@@ -165,7 +165,7 @@ def output_add(form_add, request_form, tab_id=None):
                     new_output.i2c_bus = 0
                 else:
                     new_output.i2c_bus = 1
-            except:
+            except Exception:
                 logger.error(
                     "RPi.GPIO and Raspberry Pi required for this action")
 
@@ -571,7 +571,7 @@ def output_mod(form_output, request_form):
         # Since these are not in dict_outputs schema, custom_options_return_json ignores them.
         try:
             co_dict = json.loads(custom_options) if custom_options else {}
-        except:
+        except Exception:
             co_dict = {}
 
         for shape_key in ['shape_on_color', 'shape_off_color', 'shape_border_color']:

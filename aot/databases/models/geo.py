@@ -454,7 +454,7 @@ class GeoLayer(CRUDMixin, db.Model):
         try:
              opts = json.loads(self.options) if self.options else {}
              return opts.get('position_y', 0)
-        except:
+        except Exception:
              return 0
 
     def __repr__(self):

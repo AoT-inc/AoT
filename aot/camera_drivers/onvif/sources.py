@@ -201,9 +201,12 @@ def _http_get(url, username, password, timeout=5.0, limit=8 * 1024 * 1024, conn_
 
 
 def take_snapshot(camera_id, credential, host, onvif_port, guard, fp_key, source_factory,
-                  max_age=3.0, directory=None, transport=None, http_get=None):
-    """1) 최신 프레임 파일(3초 이내) 2) GetSnapshotUri 3) RTSP 한 프레임. 래치가 걸려 있으면 SnapshotError."""
-    data = F.LatestFrameFile.read_fresh(camera_id, max_age=max_age, directory=directory)
+                  max_age=3.0, directory=None, transport=None, http_get=None, warmup=0, monotonic=None):
+    """1) 최신 프레임 파일(3초 이내) 2) GetSnapshotUri 3) RTSP 한 프레임. 래치가 걸려 있으면 SnapshotError.
+
+    `warmup` (s) applies to the stream paths (1 and 3): a frame from a connection younger than that
+    is not used, since the first frames can be grey. The camera's own JPEG (2) is taken at once."""
+    data = F.LatestFrameFile.read_fresh(camera_id, max_age=max_age, directory=directory, warmup=warmup)
     if data:
         return data
     drv = make_driver(camera_id, credential, host, onvif_port, guard, fp_key, transport)
@@ -232,10 +235,9 @@ def take_snapshot(camera_id, credential, host, onvif_port, guard, fp_key, source
             src.open()
         except F.SourceError as exc:
             raise SnapshotError(exc.reason)
-        for _ in range(5):
-            frame = src.read()
-            if frame is not None and frame.jpeg:
-                return frame.jpeg
+        data = F.read_after_warmup(src, warmup, 5, monotonic)
+        if data:
+            return data
         raise SnapshotError('no_frame')
     finally:
         src.close()

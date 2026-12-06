@@ -66,7 +66,7 @@ _SCALE = (
 )
 
 
-def post_for(app, tool, op, out, ctx, show=None):
+def post_for(app, tool, op, out, ctx, show=None, arguments=None):
     """값 조회 응답 `out` 을 보고 viz 카드를 올린다. 성공·타일 있음·dict 본문이면 `card` 를 싣고 옛 안내를 뗀다."""
     kind = VIZ_OPS.get((tool, op))
     if kind is None:
@@ -84,6 +84,10 @@ def post_for(app, tool, op, out, ctx, show=None):
         return out
     if why:
         return _annotate(out, body, {'state': 'skipped', 'reason': why}) if isinstance(body, dict) else out
+    from aot.tools.domain import server_board
+    if server_board.owns_values(ctx, show, tool, op, body, arguments):
+        # 조합 화면이 값을 맡는다 — 카드를 올리지 않고, AI 가 손으로 카드를 만들지 않게 알린다.
+        return _annotate(out, body, {'state': 'on_board'}) if isinstance(body, dict) else out
     try:
         built = server_card.in_user_locale(app, (ctx or {}).get('scope_user_uuid'),
                                             lambda: _build(kind, body))

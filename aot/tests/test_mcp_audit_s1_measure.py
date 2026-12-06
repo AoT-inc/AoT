@@ -76,11 +76,18 @@ class NextStepTest(unittest.TestCase):
         self.assertEqual('no_recent_data', out['reason_code'])
         self.assertIn('get_device_freshness', out['next']['call'])
 
-    def test_water_estimate_without_a_run_time_says_what_to_pass(self):
+    def test_water_estimate_without_a_run_time_answers_per_hour(self):
+        """"켜면 얼마나 나오나" 에 시간이 없으면 오류 대신 1시간(시간당 물량)으로 답하고 가정을 적는다."""
         from aot.tools.aot_data_tool_service import AoTDataToolService as S
-        out = S._water_estimate('p1', None, None, None, None)
-        self.assertEqual('missing_argument', out['reason_code'])
-        self.assertIn('duration_minutes', out['message'])
+        from aot.utils import water_estimate as WE
+        seen = []
+        with mock.patch.object(S, '_read_plot', return_value=(mock.Mock(unique_id='p1'), None)), \
+                mock.patch.object(WE, 'watering_outputs', return_value={'v1': {}}), \
+                mock.patch.object(WE, 'estimate_or_error',
+                                  side_effect=lambda p, o, s: seen.append(s) or {'status': 'success'}):
+            out = S._water_estimate('p1', None, None, None, None)
+        self.assertEqual([3600], seen)
+        self.assertEqual('1h', out['duration_assumed'])
 
 
 if __name__ == '__main__':

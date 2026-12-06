@@ -79,7 +79,7 @@ class ActionModule(AbstractFunctionAction):
         """Look up the target controller and activate it if not already active."""
         try:
             controller_id = dict_vars["value"]["controller_id"]
-        except:
+        except Exception:
             controller_id = self.controller_id
 
         self.logger.debug(f"Finding controller with ID {controller_id}")

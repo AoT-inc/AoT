@@ -67,7 +67,7 @@ class ActionModule(AbstractFunctionAction):
         """Send an email to configured or provided recipients."""
         try:
             email_recipients = dict_vars["value"]["email_address"]
-        except:
+        except Exception:
             if "," in self.email:
                 email_recipients = self.email.split(",")
             else:
@@ -81,7 +81,7 @@ class ActionModule(AbstractFunctionAction):
 
         try:
             message_send = dict_vars["value"]["message"]
-        except:
+        except Exception:
             message_send = False
 
         # If the emails per hour limit has not been exceeded

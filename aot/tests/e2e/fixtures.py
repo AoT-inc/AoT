@@ -149,3 +149,9 @@ GEO_PLOT_SUBJECT = 'E2E Crop'
 EXPECTED_INPUTS = 2
 EXPECTED_OUTPUTS = 3
 EXPECTED_OUTPUT_MULTI_CHANNELS = 3
+
+
+# AI 조합 화면(board) — 장소 안에 입력·출력이 함께 있어야 한다(시드가 입력 마커를 부지 안에 놓는다).
+# MCP 키는 E2E 스택 전용 시험 값이다(e2eadmin 의 키).
+BOARD_MCP_KEY = 'e2e-board-mcp-key-0001'
+BOARD_MCP_PORT = 5702

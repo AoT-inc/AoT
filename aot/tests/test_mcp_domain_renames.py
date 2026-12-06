@@ -280,13 +280,19 @@ class ScreenPolicyTest(unittest.TestCase):
 
 class ShowArgSchemaTest(unittest.TestCase):
 
-    def test_only_measure_and_detail_carry_it(self):
+    def test_every_screen_following_read_carries_it(self):
+        """Clients that filter arguments by schema drop `_show_on_screen` unless it is listed
+        (2026-12-05: overview with 'off' still moved the screen). screen_view takes `screen`;
+        help never moves the screen."""
         from aot.tools import tool_registry as R
         from aot.tools.domain import surface
+        from aot.tools.domain.registry import READ_TOOLS
         from aot.tools.domain.registry_data import OPS
         ents = surface.entries(OPS, lambda n: True, set(R.approval_required_tools()))
         have = {e['name'] for e in ents if '_show_on_screen' in e['inputSchema']['properties']}
-        self.assertEqual({'measure', 'detail'}, have)
+        self.assertEqual(set(READ_TOOLS) - {'screen_view', 'help'}, have)
+        writes = {e['name'] for e in ents if e['name'] not in READ_TOOLS}
+        self.assertFalse(writes & have)
 
 
 if __name__ == '__main__':

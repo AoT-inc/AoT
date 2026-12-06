@@ -52,7 +52,7 @@ class AbstractGisInput(AbstractInput):
                     import json
                     opts = json.loads(self.custom_options)
                     val = opts.get(option)
-                except:
+                except Exception:
                     pass
         
         # 2. Fallback to DB query if still not found
@@ -71,7 +71,7 @@ class AbstractGisInput(AbstractInput):
                     
                     if option == kf and gkf in self.global_api_keys:
                         val = self.global_api_keys[gkf]
-            except:
+            except Exception:
                 pass
         
         return val

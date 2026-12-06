@@ -250,5 +250,5 @@ class OutputModule(AbstractOutput):
         try:
             self.logger.info("Received your input of {} and executing this log write".format(
                 args_dict['input_value']))
-        except:
+        except Exception:
             self.logger.exception("Could not execute code")

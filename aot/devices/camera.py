@@ -20,6 +20,7 @@ from aot.databases.models import Camera
 from aot.databases.models import OutputChannel
 from aot.databases.utils import session_scope
 from aot.aot_client import DaemonControl
+from aot.camera_drivers.frames import still_warmup
 from aot.utils.database import db_retrieve_table_daemon
 from aot.utils.system_pi import assure_path_exists
 from aot.utils.system_pi import cmd_output
@@ -52,6 +53,26 @@ def split_custom_options(text):
 #
 # Camera record
 #
+
+def read_cv2_after_warmup(cap, warmup, read_attempts=5, monotonic=time.monotonic):
+    """(ok, image) from an opened cv2 capture, read past its first `warmup` seconds.
+
+    The first frames after connecting to a stream can be grey; they are read and dropped.
+    No warm-up: one read, as before. A stream that stops during the warm-up gives (False, None).
+    """
+    if not warmup or warmup <= 0:
+        return cap.read()
+    start = monotonic()
+    misses = 0
+    while misses < read_attempts:
+        ok, img = cap.read()
+        if not ok or img is None:
+            misses += 1
+            continue
+        if monotonic() - start >= warmup:
+            return True, img
+    return False, None
+
 
 def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
     """Record still image, timelapse frame, or video from a configured camera.
@@ -499,7 +520,7 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
 
             try:
                 headers = json.loads(settings.json_headers)
-            except:
+            except Exception:
                 headers = {}
 
             # Build auth tuple if credentials are configured
@@ -590,7 +611,8 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
         try:
             from aot.camera_drivers import runtime as vigi_runtime
             if record_type in ['photo', 'timelapse']:
-                data = vigi_runtime.snapshot_jpeg(unique_id)
+                data = vigi_runtime.snapshot_jpeg(
+                    unique_id, warmup=still_warmup(settings.capture_settings))
                 if any((settings.hflip, settings.vflip, settings.rotation)):
                     import cv2
                     import imutils
@@ -631,7 +653,8 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
                 if record_type in ['photo', 'timelapse']:
                     cap = cv2.VideoCapture(stream_url)
                     if cap.isOpened():
-                        ret, frame = cap.read()
+                        ret, frame = read_cv2_after_warmup(
+                            cap, still_warmup(settings.capture_settings))
                         cap.release()
                         if ret and frame is not None:
                             cv2.imwrite(path_file, frame)
@@ -659,7 +682,8 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
                 if record_type in ['photo', 'timelapse']:
                     cap = cv2.VideoCapture(stream_url)
                     if cap.isOpened():
-                        ret, frame = cap.read()
+                        ret, frame = read_cv2_after_warmup(
+                            cap, still_warmup(settings.capture_settings))
                         cap.release()
                         if ret and frame is not None:
                             cv2.imwrite(path_file, frame)

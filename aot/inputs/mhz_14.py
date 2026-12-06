@@ -38,7 +38,7 @@ def constraints_pass_gpio(mod_input, value):
     if value:
         try:
             int(value)
-        except:
+        except Exception:
             all_passed = False
             errors.append(f"Invalid GPIO pin number '{value}'")
 

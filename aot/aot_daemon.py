@@ -703,7 +703,7 @@ class DaemonController:
             else:
                 message = f"Unknown controller: {controller_type}"
                 self.logger.error(message)
-        except:
+        except Exception:
             message = "Cannot execute custom action. Is the controller activated? " \
                       "If it is and this error is still occurring, check the Daemon Log."
             self.logger.exception(message)

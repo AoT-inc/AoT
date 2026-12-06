@@ -86,7 +86,7 @@ class InputModule(AbstractGisInput):
         
         first_ch_id = active_channels[0]
         try: first_ch_id = int(first_ch_id)
-        except: pass
+        except Exception: pass
         
         # CHANNELS info
         layer_def = CHANNELS.get(first_ch_id, CHANNELS[0])
@@ -107,7 +107,7 @@ class InputModule(AbstractGisInput):
         
         first_ch_id = active_channels[0]
         try: first_ch_id = int(first_ch_id)
-        except: pass
+        except Exception: pass
         
         layer_def = CHANNELS.get(first_ch_id, CHANNELS[0])
         # WMS options (layers, map, etc.)
@@ -138,7 +138,7 @@ class InputModule(AbstractGisInput):
         
         first_ch_id = active_channels[0]
         try: first_ch_id = int(first_ch_id)
-        except: pass
+        except Exception: pass
         
         legend_data = None
         layer_key = CHANNELS.get(first_ch_id, CHANNELS[0])['options'].get('layers', '')

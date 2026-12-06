@@ -170,12 +170,12 @@ class ActionModule(AbstractFunctionAction):
         """Publish the configured or provided payload to the MQTT topic."""
         try:
             topic = dict_vars["value"]["topic"]
-        except:
+        except Exception:
             topic = self.topic
 
         try:
             payload = dict_vars["value"]["payload"]
-        except:
+        except Exception:
             payload = self.payload
 
             try:
@@ -183,7 +183,7 @@ class ActionModule(AbstractFunctionAction):
                     payload = int(payload)
                 elif self.payload_type == 'float':
                     payload = float(payload)
-            except:
+            except Exception:
                 msg = f" Error: Could not cast payload as {self.payload_type}."
                 self.logger.error(msg)
                 dict_vars['message'] += msg

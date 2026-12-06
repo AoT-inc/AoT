@@ -72,7 +72,7 @@ class ActionModule(AbstractFunctionAction):
         """Resume the specified PID controller if it is paused."""
         try:
             controller_id = dict_vars["value"]["pid_id"]
-        except:
+        except Exception:
             controller_id = self.controller_id
 
         pid = db_retrieve_table_daemon(

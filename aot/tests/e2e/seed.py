@@ -682,6 +682,27 @@ def _seed_device_marker(geo_map_uuid):
                         channel_id='0')
 
 
+def _seed_board_fixtures(geo_map_uuid, function_id=None):
+    """AI 조합 화면 시험용 — 입력·함수 마커를 부지 안에 놓고(출력 마커는 _seed_device_marker), e2eadmin 에게 MCP 키 하나를 준다."""
+    from aot.aot_flask.geo import device_placement
+    from aot.databases.models import User
+    from aot.databases.models.user_api_key import UserAPIKey
+    lng, lat = F.MAP_DEVICE_MARKER
+    for i, name in enumerate((F.INPUT_RAM, F.INPUT_CPU)):
+        row = Input.query.filter(Input.name == name).first()
+        if row is not None:
+            device_placement.place_device(row.unique_id, geo_map_uuid, lat + 0.0004 * (i + 1), lng,
+                                          channel_id=0, device_type='input', name=name)
+    if function_id:
+        device_placement.place_device(function_id, geo_map_uuid, lat + 0.0012, lng, channel_id=0,
+                                      device_type='function', name=F.FUNCTION_CONDITIONAL)
+    admin = User.query.filter(User.name == F.ADMIN_USER).first()
+    if admin is not None:
+        digest = User.hash_api_key(F.BOARD_MCP_KEY)
+        if UserAPIKey.query.filter_by(key_hash=digest).first() is None:
+            UserAPIKey(user_id=admin.id, name='E2E board', key_hash=digest).save()
+
+
 def _seed_map_facility(geo_map_uuid):
     """시설 하나를 지도에 놓고, 그 지도를 보여 주는 대시보드를 만든다.
 
@@ -1003,7 +1024,7 @@ def main():
         users = _seed_users()
         input_ids = _seed_inputs()
         output_ids = _seed_outputs()
-        _seed_functions(input_ids)
+        board_function_id = _seed_functions(input_ids)
         _seed_sequence(output_ids)
         _seed_run_sequence(output_ids)
         _seed_group_sequence(output_ids)
@@ -1012,6 +1033,7 @@ def main():
         _seed_schedule(output_ids)
         _seed_approvals(output_ids)
         geo_map_uuid = _seed_geo_shapes()
+        _seed_board_fixtures(geo_map_uuid, board_function_id)
         _seed_map_facility(geo_map_uuid)
         _seed_facility_widget_dashboard()
         _seed_map_state_dashboard(geo_map_uuid)

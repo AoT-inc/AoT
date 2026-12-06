@@ -18,8 +18,8 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from config_translations import TRANSLATIONS as T
 
 MYCODO_VERSION = '8.16.0'
-ALEMBIC_VERSION = 'p7_18_media_caption_20261129'
-AOT_VERSION = '26.12.1'
+ALEMBIC_VERSION = 'p7_20_plot_chosen_zone_20261204'
+AOT_VERSION = '26.12.2'
 
 # FORCE UPGRADE MASTER
 # Set True to enable upgrading to the master branch of the AoT repository.
@@ -72,7 +72,7 @@ if os.environ.get('AOT_CONFIG_DEBUG'):
 try:
     import config_override
     AOT_DB_PATH = config_override.AOT_DB_PATH
-except:
+except Exception:
     AOT_DB_PATH = f'sqlite:///{SQL_DATABASE_AOT}'
 
 # Misc paths
@@ -210,8 +210,10 @@ def resolve_measurement_db_host(host):
 
 # Anonymous statistics
 STATS_INTERVAL = 86400
-# One HTTPS JSON POST per STATS_INTERVAL. Empty = sending disabled. No credential is sent.
-STATS_URL = os.getenv('AOT_STATS_URL', '')
+# One HTTPS JSON POST per STATS_INTERVAL. No credential is sent.
+# Set AOT_STATS_URL to another receiver, or to an empty string to disable sending
+# (dev/test hosts). Users opt out in the UI (misc.stats_opt_out).
+STATS_URL = os.getenv('AOT_STATS_URL', 'https://stats.aotinc.co.kr/v1/ingest')
 STATS_TIMEOUT = 5  # seconds, used for both connect and read
 # Counters persisted by daemon/Flask so any process can build the payload.
 STATS_USAGE_DIR = os.path.join(INSTALL_DIRECTORY, 'statistics_usage')
@@ -797,7 +799,7 @@ try:
 
             if 'dark' in filename.lower():
                 THEMES_DARK.append(theme_location)
-except:
+except Exception:
     pass
 
 class ProdConfig(object):

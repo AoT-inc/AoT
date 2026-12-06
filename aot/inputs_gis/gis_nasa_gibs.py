@@ -173,7 +173,7 @@ class InputModule(AbstractGisInput):
             else:
                 try:
                     layer_id = int(active_channels)
-                except:
+                except Exception:
                     pass
                     
         return CHANNELS.get(layer_id, CHANNELS[0])

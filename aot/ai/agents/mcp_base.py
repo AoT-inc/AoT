@@ -23,7 +23,7 @@ class BaseMCP_AI(AbstractAI):
         # v16: reasoning_entry_id allows using an existing AI Service Entry as the brain.
         try:
             options = json.loads(agent_config.custom_options_json) if agent_config.custom_options_json else {}
-        except:
+        except Exception:
             options = {}
             
         self.reasoning_entry_id = options.get('reasoning_entry_id', '')

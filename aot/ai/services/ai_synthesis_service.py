@@ -359,7 +359,7 @@ def _extract_clean_insight(raw_text):
         try:
             data = json.loads(raw_text)
             return data.get('insight', data.get('message', raw_text))
-        except:
+        except Exception:
             pass
 
     # 2. Strip common meta-prefixes

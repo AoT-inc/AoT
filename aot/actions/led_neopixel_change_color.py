@@ -92,22 +92,22 @@ class ActionModule(AbstractFunctionAction):
 
         try:
             controller_id = dict_vars["value"]["output_id"]  # From previous version of this Action. Keep for backwards-compatibility
-        except:
+        except Exception:
             pass
 
         try:
             controller_id = dict_vars["value"]["controller_id"]
-        except:
+        except Exception:
             pass
 
         try:
             led_number = dict_vars["value"]["led"]
-        except:
+        except Exception:
             pass
 
         try:
             led_color = dict_vars["value"]["color"]
-        except:
+        except Exception:
             pass
 
         try:
@@ -119,7 +119,7 @@ class ActionModule(AbstractFunctionAction):
                 dict_vars['message'] += msg
                 self.logger.error(msg)
                 return dict_vars
-        except:
+        except Exception:
             msg = f" Error: Invalid color string: {led_color}"
             dict_vars['message'] += msg
             self.logger.error(msg)

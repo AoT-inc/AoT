@@ -85,6 +85,7 @@ class RainTotals(unittest.TestCase):
         self.assertFalse(ws.is_rain_amount('precipitation', 'percent'))     # 강수 확률
         self.assertFalse(ws.is_rain_amount('precipitation', 'none'))        # 감우기
         self.assertFalse(ws.is_rain_amount('temperature', 'C'))
+        self.assertTrue(ws.is_rain_amount('length', 'mm'))         # ecowitt·MQTT 기상대 강수(2026-12-05 aot-006)
 
     def test_interval_comes_from_the_driver_then_the_channel_name(self):
         from aot.utils.inputs import rain_accum_seconds as secs
@@ -93,6 +94,44 @@ class RainTotals(unittest.TestCase):
         self.assertEqual(1800, secs('mm', 'rain', 'rain 30 min', 'other'))
         self.assertIsNone(secs('mm_h', 'precipitation', 'Rainfall Hourly', 'sensecap_weather'))     # 강우율
         self.assertIsNone(secs('mm', 'precipitation', 'Rain Accumulation', 'sensecap_weather'))     # 누적 계기
+
+
+class WeatherRainChannel(unittest.TestCase):
+    """기상 장치의 강수 채널은 측정 이름에 'rain' 이 없어도(length, mm) 날씨 응답에 든다 — 제어와 같은 판정.
+
+    2026-12-05 aot-006 구례 기상대(MQTT_PAHO_JSON)의 '강수'(length, mm)가 빠져 AI 가 "강수 측정 없음" 이라 답했다."""
+
+    @staticmethod
+    def _ids(dev, rows):
+        from aot.tools.aot_data_tool_service import _WEATHER_METRIC_KEYWORDS as words
+        return [m.unique_id for m in ws.weather_rows(dev, rows, words)]
+
+    @staticmethod
+    def _m(uid, meas, unit):
+        return MagicMock(unique_id=uid, measurement=meas, unit=unit, conversion_id='')
+
+    def test_a_station_keeps_its_length_rain_channel(self):
+        rows = [self._m('t', 'temperature', 'C'), self._m('d', 'direction', 'bearing'),
+                self._m('r', 'length', 'mm'), self._m('b', 'battery', 'bool')]
+        dev = MagicMock(device='MQTT_PAHO_JSON')
+        self.assertEqual(['t', 'd', 'r'], self._ids(dev, rows))
+
+    def test_a_plain_sensor_with_a_mm_channel_is_not_rain(self):
+        rows = [self._m('t', 'temperature', 'C'), self._m('w', 'length', 'mm')]     # 수위 센서
+        self.assertEqual(['t'], self._ids(MagicMock(device='MQTT_PAHO_JSON'), rows))
+
+    def test_evapotranspiration_in_mm_is_not_rain_and_named_rows_stay_as_before(self):
+        rows = [self._m('p', 'precipitation', 'percent'), self._m('e', 'evapotranspiration', 'mm'),
+                self._m('r', 'precipitation', 'mm')]
+        self.assertEqual(['p', 'r'], self._ids(MagicMock(device='KMA_weather_500'), rows))
+
+    def test_control_and_the_weather_tool_share_one_rule(self):
+        from aot.space import facility_sensors as fs
+        from aot.utils.inputs import is_rain_channel
+        for meas, unit in (('length', 'mm'), ('depth', 'mm'), ('precipitation', 'percent'),
+                           ('evapotranspiration', 'mm'), ('temperature', 'C'), ('x', 'mm_h')):
+            dm = MagicMock(measurement=meas, unit=unit, conversion_id='')
+            self.assertEqual(is_rain_channel(meas, unit), fs._is_rain_channel(dm), (meas, unit))
 
 
 def _row(name, unit, channel='', **extra):
@@ -119,10 +158,18 @@ class SummaryLines(unittest.TestCase):
         out = ws.summarize_observed({'data': [_row('temperature', 'C', 'Temperature +1h', lead_h=1)]})
         self.assertEqual('Temperature +1h', out['summary'][0]['channel'])
 
-    def test_a_repeated_measurement_names_its_channel_and_a_single_one_does_not_grow(self):
-        rows = [_row('temperature', 'C', 'Outdoor'), _row('temperature', 'C', 'Indoor'), _row('humidity', 'percent', 'RH')]
+    def test_every_line_names_the_users_channel_unless_it_repeats_the_stored_name(self):
+        # 2026-12-05 aot-006: 사용자가 붙인 이름('강수')을 안 실으면 AI 는 저장 이름('length')만 본다.
+        rows = [_row('temperature', 'C', 'Outdoor'), _row('temperature', 'C', 'Indoor'),
+                _row('humidity', 'percent', '습도'), _row('pressure', 'hPa', 'Pressure'), _row('speed', 'm_s', '')]
         got = ws.summarize_observed({'data': rows})['summary']
-        self.assertEqual(['Outdoor', 'Indoor', None], [r.get('channel') for r in got])
+        self.assertEqual(['Outdoor', 'Indoor', '습도', None, None], [r.get('channel') for r in got])
+
+    def test_a_length_rain_channel_is_found_by_the_word_rain_and_by_its_own_name(self):
+        rows = [_row('length', 'mm', '강수'), _row('temperature', 'C', '온도')]
+        for word in ('rain', '강수'):
+            out = ws.summarize_observed({'data': rows}, ws.field_tokens(word))
+            self.assertEqual(['강수'], [r.get('channel') for r in out['summary']], word)
 
     def test_rain_carries_its_total_and_any_gap(self):
         row = _row('rain', 'mm', 'Rain (1h sum) +1h', lead_h=1, stats={'sum': 0.6, 'missing_hours': 2})

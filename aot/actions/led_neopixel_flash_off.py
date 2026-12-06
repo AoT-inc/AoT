@@ -80,12 +80,12 @@ class ActionModule(AbstractFunctionAction):
 
         try:
             controller_id = dict_vars["value"]["controller_id"]
-        except:
+        except Exception:
             pass
 
         try:
             led_number = dict_vars["value"]["led"]
-        except:
+        except Exception:
             pass
 
         this_function = db_retrieve_table_daemon(

@@ -94,7 +94,7 @@ class AISummaryService:
 
         try:
             prev_metrics = json.loads(latest.metadata_json) if latest.metadata_json else {}
-        except:
+        except Exception:
             return True
 
         # Simplified deviation check for key metrics (e.g., active devices, error rates)

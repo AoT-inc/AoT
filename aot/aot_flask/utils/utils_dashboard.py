@@ -407,7 +407,7 @@ def widget_mod(form_base, request_form):
 
     try:
         custom_options_json_presave = json.loads(mod_widget.custom_options)
-    except:
+    except Exception:
         logger.error("Malformed JSON")
         custom_options_json_presave = {}
 

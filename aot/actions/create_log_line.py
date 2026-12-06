@@ -79,12 +79,12 @@ class ActionModule(AbstractFunctionAction):
         """Write the configured text to the daemon log at the chosen level."""
         try:
             log_level = dict_vars["value"]["log_level"]
-        except:
+        except Exception:
             log_level = self.log_level
 
         try:
             log_text = dict_vars["value"]["log_text"]
-        except:
+        except Exception:
             log_text = self.log_text
 
         if not log_text:

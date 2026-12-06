@@ -298,7 +298,7 @@ def static_status(unique_id):
     actions = db_retrieve_table_daemon(Actions).filter(Actions.function_id == unique_id).all()
     try:
         actions = sorted(actions, key=lambda x: (x.position if x.position is not None else 999))
-    except:
+    except Exception:
         actions = sorted(actions, key=lambda x: x.id)
 
     dict_action_info = parse_action_information()
@@ -314,7 +314,7 @@ def static_status(unique_id):
     for a in actions:
         try:
             opts = json.loads(a.custom_options) if a.custom_options else {}
-        except:
+        except Exception:
             opts = {}
         if day_action_enabled(sched, today_idx, a.unique_id, opts.get('enabled', True)):
             enabled_actions.append((a, opts))
@@ -380,7 +380,7 @@ def static_status(unique_id):
     for action in actions:
         try:
             opts = json.loads(action.custom_options) if action.custom_options else {}
-        except:
+        except Exception:
             opts = {}
 
         sched_item = next((i for i in schedule if i['action_uid'] == action.unique_id), None)
@@ -399,7 +399,7 @@ def static_status(unique_id):
         try:
             if 'action_duration' in opts: display_duration = str(opts['action_duration'])
             elif 'duration' in opts: display_duration = str(opts['duration'])
-        except: pass
+        except Exception: pass
 
         steps.append({
             'unique_id': action.unique_id,

@@ -15,10 +15,23 @@ name: Unit Tests
 # 부족해 main 병합 때도 건너뛴다(잡의 `if`). 공개 저장소(AoT-inc/AoT)에서는 릴리스 발행 push 마다
 # 자동으로 돌고(무료), 발행 스크립트도 걸러낸 트리에서 같은 스위트를 미리 돌린다. 평소 확인은
 # 로컬 `python3 -m pytest aot/tests -q`(약 4분)이거나, 이 워크플로를 그 브랜치로 수동 실행한다.
+#
+# 2026-12-01: also runs on pull_request, so a red test is seen before merge, not after. The runners are
+# self-hosted (no Actions-minute quota), so the full suite runs per PR instead of a changed-area subset
+# (a subset needs a path-to-test map that would drift). Docs/JS-only PRs skip it via `paths`. A nightly
+# run on main catches what a PR run could not (merge interactions, flaky tests).
 on:
   push:
     branches:
       - main
+  pull_request:
+    paths:
+      - 'aot/**'
+      - 'alembic_db/**'
+      - 'requirements.txt'
+      - '.github/workflows/unit-tests.yml'
+  schedule:
+    - cron: '17 18 * * *'   # 03:17 KST nightly
   workflow_dispatch:
 
 permissions:

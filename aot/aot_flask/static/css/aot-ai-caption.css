@@ -45,6 +45,7 @@
 .aot-ai-notice,
 .aot-ai-stale,
 .aot-ai-dock,
+.aot-ai-board,
 .aot-ai-inbox,
 .aot-ai-set,
 .aot-ai-appr,
@@ -64,7 +65,8 @@
     background: var(--aot-ai-surface);
   }
 }
-/* 설정 모달은 읽고 고르는 자리라 면이 불투명하다(뷰어와 같다) */
+/* 설정 모달·보드는 읽고 고르는 자리라 면이 불투명하다(뷰어와 같다) — 보드는 위 알파 목록에 없다.
+   뒤 화면의 버튼·글이 비쳐 글자를 가리지 않게 하려는 것이다(데스크톱 패널·휴대폰 시트 같은 규칙). */
 .aot-ai-caption,
 .aot-ai-notice,
 .aot-ai-stale {
@@ -1600,3 +1602,74 @@ p.aot-ai-viewer__vtitle {
   --aot-fs-caption:         calc(var(--aot-font-size-xs) * var(--aot-ai-text-scale));
   font-size: var(--aot-fs-page-body);
 }
+
+/* ── AI 조합 화면(보드, aot-ai-board.js) ─────────────────────────────────────────
+   AI 카드와 같은 자리: 자막 뿌리(#aot-ai-caption-root) 안의 카드 하나. 따로 뜨는 패널·시트는 없다 — 뿌리가 창구 위에 놓이고 휴대폰 폭을 지킨다.
+   카드는 제 안을 스크롤한다(높이 한도 안). 불투명 면 + 불투명 글자(면 규칙은 위 공유 목록). 새 색·테두리·아이콘 없음 — 칸은 --aot-ai-tint 면으로 나눈다. */
+.aot-ai-board {
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: calc(70 * var(--aot-vh));
+  display: flex;
+  flex-direction: column;
+  gap: var(--aot-ai-row-gap);
+  padding: var(--aot-ai-pad-y) var(--aot-ai-pad-x);
+  border-radius: var(--aot-ai-caption-radius);
+  box-shadow: var(--aot-ai-caption-shadow);
+}
+.aot-ai-board__head {
+  display: flex;
+  align-items: center;
+  gap: var(--aot-ai-inline-gap);
+}
+.aot-ai-board__title { flex: 1 1 auto; font-size: var(--aot-fs-container-title); }
+.aot-ai-board__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aot-ai-row-gap);
+}
+.aot-ai-board__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aot-ai-row-gap);
+  padding: var(--aot-ai-pad-y) var(--aot-ai-pad-x);
+  border-radius: var(--aot-ai-caption-radius);
+  background: var(--aot-ai-tint);
+  color: var(--aot-ai-surface-fg);
+}
+.aot-ai-board__label { font-size: var(--aot-fs-container-title); overflow-wrap: anywhere; }
+.aot-ai-board__line,
+.aot-ai-board__text,
+.aot-ai-board__result { font-size: var(--aot-fs-body); overflow-wrap: anywhere; }
+.aot-ai-board__value { font-size: var(--aot-fs-container-title); }
+.aot-ai-board__meta { font-size: var(--aot-fs-desc); }
+.aot-ai-board__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--aot-ai-inline-gap);
+}
+.aot-ai-board__acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--aot-ai-action-gap);
+}
+/* 값 그림은 AI 카드와 같이 제 불투명 타일 위에 앉는다(.aot-ai-viz__cell) — AoTViz 는 카드 면 위에서 색을 맞추므로
+   어두운 보드 면에 바로 놓으면 끝값 글자가 어두운 바탕에 묻힌다. */
+.aot-ai-board__viz { min-height: 0; }
+.aot-ai-board__viz:not(:empty) {
+  background: var(--aot-surface-card);
+  border-radius: var(--aot-radius-md);
+  padding: var(--aot-space-4);
+}
+.aot-ai-board__viz .aot-viz { max-width: 100%; }
+
+/* 단추 줄: 값 칸은 남는 폭을 쓰고, 좁으면 줄을 바꾼다 */
+.aot-ai-board__acts { flex-wrap: wrap; align-items: center; }
+.aot-ai-board__num { flex: 1 1 5rem; width: auto; min-width: 4rem; }
+.aot-ai-board__ctl[aria-disabled="true"] { cursor: not-allowed; }

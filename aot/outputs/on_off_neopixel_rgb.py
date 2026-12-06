@@ -255,7 +255,7 @@ class OutputModule(AbstractOutput):
             green = int(self.on_color.split(",")[1])
             blue = int(self.on_color.split(",")[2])
             self.on_color = (red, green, blue)
-        except:
+        except Exception:
             self.on_color = (30, 30, 30)
             self.logger.error(f"Could not parse On Color: {self.on_color}")
 
@@ -376,7 +376,7 @@ class OutputModule(AbstractOutput):
             red = int(args_dict['led_color'].split(",")[0])
             green = int(args_dict['led_color'].split(",")[1])
             blue = int(args_dict['led_color'].split(",")[2])
-        except:
+        except Exception:
             msg = f"Could not parse Pixel Color: {args_dict['led_color']}"
             self.logger.error(msg)
             return msg
@@ -389,7 +389,7 @@ class OutputModule(AbstractOutput):
         try:
             current_color = list(current_color)
             new_color = list(new_color)
-        except:
+        except Exception:
             self.logger.error("current and new colors don't represent lists")
             return
 

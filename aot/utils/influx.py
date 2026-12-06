@@ -995,7 +995,7 @@ def read_influxdb_list(unique_id, unit, channel,
             if datetime_obj:
                 return data
             return [(t.timestamp(), v) for t, v in data]
-    except:
+    except Exception:
         logger.debug("Could not read form influxdb.")
 
 

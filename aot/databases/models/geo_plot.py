@@ -50,6 +50,11 @@ class GeoPlot(CRUDMixin, db.Model):
     사고). 센서도 마찬가지로 매달지 않고 공간 포함으로 파생한다
     (`plot_context.sensors_for_plot`).
 
+    예외 하나: 대지 안에 구역이 둘 이상이면 사람이 구역을 **고를** 수 있다
+    (`chosen_zone_uuid`, p7_20). 소속이 아니라 **선호**다 — 읽는 쪽은 그 구역이
+    같은 지도에 아직 있을 때만 따르고, 없으면(재생성·복제) 공간 포함으로
+    돌아간다(`plot_geometry.zone_for_plot`). 그래서 위 사고 조건이 성립하지 않는다.
+
     **시설 구획은 여기서 갈린다** — 기하를 그리지 않으면 소속을 파생할 근거가
     없으므로 부모(`facility_uuid`/`bay_id`)가 위치의 정본이 된다. 아래 그
     컬럼 주석에 왜 이것이 위 원칙의 예외가 아닌지 적어 두었다.
@@ -114,6 +119,18 @@ class GeoPlot(CRUDMixin, db.Model):
     # "시설 전체"와 "구역 1"이 같은 대상을 두 가지로 표현하게 된다.
     # NULL 은 다동 시설에서만 의미를 갖는다(= 시설 전체).
     bay_id = db.Column(db.String(40), nullable=True)
+
+    # 사람이 고른 구역(GeoShape.unique_id, type='zone') — p7_20.
+    #
+    # 대지 안에 구역이 둘 이상이면 구획이 어느 구역 것인지 사람이 정한다
+    # (경계에 걸친 두둑, 대표점이 다른 쪽에 떨어지는 경우). **선호이지 정본이
+    # 아니다**: `plot_geometry.zone_for_plot` 이 이 구역이 같은 지도에 있을 때만
+    # 따르고, 없으면 공간 포함으로 돌아간다. NULL = 공간 포함(종전과 같음).
+    #
+    # ⚠ 이름이 `zone_uuid` 가 아닌 이유: 응답의 `zone_uuid` 는 **판정 결과**다
+    # (`plot_context.to_dict`). 같은 이름의 저장 칸이 있으면 `getattr(row,
+    # 'zone_uuid')` 가 판정이 아니라 고른 값(낡았을 수 있다)을 읽는다.
+    chosen_zone_uuid = db.Column(db.String(36), nullable=True)
 
     # ── 대상 ──────────────────────────────────────────────────────────
     #

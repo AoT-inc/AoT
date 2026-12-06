@@ -84,12 +84,12 @@ class ActionModule(AbstractFunctionAction):
         """Set the method for the specified PID controller."""
         try:
             controller_id = dict_vars["value"]["pid_id"]
-        except:
+        except Exception:
             controller_id = self.controller_id
 
         try:
             method_id = dict_vars["value"]["method_id"]
-        except:
+        except Exception:
             method_id = self.method_id
 
         pid = db_retrieve_table_daemon(

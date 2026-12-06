@@ -395,7 +395,8 @@ IMPORTANT: This is the SOURCE TEMPLATE file.
       'hide_warning': settings.hide_alert_warning | default(false),
       'hide_tooltips': settings.hide_tooltips | default(false),
       'hide_ai_messages': settings.hide_ai_messages | default(false),
-      'ai_shortcut_url': settings.ai_shortcut_url | default('')
+      'ai_shortcut_url': settings.ai_shortcut_url | default(''),
+      'can_control': permission_edit_controllers | default(false)
     } | tojson | safe }}
   </script>
   <script>

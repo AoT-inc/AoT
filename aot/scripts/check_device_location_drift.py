@@ -39,11 +39,11 @@ import sys
 from collections import Counter
 from urllib.parse import quote
 
-# (device_kind, 테이블) — geo/device_binding.device_kind_models() 와 같은 7종.
+# (device_kind, 테이블) — geo/device_binding.device_kind_models() 와 같은 8종.
 DEVICE_TABLES = (
     ('input', 'input'), ('output', 'output'), ('device', 'custom_controller'),
     ('function', 'function'), ('pid', 'pid'), ('trigger', 'trigger'),
-    ('conditional', 'conditional'))
+    ('conditional', 'conditional'), ('camera', 'camera'))
 
 MARKER_TYPES = ('aot_device', 'device')
 PLACE_RANK = {'marker': 0, 'fitting': 1, 'actuator': 1, 'shape': 2,

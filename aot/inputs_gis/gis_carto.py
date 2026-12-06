@@ -79,7 +79,7 @@ class InputModule(AbstractGisInput):
         # Handle strict int/str typing
         try:
              first_ch_id = int(first_ch_id)
-        except:
+        except Exception:
              pass
              
         # Import CHANNELS if not available in instance (It is global in file)

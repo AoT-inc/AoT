@@ -68,7 +68,7 @@ class ActionModule(AbstractFunctionAction):
         """Capture a photo using the configured or specified camera."""
         try:
             controller_id = dict_vars["value"]["camera_id"]
-        except:
+        except Exception:
             controller_id = self.controller_id
 
         camera = db_retrieve_table_daemon(

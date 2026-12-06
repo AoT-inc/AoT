@@ -206,7 +206,7 @@ class InputModule(AbstractGisInput):
                     self.access_token = token
                     self.token_expiry = time.time() + 14000
                     return token
-        except:
+        except Exception:
             pass
         return None
 

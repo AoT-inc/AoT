@@ -562,7 +562,7 @@ class AIContextService:
                 try:
                     opts = json.loads(action.custom_options) if action.custom_options else {}
                     res_type = opts.get('resource_type', 'chemical')
-                except:
+                except Exception:
                     res_type = 'chemical'
 
                 supply_ctx.append({
@@ -698,7 +698,7 @@ class AIContextService:
                                                     continue
                                                 
                                                 status_tag = "fresh" if age_seconds <= tight_tolerance else "stale"
-                                            except:
+                                            except Exception:
                                                 status_tag = "unknown"
                                                 age_seconds = 0
                                                 
@@ -810,7 +810,7 @@ class AIContextService:
                 if column.name == 'custom_options' and isinstance(val, str):
                     try:
                         val = json.loads(val)
-                    except:
+                    except Exception:
                         pass
                     
                 if isinstance(val, datetime):
@@ -1578,7 +1578,7 @@ class AIContextService:
                     feat = s.feature or {}
                     if isinstance(feat, str):
                         try: feat = json.loads(feat)
-                        except: feat = {}
+                        except Exception: feat = {}
                     props = feat.get('properties', {})
                     meta = s.meta_json if s.meta_json else {}
                     
@@ -1644,7 +1644,7 @@ class AIContextService:
                     try:
                         if w.custom_options:
                             opts = json.loads(w.custom_options)
-                    except:
+                    except Exception:
                         pass
                     
                     # Extract device IDs from various possible keys
@@ -1853,7 +1853,7 @@ class AIContextService:
                                             "trend": "rising" if vals[-1] > vals[0] else "falling",
                                             "data_points": len(vals)
                                         }
-                        except: pass
+                        except Exception: pass
                     if stats_summary:
                         summary['visual_stats_summary'] = stats_summary
 

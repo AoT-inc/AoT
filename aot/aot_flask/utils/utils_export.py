@@ -202,7 +202,7 @@ def thread_import_settings(tmp_folder):
         # Small delay so this import thread finishes logging before the
         # web server goes down for the reload.
         reload_frontend(delay_sec=3, logger=logger)
-    except:
+    except Exception:
         logger.exception("Exception occurred in thread_import_settings()")
 
     append_to_log(IMPORT_LOG_FILE, f"\n[{to_tz(utc_now(), FARM).strftime('%Y-%m-%d %H:%M:%S %Z')}] Import settings completed")
@@ -340,7 +340,7 @@ def import_settings(form):
                             file_path = os.path.join(folder_name, filename)
                             try:
                                 os.remove(file_path)
-                            except:
+                            except Exception:
                                 pass
 
                 restore_directories = [
@@ -367,7 +367,7 @@ def import_settings(form):
                             append_to_log(IMPORT_LOG_FILE, f"\n[{to_tz(utc_now(), FARM).strftime('%Y-%m-%d %H:%M:%S %Z')}] Restoring {new_path}")
                             try:
                                 shutil.move(file_path, new_path)
-                            except:
+                            except Exception:
                                 append_to_log(IMPORT_LOG_FILE, f"\n[{to_tz(utc_now(), FARM).strftime('%Y-%m-%d %H:%M:%S %Z')}] Error: Failed to restore {filename}")
                                 logger.exception("Exception during file move")
 
@@ -392,7 +392,7 @@ def import_settings(form):
                                 file_path = os.path.join(folder_name, filename)
                                 try:
                                     os.remove(file_path)
-                                except:
+                                except Exception:
                                     pass
 
                     append_to_log(IMPORT_LOG_FILE, f"\n[{to_tz(utc_now(), FARM).strftime('%Y-%m-%d %H:%M:%S %Z')}] Restoring {zip_subfolder} directory: {target_dir}")
@@ -405,7 +405,7 @@ def import_settings(form):
                             append_to_log(IMPORT_LOG_FILE, f"\n[{to_tz(utc_now(), FARM).strftime('%Y-%m-%d %H:%M:%S %Z')}] Restoring {new_path}")
                             try:
                                 shutil.move(file_path, new_path)
-                            except:
+                            except Exception:
                                 append_to_log(IMPORT_LOG_FILE, f"\n[{to_tz(utc_now(), FARM).strftime('%Y-%m-%d %H:%M:%S %Z')}] Error: Failed to restore {filename}")
                                 logger.exception("Exception during file move")
 

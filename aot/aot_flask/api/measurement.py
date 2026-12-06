@@ -72,7 +72,7 @@ class MeasurementsCreate(Resource):
 
         try:
             value = float(value)
-        except:
+        except Exception:
             abort(422, custom='value does not represent a float')
 
         timestamp = None

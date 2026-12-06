@@ -667,11 +667,91 @@ _FLAT_LAYOUT_ASK = (
 def zone_for_plot(plot, containers=None):
     """구획을 감싸는 zone/site GeoShape (없으면 None).
 
+    사람이 고른 구역(`chosen_zone_uuid`)이 **같은 지도에 아직 있으면** 그것이
+    이긴다. 없으면(구역 재생성·지도 복제·삭제) 공간 포함으로 돌아간다 — 고른
+    값은 선호일 뿐이라 낡아도 엉뚱한 소속을 만들지 않는다.
+
     `containers` 를 넘기면 재사용한다 — 목록 응답에서 구획마다 지도 도형
     전량을 다시 훑지 않도록.
     """
+    if containers is None:
+        containers = device_membership.load_containers(plot.geo_id)
+    chosen = chosen_zone_of(plot, containers)
+    if chosen is not None:
+        return chosen
     return device_membership.container_for_geometry(
         plot.geo_id, geometry_of(plot), containers=containers)
+
+
+def chosen_zone_of(plot, containers):
+    """고른 구역이 지금도 유효하면 그 GeoShape, 아니면 None.
+
+    유효 = 같은 지도(`containers` 는 지도 하나의 것)의 type='zone' 도형.
+    `geo_hierarchy._plot_ids_inside` 가 같은 조건을 따로 본다(그쪽은 GeoShape
+    행을 직접 훑어 컨테이너 목록이 없다) — 조건을 바꾸면 둘 다 바꿀 것.
+    """
+    want = getattr(plot, 'chosen_zone_uuid', None)
+    if not want:
+        return None
+    for shape, kind, _poly in containers or ():
+        if kind == 'zone' and shape.unique_id == want:
+            return shape
+    return None
+
+
+def zone_choices(map_uuid, geom, containers=None):
+    """구획 기하에 대해 사람이 고를 수 있는 구역 목록과 기본값.
+
+    → `{'site': GeoShape|None, 'zones': [GeoShape...], 'derived': GeoShape|None}`
+
+    후보는 **구획이 든 대지 안의 구역**이다(구역의 대표점이 그 대지에 있고,
+    그 점의 가장 작은 대지가 이 대지). 대지 밖이면 구획과 겹치는 구역들.
+    접힌 zone(대지와 같은 땅의 유일한 기본 이름 zone)은 뺀다 — 화면이 이미
+    대지로 접어 보이는 것이라 고를 대상이 아니다.
+    """
+    from shapely.geometry import shape as shapely_shape
+
+    from aot.utils.geo_hierarchy import (collapsed_zone_site_map,
+                                          containment_point,
+                                          pick_smallest_container)
+
+    if containers is None:
+        containers = device_membership.load_containers(map_uuid)
+    derived = device_membership.container_for_geometry(
+        map_uuid, geom, containers=containers)
+    site = device_membership.site_for_geometry(
+        map_uuid, geom, containers=containers)
+    sites = [(s, poly, getattr(poly, 'area', 0.0) or 0.0)
+             for s, kind, poly in containers if kind == 'site']
+    try:
+        plot_poly = shapely_shape(geom) if geom else None
+    except Exception:
+        plot_poly = None
+    collapsed = set(collapsed_zone_site_map() or {})
+
+    zones = []
+    for shape, kind, poly in containers:
+        if kind != 'zone' or shape.unique_id in collapsed:
+            continue
+        if site is not None:
+            pt = containment_point(poly)
+            if pt is None:
+                continue
+            owner = pick_smallest_container(pt, sites)
+            if owner is None or owner.unique_id != site.unique_id:
+                continue
+        elif plot_poly is None or not plot_poly.intersects(poly):
+            continue
+        zones.append(shape)
+    zones.sort(key=lambda s: (_shape_label(s) or '').lower())
+    return {'site': site, 'zones': zones,
+            'derived': derived if getattr(derived, 'type', None) == 'zone'
+            else None}
+
+
+def _shape_label(shape):
+    props = device_membership._feature(shape).get('properties') or {}
+    return props.get('label_name') or props.get('name') or ''
 
 
 # ---------------------------------------------------------------------------

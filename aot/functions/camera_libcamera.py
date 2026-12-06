@@ -668,7 +668,7 @@ class CustomModule(AbstractFunction):
             elif record_type == 'timelapse':
                 self.tl_last_file = self.set_custom_option("tl_last_file", filename)
                 self.tl_last_ts = self.set_custom_option("tl_last_ts", now)
-        except:
+        except Exception:
             self.logger.exception("libcamera")
 
         return save_path, filename

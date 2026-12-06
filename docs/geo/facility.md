@@ -253,6 +253,7 @@ Every row that is not a sensor has an **Actuator** field (**— None —** or an
 | **Side Window** | Actuator | Opening, side vent (lets outside air straight in) |
 | **Door** | Actuator | Opening, treated like a side vent |
 | **Fixture** | Actuator | Not registered with the environment control |
+| **Camera** | A camera registered under Setup → Camera (instead of an actuator) | Not registered with the environment control |
 | **Irrigation Layer** | Actuator — the layer's **Water supply** (pump or main valve) | Registered as a humidifying device when sprinklers are attached; drip-only layers are not used for environment control |
 | **Irrigation Valve** | Actuator — one **Zone** inside the layer | Same as Irrigation Layer |
 | **Main Pipe** | none | The row is there to select the pipe in 3D and delete it |

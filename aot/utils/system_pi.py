@@ -154,7 +154,7 @@ def parse_custom_option_values_json(
             try:
                 custom_options_values[each_controller.unique_id] = json.loads(
                     each_controller.custom_options)
-            except:
+            except Exception:
                 custom_options_values[each_controller.unique_id] = {}
 
         if dict_controller:
@@ -285,7 +285,7 @@ def parse_custom_option_values_function_channels_json(
                 continue
             try:
                 function.unique_id
-            except:
+            except Exception:
                 continue
             dev_name = function.device
 
@@ -336,7 +336,7 @@ def parse_custom_option_values_input_channels_json(
                 continue
             try:
                 input_dev.unique_id
-            except:
+            except Exception:
                 continue
             dev_name = input_dev.device
 
@@ -928,7 +928,7 @@ def check_missing_ids(current_ids, db_list):
                 if each_entry.unique_id not in ids:
                     ids.append(each_entry.unique_id)
         return ",".join(ids)
-    except:
+    except Exception:
         return current_ids
 
 

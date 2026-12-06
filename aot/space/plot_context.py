@@ -41,7 +41,7 @@ from aot.space.plot_geometry import (
     _shapely, _to_local_m, allocation_view, area_m2, bay_capacities,
     capacity_estimate, dimensions, facility_brief, facility_geometry,
     facility_sensor_ids, geometry_of, local_frame, shapely_area_m2,
-    zone_for_plot,
+    zone_choices, zone_for_plot,
 )
 
 
@@ -2667,7 +2667,7 @@ def to_dict(row, containers=None, with_sensors=False, markers=None,
         'location_source': 'own' if own_geom else (
             'facility' if facility_uuid else 'none'),
         'facility_uuid': facility_uuid,
-        'bay_id': row.bay_id,
+        'bay_id': row.bay_id, 'chosen_zone_uuid': getattr(row, 'chosen_zone_uuid', None),
         'name': row.name,
         # 대상 종류('vegetation' | 'livestock' | 'facility' | 'other').
         # 저장해 놓고 내보내지 않으면 화면이 프로그램을 종류로 좁힐 수 없다 —

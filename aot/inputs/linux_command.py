@@ -133,5 +133,5 @@ class InputModule(AbstractInput):
                     self.return_dict[channel]['value'] = measurement_value
 
             return self.return_dict
-        except:
+        except Exception:
             self.logger.debug("Exception: {}".format(traceback.format_exc()))

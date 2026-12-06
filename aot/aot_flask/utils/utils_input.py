@@ -416,6 +416,39 @@ def apply_device_status(mod_input, form_mod):
         mod_input.device_status_since = naive_utc(utc_now())
 
 
+def sync_channel_name_to_measurement(dict_input, input_id, channel,
+                                     old_name, new_name):
+    """Carry a channel-option name change over to the same channel's measurement.
+
+    Inputs whose channels map 1:1 to measurements show two name boxes for one
+    channel: the channel option name (InputChannel) and the measurement name
+    (DeviceMeasurements). Every screen outside the options modal shows the
+    measurement name, so renaming only the channel looked like the rename was
+    undone — most visibly on a duplicate, whose measurement name is copied
+    from the source.
+
+    The measurement name follows only while it still matches the old channel
+    name (or is empty), so a name the user set on purpose is kept. Runs after
+    measurement_mod_form, so an explicit edit of the measurement box in the
+    same save wins.
+    """
+    if not dict_input.get('channel_quantity_same_as_measurements'):
+        return
+    new_name = (new_name or '').strip()
+    old_name = (old_name or '').strip()
+    if not new_name or new_name == old_name:
+        return
+    meas = DeviceMeasurements.query.filter(
+        and_(DeviceMeasurements.device_id == input_id,
+             DeviceMeasurements.channel == channel)).filter(
+        or_(DeviceMeasurements.measurement_type.is_(None),
+            DeviceMeasurements.measurement_type != 'auto_vpd')).first()
+    if meas is None:
+        return
+    if (meas.name or '').strip() in ('', old_name):
+        meas.name = new_name
+
+
 def input_mod(form_mod, request_form):
     messages = {
         "success": [],
@@ -707,7 +740,7 @@ def input_mod(form_mod, request_form):
         # Parse pre-save custom options for output device and its channels
         try:
             custom_options_dict_presave = json.loads(mod_input.custom_options)
-        except:
+        except Exception:
             logger.error("Malformed JSON")
             custom_options_dict_presave = {}
 
@@ -767,7 +800,7 @@ def input_mod(form_mod, request_form):
         # [Fix] Manually persist shape color options
         try:
             co_dict = json.loads(custom_options) if custom_options else {}
-        except:
+        except Exception:
             co_dict = {}
 
         for shape_key in ['shape_on_color', 'shape_off_color', 'shape_border_color']:
@@ -786,7 +819,14 @@ def input_mod(form_mod, request_form):
             chan_opts = custom_channel_options.get(each_channel.channel)
             if chan_opts:
                 if 'name' in chan_opts:
+                    old_chan_name = (
+                        custom_options_channels_dict_presave.get(
+                            each_channel.channel, {}).get('name')
+                        or each_channel.name or '')
                     each_channel.name = chan_opts['name']
+                    sync_channel_name_to_measurement(
+                        dict_inputs[mod_input.device], mod_input.unique_id,
+                        each_channel.channel, old_chan_name, chan_opts['name'])
                 each_channel.custom_options = json.dumps(chan_opts)
             else:
                 # If no options found, ensure it has at least an empty JSON object if none exists
@@ -1087,7 +1127,7 @@ def check_input_channels_exist(dict_inputs, device, unique_id, messages):
                 new_channel.custom_options = custom_options
 
                 new_channel.save()
-    except:
+    except Exception:
         logger.exception("check_input_channels_exist()")
 
     return messages

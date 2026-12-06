@@ -72,10 +72,43 @@ def cell_total(points, seconds):
     return round(sum(cells.values()), 2), len(cells)
 
 
+def weather_rows(dev, rows, words):
+    """기상 묶음('weather')으로 읽을 채널 — 측정 이름에 `words` 낱말이 든 것 + 기상 장치의 강우 채널.
+
+    강우 판정은 제어와 같은 `utils.inputs.is_rain_channel` 이다(측정 이름에 'rain' 이 없는 length·depth, mm).
+    단위만으로도 참이라(mm 수위 센서) 기상 장치(기상 드라이버, 또는 풍향·강수 측정을 가진 입력 —
+    `weather_source.weather_inputs` 와 같은 기준)에만 쓴다. aot-006 구례 기상대의 '강수'(length, mm)가
+    날씨 응답에서 통째로 빠져 AI 가 "강수 측정이 없다" 고 답하던 자리(2026-12-05)."""
+    from aot.databases.models import Conversion
+    from aot.space.weather_source import WEATHER_INPUT_DEVICES, WEATHER_MEASUREMENTS
+    from aot.utils.inputs import is_rain_channel
+    station = (getattr(dev, 'device', None) in WEATHER_INPUT_DEVICES
+               or any((r.measurement or '') in WEATHER_MEASUREMENTS for r in rows))
+    out = []
+    for m in rows:
+        if any(w in (m.measurement or '').lower() for w in words):
+            out.append(m)
+            continue
+        if not station:
+            continue
+        unit = m.unit
+        if m.conversion_id:
+            conv = Conversion.query.filter(Conversion.unique_id == m.conversion_id).first()
+            unit = (getattr(conv, 'convert_unit_to', None) or '').strip() or unit
+        if is_rain_channel(m.measurement, unit):
+            out.append(m)
+    return out
+
+
 def is_rain_amount(measurement, unit):
-    """강수'량' 채널인가 — 강수 확률(percent)·감우기(none)는 더할 값이 아니다."""
+    """강수'량' 채널인가 — 강수 확률(percent)·감우기(none)는 더할 값이 아니다.
+
+    이름은 `utils.inputs.RAIN_MEASUREMENT_NAMES`(length·depth 포함)도 본다 — 날씨 도구가 기상 장치의
+    강우 채널로 골라 온 줄만 여기에 닿는다."""
+    from aot.utils.inputs import RAIN_MEASUREMENT_NAMES
     name = str(measurement or '').lower()
-    return ('rain' in name or 'precipitation' in name) and str(unit or '').lower() in (
+    return ('rain' in name or 'precipitation' in name or name in RAIN_MEASUREMENT_NAMES) and str(
+        unit or '').lower() in (
         'mm', 'in', 'mm_h', 'mm/h', 'mm_hr', 'in_h', 'in/h')
 
 
@@ -160,7 +193,11 @@ def _short_time(t):
 def _row_label(row):
     """항목을 고르는 글 — 측정 이름에 채널 이름을 붙인다('구름'·'solar' 는 저장 이름 sky_condition·light 에 없다)."""
     channel = row.get('channel')
-    return '%s %s' % (row.get('measurement'), channel) if channel else row.get('measurement')
+    label = '%s %s' % (row.get('measurement'), channel) if channel else row.get('measurement')
+    if str(row.get('measurement') or '').lower() in ('length', 'depth'):
+        # 날씨 응답의 length·depth 줄은 강우 채널로 골라 온 것뿐이다(`_weather_rain_ids`) — measurement='rain' 이 찾게.
+        label = '%s precipitation' % label
+    return label
 
 
 def _sum_fields(st):
@@ -176,7 +213,7 @@ def summarize_observed(out, tokens=None):
     (오류·후보 안내)은 그대로 둔다.
 
     이미 끝난 구간(`period_ended`)이면 latest·latest_at 대신 last·last_at 이다 — 구간 안의 마지막 값이지
-    지금 값이 아니다. 도메인 표면이 읽은 줄(`channel`)은 같은 측정이 여럿이거나 예보 리드일 때 채널을 밝히고,
+    지금 값이 아니다. 도메인 표면이 읽은 줄은 사용자가 붙인 채널 이름(`channel`)을 싣고(저장 이름과 같으면 뺀다),
     강수량 줄은 기간 합(`sum`)을 싣는다.
     """
     data = out.get('data') if isinstance(out, dict) else None
@@ -188,13 +225,14 @@ def summarize_observed(out, tokens=None):
         keep, missing = pick_fields([_row_label(r) for r in rows], tokens)
         rows = [r for r in rows if _row_label(r) in keep]
     latest = 'last' if out.get('period_ended') else 'latest'
-    names = [r.get('measurement') for r in data]
     lines = []
     for r in rows:
         st = r.get('stats') or {}
         last = (r.get('readings') or [{}])[-1]
         line = {'measurement': r.get('measurement')}
-        if r.get('channel') and (r.get('lead_h') or names.count(r.get('measurement')) > 1):
+        # 채널 이름은 사용자가 붙인 이름('강수')이다 — 저장 이름('length')만 주면 AI 가 무엇인지
+        # 못 알아본다(2026-12-05 aot-006). 저장 이름과 같으면 되풀이하지 않는다.
+        if r.get('channel') and str(r['channel']).strip().lower() != str(r.get('measurement') or '').lower():
             line['channel'] = r['channel']
         line.update({
             'unit': last.get('u'),

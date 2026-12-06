@@ -59,7 +59,7 @@ def action_add(form, request_form=None):
         try:
             if controller and controller.is_activated:
                 messages["error"].append(_("Deactivate controller before adding actions."))
-        except:
+        except Exception:
             pass  # is_activated doesn't exist
 
     if form.action_type.data == '':
@@ -179,7 +179,7 @@ def action_mod(form, request_form):
             # Handle Sequence Action Fields
             try:
                 options_dict = json.loads(custom_options) if custom_options else {}
-            except:
+            except Exception:
                 options_dict = {}
 
             # Restore the preserved drag-reorder position.

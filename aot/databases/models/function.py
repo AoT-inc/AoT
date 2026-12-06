@@ -255,7 +255,7 @@ class Actions(CRUDMixin, db.Model):
             if pos is None:
                 pos = opts.get('position')
             return int(pos) if pos is not None else 9999
-        except:
+        except Exception:
             return 9999
 
     def __repr__(self):

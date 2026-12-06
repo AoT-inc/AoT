@@ -601,7 +601,7 @@ class AbstractBaseController(object):
                     controller.unique_id == unique_id).first()
                 try:
                     dict_custom_options = json.loads(mod_function.custom_options)
-                except:
+                except Exception:
                     dict_custom_options = {}
                 if option in dict_custom_options:
                     dict_custom_options.pop(option)
@@ -617,7 +617,7 @@ class AbstractBaseController(object):
                     controller.unique_id == unique_id).first()
                 try:
                     dict_custom_options = json.loads(mod_function.custom_options)
-                except:
+                except Exception:
                     dict_custom_options = {}
                 dict_custom_options[option] = value
                 mod_function.custom_options = json.dumps(dict_custom_options)
@@ -634,7 +634,7 @@ class AbstractBaseController(object):
                 new_session.expunge_all()
                 try:
                     dict_custom_options = json.loads(read_function.custom_options)
-                except:
+                except Exception:
                     dict_custom_options = {}
                 if option in dict_custom_options:
                     return dict_custom_options[option]
@@ -657,7 +657,7 @@ class AbstractBaseController(object):
                     return "controller doesn't represent Output or Input"
                 try:
                     dict_custom_options = json.loads(channel.custom_options)
-                except:
+                except Exception:
                     dict_custom_options = {}
                 if option in dict_custom_options:
                     dict_custom_options.pop(option)
@@ -681,7 +681,7 @@ class AbstractBaseController(object):
                     return "controller doesn't represent Output or Input"
                 try:
                     dict_custom_options = json.loads(channel.custom_options)
-                except:
+                except Exception:
                     dict_custom_options = {}
                 dict_custom_options[option] = value
                 channel.custom_options = json.dumps(dict_custom_options)
@@ -706,7 +706,7 @@ class AbstractBaseController(object):
                 new_session.expunge_all()
                 try:
                     dict_custom_options = json.loads(channel.custom_options)
-                except:
+                except Exception:
                     dict_custom_options = {}
                 if option in dict_custom_options:
                     return dict_custom_options[option]

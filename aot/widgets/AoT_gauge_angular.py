@@ -623,7 +623,7 @@ def gauge_reformat_stops(current_stops, new_stops, current_colors=None):
     if new_stops > current_stops:
         try:
             stop = float(colors[-1].split(",")[1])
-        except:
+        except Exception:
             stop = 80
         for _ in range(new_stops - current_stops):
             stop += 20

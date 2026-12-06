@@ -84,6 +84,10 @@ class Camera(CRUDMixin, db.Model):
     share_view = db.Column(db.Boolean, default=False)
     share_control = db.Column(db.Boolean, default=False)
 
+    # Lens horizontal field of view in degrees (device side; where the camera
+    # points is stored on the slot, not here). NULL = unknown.
+    hfov_deg = db.Column(db.Float, nullable=True, default=None)
+
     # Paths
     path_still = db.Column(db.Text, default='')
     path_timelapse = db.Column(db.Text, default='')

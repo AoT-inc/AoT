@@ -164,9 +164,9 @@ def test_get_plot_water_estimate_resolves_plots_from_outputs_and_reports_errors(
     with _Env(), mock.patch.object(S, '_read_device', return_value=(mock.Mock(unique_id='v1'), 'output', None)), \
             mock.patch.object(WE, 'plots_for_outputs', return_value=[(_Plot(), ['v1'])]):
         out = S.get_plot(detail='water_estimate', device_ids=['v1'], duration_minutes=10)
-        missing = S.get_plot(detail='water_estimate', device_ids=['v1'])
+        hour = S.get_plot(detail='water_estimate', device_ids=['v1'])
     assert out['status'] == 'success' and out['litres'] > 0 and out['basis'] == 'estimated'
-    assert missing['status'] == 'error' and 'duration' in missing['message']
+    assert hour['status'] == 'success' and hour['duration_assumed'] == '1h'
 
 
 def test_get_plot_water_estimate_asks_which_valve_when_a_plot_has_several(linkdb):
@@ -252,3 +252,82 @@ def test_get_plot_water_estimate_refuses_an_ended_plot(linkdb):
     with _Env():
         out = S.get_plot(plot_id='p-old', detail='water_estimate', device_ids=['v1'], duration_minutes=10)
     assert out['status'] == 'error' and 'not being grown' in out['message']
+
+
+# ── 재배 중인 구획이 없는 밸브 — 담당 구역 전체로 답한다 ─────────────────────────────
+
+def test_an_output_with_no_plot_is_estimated_over_its_whole_area(linkdb):
+    """작기가 끝났거나 구획이 없어도 밸브 → 담당 폴리곤 → 노즐로 사전 계산이 나온다(공급 한계는 그대로)."""
+    from aot.databases.models import GeoPlot
+    _map(rated=30)                                    # 수요 60 L/min > 펌프 30
+    assert GeoPlot.query.count() == 0
+    out = WE.estimate_output(type('O', (), {'unique_id': 'v1', 'name': 'v1 밸브'})(), 3600, now=EPOCH)
+    assert out['output'] == 'v1 밸브' and out['scope'] == 'output-area' and out['basis'] == 'estimated'
+    assert out['design_litres'] == 3600.0 and out['litres'] == 1800.0
+    assert out['area_m2'] == pytest.approx(100.0, rel=0.02)
+    assert any(c.startswith('water-supply-limited') for c in out['caveats'])
+    json.dumps(out)
+
+
+def test_an_output_without_area_or_pipe_design_is_an_error_not_a_guess(linkdb):
+    from aot.databases.models import Output
+    _map(rated=30)
+    Output(unique_id='lamp', name='lamp').save()
+    out = WE.estimate_output_or_error(Output.query.filter_by(unique_id='lamp').first(), 600, now=EPOCH)
+    assert out['status'] == 'error' and 'flow is unknown' in out['message'] and out['output'] == 'lamp'
+
+
+def test_get_plot_water_estimate_falls_back_to_the_valve_area_when_no_plot_is_grown(linkdb):
+    from aot.tools.aot_data_tool_service import AoTDataToolService as S
+    _map(rated=120)
+    with mock.patch.object(S, '_read_device',
+                           return_value=(type('O', (), {'unique_id': 'v1', 'name': 'v311'})(), 'output', None)), \
+            mock.patch.object(WE, 'plots_for_outputs', return_value=[]):
+        out = S.get_plot(detail='water_estimate', device_ids=['v1'], duration_minutes=60)
+    assert out['status'] == 'success' and out['output'] == 'v311' and out['litres'] == 3600.0
+
+
+def test_approval_note_for_a_valve_with_no_plot_reads_its_whole_area(linkdb):
+    """재배 중 구획이 없어도 물 회로의 밸브면 승인 문구에 담당 구역 예상 물량이 붙는다. 이름으로 적고 uuid 는 내지 않는다."""
+    from aot.databases.models import GeoPlot, Output
+    _map(rated=120)
+    row = Output.query.filter_by(unique_id='v1').first()
+    row.name = 'v311'
+    row.save()
+    assert GeoPlot.query.count() == 0
+    note = WE.approval_note('operate_device', _args(duration_seconds=3600))
+    assert note.startswith(' — v311 담당 구역 예상 약 3,600 L') and '[추정]' in note
+    assert '예상 물량 없음(켜는 시간이 정해지지 않음)' in WE.approval_note(
+        'operate_device', {'device_id': 'v1', 'state': 'on'})
+
+
+# ── 승인 요청 없이: 시간을 안 주면 1시간, 장치 상세에 시간당 물량 ─────────────────────
+
+def test_water_estimate_without_duration_answers_one_hour(linkdb):
+    from aot.tools.aot_data_tool_service import AoTDataToolService as S
+    _map(rated=120)
+    with mock.patch.object(S, '_read_device',
+                           return_value=(type('O', (), {'unique_id': 'v1', 'name': 'v311'})(), 'output', None)), \
+            mock.patch.object(WE, 'plots_for_outputs', return_value=[]):
+        out = S.get_plot(detail='water_estimate', device_ids=['v1'])
+    assert out['status'] == 'success' and out['litres'] == 3600.0 and out['duration_assumed'] == '1h'
+
+
+def test_device_detail_of_a_valve_carries_its_water_per_hour(linkdb):
+    from aot.databases.models import Output
+    from aot.tools.aot_data_tool_service import AoTDataToolService as S
+    _map(rated=30)
+    row = Output.query.filter_by(unique_id='v1').first()
+    hourly = WE.hourly_for_output(row)
+    assert hourly['litres'] == 1800.0 and hourly['design_litres'] == 3600.0 and hourly['per'] == '1h'
+    assert any(c.startswith('water-supply-limited') for c in hourly['caveats'])
+    with mock.patch.object(S, '_resolve_device_target', return_value=(row, 'output', None)):
+        out = S.get_device_detail(device_id='v1', fields=[])
+    assert out['what']['water_per_hour']['litres'] == 1800.0
+
+
+def test_a_device_off_the_water_circuit_has_no_water_per_hour(linkdb):
+    from aot.databases.models import Output
+    _map(rated=30)
+    Output(unique_id='lamp', name='lamp').save()
+    assert WE.hourly_for_output(Output.query.filter_by(unique_id='lamp').first()) is None

@@ -229,6 +229,12 @@
         z-index: var(--aot-z-modal) !important;
     }
 
+    /* 위 규칙이 전역 확인 창(#aotConfirmModal)까지 낮춰 자기 배경막(--aot-z-confirm-backdrop)
+       아래에 깔려 '확인'을 누를 수 없었다 — 확인 창만 원래 층으로 되돌린다. */
+    #aotConfirmModal {
+        z-index: var(--aot-z-confirm) !important;
+    }
+
     .modal-backdrop {
         z-index: var(--aot-z-modal-backdrop) !important;
     }

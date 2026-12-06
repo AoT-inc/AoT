@@ -140,6 +140,16 @@ def api_geo_outputs():
     return jsonify({'ok': True, 'outputs': items})
 
 
+@blueprint.route('/api/geo/cameras', methods=['GET'])
+@login_required
+def api_geo_cameras():
+    """List Camera rows for binding to a facility camera fitting (fitting.actuator_id)."""
+    from aot.databases.models import Camera
+    rows = Camera.query.order_by(Camera.name.asc()).all()
+    return jsonify({'ok': True, 'cameras': [
+        {'unique_id': r.unique_id, 'name': r.name or 'Camera'} for r in rows]})
+
+
 # @manual geo/map-widget#control-right-from-the-popup, geo/map-widget#scheduled-on, geo/api-reference#output-control-map-popups
 @blueprint.route('/api/geo/output/<string:output_uuid>/state', methods=['POST'])
 @login_required

@@ -12,9 +12,12 @@ class SnapshotError(Exception):
     pass
 
 
-def take_snapshot(camera_id, source_factory, max_age=3.0, directory=None, read_attempts=5):
-    """JPEG bytes. 실패하면 SnapshotError(사유). `source_factory()` 는 mjpeg 프로파일의 FrameSource."""
-    data = F.LatestFrameFile.read_fresh(camera_id, max_age=max_age, directory=directory)
+def take_snapshot(camera_id, source_factory, max_age=3.0, directory=None, read_attempts=5, warmup=0,
+                  monotonic=None):
+    """JPEG bytes. 실패하면 SnapshotError(사유). `source_factory()` 는 mjpeg 프로파일의 FrameSource.
+
+    `warmup` (s): skip the first seconds of a freshly opened stream (they can be grey)."""
+    data = F.LatestFrameFile.read_fresh(camera_id, max_age=max_age, directory=directory, warmup=warmup)
     if data:
         return data
     src = source_factory()
@@ -23,10 +26,9 @@ def take_snapshot(camera_id, source_factory, max_age=3.0, directory=None, read_a
             src.open()
         except F.SourceError as exc:
             raise SnapshotError(exc.reason)
-        for _ in range(read_attempts):
-            frame = src.read()
-            if frame is not None and frame.jpeg:
-                return frame.jpeg
+        data = F.read_after_warmup(src, warmup, read_attempts, monotonic)
+        if data:
+            return data
         raise SnapshotError('no_frame')
     finally:
         src.close()

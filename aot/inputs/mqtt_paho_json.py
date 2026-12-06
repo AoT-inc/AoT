@@ -292,7 +292,7 @@ class InputModule(AbstractInput):
             self.client.on_message = self.on_message
             self.client.on_subscribe = self.on_subscribe
             self.logger.debug("MQTT callback functions connected")
-        except:
+        except Exception:
             self.logger.error("Unable to connect mqtt callback functions")
 
     def connect(self):
@@ -304,7 +304,7 @@ class InputModule(AbstractInput):
                 keepalive=self.mqtt_keepalive)
             self.logger.info("Connected to {} as {}".format(
                 self.mqtt_hostname, self.mqtt_clientid))
-        except:
+        except Exception:
             self.logger.error("Could not connect to mqtt host: {}:{}".format(
                 self.mqtt_hostname, self.mqtt_port))
 
@@ -314,7 +314,7 @@ class InputModule(AbstractInput):
             self.logger.debug("Subscribing to MQTT topic '{}'".format(
                 self.mqtt_channel))
             self.client.subscribe(self.mqtt_channel)
-        except:
+        except Exception:
             self.logger.error("Could not subscribe to MQTT channel '{}'".format(
                 self.mqtt_channel))
 
@@ -483,7 +483,7 @@ class InputModule(AbstractInput):
                     measurement[channel]['measurement'] = meas[channel]['measurement']
                     measurement[channel]['unit'] = meas[channel]['unit']
                     measurement[channel]['value'] = meas[channel]['value']
-        except:
+        except Exception:
             self.logger.exception("Checking conversion")
         
         return measurement

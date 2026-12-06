@@ -294,7 +294,7 @@ class InputController(AbstractController, threading.Thread):
                     self.pre_output_channel = output_channel.channel
                     self.logger.debug("Pre output successfully set up")
                     self.pre_output_setup = True
-            except:
+            except Exception:
                 self.logger.exception("Could not set up pre-output")
 
         self.last_measurement = 0

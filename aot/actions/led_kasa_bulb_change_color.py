@@ -95,22 +95,22 @@ class ActionModule(AbstractFunctionAction):
         """Set the Kasa bulb to the specified hue, saturation, and brightness."""
         try:
             controller_id = dict_vars["value"]["output_id"]
-        except:
+        except Exception:
             controller_id = self.controller_id
 
         try:
             hue = dict_vars["value"]["hue"]
-        except:
+        except Exception:
             hue = self.hue
 
         try:
             saturation = dict_vars["value"]["saturation"]
-        except:
+        except Exception:
             saturation = self.saturation
 
         try:
             brightness = dict_vars["value"]["brightness"]
-        except:
+        except Exception:
             brightness = self.brightness
 
         this_output = db_retrieve_table_daemon(

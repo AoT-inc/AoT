@@ -73,12 +73,12 @@ class ActionModule(AbstractFunctionAction):
         """Execute the configured bash command and capture output."""
         try:
             command = dict_vars["value"]["command"]
-        except:
+        except Exception:
             command = self.command
 
         try:
             user = dict_vars["value"]["user"]
-        except:
+        except Exception:
             user = self.user
 
         dict_vars['message'] += f" Execute '{command}' as {user}."

@@ -397,7 +397,7 @@ def api_notes_create():
         error_msg = f"API Notes Create Error: {str(e)}\n{traceback.format_exc()}"
         try:
             current_app.logger.error(error_msg)
-        except:
+        except Exception:
             pass
         db.session.rollback()
         return jsonify({'error': str(e)}), 500

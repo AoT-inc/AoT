@@ -346,6 +346,8 @@ def inject_variables():
     # every page render, so resolve each permission once and reuse it below.
     perm_view_settings = user_has_permission('view_settings', silent=True)
     perm_edit_settings = user_has_permission('edit_settings', silent=True)
+    # AI 카드의 직접 조작(켜기·끄기·값)을 그릴지 정하는 보는 사람의 권한 — 고정 페이지와 같은 `edit_controllers`. 막는 것은 서버다(이 값은 단추를 그릴지만 정한다).
+    perm_edit_controllers = user_has_permission('edit_controllers', silent=True)
 
     # Raw API key values must never reach a page unless the viewer is allowed to
     # manage credentials — this context is injected into every template app-wide,
@@ -355,7 +357,7 @@ def inject_variables():
     # only exists to fill in a field being edited, so a read-only role (Monitor
     # has view_settings but no edit rights) has no reason to receive credentials.
     api_keys = _cached_api_keys() if (
-        perm_edit_settings or user_has_permission('edit_controllers', silent=True)
+        perm_edit_settings or perm_edit_controllers
     ) else []
     ai_settings = _cached_ai_settings()
     # 2단계("LLM 모델 작동") 여부 — "AI에게 물어보기" 류 호출 버튼(플로팅 챗,
@@ -409,6 +411,7 @@ def inject_variables():
                 aot_version=AOT_VERSION,
                 permission_view_settings=perm_view_settings,
                 permission_edit_settings=perm_edit_settings,
+                permission_edit_controllers=perm_edit_controllers,
                 dict_translation=TRANSLATIONS,
                 settings=misc,
                 template_exists=template_exists,
@@ -480,7 +483,7 @@ def not_found(error):
 def page_error(error):
     try:
         trace = traceback.format_exc()
-    except:
+    except Exception:
         trace = None
 
     try:
@@ -490,7 +493,7 @@ def page_error(error):
         lsb_release.wait()
         if lsb_release_output:
             lsb_release_output = lsb_release_output.decode("latin1").replace("\n", "<br/>")
-    except:
+    except Exception:
         lsb_release_output = None
 
     try:
@@ -500,7 +503,7 @@ def page_error(error):
         model.wait()
         if model_output:
             model_output = model_output.decode("latin1")
-    except:
+    except Exception:
         model_output = None
 
     dict_return = {

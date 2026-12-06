@@ -84,7 +84,7 @@ class ActionModule(AbstractFunctionAction):
 
         try:
             original_value = dict_vars['measurements_dict'][channel]['value']
-        except:
+        except Exception:
             original_value = None
 
         if original_value is None:

@@ -165,7 +165,7 @@ def function_save_order():
             if action:
                 try:
                     opts = json.loads(action.custom_options) if action.custom_options else {}
-                except:
+                except Exception:
                     opts = {}
                 
                 opts['gridstack_y'] = int(y_pos)
@@ -755,7 +755,7 @@ def page_function():
     for each_action_dev in action:
         try:
             custom_options_values_actions[each_action_dev.unique_id] = json.loads(each_action_dev.custom_options)
-        except:
+        except Exception:
             custom_options_values_actions[each_action_dev.unique_id] = {}
 
     # Sequence Options
@@ -763,7 +763,7 @@ def page_function():
     if each_function and getattr(each_function, 'trigger_type', '') == 'trigger_sequence':
         try:
             trigger_sequence_options = json.loads(each_function.custom_options)
-        except:
+        except Exception:
             pass
 
     # Create lists of built-in and custom functions
@@ -1714,7 +1714,7 @@ def function_sequence_toggle_action():
             
         try:
             opts = json.loads(action.custom_options) if action.custom_options else {}
-        except:
+        except Exception:
             opts = {}
             
         opts['enabled'] = bool(enabled)

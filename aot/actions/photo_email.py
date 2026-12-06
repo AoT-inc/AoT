@@ -80,12 +80,12 @@ class ActionModule(AbstractFunctionAction):
         """Capture a photo and email it to the configured recipients via SMTP."""
         try:
             controller_id = dict_vars["value"]["camera_id"]
-        except:
+        except Exception:
             controller_id = self.controller_id
 
         try:
             email_recipients = dict_vars["value"]["email_address"]
-        except:
+        except Exception:
             if "," in self.email:
                 email_recipients = self.email.split(",")
             else:
@@ -99,7 +99,7 @@ class ActionModule(AbstractFunctionAction):
 
         try:
             message_send = dict_vars["value"]["message"]
-        except:
+        except Exception:
             message_send = None
 
         this_camera = db_retrieve_table_daemon(

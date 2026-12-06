@@ -1281,7 +1281,7 @@ def _geo_layer_get_custom_option(layer_obj, option_id):
     try:
         options = json.loads(layer_obj.options) if layer_obj.options else {}
         return options.get(option_id)
-    except:
+    except Exception:
         return None
 
 
@@ -1440,7 +1440,7 @@ def page_layer_save_layout():
             if layer:
                 try:
                     opts = json.loads(layer.options) if layer.options else {}
-                except:
+                except Exception:
                     opts = {}
                 if opts.get('position_y') != rank:
                     opts['position_y'] = rank

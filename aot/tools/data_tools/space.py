@@ -2778,8 +2778,7 @@ class SpaceToolsMixin:
         # 면적 하나만 남기면 방향이 있는 질문("몇 줄 들어가나")에 답할 수
         # 없다. 좌표를 되살리는 대신 **계산된 요약 두 숫자**를 얹는다.
         dims = plot_context.dimensions(row)
-        if dims:
-            d['dimensions'] = dims
+        d.update((k, v) for k, v in (('dimensions', dims), ('terrain', cls._plot_terrain_of(row, containers))) if v)
         # 두둑 배치는 컬럼으로 저장하지 않는다 — 확정된 배치는 구획 노트에
         # 남고(plot_context._FLAT_LAYOUT_ASK 참조), 그 노트가 다음 대화의
         # 컨텍스트에 실려 온다. 여기로는 숫자만 파라미터로 들어온다.
@@ -3406,20 +3405,20 @@ class SpaceToolsMixin:
 
         `detail='water_delivered'`: 최근 `recent_days`(기본 7)일 동안 구획이 받은 물 — 일지·[현황]과 같은 숫자
         (`water_net_link.delivered_summary`). 닫힌 날은 저장값, 오늘은 읽을 때 계산한 값이다.
+        구획 대신 `device_ids`(Output)면 그 밸브의 담당 구역 전체다(`data_tools/water.py`).
 
         `detail='water_estimate'`: 켜기 전 사전 계산(`utils/water_estimate.py`). `device_ids`(켤 Output)를 지금부터
         `duration_seconds`/`duration_minutes` 켜면 구획이 받을 물. 구획을 안 주면 Output 이 물을 대는 구획을 위치로 푼다.
+        그런 재배 중 구획이 없으면 밸브 담당 구역 전체로 답한다(`data_tools/water.py`).
         읽기 전용이다 — 장치를 움직이지 않는다. 계산이 실패하면 오류로 답한다(설계값으로 내려앉지 않는다).
         """
         if detail == 'water_estimate':
             return cls._water_estimate(plot_id, plot_ids, device_ids, duration_seconds, duration_minutes)
+        if detail == 'water_delivered':
+            return cls._water_delivered(plot_id, plot_ids, device_ids, recent_days)
         tokens, err = cls._targets_arg(plot_id, plot_ids, 'plot_id')
         if err:
             return err
-        if detail == 'water_delivered':
-            days = recent_days if isinstance(recent_days, int) and recent_days > 0 else 7
-            return cls._water_delivered_one(tokens[0], days) if len(tokens) == 1 else \
-                cls._for_each_target(tokens, lambda t: cls._water_delivered_one(t, days))
         if detail == 'twin_soil':
             return cls._twin_soil_one(tokens[0]) if len(tokens) == 1 else \
                 cls._for_each_target(tokens, cls._twin_soil_one)
@@ -3443,66 +3442,6 @@ class SpaceToolsMixin:
             if nxt:
                 out = dict({'status': 'success', 'next': nxt}, **out)
         return out
-
-    @classmethod
-    def _water_delivered_one(cls, plot_id, days):
-        """구획 하나가 최근 `days` 일 받은 물(`get_plot(detail='water_delivered')`)."""
-        try:
-            row, perr = cls._read_plot(plot_id)
-            if perr:
-                return perr
-            from aot.utils import water_net_link
-            return dict({"status": "success"}, **water_net_link.delivered_summary(row, days))
-        except Exception as e:
-            logger.exception("Error in get_plot water_delivered")
-            return {"status": "error", "message": str(e)}
-
-    @classmethod
-    def _water_estimate(cls, plot_id, plot_ids, device_ids, duration_seconds, duration_minutes):
-        """`get_plot(detail='water_estimate')` — 켜기 전 물량 사전 계산(읽기 전용)."""
-        from aot.utils import water_estimate as WE
-        try:
-            seconds = float(duration_seconds or 0) or float(duration_minutes or 0) * 60
-            if seconds <= 0:
-                return {"status": "error", "reason_code": "missing_argument",
-                        "message": "A run time is needed: duration_minutes (e.g. 10) or duration_seconds."}
-            outs, ids = [], []
-            if device_ids or not (plot_id or plot_ids):
-                tokens, err = cls._targets_arg(None, device_ids, 'device_ids')
-                if err:
-                    return err
-                for token in tokens:
-                    row, _kind, derr = cls._read_device(token, kinds=('output',))
-                    if derr:
-                        return derr
-                    outs.append(row)
-                ids = [o.unique_id for o in outs]
-            if plot_id or plot_ids:
-                tokens, err = cls._targets_arg(plot_id, plot_ids, 'plot_id')
-                if err:
-                    return err
-                pairs = []
-                for token in tokens:
-                    plot, perr = cls._read_plot(token)
-                    if perr:
-                        return perr
-                    own = ids or list(WE.watering_outputs(plot))
-                    if not ids and len(own) > 1:
-                        return {"status": "error", "plot": plot.unique_id,
-                                "message": "Several outputs water this plot; name the ones to run in device_ids.",
-                                "outputs": own[:8]}
-                    pairs.append((plot, own))
-            else:
-                pairs = WE.plots_for_outputs(ids)
-                if not pairs:
-                    return {"status": "error", "message": "No plot is watered by these outputs."}
-            results = [WE.estimate_or_error(plot, own, seconds) for plot, own in pairs]
-            return results[0] if len(results) == 1 else {"count": len(results), "results": results}
-        except WE.EstimateError as e:
-            return {"status": "error", "message": str(e)}
-        except Exception as e:
-            logger.exception("Error in get_plot water_estimate")
-            return {"status": "error", "message": str(e)}
 
     @classmethod
     def _twin_soil_one(cls, plot_id):

@@ -707,6 +707,12 @@ class GeoDeviceLocation(Resource):
             
             if not unique_id_raw or not dev_type:
                 return {'ok': False, 'message': 'Missing unique_id or type'}, 400
+            if data.get('aim') is not None:
+                from aot.space.camera_aim import AimError, validate_aim
+                try:
+                    validate_aim(data['aim'])
+                except AimError as e:
+                    return {'ok': False, 'message': str(e)}, 400
 
             unique_id = unique_id_raw
             channel_id = data.get('channel_id') or '0'
@@ -724,7 +730,7 @@ class GeoDeviceLocation(Resource):
             from aot.space.device_kind import models_for
             model_map = models_for(
                 ('input', 'output', 'pid', 'trigger', 'conditional',
-                 'device', 'function', 'custom', 'generic_function'),
+                 'device', 'function', 'custom', 'generic_function', 'camera'),
                 vocabulary='geo')
             
             ModelClass = model_map.get(dev_type.lower())
@@ -771,6 +777,12 @@ class GeoDeviceLocation(Resource):
                     elif len(_maps) > 1:
                         return {'ok': False,
                                 'message': _('Select a map to place this device on.')}, 400
+            if 'aim' in data:
+                from aot.space.camera_aim import aim_needs_marker_error
+                _aim_err = aim_needs_marker_error(
+                    data['aim'], map_uuid, lat, lng)
+                if _aim_err:
+                    return {'ok': False, 'message': _aim_err}, 400
             if map_uuid:
                 # [P2] map_config_id 저장 폐지 — 아래에서 만드는 마커의
                 # geo_id 가 곧 '이 장치가 속한 지도'다(device_membership).
@@ -782,11 +794,13 @@ class GeoDeviceLocation(Resource):
 
                 # [S5] 마커 쓰기는 단일 게이트웨이를 통해서만 — 채널 정규화·
                 # aot_type 미저장·중복 방지 계약이 그 안에 있다.
-                from aot.aot_flask.geo.device_placement import place_device
+                from aot.aot_flask.geo.device_placement import (
+                    AIM_UNSET, place_device)
                 place_device(
                     unique_id, map_uuid, lat, lng,
                     channel_id=channel_id, device_type=dev_type,
-                    name=getattr(target_device, 'name', str(unique_id)))
+                    name=getattr(target_device, 'name', str(unique_id)),
+                    aim=data['aim'] if 'aim' in data else AIM_UNSET)
 
             db.session.commit()
 

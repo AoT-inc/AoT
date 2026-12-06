@@ -150,7 +150,7 @@ def controller_mod(form_mod, request_form):
         # 저장 전 사용자 지정 옵션 파싱
         try:
             custom_options_dict_presave = json.loads(mod_controller.custom_options)
-        except:
+        except Exception:
             logger.error("잘못된 JSON 형식")
             custom_options_dict_presave = {}
 

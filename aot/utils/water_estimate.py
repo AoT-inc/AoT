@@ -90,10 +90,55 @@ def estimate(plot, output_ids: Sequence[str], seconds: float, now: Optional[floa
     spans = {oid: [(t0, t0 + seconds)] for oid in ids}
     from aot.utils.timekit import tz_of
     water = planned_water(plot, spans, tz_of(getattr(plot, 'unique_id', None)))                      # 실패는 그대로 올라온다
+    return _answer(water, ids, t0, seconds, {'plot': water.plot_id})
+
+
+def estimate_output(output, seconds: float, now: Optional[float] = None) -> dict:
+    """출력(밸브) 하나를 지금부터 ``seconds`` 초 켜면 낼 물 — 재배 중인 구획이 없어도 답한다.
+
+    물을 받는 구획이 없을 때(작기 종료·구획 삭제·구획 밖 노즐) 쓴다. 담당 폴리곤 안 노즐 전부, 시설이면 배관의 그 밸브
+    노즐 전부다(`water_net_link.planned_output_water`). 유량을 모르면 `EstimateError` 다."""
+    from aot.utils.water_net_link import planned_output_water
+    from aot.utils.timekit import tz_of
+
+    seconds = float(seconds or 0)
+    if seconds <= 0:
+        raise EstimateError('a run time is needed (duration_seconds or duration_minutes)')
+    oid = str(getattr(output, 'unique_id', output))
+    t0 = float(now if now is not None else time.time())
+    water = planned_output_water(oid, {oid: [(t0, t0 + seconds)]}, tz_of(oid))
+    if not water.flows:
+        raise EstimateError('this output has no service area with nozzles on the map and no pipe design, '
+                            'so its flow is unknown')
+    return _answer(water, [oid], t0, seconds,
+                   {'output': getattr(output, 'name', None) or oid, 'scope': 'output-area'})
+
+
+def hourly_for_output(output) -> Optional[dict]:
+    """밸브를 1시간 켜면 낼 물 — 장치 상세(`detail.device`)에 싣는 짧은 꼴. 물 회로가 아닌 장치(유량 모름)는 None.
+
+    "이 밸브를 켜면 물이 얼마나 나오나" 를 승인 요청 없이, 따로 묻지 않아도 장치를 볼 때 바로 알게 하려는 것이다.
+    숫자는 `estimate_output` 과 같다(공급 한계·펌프 포함). 실패는 None — 상세 조회를 깨지 않는다."""
+    from aot.aot_flask.geo.plot_journal import mapview
+    oid = str(getattr(output, 'unique_id', output))
+    try:
+        if not (mapview.output_flow(oid)[0] or {}).get('lph'):
+            return None
+        est = estimate_output(output, 3600)
+    except Exception:                                           # noqa: BLE001
+        logger.exception('장치 상세: 시간당 물량 계산 실패 (%s)', oid)
+        return None
+    keep = ('litres', 'design_litres', 'mm', 'area_m2', 'kwh', 'caveats')
+    return dict({'basis': 'estimated', 'per': '1h', 'scope': 'output-area'},
+                **{k: est.get(k) for k in keep if est.get(k) not in (None, [])})
+
+
+def _answer(water, ids, t0, seconds, head) -> dict:
+    """사전 계산 결과 하나 — 구획·출력이 같은 꼴이다."""
     res = water.result
-    out: dict = {'plot': water.plot_id, 'basis': 'estimated', 'assumptions': ASSUMPTIONS,
-                 'window': {'from': t0, 'to': t0 + seconds}, 'outputs': ids,
-                 'area_m2': round(water.area_m2, 1) if water.area_m2 else None}
+    out: dict = dict(head, basis='estimated', assumptions=ASSUMPTIONS,
+                     window={'from': t0, 'to': t0 + seconds}, outputs=ids,
+                     area_m2=round(water.area_m2, 1) if water.area_m2 else None)
     if res is None or not res['runs']:
         out.update({'litres': None, 'caveats': water.caveats or ['water-no-flow-basis']})
         return out
@@ -112,14 +157,24 @@ def estimate(plot, output_ids: Sequence[str], seconds: float, now: Optional[floa
 
 def estimate_or_error(plot, output_ids, seconds, now=None) -> dict:
     """MCP 용 — 예외를 오류 응답으로 바꾼다. 설계값으로 내려앉지 않는다."""
+    return _or_error(lambda: estimate(plot, output_ids, seconds, now), {'plot': getattr(plot, 'unique_id', None)})
+
+
+def estimate_output_or_error(output, seconds, now=None) -> dict:
+    """`estimate_output` 의 MCP 판 — 구획 없는 밸브."""
+    return _or_error(lambda: estimate_output(output, seconds, now),
+                     {'output': getattr(output, 'name', None) or getattr(output, 'unique_id', None)})
+
+
+def _or_error(run, head) -> dict:
     try:
-        return dict({'status': 'success'}, **estimate(plot, output_ids, seconds, now))
+        return dict({'status': 'success'}, **run())
     except EstimateError as exc:
-        return {'status': 'error', 'plot': getattr(plot, 'unique_id', None), 'message': str(exc)}
+        return dict({'status': 'error'}, message=str(exc), **head)
     except Exception as exc:                                            # noqa: BLE001
-        logger.exception('물 사전 계산 실패 (%s)', getattr(plot, 'unique_id', None))
-        return {'status': 'error', 'plot': getattr(plot, 'unique_id', None),
-                'message': 'Estimate failed (%s); no design-value fallback was used.' % exc}
+        logger.exception('물 사전 계산 실패 (%s)', head)
+        return dict({'status': 'error'}, message='Estimate failed (%s); no design-value fallback was used.' % exc,
+                    **head)
 
 
 # ── 사전 계산 ↔ 실제 결과 ──────────────────────────────────────────────────
@@ -179,12 +234,34 @@ def approval_note(tool_name, args) -> str:
             return ''                                           # 앱 밖(단위 시험)에서는 되읽기가 예전 그대로다
         logger.exception('승인 문구: 구획을 찾지 못함')
         return ' — 예상 물량 없음'
-    if not plots:
-        return ''                                               # 구획에 물을 대지 않는 장치(조명·환기 등)
     seconds = _seconds_of(tool_name, args)
+    if not plots:
+        return _output_note(str(args['device_id']), seconds)
     if seconds is None:
         return ' — 예상 물량 없음(켜는 시간이 정해지지 않음)'
     return ' — ' + '; '.join(_plot_note(plot, ids, seconds) for plot, ids in plots[:2])
+
+
+def _output_note(output_id, seconds) -> str:
+    """재배 중인 구획이 없는 밸브 — 담당 구역 전체로 적는다(`estimate_output`). 유량을 모르는 장치(조명·환기)는 빈 문자열."""
+    from aot.aot_flask.geo.plot_journal import mapview
+    from aot.databases.models import Output
+    try:
+        if not (mapview.output_flow(output_id)[0] or {}).get('lph'):
+            return ''
+        row = Output.query.filter_by(unique_id=output_id).first()
+    except Exception:                                           # noqa: BLE001
+        logger.exception('승인 문구: 밸브 유량 조회 실패 (%s)', output_id)
+        return ''
+    label = (getattr(row, 'name', None) or '밸브') + ' 담당 구역'
+    if seconds is None:
+        return ' — 예상 물량 없음(켜는 시간이 정해지지 않음)'
+    try:
+        est = estimate_output(row or output_id, seconds)
+    except Exception:                                           # noqa: BLE001
+        logger.exception('승인 문구: 밸브 사전 계산 실패 (%s)', output_id)
+        return ' — %s 예상 물량 없음' % label
+    return ' — ' + _note_text(label, est)
 
 
 def _plot_note(plot, ids, seconds) -> str:
@@ -194,6 +271,10 @@ def _plot_note(plot, ids, seconds) -> str:
     except Exception:                                           # noqa: BLE001
         logger.exception('승인 문구: 사전 계산 실패 (%s)', getattr(plot, 'unique_id', None))
         return '%s 예상 물량 없음' % label
+    return _note_text(label, est)
+
+
+def _note_text(label, est) -> str:
     if est.get('litres') is None:
         return '%s 예상 물량 없음' % label
     text = '%s 예상 약 %s L' % (label, _fmt_l(est['litres']))

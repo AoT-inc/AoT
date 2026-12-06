@@ -58,7 +58,7 @@ class GeminiAI(AbstractAI):
         try:
             options = json.loads(agent_config.custom_options_json) if agent_config.custom_options_json else {}
             self.cached_content_id = options.get('cached_content_id')
-        except:
+        except Exception:
             self.cached_content_id = None
             
         logger.info(f"Initializing GeminiAI with endpoint: {self.base_url}, cached_content: {self.cached_content_id}")

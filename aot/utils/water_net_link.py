@@ -1021,22 +1021,77 @@ def plot_water(plot, start_str, end_str, tz, granularity='day', bucket_sec=3600,
             acc.live_from = a if acc.live_from is None else min(acc.live_from, a)
             _live_span(water, plan, acc, a, b)
     except Exception:                                       # noqa: BLE001
-        logger.exception('물 회로: 공급 계산 실패 (%s)', water.plot_id)
-        water.ratios.clear()
-        water.result = None
-        water.tally = result.Tally()
-        water.caveats = [result.SUPPLY_NOT_READ]
-        return water
+        return _failed(water)
+    return _finish(water, plan, acc, t0, t1, tz, full, 'plot')
+
+
+def _failed(water) -> PlotWater:
+    """공급 계산 실패 — 설계값은 남기고 결과는 비운다. 실패는 caveat 로 말한다."""
+    logger.exception('물 회로: 공급 계산 실패 (%s)', water.plot_id)
+    water.ratios.clear()
+    water.result = None
+    water.tally = result.Tally()
+    water.caveats = [result.SUPPLY_NOT_READ]
+    return water
+
+
+def _finish(water, plan, acc, t0, t1, tz, full, kind) -> PlotWater:
+    """읽은 것을 결과 하나로 접는다 — 구획(`plot_water`)과 출력(`output_water`)이 같은 꼴을 낸다."""
     water.tally = acc.tally
     if plan.comps or acc.stored_until is not None or full:
         acc.rows.sort(key=lambda r: (r['t0'], str(r['output_id'])))
         codes = result.merge_caveats([sorted(acc.tally.codes)])
-        water.result = result.water_result('plot', water.plot_id, t0, t1, _revision(acc),
+        water.result = result.water_result(kind, water.plot_id, t0, t1, _revision(acc),
                                            acc.rows, acc.supply, codes,
                                            stored_until=acc.stored_until, tally=acc.tally,
                                            area_m2=plan.area, live_from=acc.live_from)
         water.caveats = _journal_caveats(acc.tally, tz)
     return water
+
+
+class _OutputArea:
+    """출력의 담당 폴리곤을 구획 자리에 세운 것 — `_plan`·`_plot_weights` 가 읽는 칸만 갖는다.
+
+    구획 계산을 그대로 돌리되 구획 도형 대신 담당 폴리곤으로 자르니, 몫은 그 밸브의 노즐
+    전부가 된다. 계산을 따로 만들지 않으려는 것이다(물 계산은 `_live_span` 하나).
+    """
+    facility_uuid = None
+
+    def __init__(self, output_id, map_uuid, region):
+        from shapely.geometry import mapping
+        self.unique_id = output_id
+        self.geo_id = map_uuid
+        self.feature = ({'type': 'Feature', 'properties': {}, 'geometry': mapping(region)}
+                        if region is not None else {})
+
+
+def output_water(output_id, start_str, end_str, tz) -> PlotWater:
+    """출력(밸브) 하나가 낸 물 — 구획과 무관하다. `measure.water_delivered` 의 출력 대상.
+
+    구획 계산(`plot_water`)은 구획 도형 안 노즐만 세서, 작기가 끝나거나 구획을 지우면 그 밸브의
+    물을 물을 곳이 없었다. 여기는 담당 폴리곤 안 노즐 전부(또는 시설 배관의 그 밸브 노즐 전부)를
+    같은 `_plan`·`_live_span` 으로 푼다. 저장값은 구획별이라 읽지 않고 늘 계산한다 — 기간은
+    작동 기록(`get_operational_intervals`)이 남은 만큼이다. ``mm`` 은 담당 폴리곤 면적 기준이다.
+    """
+    from aot.aot_flask.geo.plot_journal import mapview
+
+    flow, region, map_uuid = mapview.output_flow(output_id)
+    water = PlotWater({output_id: flow} if flow else {})
+    water.plot_id = output_id
+    if not (flow and flow.get('lph')):
+        return water
+    features = _map_features(map_uuid) if map_uuid else None
+    t0, t1 = _epoch(start_str), _epoch(end_str)
+    acc = _Acc()
+    try:
+        plan = _plan(water, _OutputArea(output_id, map_uuid, region), map_uuid, features, tz,
+                     'day', 3600, True)
+        water.area_m2 = plan.area or None
+        acc.live_from = t0
+        _live_span(water, plan, acc, t0, t1)
+    except Exception:                                       # noqa: BLE001
+        return _failed(water)
+    return _finish(water, plan, acc, t0, t1, tz, True, 'output')
 
 
 def _with_pumps(plan, runs) -> Dict[object, list]:
@@ -1068,7 +1123,30 @@ def planned_water(plot, spans, tz) -> PlotWater:
     map_uuid = None if facility else getattr(plot, 'geo_id', None) or _map_of_plot(plot)
     features = None if facility else _map_features(map_uuid)
     plan = _plan(water, plot, map_uuid, features, tz, 'day', 3600, True)
-    water.area_m2 = plan.area
+    return _planned(water, plan, spans, tz, 'plot')
+
+
+def planned_output_water(output_id, spans, tz) -> PlotWater:
+    """출력(밸브) 하나를 ``spans`` 동안 켜면 낼 물 — 구획과 무관하다(`output_water` 의 사전 계산판).
+
+    재배 중인 구획이 없어도(작기 종료·구획 삭제) 담당 폴리곤 안 노즐 전부, 시설이면 배관의 그 밸브 노즐 전부를
+    `planned_water` 와 같은 `_planned` 로 푼다. 유량을 모르면(담당 폴리곤·배관 도면 없음) 결과가 비어 돌아온다.
+    """
+    from aot.aot_flask.geo.plot_journal import mapview
+
+    flow, region, map_uuid = mapview.output_flow(output_id)
+    water = PlotWater({output_id: flow} if flow else {})
+    water.plot_id = output_id
+    if not (flow and flow.get('lph')):
+        return water
+    features = _map_features(map_uuid) if map_uuid else None
+    plan = _plan(water, _OutputArea(output_id, map_uuid, region), map_uuid, features, tz, 'day', 3600, True)
+    return _planned(water, plan, spans, tz, 'output')
+
+
+def _planned(water, plan, spans, tz, kind) -> PlotWater:
+    """가정한 구간을 `_live_span` 으로 푼다 — 구획·출력 사전 계산이 같은 길을 쓴다."""
+    water.area_m2 = plan.area or None
     runs = {oid: list(rows) for oid, rows in spans.items() if rows}
     if not runs:
         return water
@@ -1078,7 +1156,7 @@ def planned_water(plot, spans, tz) -> PlotWater:
     _live_span(water, plan, acc, a, b, planned=_with_pumps(plan, runs))
     acc.rows.sort(key=lambda r: (r['t0'], str(r['output_id'])))
     water.tally = acc.tally
-    water.result = result.water_result('plot', water.plot_id, a, b, _revision(acc), acc.rows, acc.supply,
+    water.result = result.water_result(kind, water.plot_id, a, b, _revision(acc), acc.rows, acc.supply,
                                        result.merge_caveats([sorted(acc.tally.codes)]), tally=acc.tally,
                                        area_m2=plan.area, live_from=a)
     water.caveats = _journal_caveats(acc.tally, tz)
@@ -1185,17 +1263,51 @@ def delivered_summary(plot, days) -> dict:
     일지·[현황]과 같은 `plot_water` 를 `full=True` 로 읽는다. 닫힌 날은 저장값, 오늘은 읽을 때 계산한
     값이고 응답이 그 경계를 알린다(``computed_from``). 물량은 노즐 설계값에 공급 한계를 반영한 **추정**이다.
     """
-    from aot.databases.models import Output
     from aot.utils.timekit import tz_of
-    from aot.utils.timekit import local_day_bounds_utc, to_tz
 
     tz = tz_of(getattr(plot, 'unique_id', None))
-    today = to_tz(utc_now(), tz).date()
-    first = today - timedelta(days=max(int(days), 1) - 1)
-    start_str, end_str = local_day_bounds_utc(first, today, tz)
+    first, today, start_str, end_str = _recent_days(days, tz)
     water = plot_water(plot, start_str, end_str, tz, full=True)
     out: dict = {'plot': water.plot_id, 'from': first.isoformat(), 'to': today.isoformat(),
                  'basis': 'estimated'}
+    return _summarize(water, out, tz)
+
+
+def output_delivered_summary(output, days) -> dict:
+    """출력(밸브) 하나가 최근 ``days`` 일 낸 물 — `measure.water_delivered` 의 출력 대상.
+
+    구획과 무관하게 그 밸브의 담당 폴리곤 전체다(`output_water`). 작기가 끝났거나 구획을 지웠어도
+    밸브·배관·노즐이 지도에 남아 있으면 답한다. 응답 모양은 구획 쪽(`delivered_summary`)과 같고
+    ``plot`` 대신 ``output``, ``scope='output-area'``, 담당 면적 ``area_m2`` 가 붙는다.
+    """
+    from aot.utils.timekit import tz_of
+
+    output_id = getattr(output, 'unique_id', output)
+    tz = tz_of(str(output_id))
+    first, today, start_str, end_str = _recent_days(days, tz)
+    water = output_water(output_id, start_str, end_str, tz)
+    out: dict = {'output': getattr(output, 'name', None) or str(output_id)[:8],
+                 'from': first.isoformat(), 'to': today.isoformat(),
+                 'basis': 'estimated', 'scope': 'output-area',
+                 'area_m2': round(water.area_m2, 1) if water.area_m2 else None}
+    return _summarize(water, out, tz)
+
+
+def _recent_days(days, tz):
+    """오늘 포함 최근 ``days`` 일(현지 날짜) → (첫날, 오늘, UTC 시작, UTC 끝)."""
+    from aot.utils.timekit import local_day_bounds_utc, to_tz
+
+    today = to_tz(utc_now(), tz).date()
+    first = today - timedelta(days=max(int(days), 1) - 1)
+    start_str, end_str = local_day_bounds_utc(first, today, tz)
+    return first, today, start_str, end_str
+
+
+def _summarize(water, out, tz) -> dict:
+    """물 결과 → MCP 요약. 구획·출력 두 대상이 같은 모양을 낸다."""
+    from aot.databases.models import Output
+    from aot.utils.timekit import to_tz
+
     res = water.result
     if res is None:
         out['litres'] = None

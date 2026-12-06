@@ -224,6 +224,49 @@ class TestVersionAndSecrets(Base):
         self.assertIs(ds.sampler_from_layer(layer), s)
 
 
+class _DenseNet(FakeNet):
+    """Serves tiles with `size` pixels for a logical tileSize T (MapTiler terrain-rgb-v2: 512 for 256)."""
+    def __init__(self, size, **kw):
+        super().__init__(**kw)
+        self.size = size
+
+    def __call__(self, url):
+        self.calls.append(url)
+        z, x, y = map(int, re.search(r'/t/(\d+)/(\d+)/(\d+)\.png', url).groups())
+        return 200, linear_tile(x, y, self.encoding, size=self.size)
+
+
+class TestServedTileSize(Base):
+    """Layer tileSize is the logical grid; the provider may send denser (or odd) tiles."""
+
+    def test_512_tiles_for_logical_256_are_read_at_full_resolution(self):
+        s = self.sampler(_DenseNet(2 * T))
+        lx, ly = 1000.3, 700.8                       # logical (256 grid) px
+        z = s.elevation(*lnglat_of_px(lx, ly))
+        self.assertIsNotNone(z)
+        # field is linear in *served* px: served = logical * 2
+        self.assertAlmostEqual(z, world_z(lx * 2 - 0.5, ly * 2 - 0.5), delta=0.05)
+
+    def test_512_tiles_cross_boundary_and_halve_cell(self):
+        s = self.sampler(_DenseNet(2 * T))
+        before = s.cell_m(0.0)
+        prof = s.profile([lnglat_of_px(2 * T - 20, 900), lnglat_of_px(2 * T + 20, 900)], 2.0)
+        self.assertTrue(all(z is not None for _d, z in prof))
+        self.assertAlmostEqual(s.cell_m(0.0), before / 2, places=6)
+
+    def test_512_tiles_survive_disk_cache(self):
+        s = self.sampler(_DenseNet(2 * T))
+        p = lnglat_of_px(1000.3, 700.8)
+        a = s.elevation(*p)
+        s2 = ds.Sampler(URL, 'terrarium', T, ZOOM, cache_root=self.tmp.name, fetch_func=self.net)
+        self.assertEqual(s2.elevation(*p, fetch=False), a)
+
+    def test_non_power_of_two_or_non_square_is_rejected(self):
+        self.assertIsNone(self.sampler(_DenseNet(300)).elevation(*lnglat_of_px(1000.3, 700.8)))
+        rgb = np.zeros((256, 512, 3), dtype=np.uint8)
+        self.assertIsNone(ds._decode_png(png(rgb), 'terrarium', 256))
+
+
 class TestStepAndProfile(Base):
     def test_step_rule(self):
         self.assertEqual(ds.suggest_step_m(30.0), 5.0)

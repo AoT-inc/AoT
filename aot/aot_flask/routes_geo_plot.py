@@ -1244,6 +1244,48 @@ def api_plot_save():
     return jsonify({'ok': True, 'plot': result})
 
 
+@blueprint.route('/api/geo/plot/zone-options', methods=['POST'])
+@login_required
+def api_plot_zone_options():
+    """구획을 넣을 수 있는 구역 후보 — 새 구획·구획 수정 창의 '구역' 칸.
+
+    본문: `{map_uuid, feature}`(그리는 중) 또는 `{unique_id}`(저장된 구획,
+    `feature` 를 함께 주면 그 기하로 다시 본다). 후보 규칙과 저장 검사는
+    `plot_context.zone_choices` 하나를 쓴다 — 화면이 고를 수 있었던 것을
+    서버가 거절하는 일이 없도록.
+
+    → `{ok, zones:[{uuid, name}], derived, chosen}`. 화면은 zones 가 둘 이상일
+    때만 칸을 보인다.
+    """
+    from aot.space import plot_geometry
+
+    data = request.get_json(silent=True) or {}
+    map_uuid = data.get('map_uuid')
+    row = None
+    if data.get('unique_id'):
+        row = GeoPlot.query.filter_by(unique_id=data['unique_id']).first()
+        if row is None:
+            return jsonify({'ok': False, 'message': 'plot not found'}), 404
+        map_uuid = map_uuid or row.geo_id
+    feature = data.get('feature') or {}
+    geom = feature.get('geometry') if isinstance(feature, dict) else None
+    if not geom and row is not None:
+        geom = plot_context.geometry_of(row)
+    if not map_uuid or not geom:
+        return jsonify({'ok': False, 'message': 'map_uuid and geometry required'}), 400
+
+    choices = plot_context.zone_choices(map_uuid, geom)
+    derived = choices['derived']
+    return jsonify({
+        'ok': True,
+        'zones': [{'uuid': z.unique_id,
+                   'name': plot_geometry._shape_label(z) or None}
+                  for z in choices['zones']],
+        'derived': derived.unique_id if derived is not None else None,
+        'chosen': getattr(row, 'chosen_zone_uuid', None) if row else None,
+    })
+
+
 # @manual geo/plots#lifecycle, geo/api-reference#lifecycle-stage
 @blueprint.route('/api/geo/plot/<string:plot_uuid>/end',
                  methods=['POST'])

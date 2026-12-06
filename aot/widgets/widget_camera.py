@@ -112,7 +112,7 @@ def camera_img_latest_timelapse(camera_unique_id, max_age):
         _, tl_path, _ = utils_general.get_camera_function_paths(function)
         try:
             custom_options = json.loads(function.custom_options)
-        except:
+        except Exception:
             custom_options = {}
         if 'tl_last_file' in custom_options:
             timelapse_last_file = custom_options['tl_last_file']

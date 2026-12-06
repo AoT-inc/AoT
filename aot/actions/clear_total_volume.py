@@ -67,7 +67,7 @@ class ActionModule(AbstractFunctionAction):
         """Invoke clear_total_volume on the target flow meter Input."""
         try:
             controller_id = dict_vars["value"]["input_id"]
-        except:
+        except Exception:
             controller_id = self.controller_id
 
         this_input = db_retrieve_table_daemon(

@@ -218,13 +218,13 @@ class IrrigationProcessor:
                     else:
                         # Use mitre join_style=2 for sharper corners (prevents rounding shortening)
                         cand = extended_line.parallel_offset(abs(current_dist), 'left' if current_dist > 0 else 'right', join_style=2, mitre_limit=10.0)
-                except:
+                except Exception:
                     break # Offset error (topology)
                 
                 # Clip
                 try:
                     inter = cand.intersection(meter_poly)
-                except:
+                except Exception:
                     inter = iter([]) # dummy
 
                 if not inter.is_empty:
@@ -252,12 +252,12 @@ class IrrigationProcessor:
                         cand = extended_line
                     else:
                         cand = extended_line.parallel_offset(abs(effective_dist), side, join_style=2, mitre_limit=10.0)
-                except:
+                except Exception:
                     break
                     
                 try:
                     inter = cand.intersection(meter_poly)
-                except:
+                except Exception:
                     inter = iter([]) # dummy
 
                 if not inter.is_empty:

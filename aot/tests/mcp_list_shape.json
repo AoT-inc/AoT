@@ -405,6 +405,10 @@
  },
  "find": {
   "props": {
+   "_show_on_screen": {
+    "enum": null,
+    "type": null
+   },
    "at": {
     "enum": null,
     "type": "string"
@@ -545,6 +549,10 @@
  },
  "overview": {
   "props": {
+   "_show_on_screen": {
+    "enum": null,
+    "type": null
+   },
    "detail": {
     "enum": null,
     "type": null
@@ -667,6 +675,10 @@
  },
  "records": {
   "props": {
+   "_show_on_screen": {
+    "enum": null,
+    "type": null
+   },
    "archived": {
     "enum": null,
     "type": null
@@ -856,6 +868,10 @@
  },
  "weather": {
   "props": {
+   "_show_on_screen": {
+    "enum": null,
+    "type": null
+   },
    "at": {
     "enum": null,
     "type": "string"

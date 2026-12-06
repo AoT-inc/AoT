@@ -108,7 +108,7 @@ class AbstractFunction(AbstractBaseController):
         try:
             if self.device_measurements:
                 return
-        except:
+        except Exception:
             pass
         self.setup_device_measurement(self.unique_id)
 

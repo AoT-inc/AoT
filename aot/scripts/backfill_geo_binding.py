@@ -52,7 +52,7 @@ from aot.databases.models import GeoBinding, GeoFacility, GeoShape
 from aot.utils.timekit import utc_now
 
 
-# device_kind ↔ 모델. geo_integrity_ddl.DEVICE_LINK_TABLES 와 같은 7종이며
+# device_kind ↔ 모델. geo_integrity_ddl.BINDABLE_DEVICE_TABLES 와 같은 8종이며
 # 게이트웨이(device_binding)가 정본이다 — 같은 매핑을 두 벌 두면 한쪽만
 # 늘어나 조용히 갈린다. 마커는 Function·PID·Trigger 에도 붙으므로
 # (place_device) 3종으로 좁히면 그 마커들이 백필에서 조용히 빠진다.

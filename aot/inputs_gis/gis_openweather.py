@@ -120,7 +120,7 @@ class InputModule(AbstractGisInput):
         
         first_ch_id = active_channels[0]
         try: first_ch_id = int(first_ch_id)
-        except: pass
+        except Exception: pass
         
         from aot.inputs_gis.gis_openweather import CHANNELS
         
@@ -165,7 +165,7 @@ class InputModule(AbstractGisInput):
         
         first_ch_id = active_channels[0]
         try: first_ch_id = int(first_ch_id)
-        except: pass
+        except Exception: pass
 
         # CHANNELS is in global scope
         # from aot.inputs_gis.gis_openweather import CHANNELS

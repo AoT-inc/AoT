@@ -122,7 +122,8 @@ def _any_device_exists(device_ids):
         return False
 
     from aot.databases.models import (
-        Conditional, CustomController, Function, Input, Output, PID, Trigger)
+        Camera, Conditional, CustomController, Function, Input, Output, PID,
+        Trigger)
 
     for model in (Input, Output, CustomController, Function, PID, Trigger,
                   Conditional):
@@ -443,14 +444,15 @@ class BindingNotFound(BindingError):
 
 
 def device_kind_models():
-    """(device_kind, 모델) 7종 — `VALID_DEVICE_KINDS` 와 같은 어휘, 같은 순서.
+    """(device_kind, 모델) 8종 — `VALID_DEVICE_KINDS` 와 같은 어휘, 같은 순서.
 
     순서가 곧 판별 우선순위이며, uuid 는 테이블 간 유일하므로 실제로 충돌
     하지 않는다. `backfill_geo_binding` 이 이 함수를 쓴다 — 같은 매핑을 두
     벌 두면 한쪽만 늘어나 조용히 갈린다.
     """
     from aot.databases.models import (
-        Conditional, CustomController, Function, Input, Output, PID, Trigger)
+        Camera, Conditional, CustomController, Function, Input, Output, PID,
+        Trigger)
     return (
         ('input', Input),
         ('output', Output),
@@ -459,6 +461,7 @@ def device_kind_models():
         ('pid', PID),
         ('trigger', Trigger),
         ('conditional', Conditional),
+        ('camera', Camera),
     )
 
 

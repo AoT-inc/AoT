@@ -113,7 +113,7 @@ class AIAnomalyDetector:
                         'level': 'info',
                         'message': f"Devices deactivated: {prev_active} -> {active} enabled"
                     })
-            except:
+            except Exception:
                 pass
 
         return violations
@@ -152,7 +152,7 @@ class AIAnomalyDetector:
             # Build analysis prompt
             try:
                 prev_metrics = json.loads(previous_summary.metadata_json).get('metrics', {})
-            except:
+            except Exception:
                 prev_metrics = {}
             
             current_metrics = current_data.get('metrics', {})
