@@ -67,11 +67,25 @@ def main(argv=None) -> int:
     ap.add_argument("--overrides", help="배포형(개발용): DB 의 대지·구획 트윈 설정 위에 겹칠 JSON "
                                         "(기본: $AOT_TWIN_OVERRIDES — 없으면 DB 설정만)")
     ap.add_argument("--once", action="store_true", help="한 번만 돌고 종료")
+    ap.add_argument("--embedded", action="store_true",
+                    help="started by the web app: exit when another twin service is already running")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     dev = a.config or os.environ.get("AOT_TWIN_CONFIG", "")
     if dev:
         return _dev_node(dev, a.once)
+    lock = None
+    if not a.once:                         # one resident twin per installation (utils/twin_embedded.py)
+        from aot.utils.twin_embedded import acquire_lock
+        try:
+            lock = acquire_lock(blocking=not a.embedded)
+        except OSError:
+            if a.embedded:
+                raise
+            logging.getLogger("aot.twin").warning("cannot open the twin lock file: running without it", exc_info=True)
+        else:
+            if lock is None:
+                return 0
     from .service import build_db_service
     svc = build_db_service(a.overrides)
     if a.once:
@@ -84,7 +98,8 @@ def main(argv=None) -> int:
         svc.serve()
     except KeyboardInterrupt:
         svc.stop()
-    park_if_locked(svc)                    # 잠긴 Docker 컨테이너만 — 아니면 그대로 exit 0
+    if not a.embedded:
+        park_if_locked(svc)                # 잠긴 Docker 컨테이너만 — 아니면 그대로 exit 0
     return 0
 
 

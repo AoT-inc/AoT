@@ -32252,3 +32252,7 @@ msgstr "拖到新位置后按保存。"
 #: aot/aot_flask/static/js/geo/aot-geo-panel.js
 msgid "Delete this equipment?"
 msgstr "删除此设备?"
+
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "数字孪生服务没有响应。AoT 会自行启动它，可能需要几分钟。此页面会自动更新。"

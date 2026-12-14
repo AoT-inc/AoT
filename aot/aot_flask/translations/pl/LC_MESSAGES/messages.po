@@ -33235,3 +33235,7 @@ msgstr "Przeciągnij w nowe miejsce, a potem naciśnij Zapisz."
 #: aot/aot_flask/static/js/geo/aot-geo-panel.js
 msgid "Delete this equipment?"
 msgstr "Usunąć to urządzenie?"
+
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "Usługa Cyfrowy bliźniak nie odpowiada. AoT uruchomi ją samodzielnie, co może potrwać kilka minut. Ta strona odświeża się sama."

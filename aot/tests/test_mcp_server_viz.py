@@ -166,8 +166,9 @@ class GateTest(unittest.TestCase):
     def test_auto_cards_leave_the_rest_of_the_inbox_limit_to_the_ai(self):
         # 26-11-08 실사용: 하루씩 나눈 이력 조회 7번 → 자동 카드 7장이 수신함 분당 한도(6)를 다 써 AI 의 요약 카드가 막혔다.
         from aot.tools.domain import server_card
+        # 26-12-11(1안): 잇단 조회는 한 질문이다 — 첫 조회만 카드를 올린다(AUTO_GAP_S).
         got = [self._post_for([dict(r) for r in _HISTORY], op='history')[1] for _ in range(server_card.AUTO_PER_MIN)]
-        self.assertEqual([1] * server_card.AUTO_PER_MIN, [len(c) for c in got])
+        self.assertEqual([1] + [0] * (server_card.AUTO_PER_MIN - 1), [len(c) for c in got])
         body, calls = self._post_for(dict(_READING))
         self.assertEqual([], calls)
         self.assertEqual({'state': 'skipped', 'reason': 'auto_card_budget'}, body['card'])
@@ -175,11 +176,12 @@ class GateTest(unittest.TestCase):
 
     def test_the_budget_is_per_user_and_frees_after_a_minute(self):
         from aot.tools.domain import server_card
-        for _ in range(server_card.AUTO_PER_MIN):
-            self.assertTrue(server_card.take_auto_slot('a', now=100.0))
-        self.assertFalse(server_card.take_auto_slot('a', now=130.0))
-        self.assertTrue(server_card.take_auto_slot('b', now=130.0))
-        self.assertTrue(server_card.take_auto_slot('a', now=161.0))
+        gap = server_card.AUTO_GAP_S                                # 26-12-11(1안): 질문 하나에 한 장
+        self.assertTrue(server_card.take_auto_slot('a', now=100.0))
+        self.assertFalse(server_card.take_auto_slot('a', now=100.0 + gap - 1))
+        self.assertTrue(server_card.take_auto_slot('b', now=100.0 + gap - 1))
+        self.assertTrue(server_card.take_auto_slot('a', now=100.0 + gap + 1))
+        self.assertLessEqual(60.0 / gap, server_card.AUTO_PER_MIN + 1)  # 간격이 분당 상한을 넘지 않게 한다
 
 
 class ComfortBandTest(unittest.TestCase):

@@ -33145,3 +33145,7 @@ msgstr "Nuvilkite į naują vietą ir paspauskite Išsaugoti."
 #: aot/aot_flask/static/js/geo/aot-geo-panel.js
 msgid "Delete this equipment?"
 msgstr "Ištrinti šią įrangą?"
+
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "Skaitmeninio dvynio paslauga neatsako. AoT ją paleidžia pati, tai gali užtrukti kelias minutes. Šis puslapis atsinaujina savaime."

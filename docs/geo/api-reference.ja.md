@@ -100,7 +100,7 @@
 | GET | `/api/geo/devices?map_uuid=&device_ids=&include_all=` | 地図に配置可能なデバイスの一覧。レスポンス: `{ok, devices, all_measurements_map}`。条件付き(304)レスポンスに対応。 |
 | GET | `/api/geo/inputs` | センサーフィッティングの割り当て画面用、チャンネル単位のフラットな一覧(`DeviceMeasurements`) — 有効化された入力のみで、各項目にデバイス・チャンネルと換算後の単位を含むラベルが入ります。 |
 | GET | `/api/geo/outputs` | アクチュエーターフィッティングの割り当て画面用の `Output` フラット一覧。出力ごとに種類とインターフェースも含まれます。 |
-| GET | `/api/geo/device/<device_uuid>/detail` | デバイスモーダルの全データ: 識別情報、所属エリア、制御方式(オン/オフ、値、PWM、3方向 — 3方向は対になった開閉アクチュエーターと、自分で位置を決める値出力(Matterの窓カバリングなど)が該当)、チャンネル、複合デバイスの子デバイス、ランタイム情報(経過時間/前回作動時間/保留中のスケジュール)。`?channel=`(デフォルト `0`)でランタイムの数値をどのチャンネルから見るかを決めます。 |
+| GET | `/api/geo/device/<device_uuid>/detail` | デバイスモーダルの全データ: 識別情報、所属エリア、制御方式(オン/オフ、値、PWM、3方向 — 3方向は対になった開閉アクチュエーターと、自分で位置を決める値出力(Matterの窓カバリングなど)が該当)、チャンネル、複合デバイスの子デバイス、ランタイム情報(経過時間/前回作動時間/保留中のスケジュール)。`?channel=`(デフォルト `0`)でランタイムの数値をどのチャンネルから見るかを決めます。 カメラの場合は代わりに `camera` 項目(最新の静止画と撮影URL、録画の有無、AIによる閲覧の許可、向きと画角、カメラのタイムゾーン)と録画ビューア用の `records_html` が入り、`view_camera` 権限とカメラのグループ範囲が必要です。 |
 | POST | `/api/geo/link_status` | 地図バッジ用のバッテリー/RSSI一括取得。ボディ: `{ids: [...]}`(最大100件)。バッテリーや通信品質が `null` の場合、その値を持つチャンネルが無いという意味です — このときバッジは0%として描かず、まったく描きません。 |
 | POST | `/api/geo/device/split-apply` | ゾーンを複数の区画(ストリップ/グリッド)に分割し、各区画にデバイスマーカーの図形を作成して、その区画内にあるデバイスマーカーへ自動的に割り当てます。`edit_plots` が必要です。`name` で名前のベースを決め、`device_kind` でどの種類のデバイスが区画を取れるかを絞れます — 空にすると全種類が候補になり、マーカーが混在する地図ではほとんどが曖昧なまま残ります。サーバーはプレビューが見せたポリゴンを信頼せず、同じパラメータで幾何を再計算します。その分割パラメータと*プレビュー*エンドポイント(下記 `GET /api/geo/plot/split-preview`)は、栽培区画の分割機能と共有しています — 分割結果がデバイスになろうと区画になろうと、幾何計算自体は同じだからです。レスポンス: `{ok, created, info, assigned, unassigned, message?}` で、`message` は中のデバイスが1つに特定できなかった区画がいくつあるかを伝えます。 |
 
@@ -333,6 +333,38 @@
 | POST | `/api/geo/overlay_image/upload` | マルチパート `file` + `layer_id`。`.jpg`、`.jpeg`、`.png`、`.tif`、`.tiff`、`.webp` を60MBまで受け付けます。そのレイヤーに以前の配置がなければEXIF/XMPメタデータから自動で地理参照し、あれば既存の4隅にテクスチャだけを差し替えて、維持した4隅も併せて返します。大きい画像はタイルピラミッドを生成し、その間すぐ表示できる縮小プレビューも作ります。小さい画像は単一画像としてそのまま使います。 |
 | POST | `/api/geo/overlay_image/save` | ボディ: `{layer_id, coordinates: [[lng,lat], ...](4隅), opacity}`。4隅の座標が変わった場合はタイル生成を再実行します — アップロード時点で配置がなかった大きい画像は、ここで初めてタイル生成が始まります。 |
 | GET | `/api/geo/overlay_image/tile_status/<layer_id>` | タイル生成の進捗をポーリング: `{tile_status, render_mode, tile_eligible, tile_url, minzoom, maxzoom, tile_count, tile_error}`。 |
+
+---
+
+## 3D 現場モデル { #site-3d-models }
+
+現場の 3D モデル(バイナリ glTF、`.glb`)を地図上に独立したレイヤーとして描画します。モデルは AoT の外で作成します(例: 現場の周囲で撮影した写真から)。このレイヤーはモデルの配置だけを決めます。モデルの軸は +X が東、+Y が上、+Z が南、単位はメートルで、モデルの原点が保存された緯度・経度に置かれます。どちらのルートも `edit_controllers` 権限が必要です。
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/api/geo/model3d/upload` | マルチパート `file` + `layer_id`、任意で `origin_lat`、`origin_lon`、`heading`、`altitude`、`scale`。`.glb` のみ、最大 60 MB。リクエストに配置がなければレイヤーに保存済みの配置を維持するため、ファイルを差し替えてもモデルは動きません。以前のファイルは削除されます。`{model_url, origin_lat, origin_lon, heading, altitude, scale, placed}` を返します。 |
+| POST | `/api/geo/model3d/save` | ボディ: `{layer_id, origin_lat, origin_lon, heading, altitude, scale, hide_under_facility}`。`heading` はモデルを上から見て反時計回りに回す角度(度)、`altitude` は高さの補正(メートル)、`scale` はモデルがすでにメートル単位なら 1 です。範囲外の値は拒否されます。 |
+
+### 写真からモデルを作成する { #site-3d-model-build }
+
+サーバー自身がモデルを作成することもできます(このサーバー、または別の AoT サーバー)。エンジン(COLMAP 3.10 と OpenMVS 2.4.0 のツール。`PATH` または `OPENMVS_BIN` から検索)は任意インストールで、無い場合 `capability` は `engine_missing` を返します。Debian 13 arm64 では、`edit_settings` 権限を持つユーザーがレイヤー設定からインストールできます(下の `engine`)。COLMAP は apt から、OpenMVS(AGPL-3.0)は AoT のリリースから取得し、AoT に記載された SHA-256 と照合します。Docker ではコンテナを作り直すと自動で再インストールします。すべてのルートは `edit_controllers` 権限が必要で、レイヤーの `layer_id` を受け取り、`{"ok": true, ...}` または `{"ok": false, "error": "<コード>"}` を返します。パスの先頭は `/api/geo/model3d/build/` です。
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `capability` | `local {available, reason, preview_only}`、`limits {max_files, max_pano, max_file_mb}`、`remote {configured, url, can_edit}`。 |
+| POST | `source` | マルチパート `layer_id`、`kind`(`walk`、`pano`、`drone`)、`file`(JPEG/PNG を 1 つ以上。`pano` は 2:1)。種類ごとの件数とバイト数(`sources`)を返します。全ファイルを検査してから保存します。上限: 写真 1 枚 40 MB・6000 万画素、1 回のリクエスト 250 MB(`request_too_large`)、保存の合計 20 GB(`storage_full`)。 |
+| GET | `sources` | 保存済みの `sources`。消去するまで残ります。 |
+| GET | `thumb` | `layer_id`、`file`: 保存済みの写真 1 枚の小さい JPEG(長辺 320 px)。 |
+| POST | `source/clear` | `{layer_id, kind}`。 |
+| POST | `server` | `{layer_id, url, api_key, verify_tls?}`: このインストールが使う作成サーバー。`edit_settings` 権限も必要です。`url` が空なら削除します。キーは返しません。`api_key` が空の場合、スキーム(または http→https)・ホスト・ポートが同じで `verify_tls` を無効にしないときだけ保存済みのキーを維持します。リンクローカル・メタデータ・マルチキャストのアドレスは拒否します。 |
+| POST | `engine` | `{layer_id, action: install\|remove}`。`edit_settings` 権限も必要です。バックグラウンドで実行され、`capability` と `status` が `engine {state, stage, error, supported, managed, source_url, can_install}` を返します。`state` は `none`、`installing`、`reinstalling`、`installed`、`failed` のいずれかです。作成中は拒否します(`busy`)。`remove` は AoT がインストールしたファイルだけを削除し、システムパッケージは残します。 |
+| POST | `start` | `{layer_id, quality: preview\|standard, server: local\|remote}`。サーバーごとに同時に 1 件(`busy`)。 |
+| GET | `status` | `job {state, stage, pct, elapsed_s, server, quality, result, placed, warnings, model_url, placement, cameras}`。 |
+| POST | `cancel` | `{layer_id}`。 |
+| POST | `align` | `{layer_id, points: [{file, lat, lon}, {file, lat, lon}]}` — 写真 2 枚を地図上で指定して `placement` を計算します。保存はしません。 |
+| GET | `result` | サーバー間で使います: `ext-…` のレイヤー ID で依頼した作成の GLB。 |
+
+作成が終わると、アップロードと同じ方法でレイヤーのモデルファイルを置き換えます。配置は写真の GPS で信頼できる当てはめができた場合だけ適用します。リモートサーバーには、読み取り専用でなく `edit_controllers` 権限を持つユーザーの API キーが必要です。`ext-…` の ID は API キーでのみ受け付け、同時に 4 件まで(`too_many_builds`)、残ったものは 2 日後に削除します。作成または取得したモデルが 60 MB を超えると失敗し(`model_too_large`)、リモート作成は 12 時間で打ち切ります。
 
 ---
 

@@ -59,8 +59,24 @@ def footprint(lat, lng, aim, hfov_deg, *, max_range_m=DEFAULT_MAX_RANGE_M):
         return None
     heading = float(aim['heading_deg'])
     hfov = float(hfov_deg) if hfov_deg else DEFAULT_HFOV_DEG
-    hfov = min(max(hfov, 1.0), 179.0)
     rng = float(max_range_m)
+    pan = aim.get('pan_range_deg')
+    if pan:
+        # PTZ: the reachable sector (base direction +- pan/2, widened by the lens).
+        width = min(360.0, max(float(pan) + min(max(hfov, 1.0), 179.0), 1.0))
+        steps = max(_SECTOR_STEPS, int(math.ceil(width / 15.0)))
+        if width >= 360.0:
+            pts = [_enu(heading, rng * math.cos(2 * math.pi * i / steps),
+                        rng * math.sin(2 * math.pi * i / steps))
+                   for i in range(steps)]
+        else:
+            h = math.radians(width / 2.0)
+            pts = [(0.0, 0.0)] + [
+                _enu(heading, rng * math.cos(-h + 2 * h * i / steps),
+                     rng * math.sin(-h + 2 * h * i / steps))
+                for i in range(steps + 1)]
+        return {'type': 'Polygon', 'coordinates': [_ring(lat, lng, pts)]}
+    hfov = min(max(hfov, 1.0), 179.0)
     tilt = float(aim.get('tilt_deg') or 0.0)
     height = float(aim.get('mount_height_m') or 0.0)
     half = math.radians(hfov / 2.0)
@@ -107,11 +123,35 @@ def aim_view(placement, hfov_deg, *, max_range_m=DEFAULT_MAX_RANGE_M):
 
 
 def looking(aim):
-    """Compact aim for MCP: {heading_deg, compass, tilt_deg} or None."""
+    """Compact aim for MCP: {heading_deg, compass, tilt_deg[, pan_range_deg]} or None.
+
+    For a PTZ slot `heading_deg` is the base direction and `pan_range_deg` how far
+    it turns around it — the live PTZ position is not known here.
+    """
     if not aim or aim.get('heading_deg') is None:
         return None
-    return {'heading_deg': aim['heading_deg'], 'compass': compass8(aim['heading_deg']),
-            'tilt_deg': aim.get('tilt_deg', 0.0)}
+    out = {'heading_deg': aim['heading_deg'], 'compass': compass8(aim['heading_deg']),
+           'tilt_deg': aim.get('tilt_deg', 0.0)}
+    if aim.get('pan_range_deg'):
+        out['pan_range_deg'] = aim['pan_range_deg']
+    return out
+
+
+def ptz_cameras(camera_uids):
+    """Subset of `camera_uids` whose driver reports pan/tilt (saved capabilities)."""
+    ids = [str(u) for u in (camera_uids or ()) if u]
+    if not ids:
+        return set()
+    from aot.camera_drivers.capabilities import PTZ_PAN_TILT, Capabilities
+    from aot.databases.models.camera_driver import CameraDriver
+    out = set()
+    for row in CameraDriver.query.filter(CameraDriver.camera_id.in_(ids)).all():
+        try:
+            if Capabilities.from_json(row.capabilities).has(PTZ_PAN_TILT):
+                out.add(row.camera_id)
+        except Exception:
+            continue
+    return out
 
 
 def where(placement):
@@ -223,10 +263,12 @@ def cameras_seeing(place, *, allow=None, max_range_m=DEFAULT_MAX_RANGE_M):
 
 
 def camera_facts(device_id, placement=None):
-    """MCP-ready `{where, looking}` for one camera ({} when it has no place at all).
+    """MCP-ready facts for one camera ({} when the camera does not exist).
 
-    `where` = place names outer -> inner (omitted when empty); `looking` is None
-    when the slot carries no aim.
+    Placed: `{'where': [...] (omitted when empty), 'looking': {...}|None}`.
+    Not on any map: `{'placed': False}` plus, when it was placed before,
+    `'last_seen': {'where', 'at' (UTC ISO), 'looking'}` — the spot it had when it
+    was taken off the map (`device_location.last_known`). Search/AI only.
     """
     if placement is None:
         from aot.space import device_location as L
@@ -234,8 +276,39 @@ def camera_facts(device_id, placement=None):
     if placement is None:
         return {}
     out = {}
+    try:
+        if ptz_cameras([device_id]):
+            out['ptz'] = True
+    except Exception:
+        pass
+    if placement.basis == 'none':
+        out['placed'] = False
+        from aot.space import device_location as L
+        from aot.utils.timekit import iso_utc
+        lk = L.last_known(device_id)
+        if lk is not None:
+            seen = {'at': iso_utc(lk['ended_at'])}
+            names = [n for _u, n in lk['chain'] if n]
+            if names:
+                seen['where'] = names
+            seen['looking'] = looking(lk['aim'])
+            out['last_seen'] = seen
+        return out
     w = where(placement)
     if w:
         out['where'] = w
     out['looking'] = looking(placement.aim)
     return out
+
+
+def camera_place_uids(device_id):
+    """Place uids (site/zone/...) the camera is in now, or was last in when it is
+    off the map — for place-scoped search."""
+    from aot.space import device_location as L
+    pl = L.locate('camera', device_id)
+    if pl is None:
+        return set()
+    if pl.basis != 'none':
+        return {p.unique_id for p in pl.chain if getattr(p, 'unique_id', None)}
+    lk = L.last_known(device_id)
+    return {u for u, _n in lk['chain']} if lk else set()

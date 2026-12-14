@@ -11,6 +11,14 @@
 #
 #  curl -L https://aot-inc.github.io/AoT/install | bash
 #
+#  Optional settings (see install/setup.sh), for example:
+#
+#  curl -L https://aot-inc.github.io/AoT/install | AOT_LANG=ko bash
+#
+#    AOT_LANG=<code>        skip the language menu (ko, en, de, ...)
+#    AOT_INFLUX=auto|0|1|2  measurement database (default auto)
+#    AOT_MQTT_LISTEN_ALL=1  open the MQTT broker to the network
+#
 
 INSTALL_DIRECTORY=$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd -P )
 
@@ -39,4 +47,12 @@ jq -r '.tarball_url' | sudo wget -i - -O aot-latest.tar.gz
 sudo tar xzf aot-latest.tar.gz -C AoT --strip-components=1
 sudo rm -f aot-latest.tar.gz
 cd AoT/install
-sudo env AOT_MQTT_LISTEN_ALL="${AOT_MQTT_LISTEN_ALL:-0}" /bin/bash ./setup.sh
+# "curl ... | bash" leaves stdin on the pipe; the setup dialogs need the terminal.
+SETUP_STDIN=/dev/stdin
+if [ ! -t 0 ] && [ -r /dev/tty ]; then
+  SETUP_STDIN=/dev/tty
+fi
+sudo env AOT_MQTT_LISTEN_ALL="${AOT_MQTT_LISTEN_ALL:-0}" \
+         AOT_LANG="${AOT_LANG:-}" \
+         AOT_INFLUX="${AOT_INFLUX:-auto}" \
+         /bin/bash ./setup.sh < "${SETUP_STDIN}"

@@ -556,6 +556,11 @@ def api_geo_device_detail(device_uuid):
 
     channel = request.args.get('channel', '0')
 
+    from aot.databases.models import Camera
+    cam = Camera.query.filter_by(unique_id=device_uuid).first()
+    if cam is not None:
+        return _camera_detail(cam)
+
     name = kind = None
     for model, label in ((Input, 'input'), (Output, 'output'),
                          (CustomController, 'custom'), (Function, 'function')):
@@ -663,4 +668,77 @@ def api_geo_device_detail(device_uuid):
         'parent': parent_area_for_device(device_uuid),
         'status': status_from({device_uuid}),
         'runtime': runtime,
+    })
+
+
+_RECORDS_MODAL_TPL = (
+    "{% from 'macros/aot_camera_records.html' import camera_records_modal %}"
+    "{{ camera_records_modal(uid, title) }}")
+
+
+def _camera_detail(cam):
+    """Camera branch of the device detail modal (map widget).
+
+    The modal shows a snapshot (newest still, then "take a photo"), the
+    recordings viewer and the notes on the camera. Notes are where image
+    analysis lands: a person or an AI (MCP `record` with a `camera:` ref)
+    writes a note with the photo attached, so there is no separate result store.
+
+    Same gates as the camera pages: `view_camera`, a device-link share that
+    hides the camera, and the group scope of the camera.
+    """
+    from flask import render_template_string
+    from aot.aot_flask.access import camera_share
+    from aot.aot_flask.geo.site_summary import parent_area_for_device
+
+    if not utils_general.user_has_permission('view_camera', silent=True):
+        return jsonify({'ok': False, 'error': 'Insufficient permission: view_camera'}), 403
+    if camera_share.device_link_denies(cam, 'view'):
+        return jsonify({'ok': False, 'error': 'device not found'}), 404
+    if not scope.can_operate_device(cam.unique_id):
+        return jsonify({'ok': False, 'error': scope.deny_message()}), 403
+
+    remote = cam.library == 'remote_aot'   # a child AoT's camera: files live on the child
+    aim = None
+    try:
+        from aot.space import device_location as L
+        pl = L.locate('camera', cam.unique_id)
+        aim = getattr(pl, 'aim', None) if pl is not None else None
+    except Exception:
+        current_app.logger.debug('camera locate failed', exc_info=True)
+
+    # The still's time is shown on the camera's own clock (not the viewer's browser).
+    try:
+        from aot.utils.timekit import tz_of
+        tz_name = str(tz_of(cam.unique_id))
+    except Exception:
+        tz_name = None
+
+    records_html = None
+    if not remote:
+        try:
+            records_html = render_template_string(
+                _RECORDS_MODAL_TPL, uid=cam.unique_id, title=cam.name or '')
+        except Exception:
+            current_app.logger.exception('camera records modal render failed')
+
+    return jsonify({
+        'ok': True,
+        'device': {'uuid': cam.unique_id, 'name': cam.name, 'kind': 'camera',
+                   'channel': '0', 'channels': [], 'children': [],
+                   'control_kind': None},
+        'camera': {
+            'snapshot_url': '/camera/last_image/' + cam.unique_id,
+            'capture_url': '/camera/capture/' + cam.unique_id,
+            'has_records': records_html is not None,
+            'ai_view': bool(getattr(cam, 'is_ai_view_enabled', False)),
+            'aim': aim,
+            'hfov_deg': getattr(cam, 'hfov_deg', None),
+            'tz': tz_name,
+        },
+        'records_html': records_html,
+        'parent': parent_area_for_device(cam.unique_id),
+        'status': None,
+        'runtime': {'elapsed_sec': None, 'last_duration_sec': None,
+                    'next_schedule': None, 'schedules': []},
     })

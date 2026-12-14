@@ -1,23 +1,26 @@
-# Opt-in updater overlay — adds one-click / automated updates to a Docker
-# deployment. Stock installs do not get this, and nothing in the base stack
-# holds the Docker socket without it.
+# Updater overlay -- part of the standard Docker install. It is what lets
+# Settings > Upgrade install a new version from the web (button or daily
+# schedule) with no terminal:
 #
 #   docker compose -f docker/docker-compose.prod.yml \
 #                  -f docker/docker-compose.updater.yml up -d
 #
-# Requires two settings in docker/.env (see .env.prod.example):
-#   AOT_PROJECT_DIR  absolute host path of this checkout (e.g. /opt/AoT)
-#   AOT_HEALTH_KEY   shared secret so the updater can read /health detail
+# Nothing to configure and nothing to build. The service is the official
+# docker CLI image; the updater script itself comes out of the AoT image that
+# is installed, so every update brings the matching updater. It finds the AoT
+# folder's host path from its own mounts, and the app writes the health key it
+# needs into the shared volume on first use (AOT_HEALTH_KEY in .env still works
+# and takes precedence).
 #
-# READ THIS BEFORE ENABLING
+# WHAT IT HOLDS
 #
-# /var/run/docker.sock is root on the host. Anything that can talk to it can
-# start a privileged container. This service is deliberately tiny and only ever
-# pulls ghcr.io/aot-inc/aot (the repository is hardcoded in the script, never
-# read from the request file), but the socket is still the socket -- enable
-# this only if you accept that trade. The alternative, with the same script and
-# no privileged container, is a systemd timer on the host (see
-# install/aot-docker-update.service).
+# /var/run/docker.sock is root on the host: anything that can talk to it can
+# start a privileged container. That is the price of updating from the web. The
+# service is deliberately tiny, only ever pulls the AoT image repository (fixed
+# by the operator's .env, never by the request the app writes), and runs only
+# the script that comes out of that repository's image. To keep the socket out of the stack,
+# leave this file out and update on the host instead (docker compose pull &&
+# up -d), or use the host systemd timer (install/aot-docker-update.service).
 #
 # WHY THE UPDATER IS IN A SEPARATE FILE
 #
@@ -27,39 +30,66 @@
 # survives the recreation it is performing. Do not move this service into the
 # base compose file: it would recreate itself mid-update and the update would
 # die halfway through.
+#
+# CHANGING THIS SERVICE
+#
+# Installs pick up a new version of this file from the release image, and the
+# updater recreates itself when AOT_UPDATER_STACK below is higher than the one
+# it is running with. So any change to this service must raise
+# AOT_UPDATER_STACK (aot/tests/test_docker_update_contract.py checks it).
+# Changes to the updater SCRIPT need nothing: it is loaded from the image.
 
 name: aot
 
 services:
   aot_updater:
-    build:
-      # Just this directory — the updater needs nothing from the application
-      # tree, and the repo-root .dockerignore whitelist excludes docker/ anyway.
-      context: updater
-      dockerfile: Dockerfile
+    # Official Docker CLI image (docker CLI + compose + busybox). Pinned: the
+    # updater drives compose, so a CLI change is a deliberate, tested step
+    # (raise AOT_UPDATER_STACK with it).
+    image: docker:28-cli
+    # Load the updater script from the AoT image this install runs (the tag in
+    # docker/.env), check it, run it. It replaces itself the same way after
+    # each successful update. Only the operator's AOT_IMAGE_REPO is trusted
+    # here -- never anything the app writes.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        script=/tmp/aot_docker_update.sh
+        while :; do
+          tag=$$(grep -E '^AOT_IMAGE_TAG=' /project/docker/.env 2>/dev/null | tail -n 1 | cut -d= -f2- | tr -d '\r')
+          img="$${AOT_IMAGE_REPO}:$${tag:-latest}"
+          if docker run --rm --entrypoint cat "$$img" /app/docker/updater/aot_docker_update.sh > "$$script" 2>/dev/null &&
+             sh "$$script" --self-test > /dev/null 2>&1; then
+            exec sh "$$script" --loop
+          fi
+          echo "aot_updater: cannot load the updater from $$img; retrying in 60s" >&2
+          sleep 60
+        done
     volumes:
-      # The Docker socket. See the warning above.
+      # The Docker socket. See the note above.
       - /var/run/docker.sock:/var/run/docker.sock
-      # The project directory, mounted at the SAME absolute path it has on the
-      # host. This is not cosmetic: docker-compose.prod.yml has relative bind
-      # mounts (../aot/inputs/custom_inputs and friends) which compose resolves
-      # against the compose file's directory and then hands to the host daemon
-      # verbatim. Mount it anywhere else and those binds point at host paths
-      # that do not exist -- or, worse, at ones that do.
-      - ${AOT_PROJECT_DIR:?AOT_PROJECT_DIR must be set in docker/.env}:${AOT_PROJECT_DIR}
+      # The AoT folder (the parent of this file's directory). Mounted anywhere
+      # is fine: the updater reads its host path from this mount and runs
+      # compose with --project-directory set to it, so the relative bind mounts
+      # in docker-compose.prod.yml still resolve to the right host directories.
+      - ..:/project
       # Same volume the app writes its update requests into (the app sees it as
       # /app/aot_local, so the shared directory is <volume>/update).
       - aot_data:/state
     environment:
       - TZ=${TZ:-Asia/Seoul}
-      - AOT_PROJECT_DIR=${AOT_PROJECT_DIR}
+      - AOT_PROJECT_MOUNT=/project
+      # The script runs from here and is replaced with the installed version's
+      # copy after each successful update.
+      - AOT_UPDATER_SELF=/tmp/aot_docker_update.sh
+      - AOT_UPDATER_STACK=2
       - AOT_COMPOSE_FILE=docker/docker-compose.prod.yml
       - AOT_UPDATE_DIR=/state/update
+      - AOT_IMAGE_REPO=${AOT_IMAGE_REPO:-ghcr.io/aot-inc/aot}
       # Reached over the compose network, so it never leaves the host.
       - AOT_HEALTH_URL=http://aot-app/health
-      # Without this the updater cannot read the version from /health, and it
-      # refuses to update rather than guess whether the swap worked.
-      - AOT_HEALTH_KEY=${AOT_HEALTH_KEY:?AOT_HEALTH_KEY must be set in docker/.env}
+      # Optional. Empty = read the key the app keeps in <aot_data>/update/health.key.
+      - AOT_HEALTH_KEY=${AOT_HEALTH_KEY:-}
       - AOT_HEALTH_TIMEOUT=${AOT_HEALTH_TIMEOUT:-300}
       - AOT_UPDATE_POLL=${AOT_UPDATE_POLL:-15}
       # Delete superseded AoT images after a successful update. Off by default:

@@ -4,12 +4,19 @@
 #
 #  Usage: sudo /bin/bash /opt/AoT/install/setup.sh
 #
+#  Asks two things: the interface language and the license agreement.
+#  Everything else has a default that can be changed with an environment
+#  variable (pass them through sudo: sudo env AOT_LANG=ko ... setup.sh):
+#    AOT_LANG=<code>        skip the language menu (ko, en, de, ...)
+#    AOT_INFLUX=auto|0|1|2  measurement database; auto (default) keeps an
+#                           installed InfluxDB, otherwise 1.x on 32-bit ARM
+#                           and 2.x on arm64/amd64; 0 = do not install
+#    AOT_MQTT_LISTEN_ALL=1  open the MQTT broker to the network
+#
 
 INSTALL_DIRECTORY=$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd -P )
 INSTALL_CMD="/bin/bash ${INSTALL_DIRECTORY}/aot/scripts/upgrade_commands.sh"
 LOG_LOCATION=${INSTALL_DIRECTORY}/install/setup.log
-INFLUX_A='NONE'
-INFLUX_B='NONE'
 
 # 플랫폼 자동 감지 (INSTALL_TARGET, INSTALL_ARCH, MACHINE_TYPE, UNAME_TYPE 설정)
 # shellcheck source=install/detect_platform.sh
@@ -65,10 +72,10 @@ if hash python3 2>/dev/null; then
     printf "\nError: An incompatible Python version was detected. AoT requires Python >= 3.8 to install.\n"
     exit 1
   else
-    printf "Python >= 3.6 found.\n"
+    printf "Python >= 3.8 found.\n"
   fi
 else
-  printf "\nError: A valid Python version could not be found. Python >= 3.6 must be in PATH to continue.\n"
+  printf "\nError: A valid Python version could not be found. Python >= 3.8 must be in PATH to continue.\n"
   exit 1
 fi
 
@@ -89,6 +96,10 @@ printf "### AoT installation initiated %s\n" "${START_A}" 2>&1 | tee -a "${LOG_L
 # 언어 선택을 가장 먼저 묻는다 - 이후의 모든 dialog/진행 메시지가 이 선택을
 # 따라간다. 이 대화상자 자체는 아직 언어가 정해지지 않은 상태에서 보여줘야
 # 하므로, 각 옵션을 해당 언어의 자기 이름으로 표기해 둔다.
+if [[ -n "${AOT_LANG:-}" && -f "${INSTALL_DIRECTORY}/install/lang/${AOT_LANG}.msg" ]]; then
+    LANGUAGE="${AOT_LANG}"
+    exitstatus=0
+else
 clear
 LANGUAGE=$(dialog --title "AoT Installer" \
                   --backtitle "AoT" \
@@ -110,10 +121,14 @@ LANGUAGE=$(dialog --title "AoT Installer" \
                   "zh": "中文 (Chinese)" \
                   3>&1 1>&2 2>&3)
 exitstatus=$?
+fi
 if [ $exitstatus != 0 ]; then
     printf "AoT installation was cancelled by the user\n" 2>&1 | tee -a "${LOG_LOCATION}"
     exit 1
 else
+    # The menu tags are "ko:", "en:", ...; without stripping the colon the
+    # catalog file (ko:.msg) is not found and every message falls back to English.
+    LANGUAGE="${LANGUAGE%:}"
     echo "${LANGUAGE}" > "${INSTALL_DIRECTORY}/.language"
     _msg_load_lang "${LANGUAGE}"
 fi
@@ -130,89 +145,39 @@ if [ $exitstatus != 0 ]; then
     exit 1
 fi
 
-clear
-INSTALL=$(dialog --title "$(msg install_confirm_title)" \
-                   --backtitle "AoT" \
-                   --yesno "$(msg install_confirm_body)" \
-                   20 68 \
-                   3>&1 1>&2 2>&3)
-exitstatus=$?
-if [ $exitstatus != 0 ]; then
-    pmsg cancelled 2>&1 | tee -a "${LOG_LOCATION}"
-    exit 1
-fi
-
-clear
-if [[ ${INSTALL_ARCH} == 'armhf' ]]; then
-    INFLUX_A=$(dialog --title "$(msg influx_db_title)" \
-                        --backtitle "AoT" \
-                        --menu "$(msg influx_ask_body)" 20 68 4 \
-                        "0)" "$(msg influx_opt_v1_default)" \
-                        "1)" "$(msg influx_opt_skip)" \
-                        3>&1 1>&2 2>&3)
-    exitstatus=$?
-    if [ $exitstatus != 0 ]; then
-        pmsg cancelled 2>&1 | tee -a "${LOG_LOCATION}"
-        exit 1
-    fi
-elif [[ ${INSTALL_ARCH} == 'arm64' || ${INSTALL_ARCH} == 'amd64' ]]; then
-    # Check if InfluxDB is already installed
-    INFLUX_INSTALLED=false
-    CURRENT_INFLUX_MSG=""
-    if dpkg -s influxdb2 >/dev/null 2>&1; then
-        INFLUX_INSTALLED=true
-        CURRENT_INFLUX_MSG="$(msg influx_installed_v2)"
-    elif dpkg -s influxdb >/dev/null 2>&1; then
-        INFLUX_INSTALLED=true
-        CURRENT_INFLUX_MSG="$(msg influx_installed_v1)"
-    fi
-
-    if [ "$INFLUX_INSTALLED" = true ]; then
-        INFLUX_B=$(dialog --title "$(msg influx_db_title)" \
-                            --backtitle "AoT" \
-                            --menu "${CURRENT_INFLUX_MSG}\n\n$(msg influx_installed_question)" 20 68 4 \
-                            "KEEP)" "$(msg influx_opt_keep)" \
-                            "REINSTALL)" "$(msg influx_opt_reinstall)" \
-                            "SKIP)" "$(msg influx_opt_skip_related)" \
-                            3>&1 1>&2 2>&3)
-    else
-        INFLUX_B=$(dialog --title "$(msg influx_db_title)" \
-                            --backtitle "AoT" \
-                            --menu "$(msg influx_ask_body)" 20 68 4 \
-                            "0)" "$(msg influx_opt_v2_recommended)" \
-                            "1)" "$(msg influx_opt_v1_legacy)" \
-                            "2)" "$(msg influx_opt_skip)" \
-                            3>&1 1>&2 2>&3)
-    fi
-
-    exitstatus=$?
-    if [ $exitstatus != 0 ]; then
-        pmsg cancelled 2>&1 | tee -a "${LOG_LOCATION}"
-        exit 1
-    fi
-else
+# Measurement database: no question. The default follows the platform and
+# keeps an InfluxDB that is already installed; AOT_INFLUX overrides it.
+# (The old menu also offered "remove and reinstall", which wiped data; that
+# is no longer offered here - purge InfluxDB by hand if that is really meant.)
+INFLUX_CHOICE="${AOT_INFLUX:-auto}"
+if [[ ${INSTALL_ARCH} != 'armhf' && ${INSTALL_ARCH} != 'arm64' && ${INSTALL_ARCH} != 'amd64' ]]; then
     pmsg arch_detect_error
     exit 1
 fi
-
-if [[ ${INFLUX_A} == '1)' || ${INFLUX_B} == '2)' || ${INFLUX_B} == 'SKIP)' ]]; then
-    clear
-    INSTALL=$(dialog --title "$(msg influx_db_title)" \
-                       --backtitle "AoT" \
-                       --yesno "$(msg influx_skip_confirm_body)" \
-                       20 68 \
-                       3>&1 1>&2 2>&3)
-    exitstatus=$?
-    if [ $exitstatus != 0 ]; then
-        pmsg cancelled 2>&1 | tee -a "${LOG_LOCATION}"
-        exit 1
+if [[ ${INFLUX_CHOICE} == 'auto' ]]; then
+    if dpkg -s influxdb2 >/dev/null 2>&1; then
+        INFLUX_CHOICE='keep2'
+    elif dpkg -s influxdb >/dev/null 2>&1; then
+        INFLUX_CHOICE='keep1'
+    elif [[ ${INSTALL_ARCH} == 'armhf' ]]; then
+        INFLUX_CHOICE='1'
+    else
+        INFLUX_CHOICE='2'
     fi
 fi
-
-if [[ ${INFLUX_A} == 'NONE' && ${INFLUX_B} == 'NONE' ]]; then
-    pmsg influx_option_missing_error
-    exit 1
-fi
+case "${INFLUX_CHOICE}" in
+    0|1|keep1|keep2) ;;
+    2)
+        if [[ ${INSTALL_ARCH} == 'armhf' ]]; then
+            printf "Error: InfluxDB 2.x needs a 64-bit system (arm64/amd64). Use AOT_INFLUX=1 or 0.\n"
+            exit 1
+        fi
+        ;;
+    *)
+        printf "Error: unknown AOT_INFLUX value: %s (use auto, 0, 1 or 2)\n" "${INFLUX_CHOICE}"
+        exit 1
+        ;;
+esac
 
 abort()
 {
@@ -228,12 +193,16 @@ clear
 SECONDS=0
 START_B=$(date)
 pmsg install_begin "${START_B}" 2>&1 | tee -a "${LOG_LOCATION}"
+pmsg influx_auto_selected "${INFLUX_CHOICE}" 2>&1 | tee -a "${LOG_LOCATION}"
 
 ${INSTALL_CMD} create-user 2>&1 | tee -a "${LOG_LOCATION}"
 ${INSTALL_CMD} update-swap-size 2>&1 | tee -a "${LOG_LOCATION}"
 ${INSTALL_CMD} update-apt 2>&1 | tee -a "${LOG_LOCATION}"
 ${INSTALL_CMD} uninstall-apt-pip 2>&1 | tee -a "${LOG_LOCATION}"
 ${INSTALL_CMD} update-packages 2>&1 | tee -a "${LOG_LOCATION}"
+# A required apt package missing stops the install here (abort banner) instead
+# of failing later in pip or the web server with an unrelated-looking error.
+[[ ${PIPESTATUS[0]} -eq 0 ]] || exit 1
 ${INSTALL_CMD} setup-virtualenv 2>&1 | tee -a "${LOG_LOCATION}"
 ${INSTALL_CMD} update-pip3 2>&1 | tee -a "${LOG_LOCATION}"
 ${INSTALL_CMD} update-pip3-packages 2>&1 | tee -a "${LOG_LOCATION}"
@@ -290,23 +259,19 @@ if [ $MOSQ_STATUS -ne 0 ]; then
 fi
 
 ${INSTALL_CMD} install-wiringpi 2>&1 | tee -a "${LOG_LOCATION}"
-if [[ ${INFLUX_B} == 'REINSTALL)' ]]; then
-    pmsg influx_cleanup | tee -a "${LOG_LOCATION}"
-    systemctl stop influxdb 2>/dev/null || true
-    apt-get remove --purge -y influxdb influxdb2 influxdb-client 2>/dev/null || true
-    rm -rf /var/lib/influxdb /var/lib/influxdb2 /etc/influxdb /etc/influxdb2 /root/.influxdbv2
-fi
-
-if [[ ${INFLUX_B} == '0)' || ${INFLUX_B} == 'REINSTALL)' ]]; then
+if [[ ${INFLUX_CHOICE} == '2' ]]; then
     ${INSTALL_CMD} update-influxdb-2 2>&1 | tee -a "${LOG_LOCATION}"
     ${INSTALL_CMD} update-influxdb-2-db-user 2>&1 | tee -a "${LOG_LOCATION}"
-elif [[ ${INFLUX_B} == 'KEEP)' ]]; then
+elif [[ ${INFLUX_CHOICE} == 'keep2' ]]; then
     pmsg influx_skip_keep | tee -a "${LOG_LOCATION}"
     ${INSTALL_CMD} update-influxdb-2-db-user 2>&1 | tee -a "${LOG_LOCATION}"
-elif [[ ${INFLUX_A} == '0)' || ${INFLUX_B} == '1)' ]]; then
+elif [[ ${INFLUX_CHOICE} == '1' ]]; then
     ${INSTALL_CMD} update-influxdb-1 2>&1 | tee -a "${LOG_LOCATION}"
     ${INSTALL_CMD} update-influxdb-1-db-user 2>&1 | tee -a "${LOG_LOCATION}"
-elif [[ ${INFLUX_A} == '1)' || ${INFLUX_B} == '2)' || ${INFLUX_B} == 'SKIP)' ]]; then
+elif [[ ${INFLUX_CHOICE} == 'keep1' ]]; then
+    pmsg influx_skip_keep | tee -a "${LOG_LOCATION}"
+    ${INSTALL_CMD} update-influxdb-1-db-user 2>&1 | tee -a "${LOG_LOCATION}"
+else
     pmsg influx_not_installing
 fi
 ${INSTALL_CMD} initialize 2>&1 | tee -a "${LOG_LOCATION}"

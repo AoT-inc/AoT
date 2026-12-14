@@ -59,7 +59,8 @@ cp docker/.env.prod.example docker/.env
 ### 2. 起動する { #step-2 }
 
 ```bash
-docker compose -f docker/docker-compose.prod.yml up -d
+docker compose -f docker/docker-compose.prod.yml \
+               -f docker/docker-compose.updater.yml up -d
 ```
 
 初回はイメージのダウンロードに数分かかります。インストールが完了すると、四つのコンテナが実行中になっているはずです。

@@ -15,6 +15,15 @@
 !install/
 !requirements.txt
 !aot.db
+# Docker stack files travel inside the release image (/app/docker/...). The
+# updater copies them from the image it is installing over the host checkout,
+# so a release that changes the compose file (a new service, a new env var)
+# reaches installs that are updated from the web. The app does not read them.
+# docs/design/docker-auto-update.md
+!docker/docker-compose.prod.yml
+!docker/docker-compose.updater.yml
+!docker/.env.prod.example
+!docker/updater/
 
 # --- 허용된 디렉터리 내부에서도 제외 ---
 **/__pycache__/
@@ -32,6 +41,8 @@ aot/databases/*.db
 **/*.pem
 **/ssl_certs/
 aot/databases/flask_secret_key
+# 3D site model build: uploaded photos, job files, remote server key
+aot/databases/site_model/
 aot/aot_flask/templates/user_templates/widget_template_*.html
 
 # --- 비공개 드라이버 ---

@@ -33325,3 +33325,7 @@ msgstr "Húzza az új helyre, majd nyomja meg a Mentés gombot."
 #: aot/aot_flask/static/js/geo/aot-geo-panel.js
 msgid "Delete this equipment?"
 msgstr "Törli ezt a berendezést?"
+
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "A Digitális iker szolgáltatás nem válaszol. Az AoT magától elindítja, ez néhány percig tarthat. Ez az oldal magától frissül."

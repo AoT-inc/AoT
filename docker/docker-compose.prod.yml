@@ -106,6 +106,9 @@ services:
       # 같은 동작이라, 공개 주소 하나로 웹과 MCP 가 같이 닿는다. 인증·켜짐 여부는 MCP 서버가
       # 그대로 판정한다. 웹 포트로 MCP 를 내지 않으려면 .env 에 `AOT_MCP_UPSTREAM=` (빈 값).
       - AOT_MCP_UPSTREAM=${AOT_MCP_UPSTREAM-http://aot_mcp:5700}
+      # Embedded OAuth redirect allowlist (comma-separated). Empty = built-in default (claude.ai/claude.com
+      # + loopback). Setting it REPLACES the default, so keep the Claude callbacks in the list.
+      - AOT_MCP_REDIRECT_ALLOWLIST=${AOT_MCP_REDIRECT_ALLOWLIST:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:

@@ -124,9 +124,9 @@ class CapabilitiesTest(_ResBase):
         self.assertNotIn('listChanged', caps)
 
     def test_stdio_negotiates_a_supported_version_and_remembers_it(self):
-        for asked, expect in (('2025-06-18', '2025-06-18'), ('2025-03-26', '2025-03-26'),
-                              ('2024-11-05', '2024-11-05'), ('2099-01-01', '2024-11-05'),
-                              (None, '2024-11-05')):
+        for asked, expect in (('2025-11-25', '2025-11-25'), ('2025-06-18', '2025-06-18'),
+                              ('2025-03-26', '2025-03-26'), ('2024-11-05', '2024-11-05'),
+                              ('2099-01-01', '2025-11-25'), (None, '2025-11-25')):
             first = self._stdio([], version=asked)[0]
             self.assertEqual(first['result']['protocolVersion'], expect, asked)
         from aot import aot_mcp_server as srv
@@ -137,8 +137,8 @@ class CapabilitiesTest(_ResBase):
         self.assertEqual(server._protocol, '2025-06-18')
 
     def test_http_still_negotiates_like_before(self):
-        for asked, expect in (('2025-06-18', '2025-06-18'), ('2024-11-05', '2024-11-05'),
-                              ('x', '2024-11-05')):
+        for asked, expect in (('2025-11-25', '2025-11-25'), ('2025-06-18', '2025-06-18'),
+                              ('2024-11-05', '2024-11-05'), ('x', '2025-11-25')):
             h = self._rpc('initialize', {'protocolVersion': asked})
             self.assertEqual(h['result']['protocolVersion'], expect)
 
@@ -581,8 +581,16 @@ class ResourceLinkTest(_ResBase):
                           version='2025-06-18')
         content = out[-1]['result']['content']
         self.assertEqual([b['type'] for b in content], ['text', 'resource_link'])
+        # Missing/unknown version negotiates LATEST_PROTOCOL (>=2025-06-18) → links too.
+        for version in ('2025-11-25', None):
+            self._backdate(minutes=2)
+            out = self._stdio([('tools/call', {'name': 'screen_action',
+                                               'arguments': {'action': 'post', 'message': 'm'}})],
+                              version=version)
+            self.assertEqual([b['type'] for b in out[-1]['result']['content']],
+                             ['text', 'resource_link'], version)
         self._backdate(minutes=2)
-        for version in (None, '2025-03-26', '2024-11-05'):
+        for version in ('2025-03-26', '2024-11-05'):
             self._backdate(minutes=2)
             out = self._stdio([('tools/call', {'name': 'screen_action',
                                                'arguments': {'action': 'post', 'message': 'm'}})],

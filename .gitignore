@@ -72,10 +72,13 @@ venv/
 # --- 런타임 데이터 (자동 생성, 커밋 불필요) ---
 flask_session_*/
 aot/databases/flask_session/
+# 3D site model build: uploaded photos, job files, remote server key
+aot/databases/site_model/
 aot/aot_flask/static/uploads/
 /statistics.id
 aot/databases/*.db
 aot/databases/*.db.migrate.lock
+aot/databases/twin.lock
 *.db-shm
 *.db-wal
 *.db-*

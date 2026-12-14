@@ -10,7 +10,7 @@
 
     {# @manual geo/layers#layer-preview #}
     <!-- Preview Section (Moved to Top) -->
-    <div class="map-option-section map-option-section-gap">
+    <div class="map-option-section map-option-section-gap{% if each_input.type == 'gis_model_3d' %} aot-m3d-preview{% endif %}">
         <div class="col-12 aot-col-flush">
             <div id="preview_map_{{ each_input.unique_id }}"
                 data-url-template="{{ dict_inputs.get(each_input.type, {}).get('default_url', '') }}"
@@ -21,13 +21,13 @@
                 data-legend="{{ (dict_inputs.get(each_input.type, {}).get('legend') or None) | tojson | forceescape }}"
                 data-default-center="{{ dict_inputs.get(each_input.type, {}).get('default_center', '') | tojson | forceescape }}"
                 data-default-zoom="{{ dict_inputs.get(each_input.type, {}).get('default_zoom', '') }}"
-                class="map-option-preview"></div>
+                class="map-option-preview{% if each_input.type == 'gis_model_3d' %} map-option-preview-compact{% endif %}"></div>
         </div>
     </div>
     {# @manual-end #}
 
     <!-- Manufacturer Info (Standard Style) -->
-    {% if dict_inputs.get(each_input.type, {}).get('input_manufacturer') %}
+    {% if dict_inputs.get(each_input.type, {}).get('input_manufacturer') and each_input.type != 'gis_model_3d' %}
     <div class="aot-modal-body-text d-flex flex-wrap aot-meta-row">
         <span><strong>{{ _('Manufacturer') }}:</strong> {{ dict_inputs.get(each_input.type, {}).get('input_manufacturer') }}</span>
     </div>
@@ -56,7 +56,7 @@
 
 
     {% set gis_info = dict_inputs.get(each_input.type, {}) %}
-    {% if gis_info.get('message') %}
+    {% if gis_info.get('message') and each_input.type != 'gis_model_3d' %}
     <div class="aot-modal-body-text aot-modal-desc">
         {{ gis_info.get('message') | safe }}
     </div>
@@ -276,6 +276,363 @@
             <button type="button" class="btn aot-pill-btn aot-ov-reset">{{ _('Re-center') }}</button>
             <button type="button" class="btn aot-pill-btn aot-pill-btn-primary aot-ov-save">{{ _('Save Placement') }}</button>
         </div>
+    </div>
+    {% endif %}
+
+    <!-- 3D Site Model (gis_model_3d) -->
+    {% if each_input.type == 'gis_model_3d' %}
+    {% set m3_url = get_custom_option(each_input, 'model_url') or '' %}
+    {% set m3_lat = get_custom_option(each_input, 'origin_lat') or '' %}
+    {% set m3_lon = get_custom_option(each_input, 'origin_lon') or '' %}
+    {% set m3_heading = get_custom_option(each_input, 'heading') or '0' %}
+    {% set m3_altitude = get_custom_option(each_input, 'altitude') or '0' %}
+    {% set m3_scale = get_custom_option(each_input, 'scale') or '1' %}
+    {% set m3_hide_raw = get_custom_option(each_input, 'hide_under_facility') %}
+    {% set m3_hide = (m3_hide_raw is none) or (m3_hide_raw|string|trim|lower not in ['false', '0']) %}
+    <div class="aot-model3d-panel"
+         data-uuid="{{ each_input.unique_id }}"
+         data-model-url="{{ m3_url }}"
+         data-msg-uploading="{{ _('Uploading…') }}"
+         data-msg-upload-failed="{{ _('Upload failed.') }}"
+         data-msg-uploaded-placed="{{ _('Model loaded at its saved position. Adjust if needed, then Save Placement.') }}"
+         data-msg-uploaded-unplaced="{{ _('Model loaded at the map centre. Drag the handle to its place, then Save Placement.') }}"
+         data-msg-need-glb="{{ _('Choose a .glb file.') }}"
+         data-msg-load-failed="{{ _('The model could not be displayed.') }}"
+         data-msg-moved="{{ _('Moved to the map centre. Save Placement to keep it.') }}"
+         data-msg-nothing="{{ _('Nothing to save yet.') }}"
+         data-msg-saving="{{ _('Saving…') }}"
+         data-msg-saved="{{ _('Placement saved.') }}"
+         data-msg-save-failed="{{ _('Save failed.') }}"
+         data-msg-model-in-use="{{ _('Currently used') }}"
+         data-msg-count="{{ _('{n} photos') }}"
+         data-msg-uploading-count="{{ _('Uploading {done} / {total}') }}"
+         data-msg-too-big="{{ _('Files larger than {mb} MB were left out: {n}.') }}"
+         data-msg-too-many="{{ _('Too many photos. The limit is {n}.') }}"
+         data-msg-too-many-pano="{{ _('Too many panoramas. The limit is {n}.') }}"
+         data-msg-upload-stopped="{{ _('Some photos were not uploaded. Add the missing ones again.') }}"
+         data-msg-confirm-clear="{{ _('Remove the uploaded photos of this kind from the server?') }}"
+         data-msg-clear-failed="{{ _('The photos could not be removed.') }}"
+         data-msg-limits="{{ _('Up to {files} photos, {pano} of them panoramas, {mb} MB each.') }}"
+         data-msg-unavailable="{{ _('Building from photos is not available on this server.') }}"
+         data-msg-local-engine_missing="{{ _('This server does not have the build program installed. Use another server.') }}"
+         data-msg-local-low_memory="{{ _('This server does not have enough memory to build models. Use another server.') }}"
+         data-msg-preview-only="{{ _('This server can only make the quick result.') }}"
+         data-msg-local-installing="{{ _('The build program is being installed on this server.') }}"
+         data-msg-engine-installed="{{ _('Engine installed') }}"
+         data-msg-engine-stage-download="{{ _('Downloading the build program…') }}"
+         data-msg-engine-stage-packages="{{ _('Installing system packages. This can take several minutes.') }}"
+         data-msg-engine-stage-check="{{ _('Checking the build program…') }}"
+         data-msg-engine-reinstalling="{{ _('The server was updated, so the build program is being set up again.') }}"
+         data-msg-engine-done="{{ _('The build program was installed.') }}"
+         data-msg-engine-confirm-remove="{{ _('Remove the build program from this server?') }}"
+         data-msg-engine-unsupported="{{ _('There is no build program package for this machine yet.') }}"
+         data-msg-engine-no_internet="{{ _('The server could not reach the internet. Check its connection and try again.') }}"
+         data-msg-engine-no_space="{{ _('There is not enough free disk space on the server.') }}"
+         data-msg-engine-package_busy="{{ _('The package manager of the server is busy. Try again in a few minutes.') }}"
+         data-msg-engine-hash_mismatch="{{ _('The downloaded file did not match, so it was not installed.') }}"
+         data-msg-engine-not_published="{{ _('The build program package is not available for download yet.') }}"
+         data-msg-engine-not_permitted="{{ _('This server does not allow installing programs from here.') }}"
+         data-msg-engine-interrupted="{{ _('Installing was interrupted. Try again.') }}"
+         data-msg-engine-failed="{{ _('The build program could not be installed.') }}"
+         data-msg-error-installing="{{ _('The build program is being installed on this server.') }}"
+         data-msg-error-unsupported="{{ _('There is no build program package for this machine yet.') }}"
+         data-msg-server-saved="{{ _('Server saved.') }}"
+         data-msg-server-removed="{{ _('Server removed.') }}"
+         data-msg-server-save-failed="{{ _('The server settings could not be saved.') }}"
+         data-msg-server-needed="{{ _('Enter the other server’s address first.') }}"
+         data-msg-need-photos="{{ _('Add photos in the Materials tab first.') }}"
+         data-msg-start-failed="{{ _('Building could not be started.') }}"
+         data-msg-stage-queued="{{ _('Waiting to start') }}"
+         data-msg-stage-prepare="{{ _('Preparing photos') }}"
+         data-msg-stage-features="{{ _('Finding details in the photos') }}"
+         data-msg-stage-match="{{ _('Matching photos') }}"
+         data-msg-stage-sfm="{{ _('Working out where each photo was taken') }}"
+         data-msg-stage-undistort="{{ _('Correcting lens distortion') }}"
+         data-msg-stage-densify="{{ _('Adding detail') }}"
+         data-msg-stage-mesh="{{ _('Building the surface') }}"
+         data-msg-stage-texture="{{ _('Applying photo colours') }}"
+         data-msg-stage-export="{{ _('Writing the model file') }}"
+         data-msg-stage-upload="{{ _('Sending photos to the other server') }}"
+         data-msg-stage-download="{{ _('Receiving the model') }}"
+         data-msg-stage-other="{{ _('Building the model') }}"
+         data-msg-cancelled="{{ _('Building was cancelled.') }}"
+         data-msg-done="{{ _('The model is ready.') }}"
+         data-msg-used="{{ _('{used} of {total} photos were used.') }}"
+         data-msg-result-no_images="{{ _('There are no photos to build from. Add photos first.') }}"
+         data-msg-result-too_few_images="{{ _('There are too few photos. Add more that overlap each other.') }}"
+         data-msg-result-sfm_failed="{{ _('The photos could not be joined together. Take them closer to each other, with more overlap.') }}"
+         data-msg-result-mesh_failed="{{ _('The surface could not be built. Add photos taken from more directions.') }}"
+         data-msg-result-texture_failed="{{ _('The surface could not be coloured. Try again with the quick result.') }}"
+         data-msg-result-tool_failed="{{ _('Building stopped because of an error on the build server. Try again.') }}"
+         data-msg-result-out_of_memory="{{ _('The build server ran out of memory. Use the quick result, fewer photos or another server.') }}"
+         data-msg-result-engine_missing="{{ _('The build program is not installed on that server. Use another server.') }}"
+         data-msg-result-remote_unreachable="{{ _('The other server could not be reached. Check its address and that it is on.') }}"
+         data-msg-result-remote_refused="{{ _('The other server refused the request. Check the access key.') }}"
+         data-msg-result-busy="{{ _('Another model is being built. Try again after it finishes.') }}"
+         data-msg-result-other="{{ _('Building failed.') }}"
+         data-msg-warning-group_dropped="{{ _('Some photos did not connect to the others and were left out.') }}"
+         data-msg-warning-gps_rejected="{{ _('The location recorded in the photos was not accurate enough. Check the position on the map.') }}"
+         data-msg-warning-scale_guessed="{{ _('The size of the model is an estimate. Match two photos in the Placement tab to correct it.') }}"
+         data-msg-warning-other="{{ _('The model was built with a warning.') }}"
+         data-msg-align-first="{{ _('Click on the map where this photo was taken.') }}"
+         data-msg-align-second="{{ _('Now pick a second photo, far from the first, and click where it was taken.') }}"
+         data-msg-align-ready="{{ _('Press Apply. Click the map again to move the second point.') }}"
+         data-msg-align-done="{{ _('Check the position, then Save Placement.') }}"
+         data-msg-align-failed="{{ _('These two photos could not be used. Pick two that are far apart.') }}"
+         data-msg-error-permission_denied="{{ _('You do not have permission to do this.') }}"
+         data-msg-error-layer_not_found="{{ _('This model layer no longer exists. Reload the page.') }}"
+         data-msg-error-busy="{{ _('Another model is being built. Try again after it finishes.') }}"
+         data-msg-error-invalid_kind="{{ _('This kind of photo is not supported.') }}"
+         data-msg-error-file_required="{{ _('Choose at least one photo.') }}"
+         data-msg-error-unsupported_type="{{ _('Only JPEG and PNG photos can be used.') }}"
+         data-msg-error-not_panorama="{{ _('This is not a 360° panorama. Add it as another kind of photo.') }}"
+         data-msg-error-is_panorama="{{ _('This is a 360° panorama. Add it under Station Panoramas.') }}"
+         data-msg-error-file_too_large="{{ _('This file is too large.') }}"
+         data-msg-error-too_many_files="{{ _('Too many photos for one model.') }}"
+         data-msg-error-too_many_pano="{{ _('Too many panoramas for one model.') }}"
+         data-msg-error-save_failed="{{ _('The server could not store the photos. Check its free disk space.') }}"
+         data-msg-error-invalid_url="{{ _('Enter a server address that begins with http:// or https://.') }}"
+         data-msg-error-api_key_required="{{ _('Enter the access key to use these server settings.') }}"
+         data-msg-error-invalid_api_key="{{ _('The access key is not valid. Copy it again from the other server.') }}"
+         data-msg-error-invalid_quality="{{ _('This quality setting is not supported.') }}"
+         data-msg-error-invalid_server="{{ _('This server choice is not supported.') }}"
+         data-msg-error-no_images="{{ _('There are no photos to build from. Add photos first.') }}"
+         data-msg-error-too_few_images="{{ _('There are too few photos. Add more that overlap each other.') }}"
+         data-msg-error-engine_missing="{{ _('This server does not have the build program installed. Use another server.') }}"
+         data-msg-error-low_memory="{{ _('This server does not have enough memory for this. Use the quick result or another server.') }}"
+         data-msg-error-remote_not_configured="{{ _('Save the other server’s address and access key first.') }}"
+         data-msg-error-tool_failed="{{ _('Building stopped because of an error on the build server. Try again.') }}"
+         data-msg-error-no_cameras="{{ _('Photo positions are not available for this model. Build it again.') }}"
+         data-msg-error-model_changed="{{ _('The model file was replaced after the build. Build it again to match photos.') }}"
+         data-msg-error-invalid_point="{{ _('The clicked point could not be used. Click the map again.') }}"
+         data-msg-error-unknown_file="{{ _('This photo is no longer on the server.') }}"
+         data-msg-error-same_input="{{ _('Pick two different photos.') }}"
+         data-msg-error-points_too_close="{{ _('The two points are too close. Pick photos taken farther apart.') }}"
+         data-msg-error-points_too_far="{{ _('The two points are too far apart. Click where the photos were taken.') }}"
+         data-msg-error-bad_scale="{{ _('These two points give an impossible size. Check where you clicked.') }}"
+         data-msg-error-not_found="{{ _('The finished model was not found on the server.') }}"
+         data-msg-warning-unreadable_skipped="{{ _('Some photos could not be read and were left out.') }}"
+         data-msg-warning-few_placed="{{ _('Only a few photos could be placed, so parts of the site may be missing.') }}"
+         data-msg-warning-model_large="{{ _('The model file is large and may be slow to show on small devices.') }}"
+         data-msg-warning-preview_forced="{{ _('The other server had only enough memory for the quick result.') }}"
+         data-msg-error-invalid_verify_tls="{{ _('The certificate setting could not be saved.') }}"
+         data-msg-error-request_too_large="{{ _('Too much was sent at once. Add fewer photos at a time.') }}"
+         data-msg-error-image_too_large="{{ _('This photo has too many pixels. The limit is 60 megapixels.') }}"
+         data-msg-error-storage_full="{{ _('The photo storage on the server is full. Remove photos you no longer need.') }}"
+         data-msg-error-too_many_builds="{{ _('The server is handling too many builds. Try again later.') }}"
+         data-msg-result-model_too_large="{{ _('The model file is too large. Use the quick result or fewer photos.') }}"
+         data-msg-server-not-set="{{ _('The other server is not set up. Ask an administrator.') }}"
+         data-msg-file-error="{{ _('{file}: {reason}') }}"
+         data-msg-kind-walk="{{ _('Walking Photos') }}"
+         data-msg-kind-pano="{{ _('Station Panoramas') }}"
+         data-msg-kind-drone="{{ _('Drone Photos') }}"
+         >
+
+        <!-- Persisted values (preserved on generic Save; updated by the panel JS) -->
+        <input type="hidden" name="model_url" value="{{ m3_url }}">
+        <input type="hidden" name="origin_lat" value="{{ m3_lat }}">
+        <input type="hidden" name="origin_lon" value="{{ m3_lon }}">
+        <input type="hidden" name="heading" value="{{ m3_heading }}">
+        <input type="hidden" name="altitude" value="{{ m3_altitude }}">
+        <input type="hidden" name="scale" value="{{ m3_scale }}">
+        <input type="hidden" name="hide_under_facility" value="{{ 'true' if m3_hide else 'false' }}">
+
+        {# Inputs below have no name on purpose: the generic Save must not send them. #}
+        {% set m3_id = each_input.unique_id %}
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <a class="nav-link aot-m3d-tab{% if not m3_url %} active{% endif %}" data-toggle="tab" data-tab="src"
+                   href="#m3d_src_{{ m3_id }}" role="tab">{{ _('Materials') }}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link aot-m3d-tab" data-toggle="tab" data-tab="build"
+                   href="#m3d_build_{{ m3_id }}" role="tab">{{ _('Build') }}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link aot-m3d-tab{% if m3_url %} active{% endif %}" data-toggle="tab" data-tab="place"
+                   href="#m3d_place_{{ m3_id }}" role="tab">{{ _('Placement') }}</a>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane{% if not m3_url %} show active{% endif %}" id="m3d_src_{{ m3_id }}" role="tabpanel">
+                <div class="aot-modal-body-text aot-modal-container-intro">{{ gis_info.get('message') }}</div>
+                <div class="aot-modal-container">
+                    {% for kind, kind_name, kind_help in [
+                        ('walk', _('Walking Photos'), _('Photos taken while walking around, each overlapping the one before.')),
+                        ('pano', _('Station Panoramas'), _('360° panoramas taken every few metres.')),
+                        ('drone', _('Drone Photos'), _('Photos taken from the air, looking down and at an angle.'))] %}
+                    <div class="aot-modal-option-row aot-modal-option-row-wrap aot-m3d-source" data-kind="{{ kind }}">
+                        <div class="aot-modal-option-label">{{ kind_name }}</div>
+                        <div class="aot-modal-option-control aot-control-hug ml-auto">
+                            <span class="aot-modal-body-text m-0 aot-m3d-count"></span>
+                            <button type="button" class="btn aot-pill-btn aot-pill-btn-sm aot-m3d-source-clear d-none">{{ _('Clear') }}</button>
+                            <button type="button" class="btn aot-pill-btn aot-pill-btn-sm aot-pill-btn-secondary aot-m3d-source-add">{{ _('Add Photos') }}</button>
+                            <input type="file" class="d-none aot-m3d-source-file" accept="image/jpeg,image/png" multiple>
+                        </div>
+                        <div class="aot-modal-body-text">{{ kind_help }}</div>
+                    </div>
+                    {% endfor %}
+                    <div class="aot-modal-option-row aot-modal-option-row-wrap">
+                        <div class="aot-modal-option-label">{{ _('Finished Model File') }}</div>
+                        <div class="aot-modal-option-control aot-control-hug ml-auto">
+                            <span class="aot-modal-body-text m-0 aot-m3d-model-state">{% if m3_url %}{{ _('Currently used') }}{% endif %}</span>
+                            <button type="button" class="btn aot-pill-btn aot-pill-btn-sm aot-pill-btn-secondary aot-m3d-file-add">{{ _('Choose File') }}</button>
+                            <input type="file" class="d-none aot-m3d-file" accept=".glb,.json" multiple>
+                        </div>
+                        <div class="aot-modal-body-text">{{ _('A .glb model made elsewhere. If it has a placement file (.json), choose both at once.') }}</div>
+                    </div>
+                </div>
+                <div class="aot-modal-body-text aot-modal-container-intro aot-m3d-limits"></div>
+            </div>
+
+            <div class="tab-pane" id="m3d_build_{{ m3_id }}" role="tabpanel">
+                <div class="aot-modal-container">
+                    <div class="aot-modal-option-row">
+                        <label class="aot-modal-option-label" for="m3d_quality_{{ m3_id }}">{{ _('Quality') }}</label>
+                        <div class="aot-modal-option-control">
+                            <select class="form-control aot-modern-select aot-m3d-quality" id="m3d_quality_{{ m3_id }}">
+                                <option value="preview">{{ _('Quick Result') }}</option>
+                                <option value="standard" selected>{{ _('Detailed Result') }}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="aot-modal-option-row aot-modal-option-row-wrap">
+                        <label class="aot-modal-option-label" for="m3d_server_{{ m3_id }}">{{ _('Build On') }}</label>
+                        <div class="aot-modal-option-control ml-auto">
+                            <select class="form-control aot-modern-select aot-m3d-server" id="m3d_server_{{ m3_id }}">
+                                <option value="local" selected>{{ _('This Server') }}</option>
+                                <option value="remote">{{ _('Another Server') }}</option>
+                            </select>
+                        </div>
+                        <div class="aot-modal-body-text aot-m3d-local-note d-none"></div>
+                    </div>
+                    <div class="aot-modal-option-row aot-modal-option-row-wrap aot-m3d-engine d-none">
+                        <div class="aot-modal-option-label">{{ _('3D Engine') }}</div>
+                        <div class="aot-modal-option-control aot-control-hug ml-auto">
+                            <span class="aot-modal-body-text m-0 aot-m3d-engine-state"></span>
+                            <button type="button" class="btn aot-pill-btn aot-pill-btn-sm aot-m3d-engine-remove d-none">{{ _('Remove') }}</button>
+                            <button type="button" class="btn aot-pill-btn aot-pill-btn-sm aot-pill-btn-secondary aot-m3d-engine-install d-none">{{ _('Install') }}</button>
+                        </div>
+                        <div class="aot-modal-body-text aot-m3d-engine-note d-none" aria-live="polite"></div>
+                        {# Licence notice the engine's authors ask for; names are not translated. #}
+                        <div class="aot-modal-body-text">OpenMVS (AGPL-3.0) · © OpenMVS authors, SEACAVE (cDc) · <a class="aot-m3d-engine-source" target="_blank" rel="noopener">{{ _('Source Code') }}</a></div>
+                    </div>
+                </div>
+                <div class="aot-modal-container aot-m3d-remote d-none">
+                    <div class="aot-modal-option-row">
+                        <label class="aot-modal-option-label" for="m3d_url_{{ m3_id }}">{{ _('Server Address') }}</label>
+                        <div class="aot-modal-option-control">
+                            <input type="url" class="form-control aot-modern-input aot-m3d-remote-url" id="m3d_url_{{ m3_id }}"
+                                   autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="aot-modal-option-row aot-m3d-key-row">
+                        <label class="aot-modal-option-label" for="m3d_key_{{ m3_id }}">{{ _('Access Key') }}</label>
+                        <div class="aot-modal-option-control">
+                            <input type="password" class="form-control aot-modern-input aot-m3d-remote-key" id="m3d_key_{{ m3_id }}"
+                                   autocomplete="new-password">
+                        </div>
+                    </div>
+                    <div class="aot-modal-option-row aot-m3d-verify d-none">
+                        <label class="aot-modal-option-label" for="m3d_verify_{{ m3_id }}">{{ _('Verify Certificate') }}</label>
+                        <div class="aot-modal-option-control aot-control-hug ml-auto">
+                            <label class="btn-toggle mb-0">
+                                <input type="checkbox" class="btn-toggle-input aot-m3d-verify-tls" id="m3d_verify_{{ m3_id }}" checked>
+                                <div class="btn-toggle-slider"><div class="btn-toggle-thumb"></div></div>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="aot-modal-option-row aot-row-actions-end aot-m3d-server-actions">
+                        <div class="aot-modal-body-text aot-m3d-aside">{{ _('This is a setting of this server. All model layers use the same address and key.') }}</div>
+                        <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary aot-m3d-server-save">{{ _('Save Server') }}</button>
+                    </div>
+                </div>
+                <div class="aot-modal-body-text aot-modal-container-intro aot-m3d-build-status d-none" aria-live="polite"></div>
+                <div class="aot-modal-option-row aot-modal-option-row-wrap aot-row-actions-end">
+                    <div class="aot-modal-body-text aot-m3d-aside aot-m3d-build-result d-none" aria-live="polite"></div>
+                    <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary aot-m3d-cancel d-none">{{ _('Cancel') }}</button>
+                    <button type="button" class="btn aot-pill-btn aot-pill-btn-primary aot-m3d-start">{{ _('Start Building') }}</button>
+                </div>
+            </div>
+
+            <div class="tab-pane{% if m3_url %} show active{% endif %}" id="m3d_place_{{ m3_id }}" role="tabpanel">
+                <div class="aot-modal-container aot-m3d-align d-none">
+                    <div class="aot-modal-option-row aot-modal-option-row-wrap">
+                        <div class="aot-modal-option-label">{{ _('Match Two Photos') }}</div>
+                        <div class="aot-modal-option-control aot-control-hug ml-auto">
+                            <button type="button" class="btn aot-pill-btn aot-pill-btn-sm aot-pill-btn-secondary aot-m3d-align-open">{{ _('Begin') }}</button>
+                        </div>
+                        <div class="aot-modal-body-text aot-m3d-align-hint">{{ _('The position of this model is not known. Show on the map where two of the photos were taken.') }}</div>
+                    </div>
+                    <div class="aot-modal-option-row aot-m3d-align-step d-none">
+                        <label class="aot-modal-option-label" for="m3d_photo_{{ m3_id }}">{{ _('Photo') }}</label>
+                        <div class="aot-modal-option-control">
+                            <select class="form-control aot-modern-select aot-m3d-align-photo" id="m3d_photo_{{ m3_id }}"></select>
+                        </div>
+                    </div>
+                    <div class="aot-modal-option-row justify-content-end aot-m3d-align-step d-none">
+                        <img class="img-thumbnail w-50 aot-m3d-align-thumb d-none" alt="">
+                    </div>
+                    <div class="aot-modal-option-row aot-row-actions-end aot-m3d-align-step d-none">
+                        <button type="button" class="btn aot-pill-btn aot-m3d-align-reset">{{ _('Start Over') }}</button>
+                        <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary aot-m3d-align-apply" disabled>{{ _('Apply') }}</button>
+                    </div>
+                </div>
+
+                <div class="aot-modal-container aot-m3d-fine">
+                    <div class="aot-modal-detail-item">
+                        <div class="aot-modal-detail-fields">
+                            <div class="aot-modal-detail-field">
+                                <label title="{{ _('Where the model origin sits on the map. You can also drag the handle on the map.') }}">{{ _('Latitude') }}</label>
+                                <input type="number" class="form-control aot-modern-input aot-m3d-origin_lat"
+                                       step="0.000001" min="-90" max="90" value="{{ m3_lat }}">
+                            </div>
+                            <div class="aot-modal-detail-field">
+                                <label title="{{ _('Where the model origin sits on the map. You can also drag the handle on the map.') }}">{{ _('Longitude') }}</label>
+                                <input type="number" class="form-control aot-modern-input aot-m3d-origin_lon"
+                                       step="0.000001" min="-180" max="180" value="{{ m3_lon }}">
+                            </div>
+                            <div class="aot-modal-detail-field">
+                                <label title="{{ _('Turns the model counter-clockwise, in degrees, seen from above.') }}">{{ _('Direction') }}</label>
+                                <input type="number" class="form-control aot-modern-input aot-m3d-heading"
+                                       step="0.5" min="-360" max="360" value="{{ m3_heading }}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="aot-modal-detail-item">
+                        <div class="aot-modal-detail-fields">
+                            <div class="aot-modal-detail-field">
+                                <label title="{{ _('Raises or lowers the model, in metres.') }}">{{ _('Height Offset') }}</label>
+                                <input type="number" class="form-control aot-modern-input aot-m3d-altitude"
+                                       step="0.1" min="-1000" max="10000" value="{{ m3_altitude }}">
+                            </div>
+                            <div class="aot-modal-detail-field">
+                                <label title="{{ _('1 means the model is already in metres.') }}">{{ _('Scale') }}</label>
+                                <input type="number" class="form-control aot-modern-input aot-m3d-scale"
+                                       step="0.01" min="0.001" max="1000" value="{{ m3_scale }}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="aot-modal-option-row">
+                        <label class="aot-modal-option-label" for="m3d_hide_{{ m3_id }}">{{ _('Hide the site model where a facility model is shown') }}</label>
+                        <div class="aot-modal-option-control aot-control-hug ml-auto">
+                            <label class="btn-toggle mb-0">
+                                <input type="checkbox" class="btn-toggle-input aot-m3d-hide-facility" id="m3d_hide_{{ m3_id }}"{% if m3_hide %} checked{% endif %}>
+                                <div class="btn-toggle-slider"><div class="btn-toggle-thumb"></div></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="aot-modal-option-row aot-modal-option-row-wrap aot-row-actions-end aot-m3d-fine">
+                    <button type="button" class="btn aot-pill-btn aot-m3d-centre">{{ _('Move to Map Centre') }}</button>
+                    <button type="button" class="btn aot-pill-btn aot-pill-btn-primary aot-m3d-save">{{ _('Save Placement') }}</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="aot-modal-body-text aot-modal-container-intro aot-m3d-status d-none" aria-live="polite"></div>
     </div>
     {% endif %}
 

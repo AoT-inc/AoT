@@ -233,6 +233,14 @@
       </form>
     </div>
     <p>{{_('A backup is taken before the image is swapped, and the previous version is restored automatically if the new one does not come up.')}}</p>
+    {% if not updater_current %}
+    <div class="aot-notice-box aot-notice-box-warning">
+      <p><strong>{{_('The updater on this system is an older version.')}}</strong></p>
+      <p>{{_('It still installs updates, but it does not bring changes to the Docker configuration or to itself along with them. Run the following once to switch it to the current updater; after that, everything happens from this page.')}}</p>
+      <pre class="mb-0 aot-pre-wrap">{{switch_command}}</pre>
+      <p class="mt-2 mb-0">{{_('Run it on the host in the AoT folder (the one holding the docker folder), or without a terminal: in Docker Desktop open Containers, the aot_updater container, then the Exec tab, and run it there.')}}</p>
+    </div>
+    {% endif %}
     {% endif %}
 
     {# Settings are always editable, independent of whether an updater happens
@@ -270,9 +278,10 @@
     {% if not updater_present %}
 
     <div class="aot-notice-box aot-notice-box-warning">
-      <p><strong>{{_('This is a Docker deployment, so the update is applied on the host.')}}</strong></p>
-      <p>{{_('The one-click update button requires the optional updater service, which is not running on this system.')}}</p>
-      <p>{{_('To update, run the following on the host in the directory holding the compose file, after setting the desired version in AOT_IMAGE_TAG:')}}</p>
+      <p><strong>{{_('Updating from this page needs the updater service, which is not running on this system.')}}</strong></p>
+      <p>{{_('Run the following once on the host, in the AoT folder (the one holding the docker folder). It starts the updater; after that, updates are installed from this page or on the daily schedule, with no terminal.')}}</p>
+      <pre class="mb-0 aot-pre-wrap">{{switch_command}}</pre>
+      <p class="mt-2">{{_('To update by hand instead, set the desired version in AOT_IMAGE_TAG in docker/.env and run:')}}</p>
       <pre class="mb-0">docker compose -f docker/docker-compose.prod.yml pull
 docker compose -f docker/docker-compose.prod.yml up -d</pre>
       <p class="mt-2">{{_('Data (database, uploaded files, backups) lives in Docker volumes and is preserved across image swaps. The database schema is migrated automatically when the new containers start.')}}</p>

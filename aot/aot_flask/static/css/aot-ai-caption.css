@@ -1673,3 +1673,40 @@ p.aot-ai-viewer__vtitle {
 .aot-ai-board__acts { flex-wrap: wrap; align-items: center; }
 .aot-ai-board__num { flex: 1 1 5rem; width: auto; min-width: 4rem; }
 .aot-ai-board__ctl[aria-disabled="true"] { cursor: not-allowed; }
+
+/* 제어 블록(출력·입력·함수)의 2행 골격 — 지도 창의 출력 행(.aot-act-row: 1행 이름 … 토글, 2행 시간 … 설정)과 같은 배치.
+   1행 오른쪽은 공용 슬라이드 토글(components/aot-toggle.css, 60×28 고정)이라 이름이 줄어든다. */
+.aot-ai-board__block[data-kind="output"],
+.aot-ai-board__block[data-kind="input"],
+.aot-ai-board__block[data-kind="function"] { gap: 0; }
+.aot-ai-board__top,
+.aot-ai-board__sub {
+  display: flex;
+  align-items: center;
+  gap: var(--aot-ai-inline-gap);
+  min-width: 0;
+}
+.aot-ai-board__top > .aot-ai-board__label { flex: 1 1 auto; min-width: 0; }
+.aot-ai-board__sub > .aot-ai-board__meta { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.aot-ai-board__top > .aot-ai-board__acts { flex: 0 1 auto; flex-wrap: nowrap; }
+.aot-ai-board__sub > .aot-ai-board__slider { flex: 0 0 45%; margin-bottom: 0; }
+/* 개폐 단추는 지도 창의 것(.aot-act-3btn/.aot-act-pbtn, widget/aot-sensor-label.css)이다 — 그 CSS 는 지도 쪽 페이지에만 실려서
+   보드가 뜨는 다른 페이지에도 같은 모양이 되도록 같은 변수로 보드 안에 둔다. */
+.aot-ai-board .aot-act-3btn { display: flex; gap: var(--aot-step-size); flex-shrink: 0; }
+.aot-ai-board .aot-act-pbtn {
+  height: var(--aot-btn-height-sm);
+  padding: 0 var(--aot-btn-padding-x);
+  border-radius: var(--aot-btn-radius-sm);
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--aot-btn-border-primary);
+  background: var(--aot-btn-bg-inactive);
+  color: var(--aot-ai-surface-fg);   /* AI 면 규칙: 글자색은 면 토큰(지도 창은 text_color_tertiary — 같은 밝은 글자) */
+  font-size: var(--aot-font-size-sm);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.aot-ai-board .aot-act-pbtn[aria-disabled="true"] { cursor: not-allowed; }

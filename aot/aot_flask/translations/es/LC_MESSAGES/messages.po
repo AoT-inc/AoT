@@ -33236,3 +33236,7 @@ msgstr "Arrástrelo al nuevo lugar y pulse Guardar."
 #: aot/aot_flask/static/js/geo/aot-geo-panel.js
 msgid "Delete this equipment?"
 msgstr "¿Eliminar este equipo?"
+
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "El servicio Gemelo Digital no responde. AoT lo inicia por sí mismo, lo que puede tardar unos minutos. Esta página se actualiza sola."

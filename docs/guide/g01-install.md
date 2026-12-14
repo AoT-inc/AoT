@@ -59,7 +59,8 @@ Open `docker/.env` and check only the four lines below. Leave the rest as they a
 ### 2. Start it { #step-2 }
 
 ```bash
-docker compose -f docker/docker-compose.prod.yml up -d
+docker compose -f docker/docker-compose.prod.yml \
+               -f docker/docker-compose.updater.yml up -d
 ```
 
 The first time, it takes a few minutes to download the images. When the installation is complete, four containers should be running.

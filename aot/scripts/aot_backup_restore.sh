@@ -73,6 +73,27 @@ if [ -d "${BACKUP_DIR}"/cameras ] ; then
     printf "Done.\n"
 fi
 
+# Backups hold no 3D site model photos: carry them over (rename, per layer) from
+# the install just moved aside. A layer the backup already has wins. remote.json
+# comes from the backup; keep the current one only if the backup has none.
+OLD_SITE_MODEL="${BACKUP_DIR}/aot/databases/site_model"
+NEW_SITE_MODEL="${INSTALL_DIRECTORY}/AoT/aot/databases/site_model"
+if [ -d "${OLD_SITE_MODEL}" ] ; then
+    printf "Moving 3D site model files..."
+    mkdir -p -m 700 "${NEW_SITE_MODEL}" "${NEW_SITE_MODEL}/layers"
+    for LAYER in "${OLD_SITE_MODEL}"/layers/* ; do
+        [ -e "${LAYER}" ] || continue
+        [ -e "${NEW_SITE_MODEL}/layers/${LAYER##*/}" ] && continue
+        if ! mv "${LAYER}" "${NEW_SITE_MODEL}/layers/" ; then
+            printf "Failed: Error while trying to move %s.\n" "${LAYER}"
+        fi
+    done
+    if [ -f "${OLD_SITE_MODEL}/remote.json" ] && [ ! -e "${NEW_SITE_MODEL}/remote.json" ] ; then
+        cp -p "${OLD_SITE_MODEL}/remote.json" "${NEW_SITE_MODEL}/"
+    fi
+    printf "Done.\n"
+fi
+
 sleep 10
 
 if ! "${INSTALL_DIRECTORY}"/AoT/aot/scripts/upgrade_commands.sh initialize ; then

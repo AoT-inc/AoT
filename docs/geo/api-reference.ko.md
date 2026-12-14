@@ -100,7 +100,7 @@
 | GET | `/api/geo/devices?map_uuid=&device_ids=&include_all=` | 지도에 배치 가능한 장치 목록. 응답: `{ok, devices, all_measurements_map}`. 조건부(304) 응답을 지원합니다. |
 | GET | `/api/geo/inputs` | 센서 피팅 바인딩 화면용 채널 단위 평면 목록(`DeviceMeasurements`) — 활성화된 입력만 나오고, 항목마다 장치·채널과 환산된 단위가 붙은 라벨을 함께 담습니다. |
 | GET | `/api/geo/outputs` | 액추에이터 피팅 바인딩 화면용 `Output` 평면 목록. 출력마다 종류와 인터페이스가 함께 실립니다. |
-| GET | `/api/geo/device/<device_uuid>/detail` | 장치 모달 전체 데이터: 식별 정보, 소속 영역, 제어 방식(on/off, value, PWM, 3방향 — 3방향은 짝지은 개폐 액추에이터와 스스로 위치를 잡는 값 출력(Matter 창문 커버링 등)에 해당), 채널, 복합장치의 하위 장치, 런타임 정보(경과시간/마지막 작동시간/대기 중인 예약). `?channel=`(기본값 `0`)로 런타임 수치를 어느 채널에서 볼지 정합니다. |
+| GET | `/api/geo/device/<device_uuid>/detail` | 장치 모달 전체 데이터: 식별 정보, 소속 영역, 제어 방식(on/off, value, PWM, 3방향 — 3방향은 짝지은 개폐 액추에이터와 스스로 위치를 잡는 값 출력(Matter 창문 커버링 등)에 해당), 채널, 복합장치의 하위 장치, 런타임 정보(경과시간/마지막 작동시간/대기 중인 예약). `?channel=`(기본값 `0`)로 런타임 수치를 어느 채널에서 볼지 정합니다. 카메라이면 대신 `camera` 항목(최근 사진·촬영 주소, 녹화 유무, AI 열람 허용 여부, 바라보는 방향·화각, 카메라 시간대)과 녹화 보기용 `records_html` 이 담기며, `view_camera` 권한과 카메라의 그룹 범위가 필요합니다. |
 | POST | `/api/geo/link_status` | 지도 배지용 배터리/RSSI 일괄 조회. 본문: `{ids: [...]}` (최대 100개). 배터리나 통신품질이 `null`이면 그 값을 들고 있는 채널이 없다는 뜻입니다 — 이때 배지는 0%로 그리지 않고 아예 그리지 않습니다. |
 | POST | `/api/geo/device/split-apply` | 구역을 여러 조각(스트립/격자)으로 나누고 조각마다 장치 마커 도형을 만들어, 그 조각 안에 있는 장치 마커에 자동으로 배정합니다. `edit_plots` 필요. `name`으로 이름 기준을 정하고, `device_kind`로 어느 종류의 장치가 조각을 차지할 수 있는지 좁힐 수 있습니다 — 비우면 전 종류가 후보라 마커가 섞인 지도에서는 대부분 애매함으로 남습니다. 서버는 미리보기가 보여준 폴리곤을 믿지 않고 같은 파라미터로 기하를 다시 계산합니다. 그 분할 파라미터와 *미리보기* 엔드포인트(아래 `GET /api/geo/plot/split-preview`)를 구획 분할기와 공유합니다 — 조각이 장치가 되든 구획이 되든 기하 계산 자체는 같기 때문입니다. 응답: `{ok, created, info, assigned, unassigned, message?}`이며, `message`는 안에 장치가 하나도 특정되지 않은 조각이 몇 개인지 알려줍니다. |
 
@@ -333,6 +333,38 @@
 | POST | `/api/geo/overlay_image/upload` | 멀티파트 `file` + `layer_id`. `.jpg`, `.jpeg`, `.png`, `.tif`, `.tiff`, `.webp`를 60MB까지 받습니다. 그 레이어에 이전 배치가 없으면 EXIF/XMP 메타데이터로 자동 지리참조하고, 있으면 기존 네 귀퉁이에 텍스처만 교체하며 그대로 유지한 귀퉁이를 함께 알려줍니다. 큰 이미지는 타일 피라미드로 만들고 그 사이 바로 보여줄 축소 미리보기를 함께 만들며, 작은 이미지는 단일 이미지로 그대로 씁니다. |
 | POST | `/api/geo/overlay_image/save` | 본문: `{layer_id, coordinates: [[lng,lat], ...] (네 귀퉁이), opacity}`. 귀퉁이 좌표가 바뀌면 타일링을 다시 트리거합니다 — 업로드 시점에 배치가 없던 큰 이미지는 여기서 비로소 타일링이 시작됩니다. |
 | GET | `/api/geo/overlay_image/tile_status/<layer_id>` | 타일링 진행 상태 폴링: `{tile_status, render_mode, tile_eligible, tile_url, minzoom, maxzoom, tile_count, tile_error}`. |
+
+---
+
+## 3D 현장 모형 { #site-3d-models }
+
+현장을 담은 3D 모형(바이너리 glTF, `.glb`)을 지도 위에 별도 층으로 그립니다. 모형은 AoT 밖에서 만듭니다(예: 현장 둘레에서 찍은 사진으로). 이 층은 모형을 놓을 자리만 정합니다. 모형 축은 +X 동쪽, +Y 위, +Z 남쪽이고 단위는 미터이며, 모형 원점이 저장된 위도·경도에 놓입니다. 두 경로 모두 `edit_controllers` 권한이 필요합니다.
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/api/geo/model3d/upload` | 멀티파트 `file` + `layer_id`, 선택으로 `origin_lat`, `origin_lon`, `heading`, `altitude`, `scale`. `.glb` 만 받고 최대 60 MB 입니다. 요청에 위치가 없으면 층에 저장돼 있던 위치를 그대로 두므로, 파일만 바꿔도 모형이 움직이지 않습니다. 이전 파일은 지웁니다. `{model_url, origin_lat, origin_lon, heading, altitude, scale, placed}` 를 돌려줍니다. |
+| POST | `/api/geo/model3d/save` | 본문: `{layer_id, origin_lat, origin_lon, heading, altitude, scale, hide_under_facility}`. `heading` 은 모형을 위에서 볼 때 반시계 방향으로 돌리는 각도(도), `altitude` 는 높이 보정(미터), `scale` 은 모형이 이미 미터 단위이면 1 입니다. 범위를 벗어난 값은 거부합니다. |
+
+### 사진으로 모형 만들기 { #site-3d-model-build }
+
+서버가 모형을 직접 만들 수도 있습니다(이 서버 또는 다른 AoT 서버). 엔진(COLMAP 3.10 과 OpenMVS 2.4.0 도구, `PATH` 또는 `OPENMVS_BIN` 에서 찾음)은 선택 설치이며, 없으면 `capability` 가 `engine_missing` 을 답합니다. Debian 13 arm64 에서는 `edit_settings` 권한이 있는 사용자가 층 설정에서 설치할 수 있습니다(아래 `engine`). COLMAP 은 apt 에서, OpenMVS(AGPL-3.0)는 AoT 릴리스에서 받아 AoT 에 적힌 SHA-256 과 맞는지 확인합니다. Docker 는 컨테이너를 다시 만들면 스스로 다시 설치합니다. 모든 경로는 `edit_controllers` 권한이 필요하고 층의 `layer_id` 를 받으며 `{"ok": true, ...}` 또는 `{"ok": false, "error": "<코드>"}` 로 답합니다. 경로 앞부분은 `/api/geo/model3d/build/` 입니다.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `capability` | `local {available, reason, preview_only}`, `limits {max_files, max_pano, max_file_mb}`, `remote {configured, url, can_edit}`. |
+| POST | `source` | 멀티파트 `layer_id`, `kind`(`walk`, `pano`, `drone`), `file`(JPEG/PNG 하나 이상. `pano` 는 2:1). 종류별 개수·크기(`sources`)를 답합니다. 모든 파일을 검사한 뒤에야 저장합니다. 상한: 사진 한 장 40 MB·6천만 화소, 요청 한 번 250 MB(`request_too_large`), 보관 총량 20 GB(`storage_full`). |
+| GET | `sources` | 저장된 `sources`. 지우기 전까지 남습니다. |
+| GET | `thumb` | `layer_id`, `file`: 저장된 사진 한 장의 작은 JPEG(긴 변 320 px). |
+| POST | `source/clear` | `{layer_id, kind}`. |
+| POST | `server` | `{layer_id, url, api_key, verify_tls?}`: 이 설치본이 쓸 생성 서버. `edit_settings` 권한도 필요합니다. `url` 이 비면 지웁니다. 키는 돌려주지 않으며, `api_key` 를 비우면 방식(또는 http→https)·호스트·포트가 같고 `verify_tls` 를 끄지 않을 때만 저장된 키를 유지합니다. 링크 로컬·메타데이터·멀티캐스트 주소는 거부합니다. |
+| POST | `engine` | `{layer_id, action: install\|remove}`. `edit_settings` 권한도 필요합니다. 뒤에서 실행되며 `capability` 와 `status` 가 `engine {state, stage, error, supported, managed, source_url, can_install}` 을 함께 답합니다. `state` 는 `none`, `installing`, `reinstalling`, `installed`, `failed` 중 하나입니다. 만들기가 진행 중이면 거절합니다(`busy`). `remove` 는 AoT 가 설치한 파일만 지우고 시스템 패키지는 남깁니다. |
+| POST | `start` | `{layer_id, quality: preview\|standard, server: local\|remote}`. 서버마다 한 번에 하나(`busy`). |
+| GET | `status` | `job {state, stage, pct, elapsed_s, server, quality, result, placed, warnings, model_url, placement, cameras}`. |
+| POST | `cancel` | `{layer_id}`. |
+| POST | `align` | `{layer_id, points: [{file, lat, lon}, {file, lat, lon}]}` — 사진 두 장을 지도에 짚어 `placement` 를 계산합니다. 저장하지는 않습니다. |
+| GET | `result` | 서버끼리 쓰는 경로: `ext-…` 층 ID 로 요청한 생성의 GLB. |
+
+생성이 끝나면 업로드와 같은 방식으로 층의 모형 파일을 바꿉니다. 위치는 사진 GPS 로 믿을 만한 맞춤이 나왔을 때만 적용합니다. 원격 서버에는 읽기 전용이 아니고 `edit_controllers` 권한이 있는 사용자의 API 키가 필요합니다. `ext-…` ID 는 API 키로만 받고, 동시에 4개까지(`too_many_builds`)이며, 남은 것은 2일 뒤 지웁니다. 만들었거나 받아 온 모형이 60 MB 를 넘으면 실패(`model_too_large`)하고, 원격 생성은 12시간이 지나면 중단합니다.
 
 ---
 

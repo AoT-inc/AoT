@@ -158,13 +158,15 @@ class TestPanelContext(_MatterAppFixture):
         self.assertIn('within a minute', starting['hint'])
         running = self._ctx(self._hb(10), flag=True)['state']
         self.assertEqual((running['text'], running['poll_ms'], running['command']), ('Running', 0, ''))
-        for docker, needle in ((True, 'docker compose -f docker/docker-compose.prod.yml up -d aot_twin'),
-                               (False, 'upgrade_commands.sh install-aottwin')):
-            with mock.patch('aot.config.DOCKER_CONTAINER', docker):
-                st = self._ctx(None, flag=True)['state']
-            self.assertEqual(st['text'], 'Not responding')
-            self.assertIn(needle, st['command'])
-            self.assertEqual(st['command'].startswith('sudo '), not docker)
+        with mock.patch('aot.config.DOCKER_CONTAINER', False):
+            st = self._ctx(None, flag=True)['state']
+        self.assertEqual(st['text'], 'Not responding')
+        self.assertIn('upgrade_commands.sh install-aottwin', st['command'])
+        self.assertTrue(st['command'].startswith('sudo '))
+        with mock.patch('aot.config.DOCKER_CONTAINER', True):          # the web app starts it itself
+            st = self._ctx(None, flag=True)['state']
+        self.assertEqual((st['text'], st['command']), ('Not responding', ''))
+        self.assertIn('starts it by itself', st['hint'])
 
     def test_state_endpoint_returns_the_same_dict(self):
         from aot.aot_flask import routes_settings

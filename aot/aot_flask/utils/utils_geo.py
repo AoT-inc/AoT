@@ -142,6 +142,25 @@ def _geo_setting_fingerprint(settings):
         return None
 
 
+def _geo_layer_fingerprint():
+    """GeoLayer 표의 지문 — 쿼리 하나(집계). 다른 워커가 레이어를 저장·삭제·켜고 끈 것을 알아챈다.
+
+    GeoSetting 지문은 `config['layers']` 의 재료인 GeoLayer 를 보지 못해, 다른 워커가
+    저장한 레이어 옵션이 TTL(300 s) 동안 안 보였다. (개수, 최신 updated_at, 켜진 수) 로
+    추가·삭제·수정·토글을 잡는다. updated_at 은 ORM 갱신에서만 바뀐다 — 원시 SQL 갱신은
+    못 잡는다(그때는 TTL 이 받친다). 실패하면 빈 문자열(= 지문 없음, TTL 만 믿는다).
+    """
+    try:
+        row = db.session.query(
+            db.func.count(GeoLayer.id),
+            db.func.max(GeoLayer.updated_at),
+            db.func.sum(db.case((GeoLayer.is_activated.is_(True), 1), else_=0)),
+        ).one()
+        return '|layers:%s:%s:%s' % tuple(row)
+    except Exception:
+        return ''
+
+
 def get_geo_config(with_secrets=False):
     """
     Returns the consolidated Geo configuration for the frontend.
@@ -190,7 +209,7 @@ def get_geo_config(with_secrets=False):
         gen_at_read = _GEO_CACHE_GEN
 
     settings = GeoSetting.query.populate_existing().first()
-    fingerprint = _geo_setting_fingerprint(settings)
+    fingerprint = (_geo_setting_fingerprint(settings), _geo_layer_fingerprint())
 
     with _GEO_CACHE_LOCK:
         if cache_key in _GEO_CONFIG_CACHE_MAP:
@@ -989,6 +1008,28 @@ def geo_layer_mod(form, request_form):
                 val = request_form.get(key)
                 if val not in (None, ''):
                     new_opts_dict[key] = val
+            # [3D model] Same reason: the placement lives in hidden inputs.
+            # Numbers are range-checked; an invalid one keeps the stored value.
+            elif layer.type == 'gis_model_3d' and key in (
+                    'model_url', 'origin_lat', 'origin_lon', 'heading', 'altitude', 'scale',
+                    'hide_under_facility'):
+                val = request_form.get(key)
+                if val in (None, ''):
+                    continue
+                if key == 'hide_under_facility':
+                    from aot.inputs_gis.gis_model_3d import parse_hide_under_facility
+                    new_opts_dict[key] = 'true' if parse_hide_under_facility(val) else 'false'
+                elif key == 'model_url':
+                    # Only the upload route sets the file; never take a URL from the form.
+                    if curr_opts.get('model_url'):
+                        new_opts_dict[key] = curr_opts['model_url']
+                else:
+                    from aot.inputs_gis.gis_model_3d import parse_placement_value
+                    num = parse_placement_value(key, val)
+                    if num is not None:
+                        new_opts_dict[key] = repr(num)
+                    elif key in curr_opts:
+                        new_opts_dict[key] = curr_opts[key]
 
         layer.options = json.dumps(new_opts_dict)
         
@@ -1004,14 +1045,45 @@ def geo_layer_mod(form, request_form):
         
     return messages
 
+def _discard_model_build(layer_id):
+    """Photos and build files of a deleted 3D model layer."""
+    try:
+        from aot.utils.site_model import jobs, remote
+        job = jobs.read_job(layer_id) if jobs.paths.valid_layer_id(layer_id) else None
+        jobs.discard(layer_id)
+        if job and job.get('state') in jobs.LIVE_STATES:
+            remote.cancel_remote(job)
+    except Exception:
+        logger.exception("could not remove the model build files of %s", layer_id)
+
+
+def _discard_model_file(model_url):
+    """The model file (upload or photo build) of a deleted 3D model layer."""
+    try:
+        from aot.aot_flask.routes_geo_layer import model3d_remove_file
+        model3d_remove_file(model_url)
+    except Exception:
+        logger.exception("could not remove the model file of a deleted layer")
+
+
 def geo_layer_del(layer_id):
     messages = { "success": [], "info": [], "warning": [], "error": [] }
     try:
         layer = GeoLayer.query.filter_by(unique_id=layer_id).first()
         if layer:
+            layer_type = layer.type
+            model_url = None
+            if layer_type == 'gis_model_3d':
+                try:
+                    model_url = (json.loads(layer.options or '{}') or {}).get('model_url')
+                except ValueError:
+                    pass
             db.session.delete(layer)
             db.session.commit()
             invalidate_geo_config_cache()
+            if layer_type == 'gis_model_3d':
+                _discard_model_build(layer_id)
+                _discard_model_file(model_url)
             messages["success"].append("Deleted Map Layer")
     except Exception as e:
         logger.exception("geo_layer_del")

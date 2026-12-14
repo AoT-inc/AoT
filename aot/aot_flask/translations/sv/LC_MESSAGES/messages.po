@@ -33012,3 +33012,7 @@ msgstr "Dra den till den nya platsen och tryck på Spara."
 #: aot/aot_flask/static/js/geo/aot-geo-panel.js
 msgid "Delete this equipment?"
 msgstr "Ta bort den här utrustningen?"
+
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "Tjänsten Digital tvilling svarar inte. AoT startar den själv, vilket kan ta några minuter. Sidan uppdateras av sig själv."

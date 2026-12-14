@@ -10,7 +10,7 @@ kind: 실습
 # 설치
 
 AoT 를 Windows·Mac 컴퓨터에 Docker Desktop 으로 설치하고, 첫 관리자 계정을 만들고, 컴퓨터가 24시간 멈추지 않게 설정합니다.
-이 장에서 명령창이 나오는 것은 [2~3단계](#step-2)뿐입니다. 명령창은 처음 설치할 때, 그리고 나중에 새 버전으로 업그레이드할 때 씁니다([Docker 배포판 업그레이드](../Upgrade-Backup-Restore.md#docker)).
+이 장에서 명령창이 나오는 것은 [2~3단계](#step-2)뿐입니다. 명령창은 처음 설치할 때만 씁니다. 새 버전은 설치한 뒤 화면의 **관리 → 업그레이드** 에서 받습니다([Docker 배포판 업그레이드](../Upgrade-Backup-Restore.md#docker)).
 평소에 시작·정지·재시작하는 일은 Docker Desktop 화면의 버튼으로 합니다(Docker Desktop 자체에는 여러 컨테이너를 한 번에 버튼으로 불러오는 기능이 없어, 처음 설치는 명령으로 합니다).
 명령은 복사해 붙여 넣기만 하면 됩니다. 명령이 부담스러우면 [4단계](#step-4)처럼 코딩 AI 에게 맡길 수 있습니다.
 막히면 AI 에게 묻는 방법은 [가이드 사용하는 방법](g02-ask-ai.md)을 참고하세요.
@@ -31,7 +31,7 @@ Docker 가 네이티브보다 설치나 관리가 편해서, 이 가이드는 Do
 
 **컨테이너 네 개.** AoT 는 컨테이너 네 개가 함께 일합니다. 웹사이트를 구동하는 앱, 값을 처리하고 장치를 움직이는 데몬, 데이터 값을 보관하는 데이터베이스, 그리고 AI 를 연결하는 MCP 입니다.
 
-**받을 파일 두 개.** 네 컨테이너를 어떻게 놓을지 적은 설계도(`docker-compose.prod.yml`)와, 우리 현장에 맞춘 설정표(`.env`)입니다.
+**받을 파일 세 개.** 네 컨테이너를 어떻게 놓을지 적은 설계도(`docker-compose.prod.yml`), 새 버전을 화면에서 설치해 주는 업데이터의 설계도(`docker-compose.updater.yml`), 우리 현장에 맞춘 설정표(`.env`)입니다.
 설계도는 그대로 두고 설정표 네 줄만 고치면, 컨테이너는 Docker 가 알아서 받아 옵니다.
 
 **할 일.** Docker Desktop 을 설치하고, 설계도와 설정표를 받고, 명령 한 줄로 켠 다음, 브라우저에서 관리자 계정을 만듭니다. 이제 하나씩 따라해 보겠습니다.
@@ -68,16 +68,17 @@ Docker Desktop 은 컨테이너를 돌려 주는 도구입니다.
 
 Windows 는 기본 설치에서 WSL 2 를 함께 씁니다. Docker Desktop 은 직원 250명 초과 또는 연매출 1천만 달러 초과 회사가 쓰려면 유료 구독이 필요합니다([Docker 공식 문서](https://docs.docker.com/get-docker/)).
 
-### 2. 파일 두 개 받기 { #step-2 }
+### 2. 파일 세 개 받기 { #step-2 }
 
-설계도와 설정표는 명령창에서 받습니다. 명령창을 열고 아래를 복사해 붙여 넣으세요. 내 폴더 아래에 `AoT/docker` 폴더를 만들고, 설계도(`docker-compose.prod.yml`)와
-설정표(`.env`) 두 개를 받습니다. **`<버전>` 은 꺾쇠(`<` `>`)까지 지우고 번호만 넣습니다.** `<버전>` 은 [릴리스 페이지](https://github.com/AoT-inc/AoT/releases)에서 **Latest** 표시가 붙은 맨 위 릴리스의 번호입니다(예: `v26.09.08` 이면 `<버전>` 은 `26.09.08`).
+설계도와 설정표는 명령창에서 받습니다. 명령창을 열고 아래를 복사해 붙여 넣으세요. 내 폴더 아래에 `AoT/docker` 폴더를 만들고, 설계도 두 개(`docker-compose.prod.yml`, `docker-compose.updater.yml`)와
+설정표(`.env`)를 받습니다. **`<버전>` 은 꺾쇠(`<` `>`)까지 지우고 번호만 넣습니다.** `<버전>` 은 [릴리스 페이지](https://github.com/AoT-inc/AoT/releases)에서 **Latest** 표시가 붙은 맨 위 릴리스의 번호입니다(예: `v26.09.08` 이면 `<버전>` 은 `26.09.08`).
 
 **Mac(터미널)**
 
 ```bash
 mkdir -p ~/AoT/docker && cd ~/AoT/docker
 curl -fsSLO https://raw.githubusercontent.com/AoT-inc/AoT/v<버전>/docker/docker-compose.prod.yml
+curl -fsSLO https://raw.githubusercontent.com/AoT-inc/AoT/v<버전>/docker/docker-compose.updater.yml
 curl -fsSL -o .env https://raw.githubusercontent.com/AoT-inc/AoT/v<버전>/docker/.env.prod.example
 ```
 
@@ -86,10 +87,11 @@ curl -fsSL -o .env https://raw.githubusercontent.com/AoT-inc/AoT/v<버전>/docke
 ```powershell
 mkdir $HOME\AoT\docker; cd $HOME\AoT\docker
 curl.exe -fsSLO https://raw.githubusercontent.com/AoT-inc/AoT/v<버전>/docker/docker-compose.prod.yml
+curl.exe -fsSLO https://raw.githubusercontent.com/AoT-inc/AoT/v<버전>/docker/docker-compose.updater.yml
 curl.exe -fsSL -o .env https://raw.githubusercontent.com/AoT-inc/AoT/v<버전>/docker/.env.prod.example
 ```
 
-정상이면 아무 글도 나오지 않고 다음 줄로 넘어갑니다. 명령을 한 줄씩 붙여 넣은 뒤 `ls -a`(Windows 는 `dir -Force`)로 폴더에 **두 파일이 모두** 보이는지 확인하세요. `curl: (22) … 404` 가 나오면 버전 번호가 틀렸거나 `<버전>` 을 그대로 둔 것입니다. 하나만 보이면 빠진 쪽의 줄을 다시 붙여 넣으세요.
+정상이면 아무 글도 나오지 않고 다음 줄로 넘어갑니다. 명령을 한 줄씩 붙여 넣은 뒤 `ls -a`(Windows 는 `dir -Force`)로 폴더에 **세 파일이 모두** 보이는지 확인하세요. `curl: (22) … 404` 가 나오면 버전 번호가 틀렸거나 `<버전>` 을 그대로 둔 것입니다. 빠진 파일이 있으면 그 줄을 다시 붙여 넣으세요.
 `.env` 처럼 점으로 시작하는 파일은 Finder·탐색기에서 기본으로 숨겨져 보이지 않을 수 있습니다.
 
 ![명령창에서 설계도와 설정표를 받은 뒤 ls -a 로 두 파일이 보이는 모습](img/g03-install/ko/m03-2-4-download-two-files.png)
@@ -112,10 +114,10 @@ curl.exe -fsSL -o .env https://raw.githubusercontent.com/AoT-inc/AoT/v<버전>/d
 
 ![텍스트 편집기로 연 .env 설정표. 버전·접속 번호·시간대·컴퓨터 사양 줄이 보인다](img/g03-install/ko/m03-2-5-env.png)
 
-이제 켜는 명령 한 줄을 같은 폴더에서 붙여 넣습니다. Docker 가 설계도를 읽고, 네 컨테이너를 받아 와 띄웁니다.
+이제 켜는 명령 한 줄을 같은 폴더에서 붙여 넣습니다. Docker 가 설계도를 읽고, 네 컨테이너와 업데이터를 받아 와 띄웁니다.
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml -f docker-compose.updater.yml up -d
 ```
 
 처음에는 필요한 것을 받느라 몇 분 걸립니다. 정상이면 받는 진행 표시가 지나간 뒤 이런 줄로 끝납니다.
@@ -125,6 +127,7 @@ docker compose -f docker-compose.prod.yml up -d
  ✔ Container aot-aot_daemon-1   Started
  ✔ Container aot-aot-app-1      Started
  ✔ Container aot-aot_mcp-1      Started
+ ✔ Container aot-aot_updater-1  Started
 ```
 
 ![docker compose up -d 를 실행하자 네 컨테이너가 모두 시작(Started)으로 표시되는 모습](img/g03-install/ko/m03-2-6-compose-up.png)

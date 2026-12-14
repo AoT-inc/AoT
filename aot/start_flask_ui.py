@@ -28,6 +28,13 @@ if os.environ.get("ALEMBIC_RUNNING") != "1":
     except Exception as _warm_err:  # never block server startup
         import logging
         logging.getLogger(__name__).warning("forecast series prewarm scheduling failed: %s", _warm_err)
+    try:
+        # Docker installs whose compose file predates `aot_twin` run the twin inside this container.
+        from aot.utils.twin_embedded import start as start_embedded_twin
+        start_embedded_twin()
+    except Exception as _warm_err:  # never block server startup
+        import logging
+        logging.getLogger(__name__).warning("embedded twin supervisor failed to start: %s", _warm_err)
 
 # Flask profiler
 if ENABLE_FLASK_PROFILER:

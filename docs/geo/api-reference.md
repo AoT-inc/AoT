@@ -100,7 +100,7 @@ Shared fields (`spatial_kind`, `spatial_id`, `role`, `device_id`, `device_kind`,
 | GET | `/api/geo/devices?map_uuid=&device_ids=&include_all=` | Devices available for placement on a map. Response: `{ok, devices, all_measurements_map}`. Supports conditional (304) responses. |
 | GET | `/api/geo/inputs` | Flat per-channel list (`DeviceMeasurements`) for the sensor-fitting binding picker — activated inputs only, each entry carrying the device, the channel, and a label with the converted unit. |
 | GET | `/api/geo/outputs` | Flat `Output` list for the actuator-fitting binding picker, with each output's type and interface. |
-| GET | `/api/geo/device/<device_uuid>/detail` | One device's full modal payload: identity, parent area, control kind (on/off, value, PWM, 3-way — 3-way covers paired open/close actuators and self-positioning value outputs such as a Matter window covering), channels, sub-devices for a compound device, and runtime info (elapsed/last-duration/pending schedules). `?channel=` (default `0`) picks which channel the runtime figures come from. |
+| GET | `/api/geo/device/<device_uuid>/detail` | One device's full modal payload: identity, parent area, control kind (on/off, value, PWM, 3-way — 3-way covers paired open/close actuators and self-positioning value outputs such as a Matter window covering), channels, sub-devices for a compound device, and runtime info (elapsed/last-duration/pending schedules). `?channel=` (default `0`) picks which channel the runtime figures come from. For a camera the payload instead carries a `camera` block (latest still and capture URLs, whether recordings exist, whether AI viewing is allowed, facing direction and field of view, the camera's time zone) plus `records_html` for the recordings viewer; it needs `view_camera` and the camera's group scope. |
 | POST | `/api/geo/link_status` | Batch battery/RSSI lookup for map badges. Body: `{ids: [...]}` (max 100). A `null` battery or link means no channel carries that value — the badge is left off rather than drawn as zero. |
 | POST | `/api/geo/device/split-apply` | Splits a zone into strips/grid cells and creates one device-marker shape per cell, auto-assigning each cell to whichever device marker falls inside it. Requires `edit_plots`. `name` sets the name base; optional `device_kind` narrows which kind of device may claim a cell — leave it empty and every kind is a candidate, which on a mixed map leaves most cells ambiguous. The server recomputes the geometry from the same parameters instead of trusting the polygons the preview showed. Shares those split parameters and its *preview* endpoint (`GET /api/geo/plot/split-preview`, below) with the cultivation-plot splitter — geometry math doesn't care whether the pieces end up as devices or plots. Response: `{ok, created, info, assigned, unassigned, message?}`, where `message` says how many cells ended up with no single device inside. |
 
@@ -333,6 +333,38 @@ Georeferenced raster images (drone photos, aerial imagery) draped on the map. Up
 | POST | `/api/geo/overlay_image/upload` | Multipart `file` + `layer_id`. Accepts `.jpg`, `.jpeg`, `.png`, `.tif`, `.tiff`, `.webp` up to 60 MB. Auto-georeferences from EXIF/XMP metadata if the layer has no prior placement; otherwise treats it as a texture swap onto the existing corners and reports the corners it kept. Large images are tiled into a pyramid and get a downscaled preview to show right away; small ones are served as a single image. |
 | POST | `/api/geo/overlay_image/save` | Body: `{layer_id, coordinates: [[lng,lat], ...] (4 corners), opacity}`. Re-triggers tiling if the corners changed — for a large image that had no placement at upload time, this is where tiling actually starts. |
 | GET | `/api/geo/overlay_image/tile_status/<layer_id>` | Polls tiling progress: `{tile_status, render_mode, tile_eligible, tile_url, minzoom, maxzoom, tile_count, tile_error}`. |
+
+---
+
+## 3D Site Models { #site-3d-models }
+
+A 3D model of the site (binary glTF, `.glb`) drawn on the map as its own layer. The model is made outside AoT — for example from photos taken around the site — and this layer only places it. Model axes: +X east, +Y up, +Z south, in metres, with the model origin at the stored latitude/longitude. Both routes require `edit_controllers`.
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/api/geo/model3d/upload` | Multipart `file` + `layer_id`, optionally `origin_lat`, `origin_lon`, `heading`, `altitude`, `scale`. Accepts `.glb` only, up to 60 MB. A placement already stored on the layer is kept when the request carries none, so replacing the file does not move the model; the previous file is removed. Returns `{model_url, origin_lat, origin_lon, heading, altitude, scale, placed}`. |
+| POST | `/api/geo/model3d/save` | Body: `{layer_id, origin_lat, origin_lon, heading, altitude, scale, hide_under_facility}`. `heading` turns the model counter-clockwise (seen from above) in degrees, `altitude` is a height offset in metres, `scale` is 1 for a model already in metres. Out-of-range values are rejected. |
+
+### Building a model from photos { #site-3d-model-build }
+
+The server can also build the model itself, here or on another AoT server. The engine (COLMAP 3.10 and the OpenMVS 2.4.0 tools, found on `PATH` or in `OPENMVS_BIN`) is an optional install; without it `capability` answers `engine_missing`. A user with `edit_settings` can install it from the layer's settings on Debian 13 arm64 (`engine` below): COLMAP comes from apt and OpenMVS (AGPL-3.0) from an AoT release, checked against a SHA-256 written in AoT. In Docker it is set up again by itself after the container is recreated. All routes require `edit_controllers`, take the layer's `layer_id`, and answer `{"ok": true, ...}` or `{"ok": false, "error": "<code>"}`. Paths are under `/api/geo/model3d/build/`.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `capability` | `local {available, reason, preview_only}`, `limits {max_files, max_pano, max_file_mb}`, `remote {configured, url, can_edit}`. |
+| POST | `source` | Multipart `layer_id`, `kind` (`walk`, `pano`, `drone`), `file` (one or more JPEG/PNG; `pano` must be 2:1). Answers `sources` with count and bytes per kind. All files are checked before any is kept. Limits: 40 MB and 60 megapixels per photo, 250 MB per request (`request_too_large`), 20 GB kept in all (`storage_full`). |
+| GET | `sources` | The stored `sources`. They stay until cleared. |
+| GET | `thumb` | `layer_id`, `file`: a small JPEG (long side 320 px) of one stored photo. |
+| POST | `source/clear` | `{layer_id, kind}`. |
+| POST | `server` | `{layer_id, url, api_key, verify_tls?}`: the build server for this installation; also requires `edit_settings`. An empty `url` removes it. The key is never returned; an empty `api_key` keeps the stored one only for the same scheme (or http raised to https), host and port, and not when `verify_tls` is turned off. Link-local, metadata and multicast addresses are refused. |
+| POST | `engine` | `{layer_id, action: install\|remove}`: also requires `edit_settings`. Runs in the background; `capability` and `status` carry `engine {state, stage, error, supported, managed, source_url, can_install}` with `state` one of `none`, `installing`, `reinstalling`, `installed`, `failed`. Refused while a build runs (`busy`). `remove` deletes what AoT installed and leaves system packages. |
+| POST | `start` | `{layer_id, quality: preview\|standard, server: local\|remote}`. One build at a time per server (`busy`). |
+| GET | `status` | `job {state, stage, pct, elapsed_s, server, quality, result, placed, warnings, model_url, placement, cameras}`. |
+| POST | `cancel` | `{layer_id}`. |
+| POST | `align` | `{layer_id, points: [{file, lat, lon}, {file, lat, lon}]}` computes a `placement` from two photos pointed to on the map. Nothing is saved. |
+| GET | `result` | Used between servers: the GLB of a build requested with an `ext-…` layer id. |
+
+A finished build replaces the layer's model file as an upload does; the placement is applied only when the photos' GPS gave a trustworthy fit. A remote server needs an API key of a user with `edit_controllers` that is not read-only. `ext-…` ids are accepted only with an API key, at most 4 at a time (`too_many_builds`), and leftovers are removed after 2 days. A built or fetched model over 60 MB fails (`model_too_large`); a remote build is abandoned after 12 hours.
 
 ---
 

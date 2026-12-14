@@ -39,6 +39,7 @@ def inject_dictionary():
 # 주제별 형제 모듈 — 같은 blueprint 를 공유하며 데코레이트한다.
 # 서로 참조하는 모듈은 참조되는 쪽을 먼저 import 한다.
 from aot.aot_flask import routes_geo_layer
+from aot.aot_flask import routes_geo_model_build   # routes_geo_layer 뒤여야 함
 from aot.aot_flask import routes_geo_shape
 from aot.aot_flask import routes_geo_summary
 from aot.aot_flask import routes_geo_schedule

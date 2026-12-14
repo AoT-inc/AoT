@@ -966,6 +966,7 @@ def generate_page_variables_logic(widget_unique_id, widget_options):
         'label_hidden_input': widget_options.get('label_hidden_input', False) if widget_options else False,
         'label_hidden_output': widget_options.get('label_hidden_output', False) if widget_options else False,
         'label_hidden_function': widget_options.get('label_hidden_function', False) if widget_options else False,
+        'label_hidden_camera': widget_options.get('label_hidden_camera', False) if widget_options else False,
         'label_hidden_meas': widget_options.get('label_hidden_meas', False) if widget_options else False,
         'theme_config': theme_config,
         'active_layers': active_layers,

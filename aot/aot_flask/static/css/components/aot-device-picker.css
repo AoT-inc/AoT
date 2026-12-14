@@ -145,6 +145,19 @@
   color: var(--aot-color-text-secondary);
 }
 .aot-device-picker__choices { margin-top: var(--aot-space-1); }
+
+/* 설치 안내 — 고른 장치에 라이브러리가 없을 때만. 부연 글자 (ui-guide 3-2 ③) */
+.aot-device-picker__setup:empty { display: none; }
+.aot-device-picker__setup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aot-space-1);
+}
+.aot-device-picker__note {
+  margin: 0;
+  font-size: var(--aot-font-size-xs);
+  color: var(--aot-color-text-secondary);
+}
 .aot-device-picker__empty {
   margin: 0;
   color: var(--aot-color-text-secondary);

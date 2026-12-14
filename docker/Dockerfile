@@ -29,9 +29,10 @@ RUN pip install --no-cache-dir --upgrade pip setuptools \
 # tree, just carried over).
 #
 # What this means for the on-demand hardware-driver installer
-# (routes_admin.install_dependencies -> aot_wrapper -> a fresh venv under
-# /app/env): that path is live in Docker -- confirmed 2026-08-11, it really
-# does create the venv and pip-install on request -- but every driver it can
+# (aot.utils.dependency_install -> aot_wrapper -> dependencies.sh): in Docker
+# it pip-installs with --user into $AOT_LOCAL_DIR/python on the shared aot_data
+# volume, which aot/config adds to sys.path in every container (2026-12-12;
+# it used to build an unused venv under /app/env). Many drivers it can
 # be asked to install (RPi.GPIO, pigpio, bluepy, wiringpi, ...) needs GPIO/
 # I2C/SPI/BLE device access that neither docker-compose.yml nor
 # docker-compose.prod.yml grants (no `privileged:`, no `devices:`). Those

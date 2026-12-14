@@ -33046,3 +33046,7 @@ msgstr "ลากไปยังตำแหน่งใหม่ แล้ว�
 #: aot/aot_flask/static/js/geo/aot-geo-panel.js
 msgid "Delete this equipment?"
 msgstr "ลบอุปกรณ์นี้หรือไม่?"
+
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "บริการดิจิทัลทวินไม่ตอบสนอง AoT จะเริ่มบริการเอง ซึ่งอาจใช้เวลาสองสามนาที หน้านี้จะอัปเดตเอง"

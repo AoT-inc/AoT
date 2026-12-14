@@ -9,7 +9,13 @@ Aim dict (all numbers are floats after validation)::
 
     {'heading_deg': 0..360 compass, 0=N 90=E clockwise   (required for markers)
      'tilt_deg': -90..+30, 0=horizontal, negative = down  (optional)
-     'mount_height_m': >= 0                               (optional)}
+     'mount_height_m': >= 0                               (optional)
+     'pan_range_deg': 1..360, PTZ only                    (optional)}
+
+PTZ: the direction a PTZ camera faces changes at run time and is never stored as
+location. What the slot stores is its **base direction** (`heading_deg`, e.g. the
+home preset) and how far it can turn (`pan_range_deg`, centred on the base;
+360 = all round). Coverage then spans the whole reachable sector.
 
 Facility-local convention (same as the map transform
 `facility_layout.local_to_lnglat`): +X = east, +Z = south at orientation 0,
@@ -24,7 +30,7 @@ heading = atan2(east, north).
 """
 import math
 
-AIM_KEYS = ('heading_deg', 'tilt_deg', 'mount_height_m')
+AIM_KEYS = ('heading_deg', 'tilt_deg', 'mount_height_m', 'pan_range_deg')
 TILT_MIN, TILT_MAX = -90.0, 30.0
 
 
@@ -73,6 +79,11 @@ def validate_aim(aim, *, require_heading=True):
         if m < 0:
             raise AimError('aim.mount_height_m must be >= 0')
         out['mount_height_m'] = round(m, 2)
+    if aim.get('pan_range_deg') is not None:
+        r = _num(aim['pan_range_deg'], 'pan_range_deg')
+        if not 0.0 < r <= 360.0:
+            raise AimError('aim.pan_range_deg must be within 0..360 (0 excluded)')
+        out['pan_range_deg'] = round(r, 1)
     return out
 
 

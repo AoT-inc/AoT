@@ -32,12 +32,92 @@ class DefinitionToolsMixin:
         kind: 'input' | 'output' | 'function'. Call this BEFORE create_* so the
         chosen type is real (never invent a type). query: part of a type or its
         name (case-insensitive). Returns {kind, types:[{type,name}]}."""
+        k = (kind or '').lower().strip()
+        q = str(query or '').strip()
+        if q and k in ('input', 'output'):
+            searched = cls._search_device_types(k, q)
+            if searched is not None:
+                return searched
         out = cls._plain(cls._list_device_types(kind))
-        q = str(query or '').strip().lower()
+        q = q.lower()
         if q and isinstance(out, dict) and isinstance(out.get('types'), list):
             out['types'] = [t for t in out['types']
                             if q in str(t.get('type') or '').lower() or q in str(t.get('name') or '').lower()]
         return out
+
+    @classmethod
+    def _search_device_types(cls, kind, query):
+        """Keyword search (model, maker, what it measures/moves, Korean words) with
+        readiness of each hit. None on failure -> caller falls back to the plain filter."""
+        from aot.utils import device_setup
+        try:
+            hits = device_setup.search(
+                kind, query, types=cls._input_types() if kind == 'input' else cls._output_types())
+            if not hits:
+                return {"kind": kind, "types": []}
+            from aot.aot_flask.utils.utils_general import dependency_sections
+            sections = dependency_sections()
+            types = []
+            for hit in hits:
+                row = {"type": hit["type"], "name": hit["name"],
+                       "interfaces": hit["interfaces"]}
+                if hit["manufacturer"]:
+                    row["manufacturer"] = hit["manufacturer"]
+                status = device_setup.dependency_status(hit["type"], sections=sections)
+                row["ready"] = status["ready"]
+                if not status["ready"]:
+                    row["missing"] = status["missing"]
+                types.append(row)
+            return cls._plain({"kind": kind, "types": types})
+        except Exception:                                   # noqa: BLE001
+            logger.exception("[list_device_types] keyword search failed")
+            return None
+
+    @classmethod
+    def _dependency_block(cls, kind, module_type):
+        """Response that stops a create when the type's packages are missing, or None.
+
+        Only a call that passed the MCP approval gate starts the install. create_input /
+        create_output are never approval-free, and the approval line names the install
+        (`mcp_safety_gate._create_device_readback`). The in-app AI reaches handlers
+        without the gate, so it only gets `needs_dependencies`.
+        Under TESTING input_add/output_add skip the check, so this does too."""
+        from flask import current_app
+        if current_app and current_app.config.get('TESTING') \
+                and not current_app.config.get('AOT_DEPENDENCY_CHECK_IN_TESTS'):
+            return None
+        from aot.utils import device_setup
+        status = device_setup.dependency_status(module_type)
+        if status["ready"]:
+            return None
+        retry = f"configure(op='{kind}_create') again with the same arguments"
+        if status["installing"]:
+            return {"status": "installing", f"{kind}_type": module_type,
+                    "dependencies": status["missing"],
+                    "next": {"call": retry, "when": "after the install finishes (minutes; "
+                             "the daemon and web restart at the end)"}}
+        from aot.tools.mcp_safety_gate import approval_granted_now
+        if not approval_granted_now():
+            return {"status": "needs_dependencies", f"{kind}_type": module_type,
+                    "dependencies": status["missing"],
+                    "next": {"call": "ask the user to install them on Settings > Dependencies, "
+                                     f"or {retry} through MCP (asks for approval)"}}
+        started = device_setup.start_install(module_type)
+        if not started.get("started") and started.get("reason") == "nothing_to_install":
+            return None
+        return {"status": "installing", f"{kind}_type": module_type,
+                "dependencies": started.get("dependencies") or status["missing"],
+                "next": {"call": retry, "when": "after the install finishes (minutes; "
+                         "the daemon and web restart at the end)"}}
+
+    @staticmethod
+    def _setup_checks(result, interface):
+        """Bus check + next step after a successful create."""
+        from aot.utils import device_setup
+        check = device_setup.interface_check(interface)
+        if check["ok"] is not None:
+            result["interface_check"] = check
+        return result
 
     @classmethod
     def _list_device_types(cls, kind):
@@ -116,6 +196,9 @@ class DefinitionToolsMixin:
         if not iface:
             ifaces = types[input_type].get('interfaces') or []
             iface = ifaces[0] if ifaces else ''
+        blocked = cls._dependency_block('input', input_type)
+        if blocked:
+            return blocked
         form = cls._FakeForm(input_type=f"{input_type},{iface}")
         try:
             ret = input_add(form)
@@ -132,6 +215,10 @@ class DefinitionToolsMixin:
         if name or params:
             cls.modify_input(new_id, name=name, params=params)
             result["configured"] = True
+        cls._setup_checks(result, iface)
+        result["next"] = {"call": "configure(op='activate', target=<this input>, state='on') "
+                                  "then measure(op='latest', target=<this input>)",
+                          "why": "a new input is off; the first reading proves the wiring"}
         if extra:
             result["ignored_args"] = list(extra.keys())
         return result
@@ -400,6 +487,9 @@ class DefinitionToolsMixin:
         if not iface:
             ifaces = types[output_type].get('interfaces') or []
             iface = ifaces[0] if ifaces else ''
+        blocked = cls._dependency_block('output', output_type)
+        if blocked:
+            return blocked
         form = cls._FakeForm(output_type=f"{output_type},{iface}")
         try:
             ret = output_add(form, {})  # empty request_form → defaults applied
@@ -439,6 +529,7 @@ class DefinitionToolsMixin:
         if name or params:
             cls.modify_output(new_id, name=name, params=params)
             result["configured"] = True
+        cls._setup_checks(result, iface)
         if extra:
             result["ignored_args"] = list(extra.keys())
         return result

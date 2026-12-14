@@ -69,7 +69,8 @@ cp docker/.env.prod.example docker/.env
 기동:
 
 ```bash
-docker compose -f docker/docker-compose.prod.yml up -d
+docker compose -f docker/docker-compose.prod.yml \
+               -f docker/docker-compose.updater.yml up -d
 ```
 
 해당 포트로 호스트의 IP 주소에 웹 브라우저를 여십시오.

@@ -5,6 +5,7 @@ import requests
 from datetime import datetime
 import json
 import os
+import shutil
 import time
 import threading
 from flask_login import login_required
@@ -20,6 +21,7 @@ from aot.aot_flask.utils import utils_geo
 from aot.aot_flask.access import scope
 from aot.aot_flask.routes_geo import blueprint  # noqa: E402
 from aot.utils.kma_clock import kma_wall
+from aot.utils.site_model.capability import MAX_MODEL_BYTES as MODEL3D_MAX_BYTES
 from aot.utils.timekit import utc_now
 import logging
 
@@ -1447,6 +1449,7 @@ def page_layer_save_layout():
                     layer.options = json.dumps(opts)
 
         db.session.commit()
+        utils_geo.invalidate_geo_config_cache()
         return jsonify(result='success')
 
     except Exception as e:
@@ -1744,6 +1747,7 @@ def api_geo_overlay_image_upload():
 
     layer.options = json.dumps(opts)
     db.session.commit()
+    utils_geo.invalidate_geo_config_cache()
 
     if will_tile:
         _start_overlay_tiling(layer_id)
@@ -1820,6 +1824,7 @@ def api_geo_overlay_image_save():
 
     layer.options = json.dumps(opts)
     db.session.commit()
+    utils_geo.invalidate_geo_config_cache()
 
     if tile_now:
         _start_overlay_tiling(layer_id)
@@ -1856,3 +1861,206 @@ def api_geo_overlay_image_tile_status(layer_id):
         'tile_count': opts.get('tile_count'),
         'tile_error': opts.get('tile_error'),
     })
+
+
+# ---------------------------------------------------------------------------
+# 3D site model (gis_model_3d)
+# ---------------------------------------------------------------------------
+
+# Kept under geo_overlays/ so upgrade and backup already preserve the files.
+_MODEL3D_SUBDIR = os.path.join('uploads', 'geo_overlays', 'models')
+_MODEL3D_MAX_BYTES = MODEL3D_MAX_BYTES  # 60 MB; the photo build obeys it too
+
+
+def _model3d_dir():
+    d = os.path.join(current_app.static_folder, _MODEL3D_SUBDIR)
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def model3d_remove_file(model_url, except_layer_id=None):
+    """Delete the stored model file ``model_url`` points to, unless another layer uses it.
+
+    The one place that deletes model files: a replaced model and a deleted layer
+    both come here. Only the file name of the url counts and only inside the
+    models folder (``..``, other folders and absolute paths cannot reach outside
+    it, a link out of it is refused), a missing file is fine, and a failure is
+    logged, never raised.
+    """
+    url = str(model_url or '')
+    name = os.path.basename(url)
+    if not name or name in ('.', '..'):
+        return False
+    try:
+        for other in GeoLayer.query.filter_by(type='gis_model_3d').all():
+            if other.unique_id == except_layer_id:
+                continue
+            if os.path.basename((json.loads(other.options or '{}') or {}).get('model_url') or '') == name:
+                return False                      # still in use by another layer
+        folder = os.path.realpath(_model3d_dir())
+        path = os.path.realpath(os.path.join(folder, name))
+        if os.path.dirname(path) != folder:
+            return False
+        os.remove(path)
+        return True
+    except FileNotFoundError:
+        return False
+    except Exception:
+        current_app.logger.exception('could not remove the model file %s', name)
+        return False
+
+
+def _model3d_layer(layer_id):
+    """The gis_model_3d GeoLayer for ``layer_id``, or None."""
+    if not layer_id:
+        return None
+    layer = GeoLayer.query.filter_by(unique_id=layer_id).first()
+    if not layer or layer.type != 'gis_model_3d':
+        return None
+    return layer
+
+
+def _model3d_apply_placement(opts, data):
+    """Copy valid placement fields from ``data`` into ``opts``.
+
+    Returns the name of the first invalid field, or None when all given fields
+    were accepted. Fields absent from ``data`` are left as they are.
+    """
+    from aot.inputs_gis.gis_model_3d import PLACEMENT_FIELDS, parse_placement_value
+    for fid, _default, _lo, _hi in PLACEMENT_FIELDS:
+        if fid not in data or data.get(fid) in (None, ''):
+            continue
+        val = parse_placement_value(fid, data.get(fid))
+        if val is None:
+            return fid
+        opts[fid] = repr(val)
+    return None
+
+
+def _model3d_replace_file(layer, opts, raw, stem):
+    """Make the GLB ``raw`` (bytes or a binary file) the layer's model and save ``opts``.
+
+    Shared by the upload route and the photo build, so both name, store and
+    clean up model files the same way.
+    """
+    import uuid as _uuid
+    fname = '%s_%s.glb' % (stem[:40], _uuid.uuid4().hex[:8])
+    with open(os.path.join(_model3d_dir(), fname), 'wb') as out:
+        if isinstance(raw, bytes):
+            out.write(raw)
+        else:
+            shutil.copyfileobj(raw, out)
+
+    # The previous file of this layer is no longer referenced.
+    if os.path.basename(opts.get('model_url') or '') != fname:
+        model3d_remove_file(opts.get('model_url'), except_layer_id=layer.unique_id)
+
+    opts['model_url'] = '/static/%s/%s' % (_MODEL3D_SUBDIR.replace(os.sep, '/'), fname)
+    layer.options = json.dumps(opts)
+    db.session.commit()
+    utils_geo.invalidate_geo_config_cache()
+    return opts['model_url']
+
+
+# @manual geo/api-reference#site-3d-models
+@blueprint.route('/api/geo/model3d/upload', methods=['POST'])
+@login_required
+def api_geo_model3d_upload():
+    """
+    Upload a GLB file for a gis_model_3d layer.
+
+    Multipart form: file=<.glb>, layer_id=<GeoLayer.unique_id>, and optionally
+    origin_lat / origin_lon / heading / altitude / scale (for example read from
+    the placement file a converter wrote next to the model). An existing
+    placement is kept when the request carries none, so replacing the file does
+    not lose a fine-tuned position.
+    """
+    if not utils_general.user_has_permission('edit_controllers'):
+        return jsonify({'ok': False, 'error': 'Permission Denied'}), 403
+
+    from werkzeug.utils import secure_filename
+
+    layer_id = request.form.get('layer_id')
+    f = request.files.get('file')
+    if not layer_id or not f or not f.filename:
+        return jsonify({'ok': False, 'error': 'layer_id and file required'}), 400
+
+    layer = _model3d_layer(layer_id)
+    if not layer:
+        return jsonify({'ok': False, 'error': '3D model layer not found'}), 404
+
+    if os.path.splitext(f.filename)[1].lower() != '.glb':
+        return jsonify({'ok': False, 'error': 'only .glb files are supported'}), 400
+
+    raw = f.read(_MODEL3D_MAX_BYTES + 1)
+    if len(raw) > _MODEL3D_MAX_BYTES:
+        return jsonify({'ok': False,
+                        'error': 'file too large (max %d MB)' % (_MODEL3D_MAX_BYTES // (1024 * 1024))}), 400
+    # Binary glTF starts with the ASCII magic "glTF".
+    if raw[:4] != b'glTF':
+        return jsonify({'ok': False, 'error': 'not a binary glTF (.glb) file'}), 400
+
+    try:
+        opts = json.loads(layer.options) if layer.options else {}
+    except Exception:
+        opts = {}
+
+    bad = _model3d_apply_placement(opts, request.form)
+    if bad:
+        return jsonify({'ok': False, 'error': 'invalid value: %s' % bad}), 400
+
+    stem = secure_filename(os.path.splitext(f.filename)[0]) or 'model'
+    try:
+        _model3d_replace_file(layer, opts, raw, stem)
+    except OSError as e:
+        return jsonify({'ok': False, 'error': 'save failed: %s' % e}), 500
+
+    return jsonify({
+        'ok': True,
+        'model_url': opts['model_url'],
+        'origin_lat': opts.get('origin_lat') or None,
+        'origin_lon': opts.get('origin_lon') or None,
+        'heading': opts.get('heading') or '0',
+        'altitude': opts.get('altitude') or '0',
+        'scale': opts.get('scale') or '1',
+        'placed': bool(opts.get('origin_lat') and opts.get('origin_lon')),
+    })
+
+
+# @manual geo/api-reference#site-3d-models
+@blueprint.route('/api/geo/model3d/save', methods=['POST'])
+@login_required
+def api_geo_model3d_save():
+    """
+    Persist the placement of a 3D model layer.
+
+    JSON: { layer_id, origin_lat, origin_lon, heading, altitude, scale,
+    hide_under_facility }.
+    """
+    if not utils_general.user_has_permission('edit_controllers'):
+        return jsonify({'ok': False, 'error': 'Permission Denied'}), 403
+
+    data = request.get_json(silent=True) or {}
+    layer = _model3d_layer(data.get('layer_id'))
+    if not layer:
+        return jsonify({'ok': False, 'error': '3D model layer not found'}), 404
+
+    try:
+        opts = json.loads(layer.options) if layer.options else {}
+    except Exception:
+        opts = {}
+
+    bad = _model3d_apply_placement(opts, data)
+    if bad:
+        return jsonify({'ok': False, 'error': 'invalid value: %s' % bad}), 400
+    if data.get('hide_under_facility') not in (None, ''):
+        from aot.inputs_gis.gis_model_3d import parse_hide_under_facility
+        opts['hide_under_facility'] = (
+            'true' if parse_hide_under_facility(data['hide_under_facility']) else 'false')
+    if not (opts.get('origin_lat') and opts.get('origin_lon')):
+        return jsonify({'ok': False, 'error': 'origin_lat and origin_lon required'}), 400
+
+    layer.options = json.dumps(opts)
+    db.session.commit()
+    utils_geo.invalidate_geo_config_cache()
+    return jsonify({'ok': True})

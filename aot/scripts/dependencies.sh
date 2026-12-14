@@ -21,6 +21,15 @@ case "${1}" in
         apt-get install -y "${2}"
     ;;
     'pip-pypi')
+        if [ "${DOCKER_CONTAINER}" = "TRUE" ] && [ -n "${AOT_LOCAL_DIR}" ]; then
+            # Docker: there is no ${INSTALL_DIRECTORY}/env -- the app runs the
+            # image's python. Install for that python into a --user base on the
+            # shared aot_data volume (aot/config adds it to sys.path), so the
+            # app, daemon and MCP containers all see it and it survives an image
+            # upgrade. --user keeps packages the image already has.
+            PYTHONUSERBASE="${AOT_LOCAL_DIR}/python" python3 -m pip install --user --upgrade "${2}"
+            exit $?
+        fi
         if [ ! -e "${INSTALL_DIRECTORY}"/env/bin/python3 ]; then
             printf "\n## Error: Virtualenv doesn't exist. Creating...\n"
             /bin/bash "${INSTALL_DIRECTORY}"/aot/scripts/upgrade_commands.sh setup-virtualenv

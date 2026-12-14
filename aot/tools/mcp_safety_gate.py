@@ -65,6 +65,8 @@ _TOOL_ACTION_LABELS = {
     'edit_schedule': '일정 수정',
     'delete_schedule': '일정 삭제',
     'create_function': '함수 생성',
+    'create_input': '입력 추가',
+    'create_output': '출력 추가',
     'delete_function': '함수 삭제',
     'create_sequence_function': '시퀀스 함수 생성',
     # 삭제 도구 — 대상 이름·영향은 delete_readback 이 되읽는다. 여기는 그 조회가 없을 때의 최종 폴백.
@@ -336,6 +338,29 @@ def _value_return_label(tool_name, args, position):
     return '%s 뒤 %s' % (secs, '닫기' if position else '끄기')
 
 
+#: 장치 추가 — 그 종류의 라이브러리가 없으면 승인 뒤 실행이 root 로 apt/pip 설치를 시작하고
+#: 끝에 데몬·웹을 재시작한다(`device_setup.start_install`). 승인하는 사람이 그걸 알아야 한다.
+_CREATE_DEVICE_TYPE_ARG = {'create_input': 'input_type', 'create_output': 'output_type'}
+
+
+def _create_device_readback(tool_name, args):
+    label = _TOOL_ACTION_LABELS[tool_name]
+    module = str(args.get(_CREATE_DEVICE_TYPE_ARG[tool_name]) or '')
+    name = args.get('name')
+    text = "%s: '%s' (%s)" % (label, name, module) if name else "%s: %s" % (label, module)
+    if not module:
+        return text
+    try:
+        from aot.utils.device_setup import dependency_status
+        status = dependency_status(module)
+    except Exception:
+        logger.exception('[MCPGate] 장치 추가 되읽기: 의존성 판정 실패 module=%s', module)
+        return text + ' — 필요한 라이브러리를 확인하지 못함(설치가 함께 시작될 수 있음)'
+    if not status['ready'] and not status['installing']:
+        text += ' — 먼저 라이브러리 설치(%s), 끝나면 데몬·웹 재시작' % ', '.join(status['missing'])
+    return text
+
+
 def read_back_text(tool_name, arguments):
     """사용자에게 되읽어 줄 한 줄 — 서버가 풀어 낸 대상과 동작.
 
@@ -350,6 +375,8 @@ def read_back_text(tool_name, arguments):
             return text
     if tool_name == 'delete_note':
         return _note_delete_readback(args.get('note_id'))
+    if tool_name in _CREATE_DEVICE_TYPE_ARG:
+        return _create_device_readback(tool_name, args)
     from aot.tools import delete_readback
     if tool_name in delete_readback.TOOLS:
         return delete_readback.readback(tool_name, args)

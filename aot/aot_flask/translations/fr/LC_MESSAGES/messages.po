@@ -33798,3 +33798,7 @@ msgstr "Faites-le glisser au nouvel emplacement, puis appuyez sur Enregistrer."
 #: aot/aot_flask/static/js/geo/aot-geo-panel.js
 msgid "Delete this equipment?"
 msgstr "Supprimer cet équipement ?"
+
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "Le service Jumeau numérique ne répond pas. AoT le démarre lui-même, ce qui peut prendre quelques minutes. Cette page se met à jour toute seule."

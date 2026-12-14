@@ -65,6 +65,8 @@ def owns_values(ctx, show=None, tool=None, op=None, body=None, arguments=None):
     """이 호출의 값 카드(게이지·spark)를 board 가 맡는가 — 맡으면 server_viz 는 올리지 않는다.
 
     `tool`·`op`·`body` 를 주면 board 가 실제로 블록을 만들 수 있을 때만 맡는다(못 만들면 카드가 대신 올라간다)."""
+    if tool is not None and not _wants_board(tool, op, show):
+        return False
     try:
         if _target_screen(ctx or {}, show, time.time()) is None:
             return False
@@ -97,9 +99,27 @@ OPS = frozenset({('overview', 'place'), ('measure', 'latest'), ('measure', 'hist
                  ('screen', 'act'), ('find', 'controllable'), ('overview', 'control_state')})
 
 
+#: 설명용 조회 — 블록을 띄우지 않는다(26-12-11 사용자 결정 1안 「목적에 따라 띄우기」). AI 가 설명하는 동안 조회마다
+#: 장소의 입력·측정·출력·함수 블록(최대 14개, 10분)이 쌓여 화면을 가렸다. 이 조회의 결과는 서버 자동 카드·값 카드 한 장과
+#: AI 의 말이 전한다. 블록이 뜨는 것은 제어·승인(control.*)·제어 장치를 보여 달라는 호출(P3)·`_show_on_screen` 을 명시해서
+#: 켠 조회뿐이다.
+LOOKUP_OPS = frozenset({('overview', 'place'), ('measure', 'latest'), ('measure', 'history'),
+                        ('measure', 'output_state')})
+
+
+def _wants_board(tool, op, show):
+    """이 호출이 블록을 띄울 때인가 — 설명용 조회는 사용자가(AI 를 통해) 화면에 보여 달라고 명시했을 때만."""
+    if (tool, op) not in OPS:
+        return False
+    if (tool, op) in LOOKUP_OPS:
+        from aot.tools import screen_follow
+        return screen_follow.show_is_explicit_on(show)
+    return True
+
+
 def post_for(app, tool, op, out, ctx, show=None, arguments=None):
     """호출 결과 `out` 에서 board 명령을 만들어 큐에 넣는다. 응답은 **언제나 그대로** 돌려준다."""
-    if (tool, op) not in OPS:
+    if not _wants_board(tool, op, show):
         return out
     sink = []
     try:
@@ -518,8 +538,18 @@ def _output_ref(output_id):
         if typ and typ not in O.outputs_on_off() and (typ in O.outputs_value() or typ in O.outputs_pwm()):
             kind = 'value'
             vtype = 'pwm' if typ in O.outputs_pwm() else 'value'   # /output_mod 의 output_type 자리(출력 페이지와 같다)
+        # 개폐형(짝 액추에이터·자기 위치 출력)은 지도 창처럼 [닫기][정지][열기] + 개도 슬라이더로 그린다 — 명령은 지도와 같은
+        # /api/outputs/<id> {position|state, channel(번호)} 길이라 채널 번호를 함께 싣는다(26-12-11 사용자: 측창도 모달처럼).
+        ckind = ''
+        try:
+            from aot.outputs.paired_actuator_common import PAIRED_ACTUATOR_OUTPUT_TYPES, is_self_positioning_output
+            if typ and (typ in PAIRED_ACTUATOR_OUTPUT_TYPES or is_self_positioning_output(typ)):
+                kind, ckind = 'value', 'value_3way'
+        except Exception:                                   # noqa: BLE001
+            logger.debug('[server_board] actuator kind check failed', exc_info=True)
         return {'output_id': out.unique_id, 'name': out.name or '', 'channel': ch.unique_id if ch else '0',
-                'output_kind': kind, 'value_type': vtype}
+                'output_kind': kind, 'value_type': vtype, 'control_kind': ckind,
+                'channel_num': int(ch.channel) if ch is not None and ch.channel is not None else 0}
     except Exception:                                       # noqa: BLE001
         logger.debug('[server_board] output lookup failed', exc_info=True)
         return None
@@ -528,7 +558,8 @@ def _output_ref(output_id):
 def _output_block(ref, state=None):
     return _block('output', 'output', ref['output_id'], ref['name'], {'state': state},
                   {'output_id': ref['output_id'], 'channel': ref['channel'], 'output_kind': ref['output_kind'],
-                   'value_type': ref.get('value_type', '')},
+                   'value_type': ref.get('value_type', ''), 'control_kind': ref.get('control_kind', ''),
+                   'channel_num': ref.get('channel_num', 0)},
                   channel=ref['channel'])
 
 

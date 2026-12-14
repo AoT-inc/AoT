@@ -38035,6 +38035,10 @@ msgstr "서비스가 1분 안에 스위치를 확인합니다. 이 화면은 스
 msgid "The Digital Twin service is not answering. If AoT was installed before the service became part of the default setup, an administrator needs to run this once:"
 msgstr "디지털트윈 서비스가 응답하지 않습니다. 서비스가 기본 구성에 들어가기 전에 설치한 AoT라면 관리자가 아래 명령을 한 번 실행해야 합니다:"
 
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "디지털트윈 서비스가 아직 응답하지 않습니다. AoT 가 스스로 시작하며, 몇 분 걸릴 수 있습니다. 이 화면은 자동으로 갱신됩니다."
+
 #: aot/aot_flask/templates/settings/general.html
 msgid "Runs the Digital Twin service, which predicts soil water and similar values from the forecast and your sensors. The service is separate from the main program; it waits ready and starts working within a minute after you turn this on."
 msgstr "예보와 센서 값으로 토양 수분 같은 값을 예측하는 디지털트윈 서비스를 실행합니다. 이 서비스는 본체와 따로 돌며 대기하고 있다가, 켜면 1분 안에 일을 시작합니다."
@@ -39881,6 +39885,69 @@ msgstr "통로 면적"
 msgid "Left unused"
 msgstr "남는 면적"
 
+msgid "3D Model"
+msgstr "3D 모형"
+
+msgid "Upload failed."
+msgstr "올리기에 실패했습니다."
+
+msgid "Model loaded at its saved position. Adjust if needed, then Save Placement."
+msgstr "모형을 저장된 위치에 불러왔습니다. 필요하면 조정한 뒤 배치를 저장하세요."
+
+msgid "Model loaded at the map centre. Drag the handle to its place, then Save Placement."
+msgstr "모형을 지도 가운데에 불러왔습니다. 손잡이를 끌어 제자리에 놓은 뒤 배치를 저장하세요."
+
+msgid "Choose a .glb file."
+msgstr ".glb 파일을 선택하세요."
+
+msgid "The model could not be displayed."
+msgstr "모형을 표시하지 못했습니다."
+
+msgid "Moved to the map centre. Save Placement to keep it."
+msgstr "지도 가운데로 옮겼습니다. 유지하려면 배치를 저장하세요."
+
+msgid "Nothing to save yet."
+msgstr "아직 저장할 내용이 없습니다."
+
+msgid "Saving…"
+msgstr "저장 중…"
+
+msgid "Placement saved."
+msgstr "배치를 저장했습니다."
+
+msgid "Upload a 3D model as a .glb file. If a placement file (.json) was made together with the model, choose both files at once and the model is placed automatically."
+msgstr "3D 모형을 .glb 파일로 올립니다. 모형과 함께 만든 배치 파일(.json)이 있으면 두 파일을 한 번에 선택하세요. 모형이 자동으로 제자리에 놓입니다."
+
+msgid "Model File"
+msgstr "모형 파일"
+
+msgid "Where the model origin sits on the map. You can also drag the handle on the map."
+msgstr "모형 원점이 지도에서 놓이는 자리입니다. 지도의 손잡이를 끌어서 옮길 수도 있습니다."
+
+msgid "Turns the model clockwise, in degrees, seen from above."
+msgstr "위에서 볼 때 모형을 시계 방향으로 돌리는 각도(도)입니다."
+
+msgid "Raises or lowers the model, in metres."
+msgstr "모형을 올리거나 내립니다(미터)."
+
+msgid "Height Offset"
+msgstr "높이 보정"
+
+msgid "1 means the model is already in metres."
+msgstr "모형이 이미 미터 단위이면 1입니다."
+
+msgid "Drag the handle to move the model. Then Save Placement."
+msgstr "손잡이를 끌어 모형을 옮긴 뒤 배치를 저장하세요."
+
+msgid "Upload a .glb model to begin."
+msgstr ".glb 모형을 올려 시작하세요."
+
+msgid "Move to Map Centre"
+msgstr "지도 가운데로 옮기기"
+
+msgid "Show a 3D model of the site (GLB file) on the map. The model is made outside AoT, for example from photos taken around the site. After upload, set where it sits on the map and fine-tune its direction, height and size."
+msgstr "현장을 담은 3D 모형(GLB 파일)을 지도에 표시합니다. 모형은 AoT 밖에서 만듭니다(예: 현장 둘레에서 찍은 사진으로). 올린 뒤 지도에서 놓일 자리를 정하고 방향·높이·크기를 미세 조정합니다."
+
 msgid "AI board"
 msgstr "AI 화면"
 
@@ -39941,6 +40008,15 @@ msgstr "기울기는 -90에서 30 사이여야 합니다."
 msgid "Mounting height must be 0 or more."
 msgstr "설치 높이는 0 이상이어야 합니다."
 
+msgid "PTZ turning range (degrees around the direction, 360 = all round)"
+msgstr "PTZ 회전 범위 (기준 방향 중심 각도, 360 = 한 바퀴)"
+
+msgid "Base direction (degrees, 0 = north, clockwise)"
+msgstr "기준 방향 (도, 0 = 북쪽, 시계 방향)"
+
+msgid "Turning range must be between 1 and 360."
+msgstr "회전 범위는 1에서 360 사이여야 합니다."
+
 msgid "Clear direction"
 msgstr "방향 지우기"
 
@@ -39995,3 +40071,670 @@ msgstr "촬영 전 대기"
 msgid ""
 "Some cameras show a grey picture for the first seconds after connecting. Set how many seconds to wait before the photo is taken (up to 30). Empty or 0: take it at once. Also used for timelapse pictures."
 msgstr "일부 카메라는 연결 직후 몇 초 동안 회색 화면을 보냅니다. 사진을 찍기 전에 몇 초 기다릴지 정합니다(최대 30초). 비우거나 0이면 바로 찍습니다. 타임랩스 사진에도 적용됩니다."
+
+msgid "Drag to turn the camera. Click for exact values."
+msgstr "끌어서 카메라 방향을 돌립니다. 누르면 숫자로 정할 수 있습니다."
+
+msgid "Drag the round knob to turn the camera, or click it to type the direction."
+msgstr "동그란 손잡이를 끌어 카메라 방향을 돌리거나, 눌러서 방향을 숫자로 넣으세요."
+
+msgid "Pick which cameras appear on the map."
+msgstr "지도에 표시할 카메라를 고릅니다."
+
+msgid "No camera on this map yet. Turn one on in the selection list above."
+msgstr "이 지도에 놓인 카메라가 없습니다. 위 선택 목록에서 켜 주세요."
+
+msgid "No direction set"
+msgstr "방향 없음"
+
+msgid "0 = north, clockwise"
+msgstr "0 = 북쪽, 시계 방향"
+
+msgid "Set direction"
+msgstr "방향 설정"
+
+msgid "Or select the camera on the map and drag the round knob."
+msgstr "지도에서 카메라를 고른 뒤 동그란 손잡이를 끌어도 됩니다."
+
+msgid "Take photo"
+msgstr "사진 찍기"
+
+msgid "Taken"
+msgstr "찍은 시각"
+
+msgid "No photo yet. Press Take photo."
+msgstr "아직 사진이 없습니다. 사진 찍기를 누르세요."
+
+msgid "Taking a photo..."
+msgstr "사진을 찍는 중..."
+
+msgid "The updater on this system is an older version."
+msgstr "이 시스템의 업데이터는 예전 버전입니다."
+
+msgid "It still installs updates, but it does not bring changes to the Docker configuration or to itself along with them. Run the following once to switch it to the current updater; after that, everything happens from this page."
+msgstr "업데이트 설치는 되지만, Docker 구성과 업데이터 자신의 변경은 함께 가져오지 못합니다. 아래 명령을 한 번 실행해 현재 업데이터로 바꾸십시오. 그 뒤로는 모두 이 화면에서 처리됩니다."
+
+msgid "Run it on the host in the AoT folder (the one holding the docker folder), or without a terminal: in Docker Desktop open Containers, the aot_updater container, then the Exec tab, and run it there."
+msgstr "호스트의 AoT 폴더(docker 폴더가 있는 폴더)에서 실행하거나, 터미널 없이 Docker Desktop 의 Containers → aot_updater 컨테이너 → Exec 탭에서 실행합니다."
+
+msgid "Updating from this page needs the updater service, which is not running on this system."
+msgstr "이 화면에서 업데이트하려면 업데이터 서비스가 필요한데, 이 시스템에서는 실행 중이 아닙니다."
+
+msgid "Run the following once on the host, in the AoT folder (the one holding the docker folder). It starts the updater; after that, updates are installed from this page or on the daily schedule, with no terminal."
+msgstr "호스트의 AoT 폴더(docker 폴더가 있는 폴더)에서 아래 명령을 한 번 실행하십시오. 업데이터가 시작되고, 그 뒤로는 터미널 없이 이 화면이나 매일 정한 시각에 업데이트가 설치됩니다."
+
+msgid "To update by hand instead, set the desired version in AOT_IMAGE_TAG in docker/.env and run:"
+msgstr "대신 직접 업데이트하려면 docker/.env 의 AOT_IMAGE_TAG 에 원하는 버전을 적고 다음을 실행합니다:"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "{n} photos"
+msgstr "{n}장"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Uploading {done} / {total}"
+msgstr "올리는 중 {done} / {total}"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Files larger than {mb} MB were left out: {n}."
+msgstr "{mb} MB 보다 큰 파일은 뺐습니다: {n}개."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Too many photos. The limit is {n}."
+msgstr "사진이 너무 많습니다. 최대 {n}장입니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Too many panoramas. The limit is {n}."
+msgstr "파노라마가 너무 많습니다. 최대 {n}장입니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Some photos were not uploaded. Add the missing ones again."
+msgstr "올라가지 않은 사진이 있습니다. 빠진 사진을 다시 추가하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Remove the uploaded photos of this kind from the server?"
+msgstr "이 종류로 올린 사진을 서버에서 지울까요?"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The photos could not be removed."
+msgstr "사진을 지우지 못했습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Up to {files} photos, {pano} of them panoramas, {mb} MB each."
+msgstr "사진은 {files}장까지(파노라마는 {pano}장까지), 한 장에 {mb} MB까지입니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Building from photos is not available on this server."
+msgstr "이 서버에서는 사진으로 모형 만들기를 쓸 수 없습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "This server does not have the build program installed. Use another server."
+msgstr "이 서버에는 만들기 프로그램이 설치되어 있지 않습니다. 다른 서버를 사용하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "This server does not have enough memory to build models. Use another server."
+msgstr "이 서버는 메모리가 부족해 모형을 만들 수 없습니다. 다른 서버를 사용하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "This server can only make the quick result."
+msgstr "이 서버에서는 ‘빠르게’만 만들 수 있습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Server saved."
+msgstr "서버를 저장했습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Server removed."
+msgstr "서버를 지웠습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The server settings could not be saved."
+msgstr "서버 설정을 저장하지 못했습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Enter the other server’s address first."
+msgstr "먼저 다른 서버의 주소를 입력하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Add photos in the Materials tab first."
+msgstr "먼저 ‘자료’ 탭에서 사진을 추가하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Building could not be started."
+msgstr "만들기를 시작하지 못했습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Waiting to start"
+msgstr "시작을 기다리는 중"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Preparing photos"
+msgstr "사진 준비 중"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Finding details in the photos"
+msgstr "사진의 특징을 찾는 중"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Matching photos"
+msgstr "사진끼리 맞춰 보는 중"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Working out where each photo was taken"
+msgstr "사진을 찍은 위치를 계산하는 중"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Correcting lens distortion"
+msgstr "렌즈 왜곡을 바로잡는 중"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Adding detail"
+msgstr "세부 모양을 만드는 중"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Building the surface"
+msgstr "표면을 만드는 중"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Applying photo colours"
+msgstr "사진 색을 입히는 중"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Writing the model file"
+msgstr "모형 파일을 쓰는 중"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Sending photos to the other server"
+msgstr "다른 서버로 사진을 보내는 중"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Receiving the model"
+msgstr "모형을 받아 오는 중"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Building the model"
+msgstr "모형 만드는 중"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Building was cancelled."
+msgstr "만들기를 취소했습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The model is ready."
+msgstr "모형이 준비되었습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "{used} of {total} photos were used."
+msgstr "사진 {total}장 중 {used}장을 사용했습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "There are no photos to build from. Add photos first."
+msgstr "만들 사진이 없습니다. 먼저 사진을 추가하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "There are too few photos. Add more that overlap each other."
+msgstr "사진이 너무 적습니다. 서로 겹치게 찍은 사진을 더 추가하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The photos could not be joined together. Take them closer to each other, with more overlap."
+msgstr "사진을 서로 잇지 못했습니다. 더 가까이에서, 더 많이 겹치게 찍어 주세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The surface could not be built. Add photos taken from more directions."
+msgstr "표면을 만들지 못했습니다. 여러 방향에서 찍은 사진을 추가하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The surface could not be coloured. Try again with the quick result."
+msgstr "표면에 색을 입히지 못했습니다. ‘빠르게’로 다시 해 보세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Building stopped because of an error on the build server. Try again."
+msgstr "만드는 서버에서 오류가 나 멈췄습니다. 다시 해 보세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The build server ran out of memory. Use the quick result, fewer photos or another server."
+msgstr "만드는 서버의 메모리가 부족합니다. ‘빠르게’를 고르거나, 사진을 줄이거나, 다른 서버를 사용하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The build program is not installed on that server. Use another server."
+msgstr "그 서버에는 만들기 프로그램이 설치되어 있지 않습니다. 다른 서버를 사용하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The other server could not be reached. Check its address and that it is on."
+msgstr "다른 서버에 연결하지 못했습니다. 주소와 서버가 켜져 있는지 확인하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The other server refused the request. Check the access key."
+msgstr "다른 서버가 요청을 거절했습니다. 접속 키를 확인하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Another model is being built. Try again after it finishes."
+msgstr "다른 모형을 만들고 있습니다. 끝난 뒤에 다시 해 보세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Building failed."
+msgstr "만들지 못했습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Some photos did not connect to the others and were left out."
+msgstr "다른 사진과 이어지지 않는 사진은 뺐습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The location recorded in the photos was not accurate enough. Check the position on the map."
+msgstr "사진에 기록된 위치가 정확하지 않습니다. 지도에서 위치를 확인하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The size of the model is an estimate. Match two photos in the Placement tab to correct it."
+msgstr "모형 크기는 추정값입니다. ‘배치’ 탭에서 사진 두 장을 지도에 맞추면 바로잡힙니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The model was built with a warning."
+msgstr "모형을 만들었지만 확인할 점이 있습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Click on the map where this photo was taken."
+msgstr "이 사진을 찍은 곳을 지도에서 누르세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Now pick a second photo, far from the first, and click where it was taken."
+msgstr "첫 사진에서 먼 두 번째 사진을 고르고, 찍은 곳을 지도에서 누르세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Press Apply. Click the map again to move the second point."
+msgstr "‘적용’을 누르세요. 지도를 다시 누르면 두 번째 지점이 옮겨집니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Check the position, then Save Placement."
+msgstr "위치를 확인한 뒤 ‘배치 저장’을 누르세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "These two photos could not be used. Pick two that are far apart."
+msgstr "이 두 장으로는 맞출 수 없습니다. 서로 먼 두 장을 고르세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Walking Photos"
+msgstr "걸으며 찍은 사진"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Station Panoramas"
+msgstr "지점 파노라마"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Drone Photos"
+msgstr "드론 사진"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Materials"
+msgstr "자료"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Build"
+msgstr "만들기"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Photos taken while walking around, each overlapping the one before."
+msgstr "걸으면서, 앞 사진과 겹치게 찍은 사진"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "360° panoramas taken every few metres."
+msgstr "몇 m 간격으로 찍은 360° 파노라마"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Photos taken from the air, looking down and at an angle."
+msgstr "공중에서 아래와 비스듬한 방향으로 찍은 사진"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Add Photos"
+msgstr "사진 추가"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Finished Model File"
+msgstr "완성된 모형 파일"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Choose File"
+msgstr "파일 선택"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "A .glb model made elsewhere. If it has a placement file (.json), choose both at once."
+msgstr "다른 곳에서 만든 .glb 모형. 배치 파일(.json)이 있으면 함께 고르세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Quality"
+msgstr "품질"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Quick Result"
+msgstr "빠르게"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Detailed Result"
+msgstr "자세히"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Build On"
+msgstr "만드는 곳"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "This Server"
+msgstr "이 서버"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Another Server"
+msgstr "다른 서버"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Server Address"
+msgstr "서버 주소"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Access Key"
+msgstr "접속 키"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Save Server"
+msgstr "서버 저장"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Start Building"
+msgstr "만들기 시작"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Match Two Photos"
+msgstr "사진 두 장 맞추기"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Begin"
+msgstr "시작"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The position of this model is not known. Show on the map where two of the photos were taken."
+msgstr "이 모형의 위치를 알 수 없습니다. 사진 두 장을 찍은 곳을 지도에서 알려 주세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Start Over"
+msgstr "처음부터"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Currently used"
+msgstr "사용 중"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Hide the site model where a facility model is shown"
+msgstr "시설 모형이 있는 곳은 현장 모형을 숨김"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "This is a setting of this server. All model layers use the same address and key."
+msgstr "이 서버의 설정입니다. 모든 모형 레이어가 같은 주소와 키를 씁니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Verify Certificate"
+msgstr "인증서 확인"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Turns the model counter-clockwise, in degrees, seen from above."
+msgstr "위에서 볼 때 모형을 반시계 방향으로 돌립니다(도)."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "You do not have permission to do this."
+msgstr "이 작업을 할 권한이 없습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "This model layer no longer exists. Reload the page."
+msgstr "이 모형 레이어가 더 이상 없습니다. 페이지를 새로 고치세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "This kind of photo is not supported."
+msgstr "지원하지 않는 사진 종류입니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Choose at least one photo."
+msgstr "사진을 하나 이상 고르세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Only JPEG and PNG photos can be used."
+msgstr "JPEG와 PNG 사진만 쓸 수 있습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "This is not a 360° panorama. Add it as another kind of photo."
+msgstr "360° 파노라마가 아닙니다. 다른 사진 종류로 추가하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "This is a 360° panorama. Add it under Station Panoramas."
+msgstr "360° 파노라마입니다. 지점 파노라마에 추가하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "This file is too large."
+msgstr "파일이 너무 큽니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Too many photos for one model."
+msgstr "모형 하나에 쓸 수 있는 사진 수를 넘었습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Too many panoramas for one model."
+msgstr "모형 하나에 쓸 수 있는 파노라마 수를 넘었습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The server could not store the photos. Check its free disk space."
+msgstr "서버가 사진을 저장하지 못했습니다. 남은 저장 공간을 확인하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Enter a server address that begins with http:// or https://."
+msgstr "http:// 또는 https://로 시작하는 서버 주소를 입력하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Enter the access key to use these server settings."
+msgstr "이 서버 설정을 쓰려면 접속 키를 입력하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The access key is not valid. Copy it again from the other server."
+msgstr "접속 키가 올바르지 않습니다. 다른 서버에서 다시 복사하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "This quality setting is not supported."
+msgstr "지원하지 않는 품질 설정입니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "This server choice is not supported."
+msgstr "지원하지 않는 서버 선택입니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "This server does not have enough memory for this. Use the quick result or another server."
+msgstr "이 서버의 메모리가 부족합니다. 빠른 결과나 다른 서버를 쓰세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Save the other server’s address and access key first."
+msgstr "다른 서버의 주소와 접속 키를 먼저 저장하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Photo positions are not available for this model. Build it again."
+msgstr "이 모형은 사진 위치 정보가 없습니다. 다시 만드세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The model file was replaced after the build. Build it again to match photos."
+msgstr "만든 뒤에 모형 파일이 바뀌었습니다. 사진을 맞추려면 다시 만드세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The clicked point could not be used. Click the map again."
+msgstr "누른 지점을 쓸 수 없습니다. 지도를 다시 누르세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "This photo is no longer on the server."
+msgstr "이 사진은 서버에 더 이상 없습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Pick two different photos."
+msgstr "서로 다른 사진 두 장을 고르세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The two points are too close. Pick photos taken farther apart."
+msgstr "두 지점이 너무 가깝습니다. 더 멀리 떨어진 곳에서 찍은 사진을 고르세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The two points are too far apart. Click where the photos were taken."
+msgstr "두 지점이 너무 멉니다. 사진을 찍은 곳을 누르세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "These two points give an impossible size. Check where you clicked."
+msgstr "두 지점으로 계산한 크기가 맞지 않습니다. 누른 곳을 확인하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The finished model was not found on the server."
+msgstr "완성된 모형이 서버에 없습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Some photos could not be read and were left out."
+msgstr "읽을 수 없는 사진은 빼고 만들었습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Only a few photos could be placed, so parts of the site may be missing."
+msgstr "일부 사진만 위치를 찾아 현장의 일부가 빠졌을 수 있습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The model file is large and may be slow to show on small devices."
+msgstr "모형 파일이 커서 작은 장치에서는 느리게 보일 수 있습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The other server had only enough memory for the quick result."
+msgstr "다른 서버의 메모리가 부족해 빠른 결과로 만들었습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "{file}: {reason}"
+msgstr "{file}: {reason}"
+
+#: aot/inputs_gis/gis_model_3d.py
+msgid "Show a 3D model of the site on the map. Build it here from photos of the site or upload a GLB file made elsewhere, then set where it sits."
+msgstr "지도에 현장의 3D 모형을 표시합니다. 현장 사진으로 여기서 만들거나 다른 곳에서 만든 GLB 파일을 올린 뒤 위치를 정합니다."
+
+msgid "The certificate setting could not be saved."
+msgstr "인증서 확인 설정을 저장하지 못했습니다."
+
+msgid "Too much was sent at once. Add fewer photos at a time."
+msgstr "한 번에 보낸 양이 너무 많습니다. 사진을 나눠서 추가하세요."
+
+msgid "This photo has too many pixels. The limit is 60 megapixels."
+msgstr "사진의 화소 수가 너무 많습니다. 6000만 화소까지 쓸 수 있습니다."
+
+msgid "The photo storage on the server is full. Remove photos you no longer need."
+msgstr "서버의 사진 보관 공간이 가득 찼습니다. 필요 없는 사진을 지우세요."
+
+msgid "The server is handling too many builds. Try again later."
+msgstr "서버가 처리 중인 작업이 많습니다. 잠시 뒤에 다시 시도하세요."
+
+msgid "The model file is too large. Use the quick result or fewer photos."
+msgstr "모형 파일이 너무 큽니다. ‘빠르게’를 쓰거나 사진을 줄이세요."
+
+msgid "The other server is not set up. Ask an administrator."
+msgstr "다른 서버가 설정되어 있지 않습니다. 관리자에게 요청하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "3D Engine"
+msgstr "3D 엔진"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Source Code"
+msgstr "소스 코드"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The build program is being installed on this server."
+msgstr "이 서버에 만들기 프로그램을 설치하는 중입니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Downloading the build program…"
+msgstr "만들기 프로그램을 받는 중…"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Installing system packages. This can take several minutes."
+msgstr "시스템 패키지를 설치하는 중입니다. 몇 분 걸릴 수 있습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Checking the build program…"
+msgstr "만들기 프로그램을 확인하는 중…"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The server was updated, so the build program is being set up again."
+msgstr "서버를 업데이트해서 만들기 프로그램을 다시 설치하고 있습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The build program was installed."
+msgstr "만들기 프로그램을 설치했습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Remove the build program from this server?"
+msgstr "이 서버에서 만들기 프로그램을 지울까요?"
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "There is no build program package for this machine yet."
+msgstr "이 기기용 만들기 프로그램은 아직 없습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The server could not reach the internet. Check its connection and try again."
+msgstr "서버가 인터넷에 연결되지 않았습니다. 연결을 확인하고 다시 시도하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "There is not enough free disk space on the server."
+msgstr "서버의 저장 공간이 부족합니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The package manager of the server is busy. Try again in a few minutes."
+msgstr "서버가 다른 프로그램을 설치하는 중입니다. 몇 분 뒤에 다시 시도하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The downloaded file did not match, so it was not installed."
+msgstr "받은 파일이 원본과 달라 설치하지 않았습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The build program package is not available for download yet."
+msgstr "만들기 프로그램 파일을 아직 받을 수 없습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "This server does not allow installing programs from here."
+msgstr "이 서버에서는 화면에서 프로그램을 설치할 수 없습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Installing was interrupted. Try again."
+msgstr "설치가 중단됐습니다. 다시 시도하세요."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "The build program could not be installed."
+msgstr "만들기 프로그램을 설치하지 못했습니다."
+
+#: aot/aot_flask/templates/pages/geo_input_components/geo_input_option.html
+msgid "Engine installed"
+msgstr "설치됨"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Needs install"
+msgstr "설치 필요"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Needs these packages"
+msgstr "필요한 라이브러리"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Installing takes a few minutes. The daemon and the web page restart when it finishes, then the device is added."
+msgstr "설치에는 몇 분이 걸립니다. 끝나면 데몬과 웹 화면이 다시 시작되고, 장치가 추가됩니다."
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Install and add"
+msgstr "설치 후 추가"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Installing…"
+msgstr "설치 중…"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Another install is running. Try again when it finishes."
+msgstr "다른 설치가 진행 중입니다. 끝난 뒤 다시 시도해 주세요."
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "The packages could not be installed."
+msgstr "라이브러리를 설치하지 못했습니다."
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "See the install log"
+msgstr "설치 기록 보기"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Installing packages needs the Edit Controllers permission."
+msgstr "라이브러리 설치에는 '컨트롤러 편집' 권한이 필요합니다."

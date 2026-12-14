@@ -744,6 +744,8 @@
     "Output Control (map popups)",
     "Parcel Import",
     "Aerial / Drone Image Overlays",
+    "3D Site Models",
+    "Building a model from photos",
     "Proxy Services",
     "Settings",
     "Water Network",
@@ -1513,7 +1515,7 @@
   "Upgrade-Backup-Restore.md": [
     "Upgrading",
     "Upgrading a Docker deployment",
-    "The updater service (optional)",
+    "The updater service",
     "What happens during an update",
     "Automatic updates",
     "Data",

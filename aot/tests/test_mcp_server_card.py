@@ -75,6 +75,9 @@ class ComposeTest(unittest.TestCase):
 class GateTest(unittest.TestCase):
     _CTX = {'scope_user_uuid': 'u', 'transport': 'mcp_http', 'tool_profile': None}
 
+    def setUp(self):
+        server_card._AUTO_SENT.clear()
+
     def _post_for(self, body, ctx=None, show=None, auto=True, posted=None, tool=('weather', 'forecast')):
         calls = []
 
@@ -94,6 +97,18 @@ class GateTest(unittest.TestCase):
         self.assertEqual([], calls)
         self.assertEqual({'state': 'skipped', 'reason': 'auto_card_budget'}, body['card'])
         self.assertNotIn('call', body.get('next') or {})
+
+    def test_one_auto_card_per_question(self):
+        """질문 하나(잇단 조회)에 자동 카드 한 장 — 간격(AUTO_GAP_S)이 지나야 다음 장이 오른다(26-12-11 1안)."""
+        user = self._CTX['scope_user_uuid']
+        self.assertTrue(server_card.take_auto_slot(user, now=100.0))
+        self.assertFalse(server_card.take_auto_slot(user, now=100.0 + server_card.AUTO_GAP_S - 1))
+        self.assertTrue(server_card.take_auto_slot(user, now=100.0 + server_card.AUTO_GAP_S + 1))
+        server_card._AUTO_SENT.clear()
+        self.assertTrue(server_card.take_auto_slot(user))      # 이 질문의 첫 카드가 방금 올랐다
+        body, calls = self._post_for(dict(_FORECAST))
+        self.assertEqual([], calls)
+        self.assertEqual({'state': 'skipped', 'reason': 'auto_card_budget'}, body['card'])
 
     def test_posts_once_and_drops_the_hint(self):
         body, calls = self._post_for(dict(_FORECAST))
@@ -155,6 +170,7 @@ class GateTest(unittest.TestCase):
         for tool, body_in in ((('weather', 'forecast'), _FORECAST), (('weather', 'now'), now), (('overview', 'place'), place)):
             for kw in ({}, {'show': 'off'}, {'auto': False}):
                 with self.subTest(tool=tool, **{k: str(v) for k, v in kw.items()}):
+                    server_card._AUTO_SENT.clear()              # 질문마다 새로 — 한 질문에 한 장(AUTO_GAP_S)은 아래 시험이 본다
                     body, _c = self._post_for(dict(body_in), tool=tool, **kw)
                     self.assertEqual({'state', 'reason'} if kw else {'state', 'title'}, set(body['card']))
 
@@ -233,6 +249,7 @@ class ServerCardLiveTest(_Base):
             first = self._lookup()
             self.assertEqual({'state': 'posted', 'title': '영양 forecast'}, first['card'])
             self.assertEqual(1, len(self._cards()))
+            server_card._AUTO_SENT.clear()                  # 간격 규칙(AUTO_GAP_S)이 아니라 같은 카드 거르기를 본다
             again = self._lookup()                          # 같은 질문을 다시 — 같은 카드는 쌓지 않는다
             self.assertEqual({'state': 'already_shown', 'title': '영양 forecast'}, again['card'])
             self.assertNotIn('card_hint', again)

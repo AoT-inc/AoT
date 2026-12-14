@@ -850,6 +850,36 @@ def _ui_labels(title):
     }
 
 
+def _setup_data(kind):
+    """고르는 창의 설치 흐름(준비 상태·[설치 후 추가]) — input·output 만.
+    주소 자리 `__M__` 은 JS 가 모듈 키로 바꾼다."""
+    from flask import url_for
+    from werkzeug.routing import BuildError
+    try:
+        urls = {
+            'readiness': url_for('routes_admin.admin_device_setup_readiness', kind=kind),
+            'install': url_for('routes_admin.admin_device_setup_install', kind=kind, module='__M__'),
+            'status': url_for('routes_admin.admin_device_setup_status', kind=kind, module='__M__'),
+            'page': url_for('routes_admin.admin_dependencies', device='__M__'),
+        }
+    except BuildError:          # 관리 경로가 없는 앱(시험) — 창은 예전처럼 고르기만 한다
+        return None
+    return dict(urls, **{
+        'l': {
+            'needs': str(lazy_gettext('Needs install')),
+            'missing': str(lazy_gettext('Needs these packages')),
+            'note': str(lazy_gettext('Installing takes a few minutes. The daemon and the web '
+                                     'page restart when it finishes, then the device is added.')),
+            'install_add': str(lazy_gettext('Install and add')),
+            'installing': str(lazy_gettext('Installing…')),
+            'busy': str(lazy_gettext('Another install is running. Try again when it finishes.')),
+            'failed': str(lazy_gettext('The packages could not be installed.')),
+            'log': str(lazy_gettext('See the install log')),
+            'no_perm': str(lazy_gettext('Installing packages needs the Edit Controllers permission.')),
+        },
+    })
+
+
 def _facet(key, label, values):
     """values: [(값 키, 화면 이름)]. 항목이 하나도 안 걸리는 값은 창이 숨긴다."""
     return {'k': key, 'l': str(label),
@@ -936,7 +966,8 @@ def input_picker_data():
         'facets': [_facet('purpose', lazy_gettext('Purpose'), purposes),
                    _facet('conn', lazy_gettext('Connection'), CONN_LABELS),
                    _facet('maker', lazy_gettext('Manufacturer'), _maker_values(entries))],
-        'items': items}
+        'items': items,
+        'setup': _setup_data('input')}
 
 
 def output_picker_data():
@@ -981,7 +1012,8 @@ def output_picker_data():
                    _facet('conn', lazy_gettext('Connection'), CONN_LABELS),
                    _facet('maker', lazy_gettext('Manufacturer'),
                           _maker_values(maker_entries))],
-        'items': items}
+        'items': items,
+        'setup': _setup_data('output')}
 
 
 def function_picker_data(groups):

@@ -82,6 +82,8 @@ def _pyflakes_lines(paths):
                               cwd=REPO_ROOT, capture_output=True, text=True)
     except Exception:
         return None
+    if 'No module named pyflakes' in proc.stderr:
+        return None
     if proc.returncode not in (0, 1) and not proc.stdout:
         return None
     return proc.stdout.splitlines()

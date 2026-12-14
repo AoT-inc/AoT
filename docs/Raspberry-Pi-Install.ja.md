@@ -74,6 +74,7 @@ docker compose version
 ```bash
 mkdir -p ~/AoT/docker && cd ~/AoT/docker
 curl -fsSLO https://raw.githubusercontent.com/AoT-inc/AoT/v<バージョン>/docker/docker-compose.prod.yml
+curl -fsSLO https://raw.githubusercontent.com/AoT-inc/AoT/v<バージョン>/docker/docker-compose.updater.yml
 curl -fsSL -o .env https://raw.githubusercontent.com/AoT-inc/AoT/v<バージョン>/docker/.env.prod.example
 ```
 
@@ -109,7 +110,7 @@ nano .env
 `Ctrl+O`、`Enter`で保存し、`Ctrl+X`で終了します。そして起動します。
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml -f docker-compose.updater.yml up -d
 docker compose -f docker-compose.prod.yml ps
 ```
 
@@ -161,7 +162,7 @@ COMPOSE_PROFILES=matter
 `MATTER_LOG_LEVEL`は`info`のままにします。`debug`に上げると、サーバーがWi-Fiのパスワードをそのままログに残します。保存して、もう一度起動します。
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml -f docker-compose.updater.yml up -d
 docker compose -f docker-compose.prod.yml ps
 ```
 
@@ -193,7 +194,7 @@ docker compose -f docker-compose.prod.yml -f docker-compose.matter-ble.yml up -d
 
 ## アップグレード { #upgrade }
 
-[Dockerデプロイのアップグレード](Upgrade-Backup-Restore.md#docker)と同じです。新しいバージョンの`docker-compose.prod.yml`を取得し、`.env`の`AOT_IMAGE_TAG`を同じ番号に変えてから、`pull`と`up -d`を行います。Matterサーバーのバージョンは自動では上がらず、`.env`の`MATTER_SERVER_TAG`で決めます。
+[Dockerデプロイのアップグレード](Upgrade-Backup-Restore.md#docker)と同じです。画面の**管理 → アップグレード**から新しいバージョンをインストールします。アップデーターがイメージと一緒に`docker-compose.prod.yml`も新しいバージョンに置き換えます。Matterサーバーのバージョンは自動では上がらず、`.env`の`MATTER_SERVER_TAG`で決めます。
 
 ## うまくいかないとき { #trouble }
 

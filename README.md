@@ -1,6 +1,6 @@
 # AoT
 
-Latest version: 26.12.2 · [한국어](README.ko.md) · [User manual](https://aot-inc.github.io/AoT) · [Changelog](CHANGELOG.md)
+Latest version: 26.12.3 · [한국어](README.ko.md) · [User manual](https://aot-inc.github.io/AoT) · [Changelog](CHANGELOG.md)
 
 **AoT puts your space on a map and links the records and devices that belong to it. It then lets AI look at that space together with people, make judgments, and get work done.**
 It is open source, anything that moves a device runs only after you approve it, and which features you use is up to you.
@@ -25,6 +25,8 @@ AoT collects the geographic and environmental data of a place and gives you plan
 ```bash
 curl -L https://aot-inc.github.io/AoT/install | bash
 ```
+
+The installer asks for the interface language and the license agreement; everything else has a default. To skip the language menu, add `AOT_LANG=<code>` before `bash` (for example `| AOT_LANG=en bash`). `AOT_INFLUX=0|1|2` chooses the measurement database instead of the default (keep an installed InfluxDB, otherwise 1.x on 32-bit ARM and 2.x on 64-bit systems; `0` installs none). For a fully non-interactive install from an extracted copy, run `sudo /bin/bash /opt/AoT/install/setup_unattended.sh`.
 
 **Docker** (Linux, macOS, Windows; network devices only, Raspberry Pi pins are not available):
 

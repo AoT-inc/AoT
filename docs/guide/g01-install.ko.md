@@ -59,7 +59,8 @@ cp docker/.env.prod.example docker/.env
 ### 2. 실행하기 { #step-2 }
 
 ```bash
-docker compose -f docker/docker-compose.prod.yml up -d
+docker compose -f docker/docker-compose.prod.yml \
+               -f docker/docker-compose.updater.yml up -d
 ```
 
 처음에는 이미지를 받느라 몇 분 걸립니다. 설치가 완료되면 컨테이너 네 개가 실행 중이어야 합니다.

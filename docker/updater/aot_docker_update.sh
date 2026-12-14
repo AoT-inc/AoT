@@ -20,13 +20,48 @@
 # the request, so write access to the state volume cannot turn into "run any
 # image you like on this host".
 #
+# Two ways to see the checkout (docker/docker-compose.prod.yml and docker/.env):
+#
+#   * mount mode (the sidecar): the checkout is mounted at AOT_PROJECT_MOUNT
+#     (/project). Its host path is read from this container's own mount table,
+#     and compose is run with --project-directory <host path>, so the relative
+#     bind mounts in the compose file resolve to host paths exactly as they do
+#     when an admin runs compose on the host. Nobody has to type the path.
+#   * path mode (host systemd timer, older sidecars): AOT_PROJECT_DIR is the
+#     checkout, readable at the same path.
+#
+# On every update the stack files (the compose files) are copied from the
+# image being installed over the checkout, so a release that changes them
+# reaches installs updated from the web. The sidecar is the stock docker CLI
+# image and loads this script out of the installed AoT image; after a
+# successful update it reloads the new version's copy, and recreates its own
+# container when its compose service changed (AOT_UPDATER_STACK).
+# docs/design/docker-auto-update.md
+#
 # Exit codes (one-shot mode): 0 success, 1 failure, 2 bad invocation.
 # =============================================================================
 set -u
 
+# The handshake version this script speaks, published in the heartbeat. The app
+# uses it to tell a sidecar that predates stack-file sync and self-update (no
+# protocol field, i.e. 1) from a current one, and to show the one-time switch.
+UPDATER_PROTOCOL=2
+
 # ---------------------------------------------------------------------------
 # Configuration (env, all overridable; defaults match docker-compose.prod.yml)
 # ---------------------------------------------------------------------------
+PROJECT_MOUNT="${AOT_PROJECT_MOUNT:-}"
+# Host path of the checkout. Discovered in mount mode; may be given explicitly.
+HOST_PROJECT_DIR="${AOT_HOST_PROJECT_DIR:-}"
+# Sidecar: the path this script runs from, loaded out of the installed AoT
+# image. After a successful update it is replaced with the target image's copy
+# and the loop restarts on it. Never a path in aot_data, which the app can
+# write: a script there would let a compromised app run anything with the
+# Docker socket.
+SELF_SCRIPT="${AOT_UPDATER_SELF:-}"
+# Version of the updater's own compose service this container was created from
+# (docker-compose.updater.yml sets it). Empty outside the sidecar.
+UPDATER_STACK="${AOT_UPDATER_STACK:-}"
 PROJECT_DIR="${AOT_PROJECT_DIR:-/opt/AoT}"
 COMPOSE_FILE="${AOT_COMPOSE_FILE:-docker/docker-compose.prod.yml}"
 ENV_FILE="${AOT_ENV_FILE:-}"
@@ -52,6 +87,18 @@ STATUS_FILE="$STATE_DIR/status.json"
 HEARTBEAT_FILE="$STATE_DIR/heartbeat.json"
 LOG_FILE="$STATE_DIR/update.log"
 LOCK_DIR="$STATE_DIR/updater.lock"
+# Written by the app on first use when AOT_HEALTH_KEY is not set, so the health
+# gate works without anyone generating a secret by hand.
+HEALTH_KEY_FILE="$STATE_DIR/health.key"
+
+# Stack files that travel inside the release image (under /app) and are copied
+# over the checkout on update. Paths are relative to the checkout root.
+# docker/updater/* is only refreshed where the checkout already has it (a git
+# clone using the host systemd timer); the sidecar loads it from the image.
+STACK_FILES="docker/docker-compose.prod.yml docker/docker-compose.updater.yml docker/.env.prod.example docker/updater/aot_docker_update.sh docker/updater/aot_updater_switch.sh"
+# Files this run replaced (for the rollback to put back).
+STACK_CHANGED=""
+STACK_TMP=""
 
 MODE="loop"
 
@@ -97,17 +144,71 @@ EOF
 
 heartbeat() {
     write_atomic "$HEARTBEAT_FILE" <<EOF
-{"timestamp": $(date +%s), "version": "1"}
+{"timestamp": $(date +%s), "version": "$UPDATER_PROTOCOL", "stack": "$(json_escape "$UPDATER_STACK")"}
 EOF
 }
 
+# Directory this process reads and writes the checkout through.
+local_dir() {
+    if [ -n "$PROJECT_MOUNT" ]; then echo "$PROJECT_MOUNT"; else echo "$PROJECT_DIR"; fi
+}
+
+# normalize_host_path <path>
+# Docker Desktop for Windows reports bind sources as C:\path. A Linux compose
+# client cannot join paths onto that, and the engine accepts the same location
+# as /run/desktop/mnt/host/c/path. (Not yet tried on a Windows host.)
+normalize_host_path() {
+    case "$1" in
+        [A-Za-z]:[\\/]*)
+            _drive="$(printf '%s' "$1" | cut -c1 | tr 'A-Z' 'a-z')"
+            _rest="$(printf '%s' "$1" | cut -c3- | tr '\\' '/')"
+            echo "/run/desktop/mnt/host/$_drive$_rest"
+            ;;
+        *) echo "$1" ;;
+    esac
+}
+
+# Mount mode: find the host path of $PROJECT_MOUNT in this container's own
+# mount table. Compose resolved the `..` source on the host when it created the
+# container, so the answer is already in Docker -- nobody has to type it.
+discover_host_project_dir() {
+    [ -n "$HOST_PROJECT_DIR" ] && return 0
+    _src="$(docker inspect "$(hostname)" --format \
+        '{{range .Mounts}}{{if eq .Destination "'"$PROJECT_MOUNT"'"}}{{.Source}}{{end}}{{end}}' 2>/dev/null)"
+    [ -n "$_src" ] || return 1
+    HOST_PROJECT_DIR="$(normalize_host_path "$_src")"
+}
+
+# Directory compose treats as the project directory: the host-side directory
+# holding the compose file. Relative paths in the compose file resolve against
+# it and are handed to the host daemon verbatim, so it must be the HOST path --
+# in mount mode that is NOT the path this process reads the file through.
+compose_project_dir() {
+    _cdir="$(dirname "$COMPOSE_FILE")"
+    if [ -n "$PROJECT_MOUNT" ]; then
+        echo "${HOST_PROJECT_DIR%/}/$_cdir"
+    else
+        echo "${PROJECT_DIR%/}/$_cdir"
+    fi
+}
+
+# compose_with <compose file as this process sees it> <args...>
+compose_with() {
+    _file="$1"
+    shift
+    _env="$(resolve_env_file)"
+    if [ -f "$_env" ]; then
+        docker compose --project-directory "$(compose_project_dir)" \
+            --env-file "$_env" -f "$_file" "$@"
+    else
+        docker compose --project-directory "$(compose_project_dir)" -f "$_file" "$@"
+    fi
+}
+
 compose() {
-    # No --project-directory: compose resolves the relative bind mounts in
-    # docker-compose.prod.yml (../aot/inputs/custom_inputs and friends) against
-    # the compose file's own directory, and those paths are handed to the host
-    # daemon verbatim. Overriding the project directory would silently bind the
-    # wrong host directories. Run it exactly the way an admin would.
-    ( cd "$PROJECT_DIR" && docker compose -f "$COMPOSE_FILE" "$@" )
+    # The base file only: the updater's own service lives in the overlay, so
+    # recreating "the stack" never recreates the process doing it.
+    compose_with "$(local_dir)/$COMPOSE_FILE" "$@"
 }
 
 app_container() {
@@ -128,13 +229,13 @@ resolve_env_file() {
     fi
     # Compose reads .env from the project directory, which defaults to the
     # directory holding the compose file.
-    echo "$PROJECT_DIR/$(dirname "$COMPOSE_FILE")/.env"
+    echo "$(local_dir)/$(dirname "$COMPOSE_FILE")/.env"
 }
 
 current_tag() {
     _env="$(resolve_env_file)"
     if [ -f "$_env" ]; then
-        _tag="$(grep -E '^AOT_IMAGE_TAG=' "$_env" | tail -n 1 | cut -d= -f2-)"
+        _tag="$(grep -E '^AOT_IMAGE_TAG=' "$_env" | tail -n 1 | cut -d= -f2- | tr -d '\r')"
         [ -n "$_tag" ] && { echo "$_tag"; return; }
     fi
     echo "latest"
@@ -171,12 +272,39 @@ health_field() {
         | sed -e 's/^[^:]*: *//' -e 's/^"//' -e 's/"$//' -e 's/ *$//'
 }
 
-fetch_health() {
+health_key() {
     if [ -n "$HEALTH_KEY" ]; then
-        curl -fsS --max-time 10 -H "X-AOT-HEALTH-KEY: $HEALTH_KEY" "$HEALTH_URL" 2>/dev/null
-    else
-        curl -fsS --max-time 10 "$HEALTH_URL" 2>/dev/null
+        echo "$HEALTH_KEY"
+    elif [ -f "$HEALTH_KEY_FILE" ]; then
+        head -n 1 "$HEALTH_KEY_FILE" 2>/dev/null | tr -d ' \r\n'
     fi
+}
+
+# http_get <url> [key]  -- curl where there is one (host), busybox wget in the
+# stock docker CLI image. Both fail on HTTP errors.
+http_get() {
+    if command -v curl >/dev/null 2>&1; then
+        if [ -n "${2:-}" ]; then
+            curl -fsS --max-time 10 -H "X-AOT-HEALTH-KEY: $2" "$1" 2>/dev/null
+        else
+            curl -fsS --max-time 10 "$1" 2>/dev/null
+        fi
+    elif [ -n "${2:-}" ]; then
+        wget -q -T 10 -O - --header "X-AOT-HEALTH-KEY: $2" "$1" 2>/dev/null
+    else
+        wget -q -T 10 -O - "$1" 2>/dev/null
+    fi
+}
+
+fetch_health() {
+    _key="$(health_key)"
+    if [ -z "$_key" ]; then
+        # The app writes the shared key the first time /health is asked, so an
+        # anonymous probe is what creates it. Ask once, then use it.
+        http_get "$HEALTH_URL" >/dev/null
+        _key="$(health_key)"
+    fi
+    http_get "$HEALTH_URL" "$_key"
 }
 
 # wait_health <expected_version> <expected_alembic|"">
@@ -276,11 +404,168 @@ recreate() {
     compose up -d $SERVICES
 }
 
+# ---------------------------------------------------------------------------
+# Stack files: the compose file and the updater itself come from the image
+# ---------------------------------------------------------------------------
+# Without this an update swaps the image and nothing else: a release that adds
+# a service or an env var to the compose file never reaches an install that is
+# updated from the web (#822 had to work around exactly that for aot_twin).
+
+# copy_preserving <src> <dest>
+# Writes into the existing file when there is one, so the owner and mode of the
+# user's checkout stay as they were (this process is root; a root-owned file in
+# the checkout would break the user's own git pull). A new file takes the owner
+# of its directory.
+copy_preserving() {
+    _src="$1"
+    _dest="$2"
+    if [ -f "$_dest" ]; then
+        cat "$_src" > "$_dest" || return 1
+    else
+        mkdir -p "$(dirname "$_dest")" || return 1
+        cp "$_src" "$_dest" || return 1
+        _owner="$(stat -c '%u:%g' "$(dirname "$_dest")" 2>/dev/null)"
+        [ -n "$_owner" ] && chown "$_owner" "$_dest" 2>/dev/null
+        case "$_dest" in *.sh) chmod 755 "$_dest" 2>/dev/null ;; esac
+    fi
+    return 0
+}
+
+cleanup_stack_tmp() {
+    [ -n "$STACK_TMP" ] && rm -rf "$STACK_TMP"
+    STACK_TMP=""
+}
+
+# fetch_stack_files <tag>  -> STACK_TMP holds docker/... from that image
+fetch_stack_files() {
+    cleanup_stack_tmp
+    STACK_TMP="$(mktemp -d "${TMPDIR:-/tmp}/aot-stack.XXXXXX")" || return 1
+    docker run --rm --entrypoint tar "$IMAGE_REPO:$1" -C /app -cf - docker \
+        2>/dev/null | tar -xf - -C "$STACK_TMP" 2>/dev/null
+    [ -f "$STACK_TMP/$COMPOSE_FILE" ]
+}
+
+# sync_stack_files <tag>
+# 0: files are now the target's (or the target carries none -- older images).
+# 1: the target's compose file does not work with this install; nothing changed.
+sync_stack_files() {
+    STACK_CHANGED=""
+    if ! fetch_stack_files "$1"; then
+        log "target image carries no stack files; keeping the current compose file"
+        cleanup_stack_tmp
+        return 0
+    fi
+    # Same env file, same project directory, the target's compose file: if that
+    # does not even parse here, recreating with it would leave nothing running.
+    if ! compose_with "$STACK_TMP/$COMPOSE_FILE" config -q >/dev/null 2>&1; then
+        log "ERROR: the compose file in $1 does not validate with this install's .env"
+        compose_with "$STACK_TMP/$COMPOSE_FILE" config -q 2>&1 | head -n 5 \
+            | while read -r _l; do log "       $_l"; done
+        cleanup_stack_tmp
+        return 1
+    fi
+    _dir="$(local_dir)"
+    for _f in $STACK_FILES; do
+        [ -f "$STACK_TMP/$_f" ] || continue
+        case "$_f" in
+            docker/updater/*) [ -f "$_dir/$_f" ] || continue ;;
+        esac
+        if [ -f "$_dir/$_f" ] && cmp -s "$STACK_TMP/$_f" "$_dir/$_f"; then
+            continue
+        fi
+        if [ -f "$_dir/$_f" ]; then
+            cp "$_dir/$_f" "$_dir/$_f.aot-prev" 2>/dev/null || {
+                log "ERROR: cannot keep a copy of $_f; nothing changed"
+                restore_stack_files
+                cleanup_stack_tmp
+                return 1
+            }
+        else
+            rm -f "$_dir/$_f.aot-prev"
+        fi
+        if ! copy_preserving "$STACK_TMP/$_f" "$_dir/$_f"; then
+            log "ERROR: cannot write $_f; putting the stack files back"
+            restore_stack_files
+            cleanup_stack_tmp
+            return 1
+        fi
+        STACK_CHANGED="$STACK_CHANGED $_f"
+        log "stack file updated: $_f"
+    done
+    [ -n "$STACK_CHANGED" ] || log "stack files already match $1"
+    return 0
+}
+
+restore_stack_files() {
+    [ -n "$STACK_CHANGED" ] || return 0
+    _dir="$(local_dir)"
+    for _f in $STACK_CHANGED; do
+        if [ -f "$_dir/$_f.aot-prev" ]; then
+            copy_preserving "$_dir/$_f.aot-prev" "$_dir/$_f" \
+                && log "stack file restored: $_f"
+        else
+            rm -f "$_dir/$_f" && log "stack file removed (new in the failed version): $_f"
+        fi
+    done
+    STACK_CHANGED=""
+}
+
+# After a successful update, continue as the target's copy of this script:
+# the sidecar runs a copy loaded from the installed image, so it replaces that
+# copy and the loop restarts on it (in loop mode, once the lock is released).
+reload_self() {
+    [ -n "$SELF_SCRIPT" ] || return 0
+    [ -n "$STACK_TMP" ] && [ -f "$STACK_TMP/docker/updater/aot_docker_update.sh" ] || return 0
+    _new="$STACK_TMP/docker/updater/aot_docker_update.sh"
+    if [ -f "$SELF_SCRIPT" ] && cmp -s "$_new" "$SELF_SCRIPT"; then
+        return 0
+    fi
+    if ! sh -n "$_new" 2>/dev/null || ! sh "$_new" --self-test >/dev/null 2>&1; then
+        log "WARNING: the updater script in $TARGET failed its self-test; keeping this one"
+        return 0
+    fi
+    cp "$_new" "$SELF_SCRIPT.partial" && mv -f "$SELF_SCRIPT.partial" "$SELF_SCRIPT" \
+        && { log "updater script from $TARGET loaded"; SELF_REEXEC=1; }
+    return 0
+}
+
+# stack_value <compose file> -> the AOT_UPDATER_STACK value it sets
+stack_value() {
+    grep -E 'AOT_UPDATER_STACK=' "$1" 2>/dev/null | head -n 1 \
+        | sed -e 's/.*AOT_UPDATER_STACK=//' -e 's/[^0-9].*$//'
+}
+
+# When the release changed the updater's own service (mounts, env, its image),
+# a new script is not enough: the container has to be recreated. It cannot do
+# that itself -- `compose up` would stop the process running it halfway -- so a
+# short-lived helper does it, with the checkout mounted at its host path so the
+# build context and the relative mounts resolve as on the host.
+recreate_self_if_needed() {
+    [ -n "$PROJECT_MOUNT" ] && [ -n "$UPDATER_STACK" ] || return 0
+    _overlay="$(dirname "$COMPOSE_FILE")/docker-compose.updater.yml"
+    _want="$(stack_value "$(local_dir)/$_overlay")"
+    [ -n "$_want" ] || return 0
+    [ "$_want" -gt "$UPDATER_STACK" ] 2>/dev/null || return 0
+    _img="$(docker inspect "$(hostname)" --format '{{.Image}}' 2>/dev/null)"
+    [ -n "$_img" ] || { log "WARNING: cannot find my own image; updater not recreated"; return 0; }
+    log "updater service changed (stack $UPDATER_STACK -> $_want); recreating the updater"
+    docker rm -f aot-updater-recreate >/dev/null 2>&1 || true
+    docker run -d --rm --name aot-updater-recreate \
+        -v /var/run/docker.sock:/var/run/docker.sock \
+        -v "$HOST_PROJECT_DIR:$HOST_PROJECT_DIR" -w "$HOST_PROJECT_DIR" \
+        --entrypoint sh "$_img" -c \
+        "sleep 3; docker compose -f '$COMPOSE_FILE' -f '$_overlay' up -d --no-deps aot_updater" \
+        >/dev/null 2>&1 \
+        || log "WARNING: could not start the helper that recreates the updater"
+    return 0
+}
+
 rollback() {
     _reason="$1"
     log "ROLLBACK: $_reason"
     status "restarting" "Rolling back to $PREVIOUS_TAG"
 
+    restore_stack_files
     set_tag "$PREVIOUS_TAG" AOT_IMAGE_TAG_FAILED "$TARGET" \
         || log "WARNING: could not rewrite the tag"
     recreate || log "WARNING: recreate during rollback reported an error"
@@ -341,9 +626,10 @@ run_update() {
     if [ -z "$FROM_VERSION" ]; then
         # Without a "before" we cannot tell a successful swap from a no-op, and
         # cannot verify a rollback either. Refuse rather than fly blind.
-        log "ERROR: /health did not report a version. Set AOT_HEALTH_KEY on both"
-        log "       the app and this updater so the health gate can identify builds."
-        status "failed" "Cannot read the running version from /health (AOT_HEALTH_KEY not configured?)."
+        log "ERROR: /health did not report a version. The app writes the shared key"
+        log "       to $HEALTH_KEY_FILE on first use; if AOT_HEALTH_KEY is set, it must"
+        log "       be the same for the app and this updater."
+        status "failed" "Cannot read the running version from /health (health key missing or different)."
         return 1
     fi
 
@@ -370,25 +656,38 @@ run_update() {
         log "WARNING: could not read the target's schema revision; will verify version only"
     fi
 
+    status "pulling" "Taking the compose file from $TARGET"
+    if ! sync_stack_files "$TARGET"; then
+        status "failed" "The compose file in $TARGET does not work with this install's settings; nothing was changed."
+        return 1
+    fi
+
     status "restarting" "Recreating containers on $TARGET"
     if ! set_tag "$TARGET" AOT_IMAGE_TAG_PREV "$PREVIOUS_TAG"; then
+        restore_stack_files
+        cleanup_stack_tmp
         status "failed" "Could not write the image tag; nothing was changed."
         return 1
     fi
     if ! recreate; then
         rollback "containers failed to start"
+        cleanup_stack_tmp
         return 1
     fi
 
     status "verifying" "Verifying $TARGET"
     if ! wait_health "$TARGET" "$EXPECTED_ALEMBIC"; then
         rollback "health gate failed"
+        cleanup_stack_tmp
         return 1
     fi
 
     prune_old_images
+    reload_self
+    cleanup_stack_tmp
     log "=== update complete: now on $TARGET ==="
     status "done" "Updated to $TARGET."
+    recreate_self_if_needed
     return 0
 }
 
@@ -432,6 +731,7 @@ process_request() {
 
     REQUEST_ID="$_id"
     TARGET="$_target"
+    STACK_CHANGED=""
     BACKUP_DIR=""
     PREVIOUS_TAG=""
     FROM_VERSION=""
@@ -476,10 +776,13 @@ Usage:
   aot_docker_update.sh --once              one poll, then exit (systemd timer)
   aot_docker_update.sh --update <version>  apply one update now and exit
   aot_docker_update.sh --check             print what is running and configured
+  aot_docker_update.sh --self-test         check this script can run here, then exit
 
-Environment: AOT_PROJECT_DIR AOT_COMPOSE_FILE AOT_ENV_FILE AOT_UPDATE_DIR
-             AOT_HEALTH_URL AOT_HEALTH_KEY AOT_HEALTH_TIMEOUT AOT_UPDATE_POLL
-             AOT_UPDATE_SERVICES AOT_UPDATE_PRUNE
+Environment: AOT_PROJECT_MOUNT AOT_PROJECT_DIR AOT_HOST_PROJECT_DIR
+             AOT_COMPOSE_FILE AOT_ENV_FILE AOT_UPDATE_DIR AOT_HEALTH_URL
+             AOT_HEALTH_KEY AOT_HEALTH_TIMEOUT AOT_UPDATE_POLL
+             AOT_UPDATE_SERVICES AOT_UPDATE_PRUNE AOT_UPDATER_SELF
+             AOT_UPDATER_STACK
 EOF
 }
 
@@ -493,6 +796,7 @@ while [ $# -gt 0 ]; do
         --once) MODE="once" ;;
         --update) MODE="oneshot"; ONESHOT_TARGET="${2:-}"; shift ;;
         --check) MODE="check" ;;
+        --self-test) MODE="selftest" ;;
         --project-dir) PROJECT_DIR="${2:-}"; shift ;;
         --compose-file) COMPOSE_FILE="${2:-}"; shift ;;
         --state-dir) STATE_DIR="${2:-}"; shift ;;
@@ -508,12 +812,27 @@ HEARTBEAT_FILE="$STATE_DIR/heartbeat.json"
 LOG_FILE="$STATE_DIR/update.log"
 LOCK_DIR="$STATE_DIR/updater.lock"
 
+HEALTH_KEY_FILE="$STATE_DIR/health.key"
+
 REQUEST_ID=""
 TARGET=""
 BACKUP_DIR=""
 PREVIOUS_TAG=""
 FROM_VERSION=""
 FROM_ALEMBIC=""
+SELF_REEXEC=0
+
+if [ "$MODE" = "selftest" ]; then
+    # Run before a copy of this script loaded from an image is trusted (the
+    # sidecar's start and reload_self): no Docker, no files, just "does it
+    # work here".
+    valid_target "26.12.1" || exit 1
+    valid_target "latest" && exit 1
+    [ "$(json_value '{"id": "a1", "target": "26.12.1"}' target)" = "26.12.1" ] || exit 1
+    [ "$(normalize_host_path 'C:\AoT')" = "/run/desktop/mnt/host/c/AoT" ] || exit 1
+    echo "ok protocol $UPDATER_PROTOCOL"
+    exit 0
+fi
 
 mkdir -p "$STATE_DIR" 2>/dev/null || true
 
@@ -521,7 +840,18 @@ if ! docker info >/dev/null 2>&1; then
     log "ERROR: no access to the Docker daemon (is /var/run/docker.sock mounted?)"
     exit 1
 fi
-if [ ! -f "$PROJECT_DIR/$COMPOSE_FILE" ]; then
+if [ -n "$PROJECT_MOUNT" ]; then
+    if [ ! -f "$PROJECT_MOUNT/$COMPOSE_FILE" ]; then
+        log "ERROR: compose file not found: $PROJECT_MOUNT/$COMPOSE_FILE"
+        log "       (the AoT folder should be mounted at $PROJECT_MOUNT)"
+        exit 1
+    fi
+    if ! discover_host_project_dir; then
+        log "ERROR: cannot tell the host path of $PROJECT_MOUNT from this container's"
+        log "       mounts. Set AOT_HOST_PROJECT_DIR to the AoT folder's host path."
+        exit 1
+    fi
+elif [ ! -f "$PROJECT_DIR/$COMPOSE_FILE" ]; then
     log "ERROR: compose file not found: $PROJECT_DIR/$COMPOSE_FILE"
     log "       The project directory must be mounted at the SAME absolute path"
     log "       it has on the host, or the relative bind mounts inside the"
@@ -531,12 +861,17 @@ fi
 
 case "$MODE" in
     check)
-        echo "project dir : $PROJECT_DIR"
+        if [ -n "$PROJECT_MOUNT" ]; then
+            echo "project     : $PROJECT_MOUNT (host $HOST_PROJECT_DIR)"
+        else
+            echo "project dir : $PROJECT_DIR"
+        fi
         echo "compose file: $COMPOSE_FILE"
+        echo "protocol    : $UPDATER_PROTOCOL (stack ${UPDATER_STACK:-none})"
         echo "env file    : $(resolve_env_file)"
         echo "current tag : $(current_tag)"
         echo "state dir   : $STATE_DIR"
-        echo "health url  : $HEALTH_URL (key $( [ -n "$HEALTH_KEY" ] && echo set || echo unset ))"
+        echo "health url  : $HEALTH_URL (key $( [ -n "$(health_key)" ] && echo set || echo unset ))"
         _h="$(fetch_health)"
         echo "health      : ${_h:-<no response>}"
         ;;
@@ -584,7 +919,19 @@ case "$MODE" in
         exit $?
         ;;
     loop)
-        log "updater started (project $PROJECT_DIR, poll ${POLL_INTERVAL}s)"
+        if [ -n "$PROJECT_MOUNT" ]; then
+            log "updater started (protocol $UPDATER_PROTOCOL, project $HOST_PROJECT_DIR, poll ${POLL_INTERVAL}s)"
+        else
+            log "updater started (protocol $UPDATER_PROTOCOL, project $PROJECT_DIR, poll ${POLL_INTERVAL}s)"
+        fi
+        # The lock lives in the volume, so one left by a container that was
+        # stopped mid-update (host reboot, the updater being recreated) would
+        # otherwise block every request from now on. A fresh loop is the only
+        # runner there is.
+        if [ -d "$LOCK_DIR" ]; then
+            log "removing a lock left by a previous run"
+            release_lock
+        fi
         while true; do
             heartbeat
             if [ -f "$REQUEST_FILE" ]; then
@@ -592,6 +939,12 @@ case "$MODE" in
                     process_request
                     release_lock
                 fi
+            fi
+            if [ "$SELF_REEXEC" = "1" ]; then
+                # Continue as the script that came with the version just
+                # installed (reload_self already checked it).
+                log "restarting the updater loop on the new script"
+                exec sh "$SELF_SCRIPT" --loop
             fi
             sleep "$POLL_INTERVAL"
         done

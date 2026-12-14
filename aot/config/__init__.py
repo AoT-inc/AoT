@@ -19,7 +19,7 @@ from config_translations import TRANSLATIONS as T
 
 MYCODO_VERSION = '8.16.0'
 ALEMBIC_VERSION = 'p7_20_plot_chosen_zone_20261204'
-AOT_VERSION = '26.12.2'
+AOT_VERSION = '26.12.3'
 
 # FORCE UPGRADE MASTER
 # Set True to enable upgrading to the master branch of the AoT repository.
@@ -51,6 +51,19 @@ if aot_local_dir:
     os.makedirs(DATABASE_PATH, exist_ok=True)
 else:
     DATABASE_PATH = PROJECT_DATABASE_PATH
+
+# Docker: device-driver packages installed on request (dependencies.sh
+# pip-pypi) go to a pip --user base on the aot_data volume, not the image.
+# The volume is shared by the app, daemon and MCP containers and survives an
+# image upgrade; the image's /usr/local is per-container and is thrown away.
+# Appended after the image's own site-packages so it can never shadow them.
+DEPENDENCY_PYTHON_USERBASE = None
+if DOCKER_CONTAINER and aot_local_dir:
+    import site as _site
+    DEPENDENCY_PYTHON_USERBASE = os.path.join(aot_local_dir, 'python')
+    _site.addsitedir(os.path.join(
+        DEPENDENCY_PYTHON_USERBASE, 'lib',
+        'python{}.{}'.format(*sys.version_info[:2]), 'site-packages'))
 
 DATABASE_NAME = "aot.db"
 ALEMBIC_PATH = os.path.join(INSTALL_DIRECTORY, 'alembic_db')
@@ -262,15 +275,20 @@ DOCKER_REGISTRY_TAGS_URL = (
 # AOT_VERSION baked into the image above. Absent on installs predating that.
 DOCKER_IMAGE_TAG = os.environ.get('AOT_IMAGE_TAG') or None
 
-# Docker update state, shared between the app and the (opt-in, phase 2) updater
-# sidecar through the aot_data volume. Nothing writes these yet; the app reads
-# them to decide whether a one-click update path exists on this install.
+# Docker update state, shared between the app and the updater sidecar
+# (docker/docker-compose.updater.yml) through the aot_data volume.
 DOCKER_UPDATE_PATH = os.path.join(
     os.environ.get('AOT_LOCAL_DIR') or INSTALL_DIRECTORY, 'update')
 DOCKER_UPDATE_REQUEST_FILE = os.path.join(DOCKER_UPDATE_PATH, 'request.json')
 DOCKER_UPDATE_STATUS_FILE = os.path.join(DOCKER_UPDATE_PATH, 'status.json')
 DOCKER_UPDATE_HEARTBEAT_FILE = os.path.join(DOCKER_UPDATE_PATH, 'heartbeat.json')
 DOCKER_UPDATE_LOG_FILE = os.path.join(DOCKER_UPDATE_PATH, 'update.log')
+# Health-detail key the app creates on first use when AOT_HEALTH_KEY is unset,
+# so the updater can verify builds without anyone generating a secret by hand.
+DOCKER_UPDATE_HEALTH_KEY_FILE = os.path.join(DOCKER_UPDATE_PATH, 'health.key')
+# Updater handshake version that syncs stack files and updates itself. A
+# heartbeat below this is an updater that still needs the one-time switch.
+DOCKER_UPDATER_PROTOCOL = 2
 # Heartbeat older than this means the updater is gone, not merely idle.
 DOCKER_UPDATE_HEARTBEAT_MAX_AGE = 120
 

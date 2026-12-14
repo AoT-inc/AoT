@@ -33444,3 +33444,7 @@ msgstr "Trascinalo nel nuovo punto, poi premi Salva."
 #: aot/aot_flask/static/js/geo/aot-geo-panel.js
 msgid "Delete this equipment?"
 msgstr "Eliminare questa apparecchiatura?"
+
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "Il servizio Gemello digitale non risponde. AoT lo avvia da solo, e possono volerci alcuni minuti. Questa pagina si aggiorna da sola."

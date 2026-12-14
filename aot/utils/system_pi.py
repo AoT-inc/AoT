@@ -845,7 +845,7 @@ def can_perform_backup():
     # this estimate overstates the backup and can refuse an upgrade that fits.
     backup_size = get_directory_size(
         INSTALL_DIRECTORY,
-        exclude=['env', 'cameras'],
+        exclude=['env', 'cameras', 'aot/databases/site_model/layers'],
         exclude_names=['node_modules', '__pycache__'])
     free_after = free_before - backup_size
     return backup_size, free_before, free_after

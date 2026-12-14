@@ -111,6 +111,30 @@ pip-licenses --format=markdown --with-urls
 
 ---
 
+## 3-1. 선택 설치 엔진 — 요청할 때 내려받는 것
+
+사진으로 3D 현장 모형을 만드는 엔진은 AoT 에 들어 있지 않습니다. 설치 설정 권한이
+있는 사용자가 화면에서 설치를 누를 때만 서버가 내려받습니다.
+
+| 대상 | 라이선스 | 받는 곳 |
+|---|---|---|
+| OpenMVS 2.4.0 (도구 4개) | **AGPL-3.0-or-later** | AoT 릴리스 `engine-openmvs-2.4.0-1` |
+| COLMAP | BSD-3-Clause | 운영체제 패키지 저장소(apt) |
+
+OpenMVS - Copyright (c) OpenMVS authors, Copyright (c) 2014-2015 SEACAVE,
+작성자 cDc <cdc.seacave@gmail.com>, <http://cdcseacave.github.io/openMVS>.
+
+- 바이너리에는 VCGlib(GPL-3.0), CGAL(GPL-3.0-or-later), Eigen(MPL-2.0),
+  nanoflann(BSD)이 함께 컴파일됩니다. 고지 전문은 내려받는 압축 파일에 들어 있고
+  설치한 서버의 /usr/local/bin/OpenMVS 폴더에도 남습니다.
+- **대응 소스**는 같은 릴리스의 `…-source.tar.gz` 입니다. 상류 소스에 AoT 의 변경
+  (`install/site_model_engine/openmvs-2.4.0.patch`)을 적용한 것과 빌드 스크립트입니다.
+- OpenMVS 상류 소스에 들어 있는 IBFS 최대 흐름 코드는 **연구 목적 전용** 라이선스라서 빌드와 소스 묶음에서
+  뺐습니다. 대신 상류가 함께 제공하는 Boost 최대 흐름 구현을 씁니다. 상류 그대로
+  빌드한 바이너리를 배포하지 마십시오.
+
+---
+
 ## 4. 자료(데이터) 출처
 
 AI 지식 라이브러리가 조회하는 공개 데이터는 코드가 아니라 **자료**이고, 표시할

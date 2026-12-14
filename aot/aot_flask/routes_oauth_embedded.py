@@ -80,14 +80,28 @@ def jwks():
 
 # ── 동적 클라이언트 등록 ────────────────────────────────────────────────────
 
+def _log_rejected_registration(payload, exc):
+    """Log a refused registration so an unknown client's callback address can be added to the allowlist.
+
+    The endpoint is unauthenticated, so this goes to the log file only (not the audit table) and every
+    client-supplied value is repr()-escaped and cut short to keep log lines single and bounded."""
+    payload = payload if isinstance(payload, dict) else {}
+    uris = payload.get('redirect_uris')
+    uris = [repr(u)[:200] for u in uris[:mcp_embedded.MAX_REDIRECT_URIS]] if isinstance(uris, list) else repr(uris)[:200]
+    logger.warning('[oauth-embedded] register refused error=%s client_name=%s redirect_uris=%s',
+                   exc.error, repr(payload.get('client_name'))[:80], uris)
+
+
 @blueprint.route('/register', methods=['POST'])
 @csrf.exempt
 def register():
     if _cfg() is None:
         return _not_found()
+    payload = request.get_json(silent=True)
     try:
-        info = mcp_embedded.register_client(request.get_json(silent=True))
+        info = mcp_embedded.register_client(payload)
     except OAuthError as exc:
+        _log_rejected_registration(payload, exc)
         return _json_error(exc)
     audit_log('mcp.oauth_register', target_type='OAuthClient', target_name=info['client_name'],
               detail=_detail(client_id=info['client_id'], redirect_uris=info['redirect_uris']),

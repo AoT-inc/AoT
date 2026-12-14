@@ -331,6 +331,24 @@ class DeviceToolsMixin:
                                 **({} if item.type in _PT else {"shape_type": item.type}),
                             })
 
+            # 종류 낱말 — '카메라'·'CCTV'·'씨씨티비' 는 이름이 아니라 종류다. 이름
+            # 비교로는 0건이므로 그 종류 전체를 낸다. 다른 낱말이 이미 카메라를
+            # 이름으로 집었으면("D3 카메라") 그것만 둔다.
+            from aot.space.device_kind import kind_for_word
+            _kind_terms = [t for t in [query] + tokens if kind_for_word(t)]
+            if any(kind_for_word(t) == 'camera' for t in _kind_terms):
+                _other = [t.lower() for t in tokens if not kind_for_word(t)]
+                _named = any(r.get('type') == 'camera' and any(
+                    o in (r.get('name') or '').lower() for o in _other)
+                    for r in results)
+                if not _named:
+                    for item in Camera.query.all():
+                        if item.unique_id not in seen_ids:
+                            seen_ids.add(item.unique_id)
+                            results.append({"id": item.unique_id, "name": item.name,
+                                            "type": "camera", "device": item.camera_type,
+                                            **cls._camera_facts(item.unique_id)})
+
             # 장소 범위 — 질의에 장소 이름이 들어 있으면 그 장소(하위 포함) 안의
             # 장치만 남긴다. 소속은 정본(device_membership)으로 판정한다.
             # 예전에는 `device_zone_map`(장치 영역 폴리곤만 · 지도 무관 · 바인딩
@@ -385,11 +403,25 @@ class DeviceToolsMixin:
                         seen_ids.add(did)
                         results.append(_tag_sim({"id": i.unique_id, "name": i.name, "type": "input", "device": i.device},
                          i.name))
+                # 카메라도 장소의 것이다 — 지금 놓인 곳, 지도에서 뺐으면 마지막으로
+                # 놓였던 곳(`camera_coverage.camera_place_uids`).
+                from aot.space.camera_coverage import camera_place_uids
+                _scope_uids = {_pl.unique_id for _pl in _scoped}
+                _cam_in = set()
+                for item in Camera.query.all():
+                    if item.unique_id in allowed or (
+                            camera_place_uids(item.unique_id) & _scope_uids):
+                        _cam_in.add(item.unique_id)
+                        if item.unique_id not in seen_ids:
+                            seen_ids.add(item.unique_id)
+                            results.append({"id": item.unique_id, "name": item.name,
+                                            "type": "camera", "device": item.camera_type,
+                                            **cls._camera_facts(item.unique_id)})
                 # 장소 밖의 장치 결과는 뺀다 — "1포장 1-4구역 밸브" 가 다른
                 # 곳의 밸브1..51 까지 쓸어 오지 않게.
                 results = [r for r in results
-                           if r.get('type') not in ('input', 'output')
-                           or r.get('id') in allowed]
+                           if r.get('type') not in ('input', 'output', 'camera')
+                           or r.get('id') in allowed or r.get('id') in _cam_in]
                 # 이름으로 걸린 장소·도형도 범위의 지도 것만 — '김제 1포장' 으로
                 # 물었는데 그린하트바이오의 구역 '1포장' 이 이름 일치로 섞였다.
                 _maps = {_pl.geo_id for _pl in _scoped}

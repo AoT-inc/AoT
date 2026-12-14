@@ -409,6 +409,7 @@ class FunctionToolsMixin:
         # The resolved plan for EVERY weekday, not just today. Without this a
         # caller configuring Friday from a Thursday session has no way to check
         # what it built — 'steps' above is today's slot maths only.
+        from aot.controllers.controller_trigger_sequence import SequenceTriggerController
         weekly_plan = []
         for idx in range(7):
             try:

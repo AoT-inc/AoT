@@ -129,6 +129,17 @@ class RealAppFlow(unittest.TestCase):
         self.assertEqual((ok, agent, error), (True, 'user:oauthtester/Claude', None))
         self.assertTrue(role.can_write)
 
+    def test_a_refused_registration_logs_the_redirect_uri(self):
+        # An unknown client's callback (e.g. a new AI service) must show up in the log so it can be allowlisted.
+        unknown = 'https://muse.example/oauth/callback\nforged line'
+        with self.assertLogs('aot.aot_flask.oauth_embedded', level='WARNING') as logs:
+            reg = self.app.test_client().post('/register', json={'client_name': 'Muse', 'redirect_uris': [unknown]})
+        self.assertEqual((reg.status_code, reg.get_json()['error']), (400, 'invalid_redirect_uri'))
+        line = '\n'.join(logs.output)
+        self.assertIn('register refused error=invalid_redirect_uri', line)
+        self.assertIn('https://muse.example/oauth/callback', line)
+        self.assertNotIn('\nforged line', line)  # escaped, stays on one line
+
     def test_a_consent_post_without_the_csrf_token_is_refused(self):
         from aot.databases.models import OAuthCode
         client = self.app.test_client()

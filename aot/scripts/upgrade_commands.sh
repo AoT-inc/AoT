@@ -87,13 +87,23 @@ INFLUXDB1_VERSION="1.8.10"
 # 배치 전체를 거부한다 - 이 한 줄 때문에 nginx/gcc/python3-dev 등 APT_PKGS
 # 전부가 설치되지 않고, 그 상태에서 numpy 빌드도 실패해 pip install이 통째로
 # 중단되는 사고로 이어졌다(2026-08-17 aot-gw-001 재설치 검증에서 재현).
-APT_PKGS="build-essential gcc g++ git jq libffi-dev libgeos-dev libheif-dev libi2c-dev libopenblas-dev logrotate mawk moreutils netcat-openbsd nginx pkg-config python3 python3-dev python3-pip python3-setuptools python3-venv rng-tools sqlite3 unzip wget"
-
-# 선택 패키지(라즈베리파이 lgpio 전용): 저장소에 없는 아키텍처/배포판에서는 건너뛴다.
-# liblgpio-dev는 x86_64 Debian 13(amd64)에 없어 필수 목록에 두면 apt가 배치 전체를
-# 거부했다 - gcc/python3-venv/python3-dev가 안 깔려 venv에 pip가 없고 aotflask가
-# 기동 못 하는 사고(2026-11-28 Ryzen 서버 설치). 그래서 따로, 실패해도 계속 진행한다.
-APT_OPTIONAL_PKGS="liblgpio-dev swig"
+#
+# Package lists are split by how much the install depends on them, so that one
+# name missing on one platform (Pi OS 32/64-bit, Debian 12/13 x86) no longer
+# makes apt reject the whole batch.
+#   APT_PKGS              required on every platform; if any is missing the
+#                         step stops and names it (install cannot work without it).
+#   APT_OPTIONAL_PKGS     every platform, best effort: installed when the
+#                         repositories have it, otherwise skipped with a notice.
+#   APT_OPTIONAL_PKGS_ARM ARM boards only (armhf/arm64), best effort.
+# Availability is checked with "apt-get install -s", which also resolves
+# virtual packages with one provider (rng-tools -> rng-tools-debian on
+# Debian 12/13); "apt-cache policy" shows no candidate for those.
+# netcat-openbsd stays required: install/influxdb_wait_until_running.sh uses nc.
+# curl: Node.js setup below downloads with curl.
+APT_PKGS="build-essential curl gcc g++ git jq libffi-dev logrotate netcat-openbsd nginx pkg-config python3 python3-dev python3-pip python3-setuptools python3-venv sqlite3 unzip wget"
+APT_OPTIONAL_PKGS="libgeos-dev libheif-dev libi2c-dev libopenblas-dev mawk moreutils rng-tools"
+APT_OPTIONAL_PKGS_ARM="liblgpio-dev swig"
 
 UNAME_TYPE=$(uname -m)
 MACHINE_TYPE=$(dpkg --print-architecture)
@@ -880,19 +890,44 @@ case "${1:-''}" in
     'update-packages')
         printf "\n#### Installing prerequisite apt packages and update pip\n"
         apt remove -y apache2 || true
-        apt install -y ${APT_PKGS}
+        # Required packages: stop and name the missing ones instead of letting
+        # apt fail with a long dependency message (callers check the exit code).
+        _missing=""
+        for _p in ${APT_PKGS}; do
+            apt-get install -s -y "${_p}" >/dev/null 2>&1 || _missing="${_missing} ${_p}"
+        done
+        if [[ -n "${_missing}" ]]; then
+            printf "#### ERROR: required apt packages are not available in the repositories:%s\n" "${_missing}"
+            printf "#### Check /etc/apt/sources.list and run 'apt update', then run the installer again.\n"
+            exit 1
+        fi
+        # shellcheck disable=SC2086  # word splitting of the package list is intended
+        if ! apt-get install -y ${APT_PKGS}; then
+            printf "#### ERROR: installing required apt packages failed (see the apt output above)\n"
+            exit 1
+        fi
 
-        # 선택 패키지: 저장소에 후보가 있는 것만 설치하고, 실패해도 설치를 멈추지 않는다.
+        # Optional packages: install what the repositories have; never stop the install.
+        _opt_list="${APT_OPTIONAL_PKGS}"
+        if [[ ${MACHINE_TYPE} == 'armhf' || ${MACHINE_TYPE} == 'arm64' ]]; then
+            _opt_list="${_opt_list} ${APT_OPTIONAL_PKGS_ARM}"
+        fi
         _opt_avail=""
-        for _p in ${APT_OPTIONAL_PKGS}; do
-            if apt-cache policy "${_p}" 2>/dev/null | grep -q 'Candidate: [^(]'; then
+        for _p in ${_opt_list}; do
+            if apt-get install -s -y "${_p}" >/dev/null 2>&1; then
                 _opt_avail="${_opt_avail} ${_p}"
             else
-                printf "#### Skipping optional apt package (not in repositories): %s\n" "${_p}"
+                printf "#### Skipping optional apt package (not available on this platform): %s\n" "${_p}"
             fi
         done
         if [[ -n "${_opt_avail}" ]]; then
-            apt install -y ${_opt_avail} || printf "#### WARNING: optional apt packages failed:%s\n" "${_opt_avail}"
+            # shellcheck disable=SC2086
+            if ! apt-get install -y ${_opt_avail}; then
+                # One bad package must not block the others: retry one by one.
+                for _p in ${_opt_avail}; do
+                    apt-get install -y "${_p}" || printf "#### WARNING: optional apt package failed: %s\n" "${_p}"
+                done
+            fi
         fi
 
         if [[ ! -f /etc/nginx/nginx.conf ]]; then
@@ -917,13 +952,15 @@ case "${1:-''}" in
         chown -R  "${AOT_USER}:${AOT_GROUP}" /var/AoT-backups
         chown -R  "${AOT_USER}:${AOT_GROUP}" /opt/AoT
 
-        find "${AOT_PATH}" -type d -exec chmod u+wx,g+wx {} +
+        # 3D 현장 모형 폴더(원본 사진·원격 서버 키)는 0700/0600 그대로 둔다.
+        SITE_MODEL_DIR="${AOT_PATH}/aot/databases/site_model"
+        find "${AOT_PATH}" -path "${SITE_MODEL_DIR}" -prune -o -type d -exec chmod u+wx,g+wx {} +
         # g+r 없이 g+w 만 추가하면, 소스 트리에 이미 그룹-읽기가 빠진 파일(예:
         # 특이한 체크아웃/umask 로 700 근처 권한이 남은 파일)은 이 단계를 거치고도
         # 계속 그룹에서 못 읽는다 - nginx 워커(www-data, aot 그룹)가 정적 파일을
         # 403 으로 못 읽는 사고로 이어진다(2026-08-17 aot-gw-001, logo.svg 등
         # nav_bar 브랜드 아이콘 + 로그인 페이지 로고가 깨져 있던 원인).
-        find "${AOT_PATH}" -type f -exec chmod u+w,g+rw,o+r {} +
+        find "${AOT_PATH}" -path "${SITE_MODEL_DIR}" -prune -o -type f -exec chmod u+w,g+rw,o+r {} +
         chmod 770 /opt/AoT  # Exclude other users from viewing files
 
         chown root:"${AOT_USER}" "${AOT_PATH}"/aot/scripts/aot_wrapper

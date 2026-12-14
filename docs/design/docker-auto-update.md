@@ -12,7 +12,9 @@
 | 앱↔업데이터 프로토콜 | `aot/utils/docker_update.py` |
 | 헬스 게이트 | `GET /health` (`aot/aot_flask/routes_general.py`) |
 | 실행 | `docker/updater/aot_docker_update.sh` |
-| 사이드카 | `docker/updater/Dockerfile`, `docker/docker-compose.updater.yml` |
+| 사이드카 | `docker/docker-compose.updater.yml` (공식 `docker:28-cli` 이미지, 빌드 없음) |
+| 기존 설치 전환 | `docker/updater/aot_updater_switch.sh` |
+| 실제 시험 | `aot/scripts/dev/docker_update_e2e/run.sh` |
 | 호스트 대안 | `install/aot-docker-update.service` / `.timer` |
 | 백업 진입점 | `aot/utils/docker_backup_cli.py` |
 
@@ -49,10 +51,12 @@
 ### 1-4. compose 의 상대 바인드 경로는 호스트 경로다
 `docker-compose.prod.yml` 은 `../aot/inputs/custom_inputs` 같은 상대 바인드를
 갖는다. compose 는 이를 **compose 파일이 있는 디렉터리 기준으로 해석해 호스트
-데몬에 그대로 넘긴다.** 그래서 사이드카는 호스트의 프로젝트 디렉터리를
-**동일한 절대 경로**로 마운트해야 한다(`AOT_PROJECT_DIR`). 다른 경로에 마운트하면
-존재하지 않는 호스트 경로를, 운이 나쁘면 존재하는 엉뚱한 경로를 바인드한다.
-같은 이유로 스크립트는 `--project-directory` 를 넘기지 않는다.
+데몬에 그대로 넘긴다.** 그래서 compose 가 보는 프로젝트 디렉터리는 반드시
+**호스트 경로**여야 한다. 처음에는 사이드카가 체크아웃을 같은 절대 경로로
+마운트했다(`AOT_PROJECT_DIR`, 사람이 경로를 적어야 했다). 지금은 아무 데나
+마운트하고(`/project`) 자기 마운트 표에서 호스트 경로를 읽어
+`--project-directory` 로 넘긴다(5-1). 둘 다 "compose 가 호스트 경로로 푼다"는
+같은 조건을 지킨다.
 
 ### 1-5. 농장 제어기다
 데몬을 먼저 `stop` 해서 `stop_grace_period: 180s` 를 온전히 쓰게 한다. 그 시간은
@@ -70,7 +74,8 @@
 |---|---|---|
 | `request.json` | 앱 → 업데이터 | `{id, action, target, requested_by, requested_at}` |
 | `status.json` | 업데이터 → 앱 | `{id, state, target, from_version, previous_tag, backup, message, updated_at}` |
-| `heartbeat.json` | 업데이터 → 앱 | `{timestamp}` — 120초 넘으면 "없음"으로 본다 |
+| `heartbeat.json` | 업데이터 → 앱 | `{timestamp, version, stack}` — 120초 넘으면 "없음"으로 본다. `version` 은 업데이터 프로토콜(2 = 스택 파일 동기화·자기 갱신, 없으면 1) |
+| `health.key` | 앱 → 업데이터 | `AOT_HEALTH_KEY` 가 없을 때 앱이 처음 쓸 때 만드는 헬스 키(0600) |
 | `update.log` | 업데이터 → 앱 | 업그레이드 페이지가 tail 하는 로그 |
 | `updater.lock` | 업데이터 | 디렉터리 잠금(중복 실행 방지) |
 
@@ -98,6 +103,9 @@ done | failed | failed_rolled_back`.
 4. **목표 스키마 확인** — 새 이미지에 `ALEMBIC_VERSION` 을 물어본다
    (`docker run --rm --entrypoint python …`). 실패해도 업데이트를 막지는 않고
    버전만 검증한다.
+4-1. **스택 파일 동기화** — 새 이미지의 `/app/docker/` 에서 compose 파일을 꺼내
+   지금 `.env` 로 `compose config -q` 검증 후 체크아웃에 덮어쓴다(옛 파일은
+   `*.aot-prev`). 검증이 실패하면 아무것도 바꾸지 않고 `failed`. 6절 참고.
 5. **태그 교체** — `docker/.env` 에 `AOT_IMAGE_TAG` 를 쓰고
    `AOT_IMAGE_TAG_PREV` 를 남긴다. 되돌아갈 곳의 유일한 기록이라 프로세스가
    죽어도 살아남아야 한다.
@@ -105,11 +113,14 @@ done | failed | failed_rolled_back`.
 7. **헬스 게이트** — `/health` 가 **목표 버전 + 목표 스키마 리비전**을 보고할
    때까지 최대 `AOT_HEALTH_TIMEOUT`(기본 300초). "200 응답"만으로는 안 된다 —
    롤백 중인 옛 컨테이너도, 마이그레이션이 실패한 새 컨테이너도 200 을 준다.
-8. **실패 시 롤백** — 태그 되돌리기 → 재생성 → 옛 버전으로 헬스 확인.
+8. **실패 시 롤백** — compose 파일·태그 되돌리기 → 재생성 → 옛 버전으로 헬스 확인.
    그래도 안 뜨면 **DB 스냅샷까지 복원**하고 다시 확인한다. 그것도 실패하면
    `failed` 로 남기고 백업 경로를 적어 사람에게 넘긴다.
 9. **정리** — `AOT_UPDATE_PRUNE=1` 일 때만 지난 이미지를 지운다. **기본은 끔**:
    직전 이미지는 롤백이 쓰는 물건이다.
+10. **자기 갱신** — 새 이미지의 업데이터 스크립트로 바꿔 루프를 다시 시작하고,
+   새 오버레이의 `AOT_UPDATER_STACK` 이 더 크면 도우미 컨테이너로 자기 서비스를
+   재생성한다. 6절 참고.
 
 ---
 
@@ -120,8 +131,11 @@ done | failed | failed_rolled_back`.
 또는 `AOT_HEALTH_KEY` 헤더**를 요구한다. 농장 제어기의 정확한 빌드 식별자는
 익명에게 줄 물건이 아니다.
 
-그래서 사이드카/타이머 양쪽 다 `AOT_HEALTH_KEY` 가 필요하다. 없으면 업데이터는
-"버전을 못 읽었다"며 **업데이트를 거부한다** — 추측으로 진행하지 않는다.
+그래서 업데이터는 키가 필요하다. `AOT_HEALTH_KEY` 가 있으면 그것을, 없으면
+앱이 공유 볼륨에 만들어 두는 `update/health.key` 를 쓴다(앱은 `/health` 가 처음
+불릴 때 `O_EXCL` 로 한 번만 만든다. 업데이터는 키가 없으면 익명으로 한 번 물어
+만들게 한 뒤 읽는다). 그래도 버전을 못 읽으면 업데이터는 **업데이트를
+거부한다** — 추측으로 진행하지 않는다.
 
 `AOT_HEALTH_KEY` 는 `docker-compose.prod.yml`(기본 파일)에 선언돼 있다.
 오버레이에만 두면 안 된다: 업데이터는 기본 파일만으로 `aot-app` 을 재생성하므로,
@@ -131,27 +145,32 @@ done | failed | failed_rolled_back`.
 
 ## 5. 설치
 
-### 5-1. 사이드카 (컨테이너가 컨테이너를 다룬다)
+### 5-1. 사이드카 — 표준 설치에 포함 (2026-12-11)
 
-`docker/.env` 에 두 값을 넣는다:
-```
-AOT_PROJECT_DIR=/opt/AoT
-AOT_HEALTH_KEY=<openssl rand -hex 24>
-```
-그리고:
+설치 안내(g03 2~3단계)가 처음부터 오버레이와 함께 띄운다. 설정할 것이 없다.
 ```bash
-docker compose -f docker/docker-compose.prod.yml \
-               -f docker/docker-compose.updater.yml up -d
+docker compose -f docker-compose.prod.yml -f docker-compose.updater.yml up -d
 ```
 
-`/var/run/docker.sock` 은 호스트의 root 다. 사이드카는 의도적으로 작고
-(`docker:28-cli` + curl + compose + 스크립트 하나) AoT 레포지토리만 pull 하지만,
-소켓은 소켓이다. **이 거래를 받아들일 때만 켤 것.** GHCR 에 발행하지 않고
-로컬 빌드로만 두는 것도 같은 이유다 — 남이 만든 특권 이미지를 돌리지 않게.
+- **빌드 없음.** 서비스는 공식 `docker:28-cli` 이미지다. 시작할 때 `.env` 의
+  태그로 설치된 AoT 이미지에서 `/app/docker/updater/aot_docker_update.sh` 를
+  꺼내 `--self-test` 를 통과하면 실행한다. 스크립트의 출처는 운영자의
+  `AOT_IMAGE_REPO` 하나다 — 요청 파일도, 앱이 쓸 수 있는 `aot_data` 도 아니다.
+- **경로 입력 없음.** 체크아웃을 `..:/project` 로 아무 데나 마운트하고,
+  자기 컨테이너의 마운트 표에서 호스트 경로를 읽어 `compose
+  --project-directory <호스트 경로>/docker --env-file /project/docker/.env` 로
+  돈다. 상대 바인드 경로가 호스트 경로로 풀린다(2026-12-11 실측).
+  Windows 의 `C:\...` 는 `/run/desktop/mnt/host/c/...` 로 바꾼다(**미검증**).
+- **키 입력 없음.** 4절의 `health.key`.
+
+`/var/run/docker.sock` 은 호스트의 root 다. 웹에서 업데이트하는 대가로 이것을
+표준에 넣었다(2026-12-11 사용자 결정). 원하지 않으면 오버레이 없이 띄우고
+호스트에서 직접 업데이트하거나 5-2 를 쓴다.
 
 ### 5-2. 호스트 systemd 타이머 (특권 컨테이너 없이)
 
-같은 스크립트를 호스트에서 돌린다. 앱 쪽 동작은 완전히 동일하다.
+같은 스크립트를 호스트에서 돌린다(경로 모드: `AOT_PROJECT_DIR`). 앱 쪽 동작은
+완전히 동일하다.
 ```bash
 cp install/aot-docker-update.{service,timer} /etc/systemd/system/
 systemctl daemon-reload
@@ -163,22 +182,37 @@ docker volume inspect aot_aot_data --format '{{.Mountpoint}}'
 ```
 타이머 주기는 **120초 미만**이어야 한다(`DOCKER_UPDATE_HEARTBEAT_MAX_AGE`).
 넘기면 앱 입장에서 하트비트가 낡아 "업데이터 없음"과 구분되지 않고, 실행 사이에
-원클릭 버튼이 사라진다.
+원클릭 버튼이 사라진다. 체크아웃의 `docker/updater/aot_docker_update.sh` 는
+업데이트 때 새 이미지의 것으로 함께 바뀐다.
 
-### 5-3. 아무것도 안 켰을 때
-업그레이드 페이지는 정확한 상태(현재/최신 버전, 이미지 발행 여부)를 보여주고
-호스트에서 칠 명령을 안내한다. 버튼은 나오지 않는다 — 아무도 읽지 않는 요청
-파일을 쓰는 버튼은 만들지 않는다.
+### 5-3. 업데이터가 없거나 옛 업데이터일 때 — 한 번 전환
+
+업그레이드 페이지가 한 줄 명령을 보여 준다(이미지는 지금 도는 것):
+```bash
+docker run --rm --entrypoint cat <이미지> /app/docker/updater/aot_updater_switch.sh | sh -s <이미지>
+```
+호스트의 AoT 폴더에서, 또는 **이미 도는 옛 업데이터 컨테이너 안에서**(Docker
+Desktop → Containers → aot_updater → Exec) 실행한다. 이미지의 compose 파일을
+`docker/` 에 덮어쓰고 업데이터 서비스를 다시 만든다. 컨테이너 안에서 실행하면
+자기 자신을 지우게 되므로 같은 경로 마운트를 가진 도우미 컨테이너가 한다.
+앱·데몬·데이터는 건드리지 않는다.
+
+옛 업데이터(프로토콜 1)는 계속 업데이트를 설치하지만 compose 파일·자기 자신은
+바꾸지 못한다. **이 한 번의 전환은 피할 수 없다** — 옛 스크립트에는 새 파일을
+받아 올 경로가 없고, 앱 컨테이너는 설계상 소켓이 없다. SSH 가 없는 koat 도
+Exec 탭으로 한다(화면 접근 필요).
 
 ---
 
 ## 6. 수동 조작
 
 ```bash
-# 사이드카 안에서 상태만 보기
-docker exec aot-aot_updater-1 aot_docker_update.sh --check
+# 사이드카 안에서 상태만 보기 (스크립트는 이미지에서 꺼낸 /tmp 의 사본)
+docker exec aot-aot_updater-1 sh /tmp/aot_docker_update.sh --check
 
-# 요청 파일 없이 특정 버전으로 즉시 업데이트(사이드카/호스트 공용)
+# 요청 파일 없이 특정 버전으로 즉시 업데이트
+docker exec aot-aot_updater-1 sh /tmp/aot_docker_update.sh --update 26.09.0
+# 호스트(경로 모드)
 docker/updater/aot_docker_update.sh --project-dir /opt/AoT --update 26.09.0
 ```
 
@@ -236,3 +270,41 @@ docker/updater/aot_docker_update.sh --project-dir /opt/AoT --update 26.09.0
 그 시각에 진행 중이던 관수·보광은 중단된다). 그래서 **사람도 장비도 쉬는
 시각을 고르는 것이 전제**다. 작동 중 연기, 채널 제한(patch 만), 메이저 버전
 수동 승인은 아직 없다.
+
+---
+
+## 8. 스택 파일 동기화와 자기 갱신 (2026-12-11)
+
+**왜.** 업데이트가 이미지만 바꾸면, 새 버전이 compose 파일에 서비스나 환경
+변수를 추가해도 웹으로 업데이트한 설치에는 영영 닿지 않는다(#822 는 `aot_twin`
+때문에 앱이 트윈을 대신 띄우는 우회를 넣었다). 업데이터 자신을 고쳐도 마찬가지다.
+
+**스택 파일.** 릴리스 이미지가 `/app/docker/` 에 compose 파일 둘과
+`.env.prod.example`, 업데이터 스크립트를 싣는다(`.dockerignore` 화이트리스트).
+업데이트 때 꺼내서(`docker run --entrypoint tar`) 검증 후 덮어쓴다. 기존 파일에는
+내용만 써서 소유자·권한을 지킨다(root 소유 파일이 사용자의 `git pull` 을 막지
+않게). `docker/updater/*` 는 체크아웃에 이미 있을 때만 갱신한다. 그래서
+**`docker/` 의 compose 파일을 손으로 고치면 다음 업데이트에서 덮인다** —
+설치별 설정은 `.env` 에 둔다(전부터 그랬다: 업데이터는 기본 파일만으로
+재생성하므로 override 파일 설정은 원래 업데이트 때 사라졌다).
+
+**스크립트 자기 갱신.** 성공한 뒤 대상 이미지의 스크립트가 자체 점검을 통과하면
+`AOT_UPDATER_SELF`(`/tmp/aot_docker_update.sh`)를 바꾸고, 락을 푼 뒤 그것으로
+루프를 다시 시작한다. 컨테이너가 다시 시작돼도 `.env` 태그의 이미지에서 다시
+꺼내므로 같은 결과다.
+
+**서비스 자기 재생성.** 오버레이(서비스 정의)가 바뀌면 새 스크립트만으로는 그
+변경을 얻지 못한다. 오버레이의 `AOT_UPDATER_STACK` 이 지금 컨테이너의 값보다
+크면, 업데이터는 체크아웃을 호스트 경로 그대로 마운트한 도우미 컨테이너로
+`compose ... up -d --no-deps aot_updater` 를 돌린다(자기가 돌리면 중간에 죽는다).
+**오버레이를 바꾸면 `AOT_UPDATER_STACK` 을 올릴 것** — 계약 시험이 서비스 정의의
+지문으로 강제한다.
+
+**루프 시작 시 낡은 락 제거.** 락이 볼륨에 있어서, 업데이트 도중 멈춘
+컨테이너(재부팅, 자기 재생성)가 남긴 락이 이후 모든 요청을 막았다.
+
+**실제 시험** (`aot/scripts/dev/docker_update_e2e/run.sh`, 맥미니): 로컬
+레지스트리에 세 버전을 올리고 — 새 설치(설정 없음) → 웹 요청 업데이트(파일
+동기화·헬스 키·스크립트 갱신·자기 재생성) / 버전을 거짓 보고하는 빌드 →
+태그·compose 파일 롤백 / 옛 업데이터(프로토콜 1) 안에서 전환 명령 → 웹
+업데이트. 라이브 스택(aot_local)은 건드리지 않는다.

@@ -505,6 +505,55 @@ def locate(device_kind: str, device_id: str, *, channel_id: Optional[str] = None
     return _run([key], at, channel_id, single=True)[key]
 
 
+def last_known(device_id):
+    """지도에서 뺀 장치의 마지막 자리 — 끝난 마커 바인딩이 남긴 사본(`params['last']`).
+
+    `{'point': (lat, lng), 'map_uuid', 'aim'|None, 'ended_at'(naive UTC),
+    'chain': [(uid, name), ...] 바깥→안}` 또는 None. chain 은 **지금의** 지도
+    도형으로 다시 판정한다(그 사이 구역이 바뀌었으면 바뀐 구역).
+
+    검색·AI 응답 전용이다. `locate()` 는 이것을 보지 않는다 — 일부러 뺀 장치가
+    시간대·장소 소속·제어 판정에 계속 묶이면 안 된다(2026-12-07 결정).
+    """
+    from aot.databases.models import GeoBinding
+    rows = GeoBinding.query.filter(
+        GeoBinding.device_id == str(device_id),
+        GeoBinding.role == 'marker',
+        GeoBinding.valid_to.isnot(None)).order_by(
+        GeoBinding.valid_to.desc()).all()
+    for b in rows:
+        last = (b.params or {}).get('last') if isinstance(b.params, dict) else None
+        if not isinstance(last, dict):
+            continue
+        try:
+            lat, lng = float(last['lat']), float(last['lng'])
+        except (KeyError, TypeError, ValueError):
+            continue
+        map_uuid = last.get('map')
+        aim = None
+        if last.get('aim'):
+            from aot.space.camera_aim import AimError, validate_aim
+            try:
+                aim = validate_aim(last['aim'])
+            except AimError:
+                aim = None
+        chain = []
+        if map_uuid:
+            try:
+                from aot.space.device_membership import (
+                    PlaceIndex, _best_container, load_containers, place_label)
+                shape = _best_container((lng, lat), load_containers(map_uuid))
+                if shape is not None:
+                    chain = [(s.unique_id, place_label(s))
+                             for s in PlaceIndex().chain(shape)]
+            except Exception as exc:
+                logger.warning('last_known: 장소 판정 실패 device=%s — %s',
+                               device_id, exc)
+        return {'point': (lat, lng), 'map_uuid': map_uuid, 'aim': aim,
+                'ended_at': b.valid_to, 'chain': chain}
+    return None
+
+
 def _placement_map_id(device_id):
     try:
         from aot.space.device_membership import map_for_device

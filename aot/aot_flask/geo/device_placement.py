@@ -122,6 +122,7 @@ def place_device(device_id, map_uuid, lat, lng, channel_id=0,
         marker.meta_json = meta or None
     marker.updated_at = naive_utc(utc_now())
     _record_marker_binding(marker, device_id, ch, kind)
+    remember_marker_slot(marker)
     if commit:
         db.session.commit()
         # 기하가 바뀌면 포함 관계 캐시는 낡는다(지우기만 한다).
@@ -131,6 +132,41 @@ def place_device(device_id, map_uuid, lat, lng, channel_id=0,
         except Exception:
             pass
     return marker
+
+
+def remember_marker_slot(marker):
+    """마커의 좌표·방향을 그 현재 바인딩의 `params['last']` 에 적어 둔다.
+
+    마커 도형은 지도에서 빼면 지워진다 — 좌표는 도형에만 있으므로 그대로면
+    "마지막으로 어디 있었나"가 사라진다(2026-12-07 aot-006: 카메라를 지도에서
+    뺀 뒤 AI 가 위치를 전혀 찾지 못했다). 바인딩 행은 종료돼도 남으니 그쪽에
+    사본을 둔다. 읽는 곳은 `device_location.last_known` 하나 — 검색·AI 응답용이며
+    제어·시간대 판정(`locate`)에는 쓰지 않는다. 실패해도 배치를 막지 않는다.
+    """
+    from aot.space import device_binding
+    try:
+        if not getattr(marker, 'unique_id', None):
+            return
+        feat = marker.feature if isinstance(marker.feature, dict) else {}
+        coords = (feat.get('geometry') or {}).get('coordinates') or []
+        if len(coords) < 2:
+            return
+        row = device_binding.current_one('shape', marker.unique_id, role='marker')
+        if row is None:
+            return
+        last = {'lat': float(coords[1]), 'lng': float(coords[0]),
+                'map': marker.geo_id}
+        aim = (marker.meta_json or {}).get('aim') \
+            if isinstance(marker.meta_json, dict) else None
+        if aim:
+            last['aim'] = aim
+        params = dict(row.params) if isinstance(row.params, dict) else {}
+        if params.get('last') != last:
+            params['last'] = last
+            row.params = params
+    except Exception as exc:
+        logger.warning('remember_marker_slot: 기록 실패 shape=%s — %s',
+                       getattr(marker, 'unique_id', None), exc)
 
 
 def _record_marker_binding(marker, device_id, channel_id, kind):
@@ -159,9 +195,11 @@ def unplace_device(device_id, map_uuid, channel_id=0, commit=False):
     # 결정의 귀결이다(미배정 마커는 의미가 없다 — 설계의 마커 예외).
     # 바인딩을 끝내면 마커를 바인딩으로 더는 못 찾으므로 uid 를 먼저 잡는다.
     from aot.space import device_binding
-    uids = [m.unique_id for m in
-            device_binding.marker_shapes(device_id, map_uuid, ch)
-            if m.unique_id]
+    markers = [m for m in device_binding.marker_shapes(device_id, map_uuid, ch)
+               if m.unique_id]
+    for m in markers:
+        remember_marker_slot(m)
+    uids = [m.unique_id for m in markers]
     _end_marker_binding(uids)
     # delete_shape 와 같은 이유로 bulk delete (관계 우회 + 트리거 연쇄).
     n = (GeoShape.query.filter(GeoShape.unique_id.in_(uids)).delete(
@@ -215,6 +253,7 @@ def move_device_markers(device_id, lat, lng, commit=False):
         new_feat['geometry'] = new_geom
         shape.feature = new_feat
         shape.updated_at = naive_utc(utc_now())
+        remember_marker_slot(shape)
         moved += 1
 
     if moved:
@@ -310,6 +349,9 @@ def delete_shape(shape_unique_id, commit=False):
     if shape is None:
         return None
     stype = shape.type
+    if stype in MARKER_TYPES:
+        remember_marker_slot(shape)
+        db.session.flush()
     GeoShape.query.filter_by(unique_id=shape_unique_id).delete(
         synchronize_session=False)
     db.session.expire_all()          # bulk delete 후 세션 캐시 무효화

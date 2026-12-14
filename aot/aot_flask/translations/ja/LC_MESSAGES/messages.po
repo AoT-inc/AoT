@@ -37896,6 +37896,10 @@ msgstr "サービスは1分以内にスイッチを確認します。この画�
 msgid "The Digital Twin service is not answering. If AoT was installed before the service became part of the default setup, an administrator needs to run this once:"
 msgstr "デジタルツインサービスが応答しません。サービスが標準構成に含まれる前にインストールしたAoTの場合は、管理者が次のコマンドを一度実行してください:"
 
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "デジタルツインのサービスが応答していません。AoT が自動で起動します。数分かかることがあります。このページは自動で更新されます。"
+
 #: aot/aot_flask/templates/settings/general.html
 msgid "Runs the Digital Twin service, which predicts soil water and similar values from the forecast and your sensors. The service is separate from the main program; it waits ready and starts working within a minute after you turn this on."
 msgstr "予報とセンサーの値から土壌水分などを予測するデジタルツインサービスを実行します。このサービスは本体とは別に動いて待機しており、オンにすると1分以内に動き始めます。"
@@ -39742,6 +39746,15 @@ msgstr "傾きは-90から30の間にしてください。"
 msgid "Mounting height must be 0 or more."
 msgstr "取り付け高さは0以上にしてください。"
 
+msgid "PTZ turning range (degrees around the direction, 360 = all round)"
+msgstr "PTZ 旋回範囲(基準方向を中心とした角度、360 = 全周)"
+
+msgid "Base direction (degrees, 0 = north, clockwise)"
+msgstr "基準方向(度、0 = 北、時計回り)"
+
+msgid "Turning range must be between 1 and 360."
+msgstr "旋回範囲は1から360の間にしてください。"
+
 msgid "Clear direction"
 msgstr "向きを消す"
 
@@ -39796,3 +39809,93 @@ msgstr "撮影前の待機"
 msgid ""
 "Some cameras show a grey picture for the first seconds after connecting. Set how many seconds to wait before the photo is taken (up to 30). Empty or 0: take it at once. Also used for timelapse pictures."
 msgstr "カメラによっては接続直後の数秒間、灰色の画面になります。撮影前に何秒待つかを設定します（最大30秒）。空欄または0ならすぐに撮影します。タイムラプスの写真にも使われます。"
+
+msgid "Drag to turn the camera. Click for exact values."
+msgstr "ドラッグでカメラの向きを回します。クリックすると数値で設定できます。"
+
+msgid "Drag the round knob to turn the camera, or click it to type the direction."
+msgstr "丸いつまみをドラッグしてカメラの向きを回すか、クリックして向きを数値で入力してください。"
+
+msgid "Pick which cameras appear on the map."
+msgstr "地図に表示するカメラを選びます。"
+
+msgid "No camera on this map yet. Turn one on in the selection list above."
+msgstr "この地図に置かれたカメラはありません。上の選択リストでオンにしてください。"
+
+msgid "No direction set"
+msgstr "向き未設定"
+
+msgid "0 = north, clockwise"
+msgstr "0 = 北、時計回り"
+
+msgid "Set direction"
+msgstr "向きを設定"
+
+msgid "Or select the camera on the map and drag the round knob."
+msgstr "地図でカメラを選び、丸いつまみをドラッグしても設定できます。"
+
+msgid "Take photo"
+msgstr "写真を撮る"
+
+msgid "Taken"
+msgstr "撮影日時"
+
+msgid "No photo yet. Press Take photo."
+msgstr "まだ写真がありません。「写真を撮る」を押してください。"
+
+msgid "Taking a photo..."
+msgstr "撮影中..."
+
+msgid "The updater on this system is an older version."
+msgstr "このシステムのアップデーターは古いバージョンです。"
+
+msgid "It still installs updates, but it does not bring changes to the Docker configuration or to itself along with them. Run the following once to switch it to the current updater; after that, everything happens from this page."
+msgstr "更新のインストールはできますが、Docker 構成とアップデーター自身の変更は一緒に取り込めません。次のコマンドを一度実行して現在のアップデーターに切り替えてください。その後はすべてこの画面で行えます。"
+
+msgid "Run it on the host in the AoT folder (the one holding the docker folder), or without a terminal: in Docker Desktop open Containers, the aot_updater container, then the Exec tab, and run it there."
+msgstr "ホストの AoT フォルダ(docker フォルダがあるフォルダ)で実行するか、ターミナルなしで Docker Desktop の Containers → aot_updater コンテナ → Exec タブで実行します。"
+
+msgid "Updating from this page needs the updater service, which is not running on this system."
+msgstr "この画面から更新するにはアップデーターサービスが必要ですが、このシステムでは動いていません。"
+
+msgid "Run the following once on the host, in the AoT folder (the one holding the docker folder). It starts the updater; after that, updates are installed from this page or on the daily schedule, with no terminal."
+msgstr "ホストの AoT フォルダ(docker フォルダがあるフォルダ)で次のコマンドを一度実行してください。アップデーターが起動し、その後はターミナルなしでこの画面または毎日の予定時刻に更新がインストールされます。"
+
+msgid "To update by hand instead, set the desired version in AOT_IMAGE_TAG in docker/.env and run:"
+msgstr "代わりに手動で更新するには、docker/.env の AOT_IMAGE_TAG に目的のバージョンを書いて次を実行します:"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Needs install"
+msgstr "要インストール"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Needs these packages"
+msgstr "必要なライブラリ"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Installing takes a few minutes. The daemon and the web page restart when it finishes, then the device is added."
+msgstr "インストールには数分かかります。終わるとデーモンとWeb画面が再起動し、デバイスが追加されます。"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Install and add"
+msgstr "インストールして追加"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Installing…"
+msgstr "インストール中…"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Another install is running. Try again when it finishes."
+msgstr "別のインストールが進行中です。終わってからもう一度お試しください。"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "The packages could not be installed."
+msgstr "ライブラリをインストールできませんでした。"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "See the install log"
+msgstr "インストール記録を見る"
+
+#: aot/aot_flask/utils/utils_device_catalog.py
+msgid "Installing packages needs the Edit Controllers permission."
+msgstr "ライブラリのインストールには「コントローラを編集」権限が必要です。"

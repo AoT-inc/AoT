@@ -33324,3 +33324,7 @@ msgstr "Sleep het naar de nieuwe plek en druk op Opslaan."
 #: aot/aot_flask/static/js/geo/aot-geo-panel.js
 msgid "Delete this equipment?"
 msgstr "Deze apparatuur verwijderen?"
+
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "De Digital Twin-service reageert niet. AoT start deze zelf, wat enkele minuten kan duren. Deze pagina wordt vanzelf bijgewerkt."

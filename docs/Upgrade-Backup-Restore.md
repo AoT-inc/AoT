@@ -18,33 +18,28 @@ A Docker deployment does not upgrade by replacing files on disk. It runs a publi
 
 **No internet test.** The native Upgrade page first checks that the internet is reachable, using the *Internet Test IP Address / Port / Timeout* from [General Settings](Configuration-Settings.md#general-settings). The Docker Upgrade page does not run that check, so those three settings have no effect on Docker.
 
-### The updater service (optional)
+### The updater service { #docker-updater }
 
-One-click and automatic updates need a small extra service. Without it the Upgrade page still shows accurate status, but you apply the update yourself on the host:
+Updating from the web (the button on the upgrade page and automatic updates) is carried out by a small companion service, the updater. The app cannot update itself: recreating its container would replace the very process running the command, killing it halfway.
 
-```bash
-docker compose -f docker/docker-compose.prod.yml pull
-docker compose -f docker/docker-compose.prod.yml up -d
-```
-
-The application cannot install its own update: recreating the containers would kill the very process running the command, halfway through. That is why the work is done by a separate service.
-
-To enable it, add two values to ``docker/.env``:
-
-```bash
-AOT_PROJECT_DIR=/opt/AoT                  # absolute path of this checkout
-AOT_HEALTH_KEY=$(openssl rand -hex 24)    # lets the updater verify the new build
-```
-
-then start the stack with the updater overlay:
+The updater is **part of the standard install.** Started together with the updater file as in the [install guide](guide/g03-install.md), it needs no settings: it finds the AoT folder by itself, and the app creates the key it uses to verify new builds in the shared volume on first use.
 
 ```bash
 docker compose -f docker/docker-compose.prod.yml \
                -f docker/docker-compose.updater.yml up -d
 ```
 
-!!! warning "This service can control Docker on the host"
-    The updater holds the Docker socket, which is equivalent to root on the host. It is deliberately tiny and only ever pulls the official AoT image, but enable it only if you accept that. If you would rather not run a privileged container, the same work can be done by a systemd timer on the host — see ``install/aot-docker-update.service``.
+Every update also brings **the compose files and the updater itself** from the new image. A release that adds a service or a setting reaches the install through the web update alone, so after installing there is no reason to open a terminal. The previous compose file stays next to it as ``*.aot-prev`` and is put back if the update fails. So do not edit the compose files in ``docker/``; put install-specific settings in ``docker/.env``.
+
+**Existing installs with no updater, or an older one,** see a one-line switch command on the upgrade page. Run it once in the AoT folder on the host. Where an updater is already running, it can also be run without a terminal from Docker Desktop: Containers → aot_updater → Exec. Updating by hand without an updater works as before:
+
+```bash
+docker compose -f docker/docker-compose.prod.yml pull
+docker compose -f docker/docker-compose.prod.yml up -d
+```
+
+!!! warning "The updater can control Docker on the host"
+    The updater holds the Docker socket, which is equivalent to root on the host. That is the price of updating from the web. It is deliberately tiny and only runs what comes from the AoT image repository. If you do not want that, start without the updater file and update by hand with the commands above, or use the host systemd timer (``install/aot-docker-update.service``).
 
 ### What happens during an update
 
@@ -80,6 +75,8 @@ Everything lives in Docker volumes and survives an image swap: the database, upl
 Page\: `Manage -> Backup Restore`
 
 A backup is made to /var/AoT-backups when the system is upgraded or instructed to do so from the web interface on the ``Manage -> Backup Restore`` page.
+
+The photos uploaded to build a 3D site model are kept by an upgrade and by a restore on the same machine, but they are **not** part of a backup. Keep the original photos. The address and key of the other server that builds the model are included.
 
 If you need to restore a backup, this can be done on the ``Manage -> Backup Restore`` page (recommended). Find the backup
 you would like restored and press the **Restore Backup** button beside it. If you're unable to access the web interface, a restore can also be initialized through the command line. Use the following command to initialize a restore. The \[backup_location\] must be the full path to the backup to be restored (e.g. "/var/AoT-backups/AoT-backup-2018-03-11\_21-19-15-5.6.4/" without quotes).

@@ -32751,3 +32751,7 @@ msgstr "Seret ke tempat baru, lalu tekan Simpan."
 #: aot/aot_flask/static/js/geo/aot-geo-panel.js
 msgid "Delete this equipment?"
 msgstr "Hapus peralatan ini?"
+
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "Layanan Kembaran Digital tidak merespons. AoT akan menjalankannya sendiri, yang bisa memakan beberapa menit. Halaman ini diperbarui sendiri."

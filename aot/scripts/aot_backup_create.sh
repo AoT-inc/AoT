@@ -32,9 +32,13 @@ mkdir -p /var/AoT-backups
 # backup (192 MB of 333 MB on aot-005). Excluded here AND in can_perform_backup()
 # (aot/utils/system_pi.py) — the two must agree or the pre-upgrade free-space
 # check overestimates and can refuse an upgrade that would in fact fit.
+# The 3D site model photos (aot/databases/site_model/layers) are large raw
+# material and are not part of a backup; remote.json (build server key) is.
+# Restore carries the photos over from the install it replaces.
 printf "Backing up current AoT from %s/AoT to %s..." "${INSTALL_DIRECTORY}" "${TMP_DIR}"
 if ! rsync -avq --exclude=cameras --exclude=env --exclude=.upgrade \
         --exclude=node_modules --exclude=__pycache__ \
+        --exclude=/AoT/aot/databases/site_model/layers \
         "${INSTALL_DIRECTORY}"/AoT "${TMP_DIR}" ; then
     printf "Failed: Error while trying to back up current AoT install from %s/AoT to %s.\n" "${INSTALL_DIRECTORY}" "${BACKUP_DIR}"
     error_found

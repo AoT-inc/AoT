@@ -352,13 +352,33 @@ WIDGET_HEAD_HTML = """
     font-size: 10px;
   }
 
-  /* Label cluster badge */
-  .aot-label-cluster {
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  /* 겹친 장치 라벨 → 종류 아이콘 하나 (aot-map-labels.js, 2026-12-10 사용자 지시).
+     글자 칸을 감추고 아이콘 칸만 보인다. 색·테두리(작동 상태)는 원래 라벨 면이
+     그대로 든다. 이름은 전역 툴팁(data-aot-tip)이 말한다.
+     !important — 라벨 면의 인라인 padding·display·line-height 를 이겨야 한다. */
+  .aot-label-icon { display: none; }
+  .aot-label-compact .aot-label-icon {
+    display: inline-flex !important;
+    vertical-align: middle;
   }
-  .aot-label-cluster:hover {
-    transform: scale(1.15);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.5) !important;
+  .aot-label-compact .aot-label-icon .aot-icon {
+    display: block;
+    width: 1.15em;
+    height: 1.15em;
+  }
+  .geo-label-marker.aot-label-compact > :not(.aot-label-icon),
+  .aot-label-compact .dev-name,
+  .aot-label-compact .dev-val-group,
+  .aot-label-compact .dev-state {
+    display: none !important;
+  }
+  .geo-label-marker.aot-label-compact,
+  .aot-label-compact .aot-label-content {
+    padding: 3px !important;
+    line-height: 0 !important;
+  }
+  .aot-label-compact .aot-label-content > div {
+    line-height: 0 !important;
   }
 
   /* Device-type label toggle: overrides collision handler's inline display:block

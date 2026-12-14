@@ -34432,3 +34432,7 @@ msgstr "Kéo đến vị trí mới rồi nhấn Lưu."
 #: aot/aot_flask/static/js/geo/aot-geo-panel.js
 msgid "Delete this equipment?"
 msgstr "Xóa thiết bị này?"
+
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "Dịch vụ Bản sao số không phản hồi. AoT sẽ tự khởi động dịch vụ, có thể mất vài phút. Trang này tự cập nhật."

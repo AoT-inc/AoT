@@ -70,6 +70,8 @@ runSelfUpgrade() {
   #   SWAPPED_NEW  새 설치를 설치 자리로 옮겼다  UPGRADE_OK  끝까지 성공했다
   SVC_STOPPED=0; ENV_COPIED=0; SWAPPED_OLD=0; SWAPPED_NEW=0; UPGRADE_OK=0
   MOVED_ITEMS=""
+  SITE_MODEL_REL="aot/databases/site_model"  # 3D 현장 모형: 사진·작업 파일·원격 서버 키
+  SITE_MODEL_HOLD=""                         # 설치를 바꾸는 동안 잠시 두는 자리
   ROLLBACK_DONE=0
   NEW_INSTALL_DIR="${AOT_OPT_DIR}/AoT"
   FLAG_FILE="${NEW_INSTALL_DIR}/.upgrade"
@@ -119,6 +121,15 @@ runSelfUpgrade() {
         if mv "${NEW_LOC}/${ITEM}" "${OLD_LOC}/${ITEM}" ; then printf "Done.\n" ; else printf "FAILED (manual: mv %s/%s %s/)\n" "$NEW_LOC" "$ITEM" "$OLD_LOC" ; fi
       fi
     done
+
+    # 1-1) 3D 현장 모형 폴더는 임시 자리나 새 설치에 가 있을 수 있다. 옛 설치로 돌려놓는다.
+    if [ -n "$SITE_MODEL_HOLD" ] && [ ! -e "${OLD_LOC}/${SITE_MODEL_REL}" ] ; then
+      if [ -e "$SITE_MODEL_HOLD" ] || [ -L "$SITE_MODEL_HOLD" ] ; then FROM="$SITE_MODEL_HOLD" ; else FROM="${NEW_LOC}/${SITE_MODEL_REL}" ; fi
+      if [ -e "$FROM" ] || [ -L "$FROM" ] ; then
+        printf "Restoring %s..." "$SITE_MODEL_REL"
+        if mv "$FROM" "${OLD_LOC}/${SITE_MODEL_REL}" ; then printf "Done.\n" ; else printf "FAILED (manual: mv %s %s/%s)\n" "$FROM" "$OLD_LOC" "$SITE_MODEL_REL" ; fi
+      fi
+    fi
 
     # 2) 새 설치가 설치 자리에 들어갔으면 치우고 옛 설치를 되돌린다(새 설치는 진단용으로 남긴다).
     if [ "$SWAPPED_NEW" = 1 ] && [ -d "$NEW_INSTALL_DIR" ] ; then
@@ -486,6 +497,20 @@ runSelfUpgrade() {
     printf "Done.\n"
   fi
 
+  # 3D 현장 모형(사진이 수 GB 가 될 수 있다)은 복사하지 않고 이름만 바꾼다. 새 설치는
+  # 아직 /tmp(tmpfs 일 수 있다)에 있으므로, 설치 폴더 옆(같은 파일시스템)에 잠시 두었다가
+  # 설치를 바꾼 뒤에 넣는다. 백업 자리로 따라가지 않아야 /var 로 수 GB 가 복사되지 않는다.
+  # 초기화(wipe) 업그레이드는 지도 레이어가 없어지므로 옮기지 않고 백업에 남긴다.
+  if [ "$RELEASE_WIPE" != true ] && [ -d "${CURRENT_AOT_DIRECTORY}/${SITE_MODEL_REL}" ] ; then
+    SITE_MODEL_HOLD="${CURRENT_AOT_INSTALL_DIRECTORY}/.aot-site-model-${NOW}"
+    printf "Moving 3D site model files..."
+    if ! mv "${CURRENT_AOT_DIRECTORY}/${SITE_MODEL_REL}" "$SITE_MODEL_HOLD" ; then
+      printf "Failed: Error while trying to move %s.\n" "$SITE_MODEL_REL"
+      error_found
+    fi
+    printf "Done.\n"
+  fi
+
   mkdir -p "${AOT_BACKUP_ROOT}"
 
   BACKUP_DIR="${AOT_BACKUP_ROOT}/AoT-backup-${NOW}-${CURRENT_VERSION}"
@@ -507,6 +532,17 @@ runSelfUpgrade() {
   fi
   SWAPPED_NEW=1
   printf "Done.\n"
+
+  if [ -n "$SITE_MODEL_HOLD" ] ; then
+    printf "Placing 3D site model files in the new install..."
+    if [ -e "${NEW_INSTALL_DIR}/${SITE_MODEL_REL}" ] || \
+       ! mkdir -p "${NEW_INSTALL_DIR}/aot/databases" || \
+       ! mv "$SITE_MODEL_HOLD" "${NEW_INSTALL_DIR}/${SITE_MODEL_REL}" ; then
+      printf "Failed: Error while trying to place %s.\n" "$SITE_MODEL_REL"
+      error_found
+    fi
+    printf "Done.\n"
+  fi
   inject_fail after_swap
 
   sleep "${AOT_UPGRADE_SETTLE_SECS:-30}"
@@ -568,6 +604,13 @@ runSelfUpgrade() {
   ###########################
 
   UPGRADE_OK=1
+  # 업그레이드 백업에는 사진을 넣지 않지만, 원격 서버 설정(키)은 남긴다.
+  if [ -f "${NEW_INSTALL_DIR}/${SITE_MODEL_REL}/remote.json" ] && [ -n "$SITE_MODEL_HOLD" ] ; then
+    if ! mkdir -p -m 700 "${BACKUP_DIR}/${SITE_MODEL_REL}" || \
+       ! cp -p "${NEW_INSTALL_DIR}/${SITE_MODEL_REL}/remote.json" "${BACKUP_DIR}/${SITE_MODEL_REL}/" ; then
+      printf "Warning: could not copy the 3D site model server setting into the backup.\n"
+    fi
+  fi
   echo '0' > "${NEW_INSTALL_DIR}/.upgrade"
 
   exit 0

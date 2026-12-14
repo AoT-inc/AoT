@@ -134,6 +134,8 @@ ${INSTALL_CMD} create-user 2>&1 | tee -a "${LOG_LOCATION}"
 ${INSTALL_CMD} update-apt 2>&1 | tee -a "${LOG_LOCATION}"
 ${INSTALL_CMD} uninstall-apt-pip 2>&1 | tee -a "${LOG_LOCATION}"
 ${INSTALL_CMD} update-packages 2>&1 | tee -a "${LOG_LOCATION}"
+# Stop here (abort banner) when a required apt package is missing, instead of failing later in pip or the web server.
+[[ ${PIPESTATUS[0]} -eq 0 ]] || exit 1
 ${INSTALL_CMD} setup-virtualenv 2>&1 | tee -a "${LOG_LOCATION}"
 ${INSTALL_CMD} update-pip3 2>&1 | tee -a "${LOG_LOCATION}"
 ${INSTALL_CMD} update-pip3-packages 2>&1 | tee -a "${LOG_LOCATION}"

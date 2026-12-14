@@ -55,10 +55,13 @@ from aot.utils.system_pi import (can_perform_backup, cmd_output,
                                     get_directory_size, internet)
 from aot.utils.update_availability import (check_upgrade_exists,
                                               running_image_reference,
+                                              switch_image_reference,
                                               updater_status)
 from aot.utils.widgets import parse_widget_information
 
 logger = logging.getLogger('aot.aot_flask.admin')
+
+from aot.utils.dependency_install import install_dependencies  # noqa: E402  (moved; kept importable from here)
 
 blueprint = Blueprint(
     'routes_admin',
@@ -292,118 +295,7 @@ def admin_backup():
                            full_paths=full_paths)
 
 
-def install_dependencies(dependencies):
-    now = to_tz(utc_now(), FARM).strftime("%Y-%m-%d %H:%M:%S %Z")
-    dependency_list = []
-    for each_dependency in dependencies:
-        if each_dependency[0] not in dependency_list:
-            dependency_list.append(each_dependency[0])
-    
-    # Check if running in Docker container
-    IS_DOCKER = os.environ.get('DOCKER_CONTAINER', '').lower() in ('true', '1', 'yes')
-    
-    with open(DEPENDENCY_LOG_FILE, 'a+') as f:
-        if IS_DOCKER:
-            f.write("\n[{time}] Docker environment detected - using pip install only\n\n".format(time=now))
-        else:
-            f.write("\n[{time}] Dependency installation beginning. Installing: {deps}\n\n".format(
-                time=now, deps=", ".join(dependency_list)))
-
-    failures = []
-
-    for each_dep in dependencies:
-        if each_dep[2] == 'bash-commands':
-            # In Docker, skip bash-commands (Raspberry Pi specific scripts)
-            if IS_DOCKER:
-                with open(DEPENDENCY_LOG_FILE, 'a+') as f:
-                    f.write(f"\n[{now}] SKIPPING bash-commands in Docker: {each_dep[0]}\n")
-                continue
-            for each_command in each_dep[1]:
-                try:
-                    now = to_tz(utc_now(), FARM).strftime("[%Y-%m-%d %H:%M:%S %Z]")
-                    command = "{cmd} >> {log} 2>&1".format(
-                        cmd=each_command,
-                        log=DEPENDENCY_LOG_FILE)
-                    
-                    with open(DEPENDENCY_LOG_FILE, 'a+') as f:
-                        f.write(f"\n{now} Executing command: {each_command}\n")
-
-                    cmd_out, cmd_err, cmd_status = cmd_output(
-                        command, user='root', timeout=600, cwd="/tmp")
-
-                    with open(DEPENDENCY_LOG_FILE, 'a+') as f:
-                        now = to_tz(utc_now(), FARM).strftime("%Y-%m-%d %H:%M:%S %Z")
-                        f.write(f"\n[{now}] Command returned: out: {cmd_out}, error: {cmd_err}, status: {cmd_status}\n")
-
-                    if cmd_status != 0:
-                        failures.append(each_command)
-                except Exception:
-                    logger.exception("Executing command")
-        else:
-            now = to_tz(utc_now(), FARM).strftime("[%Y-%m-%d %H:%M:%S %Z]")
-            cmd = "{pth}/aot/scripts/aot_wrapper install_dependency {dep}" \
-                  " >> {log} 2>&1".format(
-                    pth=INSTALL_DIRECTORY,
-                    log=DEPENDENCY_LOG_FILE,
-                    dep=each_dep[1])
-            with open(DEPENDENCY_LOG_FILE, 'a+') as f:
-                f.write(f"\n{now} Installing: {each_dep[1]}\n")
-            dep = subprocess.Popen(cmd, shell=True)
-            dep.wait()
-            if dep.returncode:
-                failures.append(each_dep[1])
-            now = to_tz(utc_now(), FARM).strftime("%Y-%m-%d %H:%M:%S %Z")
-            with open(DEPENDENCY_LOG_FILE, 'a+') as f:
-                f.write("\n[{time}] End install of {dep}\n\n".format(
-                    time=now, dep=each_dep[0]))
-
-    if failures:
-        now = to_tz(utc_now(), FARM).strftime("%Y-%m-%d %H:%M:%S %Z")
-        with open(DEPENDENCY_LOG_FILE, 'a+') as f:
-            f.write("\n[{time}] #### Dependency install encountered errors. Failed items: {fails}\n\n".format(
-                time=now, fails=", ".join(failures)))
-        with open(DEPENDENCY_INIT_FILE, 'w') as f:
-            f.write('0')
-        return
-
-    now = to_tz(utc_now(), FARM).strftime("[%Y-%m-%d %H:%M:%S %Z]")
-    
-    if IS_DOCKER:
-        # In Docker, skip Pi-specific commands (chown, systemctl, etc.)
-        with open(DEPENDENCY_LOG_FILE, 'a+') as f:
-            f.write(f"\n{now} SKIPPING update_permissions in Docker (not needed)\n")
-    else:
-        cmd = "{pth}/aot/scripts/aot_wrapper update_permissions" \
-              " >> {log}  2>&1".format(
-                pth=INSTALL_DIRECTORY,
-                log=DEPENDENCY_LOG_FILE)
-        with open(DEPENDENCY_LOG_FILE, 'a+') as f:
-            f.write(f"\n{now} Updating permissions\n")
-        init = subprocess.Popen(cmd, shell=True)
-        init.wait()
-
-    now = to_tz(utc_now(), FARM).strftime("[%Y-%m-%d %H:%M:%S %Z]")
-    with open(DEPENDENCY_LOG_FILE, 'a+') as f:
-        f.write(f"\n{now} #### Dependencies installed. Restarting services...\n")
-
-    with open(DEPENDENCY_INIT_FILE, 'w') as f:
-        f.write('0')
-
-    for action_func, label in [(restart_daemon, "Restarting daemon"),
-                               (reload_frontend, "Reloading frontend")]:
-        now = to_tz(utc_now(), FARM).strftime("[%Y-%m-%d %H:%M:%S %Z]")
-        with open(DEPENDENCY_LOG_FILE, 'a+') as f:
-            f.write(f"\n{now} {label}\n")
-        # Frontend reload is deferred so the dependency-install thread can
-        # finish writing its log before the web server goes down.
-        action_func(delay_sec=3, logger=logger)
-
-    now = to_tz(utc_now(), FARM).strftime("[%Y-%m-%d %H:%M:%S %Z]")
-    with open(DEPENDENCY_LOG_FILE, 'a+') as f:
-        f.write(f"\n{now} #### Dependency install complete.\n\n")
-
-
-@blueprint.route('/admin/dependency_install/<device>', methods=('GET', 'POST'))
+@blueprint.route('/admin/dependency_install/<device>', methods=('POST',))
 @flask_login.login_required
 def admin_dependency_install(device):
     """Install Dependencies."""
@@ -413,6 +305,11 @@ def admin_dependency_install(device):
         "warning": [],
         "error": []
     }
+
+    # Installs run as root; same permission as the device-picker install route.
+    if not utils_general.user_has_permission('edit_controllers', silent=True):
+        messages["error"].append("Error: permission denied")
+        return jsonify(data={'messages': messages}), 403
 
     try:
         device_unmet_dependencies, _, _ = utils_general.return_dependencies(device)
@@ -429,6 +326,60 @@ def admin_dependency_install(device):
     return jsonify(data={
         'messages': messages
     })
+
+
+# ---- 장치 추가 '고르는 창' 의 설치 흐름 (aot-device-picker.js) ----------------
+# 창을 열 때 준비 상태를 한 번 받고, 준비 안 된 장치를 고르면 [설치 후 추가] 로
+# 설치를 시작한 뒤 상태를 물어 끝나면 기존 추가 단추를 누른다. 설치기·판정은 AI
+# 경로와 같은 aot.utils.device_setup 이다.
+
+def _device_setup_kind(kind):
+    return kind if kind in ('input', 'output') else None
+
+
+@blueprint.route('/admin/device_setup/readiness/<kind>', methods=('GET',))
+@flask_login.login_required
+def admin_device_setup_readiness(kind):
+    """{missing: {module: [package]}, installing: bool} — 준비 안 된 것만."""
+    from aot.utils import device_setup
+    from aot.utils.dependency_install import install_in_progress
+    if not _device_setup_kind(kind):
+        return jsonify(error='kind must be input or output'), 400
+    sections = utils_general.dependency_sections()
+    missing = {}
+    for module in device_setup.module_types(kind):
+        try:
+            status = device_setup.dependency_status(module, sections=sections)
+        except Exception:                                   # noqa: BLE001
+            logger.exception('readiness check failed for %s', module)
+            continue
+        if not status['ready']:
+            missing[module] = status['missing']
+    return jsonify(missing=missing, installing=install_in_progress(),
+                   can_install=utils_general.user_has_permission('edit_controllers', silent=True))
+
+
+@blueprint.route('/admin/device_setup/install/<kind>/<module>', methods=('POST',))
+@flask_login.login_required
+def admin_device_setup_install(kind, module):
+    from aot.utils import device_setup
+    if not _device_setup_kind(kind) or module not in device_setup.module_types(kind):
+        return jsonify(error='unknown device type'), 400
+    if not utils_general.user_has_permission('edit_controllers', silent=True):
+        return jsonify(error='permission', permission='edit_controllers'), 403
+    return jsonify(device_setup.start_install(module))
+
+
+@blueprint.route('/admin/device_setup/status/<kind>/<module>', methods=('GET',))
+@flask_login.login_required
+def admin_device_setup_status(kind, module):
+    from aot.utils import device_setup
+    if not _device_setup_kind(kind) or module not in device_setup.module_types(kind):
+        return jsonify(error='unknown device type'), 400
+    status = device_setup.dependency_status(module)
+    if not status['ready'] and not status['installing']:
+        status['log'] = device_setup.dependency_log_tail(8)
+    return jsonify(status)
 
 
 @blueprint.route('/admin/dependencies', methods=('GET', 'POST'))
@@ -708,13 +659,23 @@ def _save_docker_auto_update(form):
         flash(gettext("Automatic updates are off."), "success")
 
 
+def _updater_switch_command():
+    """The one line that installs (or modernises) the updater. It copies the
+    files from the image this container runs, so it needs nothing but Docker
+    (docker/updater/aot_updater_switch.sh)."""
+    image = switch_image_reference()
+    return (f'docker run --rm --entrypoint cat {image} '
+            f'/app/docker/updater/aot_updater_switch.sh | sh -s {image}')
+
+
 def _admin_upgrade_docker():
     """Admin → Upgrade for a Docker deployment.
 
     The app never runs the update. It writes a request naming a version, and
-    the updater sidecar (if the operator opted into it) does the privileged
+    the updater sidecar (part of the standard install) does the privileged
     work and reports back through the same shared directory. With no updater
-    present this degrades to an accurate status page plus the host commands.
+    present this degrades to an accurate status page plus the one-time command
+    that sets it up.
     """
     updater = updater_status()
     status = docker_update.read_status()
@@ -784,6 +745,10 @@ def _admin_upgrade_docker():
         registry_image=DOCKER_IMAGE,
         upgrade_available=bool(upgrade_exists),
         updater_present=updater['present'],
+        # An updater that predates stack-file sync and self-update still
+        # installs versions, but needs the same one-time switch.
+        updater_current=updater['current'],
+        switch_command=_updater_switch_command(),
         registry_ok=not errors,
         docker_update_status=status,
         auto_update_enabled=bool(getattr(mod_misc, 'docker_auto_update', False)),
@@ -811,7 +776,7 @@ def admin_upgrade():
     #  * availability comes from the registry, not the git tag list — the image
     #    is published minutes after the tag (aot/utils/update_availability.py);
     #  * the app cannot apply the update itself, because `docker compose up -d`
-    #    recreates this very container. It hands a request to the opt-in updater
+    #    recreates this very container. It hands a request to the updater
     #    sidecar and watches the result (aot/utils/docker_update.py).
     if DOCKER_CONTAINER:
         return _admin_upgrade_docker()

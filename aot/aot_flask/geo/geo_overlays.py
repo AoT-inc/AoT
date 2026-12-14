@@ -178,13 +178,16 @@ class GeoOverlayManager:
             # 카메라 마커의 바라보는 방향·지면 영역(`aot/space/camera_coverage.py`).
             # 한 번에 읽는다 — 마커마다 조회하지 않는다.
             cam_hfov = {}
+            cam_ptz = set()
             cam_ids = {u for u, k in bound_kinds.items() if k == 'camera'}
             if cam_ids:
                 try:
                     from aot.databases.models import Camera
+                    _cam_devs = [bound_devices[u] for u in cam_ids if u in bound_devices]
                     cam_hfov = {c.unique_id: c.hfov_deg for c in Camera.query.filter(
-                        Camera.unique_id.in_(
-                            [bound_devices[u] for u in cam_ids if u in bound_devices])).all()}
+                        Camera.unique_id.in_(_cam_devs)).all()}
+                    from aot.space.camera_coverage import ptz_cameras
+                    cam_ptz = ptz_cameras(_cam_devs)
                 except Exception as exc:
                     current_app.logger.warning('[GeoOverlays] 카메라 hfov 읽기 실패: %s', exc)
 
@@ -275,7 +278,8 @@ class GeoOverlayManager:
 
                 if s.unique_id in cam_ids:
                     GeoOverlayManager._inject_camera_view(
-                        s, feat, cam_hfov.get(resolved_device))
+                        s, feat, cam_hfov.get(resolved_device),
+                        ptz=resolved_device in cam_ptz)
 
                 # Overwrite aot_type if missing OR null (old Leaflet data stored aot_type: null)
                 if not feat['properties'].get('aot_type'):
@@ -328,11 +332,11 @@ class GeoOverlayManager:
     # aim·aim_source·footprint·hfov_assumed 도 읽기 때 주입하는 파생값이다(aim 정본은
     # meta_json['aim'], 쓰는 길은 장치 배치 엔드포인트).
     _STORED_STRUCT_PROPS = ('aot_type', 'device_id', 'channel_id',
-                            'aim', 'aim_source', 'footprint', 'hfov_assumed')
+                            'aim', 'aim_source', 'footprint', 'hfov_assumed', 'ptz')
 
     @staticmethod
-    def _inject_camera_view(shape, feat, hfov_deg):
-        """카메라 마커 feature.properties 에 aim / aim_source / footprint / hfov_assumed."""
+    def _inject_camera_view(shape, feat, hfov_deg, ptz=False):
+        """카메라 마커 feature.properties 에 aim / aim_source / footprint / hfov_assumed / ptz."""
         from aot.space import camera_aim, camera_coverage
         props = feat['properties']
         aim = camera_aim.marker_aim(shape)
@@ -344,6 +348,7 @@ class GeoOverlayManager:
         props['aim_source'] = 'marker' if aim else None
         props['footprint'] = foot
         props['hfov_assumed'] = not hfov_deg
+        props['ptz'] = bool(ptz)
 
     # @manual geo/api-reference#details-post-apigeooverlays
     @staticmethod

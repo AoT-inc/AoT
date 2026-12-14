@@ -20,12 +20,14 @@ Read-only.
 import json
 import logging
 import os
+import secrets
 import time
 
 from aot.config import (AOT_VERSION, DOCKER_CONTAINER, DOCKER_IMAGE,
-                        DOCKER_IMAGE_TAG, DOCKER_UPDATE_HEARTBEAT_FILE,
+                        DOCKER_IMAGE_TAG, DOCKER_UPDATE_HEALTH_KEY_FILE,
+                        DOCKER_UPDATE_HEARTBEAT_FILE,
                         DOCKER_UPDATE_HEARTBEAT_MAX_AGE,
-                        DOCKER_UPDATE_STATUS_FILE)
+                        DOCKER_UPDATE_STATUS_FILE, DOCKER_UPDATER_PROTOCOL)
 
 logger = logging.getLogger("aot.update_availability")
 
@@ -75,17 +77,28 @@ def _read_json(path):
         return None
 
 
+def switch_image_reference():
+    """Image the one-time updater switch command copies its files from: the
+    one this container runs. The tag is the release version when the compose
+    file did not pass AOT_IMAGE_TAG through (installs predating that)."""
+    return running_image_reference() or f'{DOCKER_IMAGE}:{AOT_VERSION}'
+
+
 def updater_status():
-    """State of the (opt-in) updater sidecar.
+    """State of the updater sidecar (or host timer), from its heartbeat.
 
-    Phase 1 ships no updater, so this reports absent everywhere -- the upgrade
-    page uses it to choose between a one-click button and the manual host
-    instructions, and must not offer a button that nothing would answer.
+    The upgrade page uses it to choose between the one-click button and the
+    one-time switch command, and must not offer a button that nothing would
+    answer.
 
-    :return: dict with 'present' (bool), 'last_seen' (epoch or None) and
-             'state' (the updater's own last reported state, or None)
+    :return: dict with 'present' (bool), 'last_seen' (epoch or None),
+             'state' (the updater's own last reported state, or None),
+             'protocol' (int handshake version, 1 for updaters that predate
+             the field) and 'current' (protocol >= DOCKER_UPDATER_PROTOCOL:
+             syncs the compose file and updates itself)
     """
-    result = {'present': False, 'last_seen': None, 'state': None}
+    result = {'present': False, 'last_seen': None, 'state': None,
+              'protocol': None, 'current': False}
     if not DOCKER_CONTAINER:
         return result
 
@@ -101,6 +114,11 @@ def updater_status():
         return result
 
     result['last_seen'] = last_seen
+    try:
+        result['protocol'] = int(heartbeat.get('version') or 1)
+    except (TypeError, ValueError):
+        result['protocol'] = 1
+    result['current'] = result['protocol'] >= DOCKER_UPDATER_PROTOCOL
     # Stale heartbeat means the sidecar is gone, not idle. Treating "gone" as
     # "present" would offer a button whose request file nothing ever reads.
     if time.time() - last_seen <= DOCKER_UPDATE_HEARTBEAT_MAX_AGE:
@@ -149,6 +167,50 @@ def health_snapshot(detail=False):
 
 
 def health_detail_key():
-    """Shared secret that lets a non-browser caller (the phase-2 updater) read
-    the detailed health payload. Unset means "logged-in users only"."""
-    return os.environ.get('AOT_HEALTH_KEY') or None
+    """Shared secret that lets a non-browser caller (the updater) read the
+    detailed health payload.
+
+    AOT_HEALTH_KEY wins when set. Otherwise a Docker install keeps a random key
+    in the shared update directory, created here on first use, which the updater
+    reads from the same volume -- so the health gate works without anyone
+    generating a secret. Outside Docker, unset means "logged-in users only".
+    """
+    key = os.environ.get('AOT_HEALTH_KEY')
+    if key:
+        return key
+    if not DOCKER_CONTAINER:
+        return None
+    return _shared_health_key()
+
+
+def _shared_health_key(path=None):
+    path = path or DOCKER_UPDATE_HEALTH_KEY_FILE
+    try:
+        with open(path, encoding='utf-8') as fh:
+            key = fh.readline().strip()
+        if key:
+            return key
+    except FileNotFoundError:
+        pass
+    except OSError:
+        logger.exception("Could not read the health key")
+        return None
+
+    # O_EXCL: two gunicorn workers asking at the same moment must end up with
+    # one key, not overwrite each other's.
+    key = secrets.token_hex(24)
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        try:
+            with open(path, encoding='utf-8') as fh:
+                return fh.readline().strip() or None
+        except OSError:
+            return None
+    except OSError:
+        logger.exception("Could not create the health key")
+        return None
+    with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+        fh.write(key + '\n')
+    return key

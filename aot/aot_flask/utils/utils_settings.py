@@ -1274,11 +1274,9 @@ def twin_service_state(supported, flag, hb, now=None):
 
 
 def twin_install_command():
-    """하트비트가 없는 기존 설치에서 관리자가 한 번 실행할 명령(Docker / 직접 설치). 새 구성에서는 필요 없다."""
+    """하트비트가 없는 기존 직접 설치에서 관리자가 한 번 실행할 명령. Docker 는 웹 앱이 대신 띄우므로 ''."""
     from aot.config import DOCKER_CONTAINER
-    if DOCKER_CONTAINER:
-        return 'docker compose -f docker/docker-compose.prod.yml up -d aot_twin'
-    return 'sudo %s/aot/scripts/upgrade_commands.sh install-aottwin' % INSTALL_DIRECTORY
+    return '' if DOCKER_CONTAINER else 'sudo %s/aot/scripts/upgrade_commands.sh install-aottwin' % INSTALL_DIRECTORY
 
 
 def twin_state_info(supported, flag, hb):
@@ -1292,9 +1290,11 @@ def twin_state_info(supported, flag, hb):
     if code == 'starting':
         hint = gettext('The service picks up the switch within a minute. This page updates by itself.')
     elif code == 'unresponsive':
-        hint = gettext('The Digital Twin service is not answering. If AoT was installed before the service '
-                       'became part of the default setup, an administrator needs to run this once:')
         command = twin_install_command()
+        hint = (gettext('The Digital Twin service is not answering. If AoT was installed before the service '
+                        'became part of the default setup, an administrator needs to run this once:') if command else
+                gettext('The Digital Twin service is not answering. AoT starts it by itself, which can take '
+                        'a few minutes. This page updates by itself.'))
     return {'code': code, 'text': text, 'hint': hint, 'command': command,
             'poll_ms': _TWIN_POLL_MS.get(code, 0)}
 

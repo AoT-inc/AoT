@@ -105,7 +105,8 @@ def test_state_names_match_on_both_sides():
 def test_shared_paths_match_on_both_sides():
     """앱은 /app/aot_local/update, 업데이터는 /state/update 로 같은 곳을 본다.
     파일 이름이 어긋나면 요청이 영원히 안 읽힌다."""
-    from aot.config import (DOCKER_UPDATE_HEARTBEAT_FILE,
+    from aot.config import (DOCKER_UPDATE_HEALTH_KEY_FILE,
+                            DOCKER_UPDATE_HEARTBEAT_FILE,
                             DOCKER_UPDATE_LOG_FILE, DOCKER_UPDATE_REQUEST_FILE,
                             DOCKER_UPDATE_STATUS_FILE)
 
@@ -114,7 +115,8 @@ def test_shared_paths_match_on_both_sides():
             (DOCKER_UPDATE_REQUEST_FILE, 'request.json'),
             (DOCKER_UPDATE_STATUS_FILE, 'status.json'),
             (DOCKER_UPDATE_HEARTBEAT_FILE, 'heartbeat.json'),
-            (DOCKER_UPDATE_LOG_FILE, 'update.log')):
+            (DOCKER_UPDATE_LOG_FILE, 'update.log'),
+            (DOCKER_UPDATE_HEALTH_KEY_FILE, 'health.key')):
         assert app_path.endswith(script_suffix), app_path
         assert f'"$STATE_DIR/{script_suffix}"' in text, script_suffix
 
@@ -131,15 +133,27 @@ def test_updater_is_not_in_the_base_compose_file():
     assert 'aot_updater' in COMPOSE_UPDATER.read_text()
 
 
+def _shell_function(text, name):
+    """`name() {` 부터 맨 앞 `}` 까지 — 주석 줄은 뺀다."""
+    m = re.search(rf'^{name}\(\) \{{\n(.*?)^\}}', text, re.S | re.M)
+    assert m, f"{name}() 를 찾지 못했다"
+    return '\n'.join(line for line in m.group(1).splitlines()
+                     if not line.lstrip().startswith('#'))
+
+
 def test_updater_recreates_with_the_base_file_only():
-    """자기 자신을 교체 대상에서 빼는 유일한 장치다."""
+    """자기 자신을 교체 대상에서 빼는 유일한 장치다.
+
+    오버레이 이름이 스크립트에 나오는 곳은 자기 재생성 도우미
+    (recreate_self_if_needed) 뿐이어야 한다 — 업데이트 경로의 compose 호출이
+    오버레이를 넘기면 업데이터가 업데이트 도중 자기 자신을 재생성한다."""
     text = SCRIPT.read_text()
     assert 'AOT_COMPOSE_FILE:-docker/docker-compose.prod.yml' in text
-    # 주석은 뺀다 — 헤더가 오버레이를 설명하는 것은 정상이다. 문제는 실행되는
-    # 코드가 오버레이를 compose 인자로 넘기는 것이다.
-    code = '\n'.join(line for line in text.splitlines()
-                     if not line.lstrip().startswith('#'))
-    assert 'docker-compose.updater.yml' not in code
+    for fn in ('compose', 'compose_with', 'recreate', 'run_update', 'rollback'):
+        body = _shell_function(text, fn)
+        assert 'docker-compose.updater.yml' not in body, fn
+        assert '_overlay' not in body, fn
+    assert 'aot_updater' in _shell_function(text, 'recreate_self_if_needed')
 
 
 def test_health_key_lives_in_the_base_compose_file():
@@ -251,3 +265,178 @@ def test_updater_takes_the_last_line_of_backup_output():
 
 if __name__ == '__main__':
     sys.exit(pytest.main([__file__, '-v']))
+
+
+# --------------------------------------------------------------------------
+# 웹만으로 업데이트 (2026-12-11): 기본 포함·설정 없음·스택 파일 동기화·자기 갱신
+# --------------------------------------------------------------------------
+SWITCH = REPO / "docker" / "updater" / "aot_updater_switch.sh"
+DOCKERIGNORE = REPO / ".dockerignore"
+
+
+def _stack_files(path):
+    m = re.search(r'^STACK_FILES="([^"]+)"', path.read_text(), re.M)
+    assert m, path
+    return m.group(1).split()
+
+
+def test_overlay_needs_no_settings():
+    """설치하는 사람이 .env 에 아무것도 넣지 않아도 떠야 한다.
+    `${X:?...}` 하나만 있어도 compose 가 기동을 거부한다."""
+    text = COMPOSE_UPDATER.read_text()
+    assert ':?' not in text
+    assert 'AOT_PROJECT_DIR' not in text.split('services:', 1)[1]
+
+
+def test_overlay_mounts_the_checkout_anywhere_and_finds_its_host_path():
+    """같은 경로 마운트(AOT_PROJECT_DIR)는 사람이 경로를 적어야 했다.
+    이제 `..` 을 아무 데나 마운트하고, 스크립트가 자기 마운트 표에서
+    호스트 경로를 읽어 --project-directory 로 넘긴다."""
+    yml = COMPOSE_UPDATER.read_text()
+    assert '- ..:/project' in yml
+    assert 'AOT_PROJECT_MOUNT=/project' in yml
+    text = SCRIPT.read_text()
+    assert '--project-directory' in _shell_function(text, 'compose_with')
+    assert '.Mounts' in _shell_function(text, 'discover_host_project_dir')
+
+
+def test_updater_runs_only_the_script_from_the_installed_image():
+    """업데이터는 아무것도 빌드하지 않는다. 공식 docker CLI 이미지가 설치된 AoT
+    이미지에서 스크립트를 꺼내 자체 점검 후 실행한다. 스크립트의 출처는 운영자의
+    AOT_IMAGE_REPO 하나뿐이어야 한다 — aot_data(앱이 쓸 수 있는 볼륨)에서
+    실행하면 앱 탈취가 곧 Docker 소켓(호스트 root) 탈취가 된다."""
+    yml = COMPOSE_UPDATER.read_text()
+    assert 'build:' not in yml.split('services:', 1)[1]
+    assert re.search(r'^    image: docker:\d+(\.\d+)*-cli$', yml, re.M)
+    assert '$${AOT_IMAGE_REPO}:' in yml
+    assert '/app/docker/updater/aot_docker_update.sh' in yml
+    assert '--self-test' in yml
+    m = re.search(r'AOT_UPDATER_SELF=(\S+)', yml)
+    assert m and not m.group(1).startswith('/state')
+    assert 'script=' + m.group(1) in yml
+    # 업데이트 뒤 다시 읽는 것도 대상 이미지에서 꺼낸 사본뿐이다
+    body = _shell_function(SCRIPT.read_text(), 'reload_self')
+    assert '$STACK_TMP/docker/updater/aot_docker_update.sh' in body
+    assert '--self-test' in body
+
+
+def test_stack_files_travel_in_the_image():
+    """업데이터가 이미지에서 꺼내는 파일은 이미지에 실려 있어야 한다.
+    .dockerignore 는 화이트리스트라 빠지면 조용히 '동기화할 것 없음' 이 된다."""
+    ignore = DOCKERIGNORE.read_text()
+    files = _stack_files(SCRIPT)
+    assert files == _stack_files(SWITCH), "업데이터와 전환 스크립트의 목록이 다르다"
+    for f in files:
+        rel = f
+        allowed = (f'!{rel}' in ignore or
+                   any(f'!{d}/' in ignore
+                       for d in ('docker/updater',) if rel.startswith(d + '/')))
+        assert allowed, f"{rel} 이 이미지에 실리지 않는다(.dockerignore)"
+        assert (REPO / rel).is_file(), rel
+
+
+# 업데이터 서비스 정의의 지문 -> AOT_UPDATER_STACK.
+# 서비스가 바뀌면 설치된 업데이터는 새 스크립트만으로는 그 변경을 얻지
+# 못한다(컨테이너를 다시 만들어야 한다). AOT_UPDATER_STACK 을 올려야 업데이터가
+# 업데이트 직후 자기 자신을 재생성한다. 아래 지문이 어긋나면:
+#   1) docker-compose.updater.yml 의 AOT_UPDATER_STACK 을 1 올리고
+#   2) 여기 표에 새 번호와 새 지문을 추가한다.
+UPDATER_STACK_FINGERPRINTS = {
+    2: '5d3b775e5be2a4da',
+}
+
+
+def _updater_fingerprint():
+    import hashlib
+    h = hashlib.sha256()
+    yml = COMPOSE_UPDATER.read_text()
+    # 주석은 지문에서 뺀다 — 설명을 고치는 것은 재생성 사유가 아니다.
+    service = yml.split('services:', 1)[1]
+    service = '\n'.join(l for l in service.splitlines()
+                        if l.strip() and not l.lstrip().startswith('#'))
+    # AOT_UPDATER_STACK 줄 자체는 뺀다 — 번호를 올리는 것이 지문을 바꾸면
+    # 표를 채울 수가 없다.
+    service = '\n'.join(l for l in service.splitlines()
+                        if 'AOT_UPDATER_STACK=' not in l)
+    h.update(service.encode())
+    return h.hexdigest()[:16]
+
+
+def test_updater_stack_is_raised_when_the_updater_service_changes():
+    m = re.search(r'AOT_UPDATER_STACK=(\d+)', COMPOSE_UPDATER.read_text())
+    assert m
+    stack = int(m.group(1))
+    assert stack in UPDATER_STACK_FINGERPRINTS, (
+        f"AOT_UPDATER_STACK={stack} 의 지문이 표에 없다: {_updater_fingerprint()}")
+    want = UPDATER_STACK_FINGERPRINTS[stack]
+    assert want == _updater_fingerprint(), (
+        "업데이터 서비스 정의(docker-compose.updater.yml)가 바뀌었다. "
+        "AOT_UPDATER_STACK 을 올리고 새 지문을 표에 넣을 것: "
+        f"{stack + 1}: '{_updater_fingerprint()}'")
+
+
+def test_updater_protocol_matches_on_both_sides():
+    from aot.config import DOCKER_UPDATER_PROTOCOL
+    m = re.search(r'^UPDATER_PROTOCOL=(\d+)', SCRIPT.read_text(), re.M)
+    assert m and int(m.group(1)) == DOCKER_UPDATER_PROTOCOL
+
+
+def test_new_scripts_pass_self_test_and_syntax():
+    r = subprocess.run(['sh', '-n', str(SWITCH)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    r = subprocess.run(['sh', str(SCRIPT), '--self-test'],
+                       capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0 and r.stdout.startswith('ok protocol'), r.stdout + r.stderr
+
+
+def test_health_key_is_created_once_and_reused(tmp_path, monkeypatch):
+    from aot.utils import update_availability as ua
+    monkeypatch.delenv('AOT_HEALTH_KEY', raising=False)
+    monkeypatch.setattr(ua, 'DOCKER_CONTAINER', True)
+    path = tmp_path / 'update' / 'health.key'
+    monkeypatch.setattr(ua, 'DOCKER_UPDATE_HEALTH_KEY_FILE', str(path))
+
+    first = ua.health_detail_key()
+    assert first and len(first) == 48
+    assert path.read_text().strip() == first
+    assert (path.stat().st_mode & 0o777) == 0o600
+    assert ua.health_detail_key() == first
+
+    monkeypatch.setenv('AOT_HEALTH_KEY', 'operator-chosen')
+    assert ua.health_detail_key() == 'operator-chosen'
+
+
+def test_health_key_is_not_invented_outside_docker(tmp_path, monkeypatch):
+    from aot.utils import update_availability as ua
+    monkeypatch.delenv('AOT_HEALTH_KEY', raising=False)
+    monkeypatch.setattr(ua, 'DOCKER_CONTAINER', False)
+    path = tmp_path / 'health.key'
+    monkeypatch.setattr(ua, 'DOCKER_UPDATE_HEALTH_KEY_FILE', str(path))
+    assert ua.health_detail_key() is None
+    assert not path.exists()
+
+
+@pytest.mark.parametrize('heartbeat,protocol,current', [
+    ({'version': '1'}, 1, False),
+    ({}, 1, False),
+    ({'version': '2'}, 2, True),
+])
+def test_updater_status_reports_the_protocol(tmp_path, monkeypatch,
+                                             heartbeat, protocol, current):
+    from aot.utils import update_availability as ua
+    hb = tmp_path / 'heartbeat.json'
+    hb.write_text(json.dumps(dict(heartbeat, timestamp=time.time())))
+    monkeypatch.setattr(ua, 'DOCKER_CONTAINER', True)
+    monkeypatch.setattr(ua, 'DOCKER_UPDATE_HEARTBEAT_FILE', str(hb))
+    monkeypatch.setattr(ua, 'DOCKER_UPDATE_STATUS_FILE', str(tmp_path / 'none'))
+    st = ua.updater_status()
+    assert st['present'] and st['protocol'] == protocol and st['current'] is current
+
+
+def test_switch_command_copies_from_the_running_image(monkeypatch):
+    from aot.aot_flask import routes_admin
+    monkeypatch.setattr(routes_admin, 'switch_image_reference',
+                        lambda: 'ghcr.io/aot-inc/aot:26.12.3')
+    cmd = routes_admin._updater_switch_command()
+    assert cmd == ('docker run --rm --entrypoint cat ghcr.io/aot-inc/aot:26.12.3 '
+                   '/app/docker/updater/aot_updater_switch.sh | sh -s ghcr.io/aot-inc/aot:26.12.3')

@@ -32992,3 +32992,7 @@ msgstr "इसे नई जगह पर खींचें, फिर सह�
 #: aot/aot_flask/static/js/geo/aot-geo-panel.js
 msgid "Delete this equipment?"
 msgstr "यह उपकरण हटाएँ?"
+
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "डिजिटल ट्विन सेवा जवाब नहीं दे रही है। AoT इसे अपने आप शुरू करता है, जिसमें कुछ मिनट लग सकते हैं। यह पेज अपने आप अपडेट होता है।"

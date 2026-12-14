@@ -38,7 +38,8 @@ _CONTRACT = {
     'place': ({}, {'lines': list}),
     'measure': ({'device_id': str, 'measurement_id': str, 'measure_type': str, 'unit': str, 'max_age_s': int},
                 {'value': (int, float, type(None))}),
-    'output': ({'output_id': str, 'channel': str, 'output_kind': str, 'value_type': str},
+    'output': ({'output_id': str, 'channel': str, 'output_kind': str, 'value_type': str, 'control_kind': str,
+                'channel_num': int},
                {'state': (str, int, float, type(None))}),
     'input': ({'input_id': str}, {'active': (bool, type(None))}),
     'function': ({'function_id': str, 'func_kind': str}, {'active': (bool, type(None))}),
@@ -268,7 +269,7 @@ class GateTest(unittest.TestCase):
     def _pick(self, user, now, screen=None, session_key=None):
         return ((self.row, True), None) if self.row else (None, None)
 
-    def _run(self, ctx=None, show=None, tool='measure', op='latest', out=None):
+    def _run(self, ctx=None, show=None, tool='control', op='device_set', out=None):
         body = out if out is not None else {'status': 'success'}
         res = _out(body)
         got = sb.post_for(None, tool, op, res, ctx or _CTX, show, {})
@@ -333,6 +334,24 @@ class GateTest(unittest.TestCase):
             got = self._run()
         self.assertEqual({'status': 'success'}, json.loads(got[0]['text']))
 
+    def test_explaining_lookups_show_blocks_only_when_asked(self):
+        """설명용 조회(장소 요약·측정)는 블록을 띄우지 않는다 — `_show_on_screen` 을 명시해서 켰을 때만(26-12-11 1안)."""
+        for tool, op in sorted(sb.LOOKUP_OPS):
+            with self.subTest(tool=tool, op=op):
+                self.queued.clear()
+                self._run(tool=tool, op=op)
+                self._run(tool=tool, op=op, show='auto')
+                self.assertEqual([], self.queued)
+                self._run(tool=tool, op=op, show='on')
+                self.assertEqual(1, len(self.queued))
+
+    def test_control_and_p3_ops_still_show_blocks(self):
+        for tool, op in sorted(sb.OPS - sb.LOOKUP_OPS):
+            with self.subTest(tool=tool, op=op):
+                self.queued.clear()
+                sb.post_for(None, tool, op, _out({'status': 'success'}), _CTX, None, {})   # screen.act 는 한 줄을 덧붙인다
+                self.assertEqual(1, len(self.queued))
+
     def test_ops_outside_the_table_are_ignored(self):
         res = _out({'status': 'success'})
         self.assertIs(res, sb.post_for(None, 'weather', 'now', res, _CTX, None, {}))
@@ -380,9 +399,11 @@ class OwnershipTest(unittest.TestCase):
         with mock.patch('aot.utils.ai_screen_cards.card_auto_enabled', lambda: True), \
                 mock.patch('aot.tools.screen_follow._pick_screen', lambda *a, **k: ((row, True), None)):
             with mock.patch.object(sb, 'derive', lambda *a: []):
-                self.assertFalse(sb.owns_values(_CTX, None, 'measure', 'latest', {}, {}))
+                self.assertFalse(sb.owns_values(_CTX, 'on', 'measure', 'latest', {}, {}))
             with mock.patch.object(sb, 'derive', lambda *a: [{'op': 'upsert'}]):
-                self.assertTrue(sb.owns_values(_CTX, None, 'measure', 'latest', {}, {}))
+                self.assertTrue(sb.owns_values(_CTX, 'on', 'measure', 'latest', {}, {}))
+                # 명시하지 않은 설명용 조회는 board 가 맡지 않는다 — 값 카드 한 장이 대신 오른다
+                self.assertFalse(sb.owns_values(_CTX, None, 'measure', 'latest', {}, {}))
 
 
 class QueueTest(unittest.TestCase):

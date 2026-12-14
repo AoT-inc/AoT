@@ -41,6 +41,9 @@ services:
       # 웹 앱이 직접 MCP 컨테이너로 넘긴다(aot/aot_flask/mcp_forward.py). 공개 주소 하나로
       # 웹과 MCP 가 같이 닿는다 — 직접 설치의 nginx 와 같은 동작.
       - AOT_MCP_UPSTREAM=http://aot_mcp:5700
+      # Embedded OAuth redirect allowlist (comma-separated). Empty = built-in default (claude.ai/claude.com
+      # + loopback). Setting it REPLACES the default, so keep the Claude callbacks in the list.
+      - AOT_MCP_REDIRECT_ALLOWLIST=${AOT_MCP_REDIRECT_ALLOWLIST:-}
       # influxdb is a sibling container in this stack — reach it by service name
       # on the compose network (8086 internal), NOT host.docker.internal:8086
       # (the host only exposes 8087, and the host-gateway route to :8086 is

@@ -62,3 +62,32 @@ def models_for(names, *, vocabulary=None):
     canonical = dict(device_kind_models())
     return {n: canonical[canonical_kind(n, vocabulary=vocabulary)]
             for n in names}
+
+
+#: 사람이 장치 **종류**를 부르는 낱말 → 정본 종류. 이름이 아니라 종류다:
+#: "카메라 보여 줘" 의 '카메라' 는 어느 장치의 이름에도 없다(이름은 'D3'·'VIGI
+#: C540V'). 검색은 이름·드라이버만 비교하므로 이 표가 없으면 0건이 된다
+#: (2026-12-07 aot-006 실측: '카메라'·'CCTV'·'씨씨티비' 모두 0건).
+#: AoT 는 한국 전용이 아니다 — 다국어 낱말을 함께 둔다. 비교는 소문자·공백 제거.
+KIND_WORDS = {
+    'camera': (
+        'camera', 'cameras', 'cam', 'cams', 'webcam', 'ipcam', 'ipcamera',
+        'cctv', 'cctvs', 'surveillancecamera', 'securitycamera', 'ptz',
+        '카메라', '캠', '씨씨티비', '시시티비', '감시카메라', '방범카메라', '웹캠',
+        'ip카메라', 'cctv카메라', '촬영기',
+        'カメラ', '監視カメラ', '防犯カメラ', 'ウェブカメラ',
+        '摄像头', '摄像机', '监控', '監視器', '攝影機', '監控攝影機',
+        'cámara', 'camara', 'câmera', 'caméra', 'kamera', 'telecamera',
+        'камера', 'กล้อง', 'kamerapengawas',
+    ),
+}
+
+_WORD_TO_KIND = {w.replace(' ', '').lower(): k
+                 for k, words in KIND_WORDS.items() for w in words}
+
+
+def kind_for_word(term):
+    """`term` 이 장치 종류를 부르는 낱말이면 정본 종류, 아니면 None."""
+    if not term:
+        return None
+    return _WORD_TO_KIND.get(''.join(str(term).split()).lower())

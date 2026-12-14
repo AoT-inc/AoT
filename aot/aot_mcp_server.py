@@ -4,7 +4,8 @@
 AoT MCP Server — Standalone Model Context Protocol server.
 
 Exposes all AoT native tools (sensor queries, device control, spatial data,
-schedules, energy reports) via the MCP protocol (2024-11-05).
+schedules, energy reports) via the MCP protocol (2024-11-05 .. 2025-11-25,
+plus 2026-07-28 over http).
 
 Dual-mode transport:
   stdio (default) : JSON-RPC 2.0 over stdin/stdout.
@@ -50,6 +51,8 @@ if _INSTALL_DIR not in sys.path:
 logger = logging.getLogger("aot_mcp_server")
 
 # ── MCP protocol constants ─────────────────────────────────────────────────────
+# Baseline assumed before initialize (no resource_link). Negotiation uses
+# _SUPPORTED_PROTOCOLS / LATEST_PROTOCOL below.
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "aot-mcp-server"
 SERVER_VERSION = "1.0.0"
@@ -109,7 +112,8 @@ def _session_head(content, name, arguments, session_key, role):
 class StdioMCPServer:
     """Reads JSON-RPC requests from stdin, writes responses to stdout.
 
-    Follows MCP protocol 2024-11-05 (요청한 버전이 _SUPPORTED_PROTOCOLS 안이면 그 버전으로 협상):
+    Follows MCP protocol 2024-11-05 .. 2025-11-25 (요청한 버전이 _SUPPORTED_PROTOCOLS 안이면 그 버전,
+    모르는 버전이면 LATEST_PROTOCOL 로 협상):
       1. initialize       → capabilities handshake
       2. notifications/initialized → client ready signal
       3. tools/list       → return all available tools
@@ -253,7 +257,7 @@ class StdioMCPServer:
                 return
             self._authed = True
             asked = str((params or {}).get("protocolVersion") or "").strip()
-            self._protocol = asked if asked in _SUPPORTED_PROTOCOLS else PROTOCOL_VERSION
+            self._protocol = asked if asked in _SUPPORTED_PROTOCOLS else LATEST_PROTOCOL
             self._agent_id = agent_id
             # stdio 는 연결 주소가 없으므로 환경변수로 좁힌다(HTTP 의 ?tools=lite).
             role = mcp_auth.narrow_profile(role, os.environ.get("AOT_MCP_TOOLS"))
@@ -377,7 +381,11 @@ class StdioMCPServer:
 #: initialize 에서 협상 가능한 프로토콜 버전. 도구만 노출하므로 이 범위에서는
 #: 능력 선언이 동일하고, 클라이언트가 요구한 버전을 그대로 돌려주면 된다.
 #: 2025-03-26 부터 Streamable HTTP 가 표준 전송이다.
-_SUPPORTED_PROTOCOLS = ("2024-11-05", "2025-03-26", "2025-06-18")
+_SUPPORTED_PROTOCOLS = ("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25")
+#: Spec: if the server does not support the requested version it answers with the
+#: latest one it supports (the client then decides). Old clients still get their own
+#: version back; only unknown/missing versions land here. Keep the tuple oldest→newest.
+LATEST_PROTOCOL = _SUPPORTED_PROTOCOLS[-1]
 
 #: resources/* 로 처리하는 메서드(읽기 전용 AI 카드 자료). 그 밖의 resources/* 는 "없는 메서드".
 _RESOURCE_METHODS = ("resources/list", "resources/read", "resources/templates/list")
@@ -601,7 +609,7 @@ def _run_http_server(app, port=5700):
 
         if method == "initialize":
             asked = (params.get("protocolVersion") or "").strip()
-            version = asked if asked in _SUPPORTED_PROTOCOLS else PROTOCOL_VERSION
+            version = asked if asked in _SUPPORTED_PROTOCOLS else LATEST_PROTOCOL
             # 어떤 AI 클라이언트가 붙었는지 남긴다(stdio 는 이미 남김). 화면 연동
             # 설계(2026-10)에서 클라이언트별 동작을 실측하려는 것 — 사용자 기기는
             # 여기서 알 수 없다(원격 커넥터는 그 회사 서버가 호출한다).
@@ -754,7 +762,7 @@ def _run_http_server(app, port=5700):
             "name": SERVER_NAME,
             "version": SERVER_VERSION,
             "host": SERVER_HOST,
-            "protocol": PROTOCOL_VERSION,
+            "protocol": LATEST_PROTOCOL,
             "tool_count": len(tools),
         })
 

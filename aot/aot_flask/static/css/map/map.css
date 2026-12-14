@@ -516,6 +516,9 @@ body.aot-map-fullscreen-active .grid-stack-item {
   border-radius: var(--aot-radius-md);
 }
 
+/* 3D 현장 모형 설정은 배치 탭에서만 지도를 보이고, 그 탭이 서랍 안에 스크롤 없이 들어가도록 낮춘다. */
+.map-option-preview-compact { height: calc(var(--aot-space-6) * 4); }
+
 /* 주소 검색 상자 — 지도 위에 떠 있지만 상자 자신은 칠하지 않는다. */
 .map-option-search-inner {
   pointer-events: auto;
@@ -2651,3 +2654,11 @@ body.aot-map-fullscreen-active .grid-stack-item {
 /* 병합 줄 — 결과 목록 아래 선 하나로 나뉜다. 라벨은 공용 한 줄 말줄임을 풀어 긴 번역이 줄을 바꾼다. */
 .aot-parcel-merge { border-top: 1px solid var(--aot-border-neutral); border-bottom: 0; padding-top: var(--aot-space-3); }
 .aot-parcel-merge .aot-modal-option-label { max-width: none; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+
+/* 3D 현장 모형 서랍 — 단추 줄의 왼쪽에 놓는 설명 글. 공용 규칙은 행 안의 글을 줄 전체(100%)로
+   내려 단추 위에 한 줄을 더 쓰는데, 서랍은 높이가 한정이라 단추 옆으로 올린다. */
+.aot-modal-option-row > .aot-modal-body-text.aot-m3d-aside {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-top: 0;
+}

@@ -37,3 +37,4 @@ starting_aotflask=\n#### 설정 완료를 위해 aotflask를 수동으로 시작
 install_complete_log=#### AoT 설치 완료 %s\n
 install_duration=#### 전체 설치 시간: %d분 %d초\n
 completion_banner=\n***************************************\n** AoT 설치가 완료되었습니다! **\n***************************************\n\n모든 설치가 완료되었습니다. 하지만 모든 설정이 완료된 것을 의미하지는 않습니다.\n문제가 발생했다면 아래 로그를 확인하세요:\n%s/install/setup.log\n\n웹 브라우저에서 https://%s/ 주소(또는 장치의 IP 주소)로 접속하면 AoT 홈페이지로 이동합니다.\n관리자 계정을 생성하고 설정을 진행해 주세요.\n
+influx_auto_selected=#### InfluxDB: %s (자동 = 설치된 것 유지, 없으면 32비트 ARM 은 1.x·64비트는 2.x, 바꾸려면 AOT_INFLUX=0|1|2)\n

@@ -17,7 +17,7 @@ import sqlite3
 import stat
 import time
 
-from aot.config import (AOT_VERSION, BACKUP_PATH, PATH_MATTER_DATA, PATH_STATIC,
+from aot.config import (AOT_VERSION, BACKUP_PATH, DATABASE_PATH, PATH_MATTER_DATA, PATH_STATIC,
                         PATH_USER_SCRIPTS, SQL_DATABASE_AOT)
 from aot.utils.service_control import reload_frontend
 from aot.utils.system_pi import (assure_path_exists, get_directory_free_space,
@@ -61,6 +61,12 @@ UPLOAD_DIRS = UPLOAD_DIRECTORIES + [
 BACKUP_ONLY_DIRS = [
     (PATH_MATTER_DATA, "matter_data"),
 ]
+
+# The 3D site model's build-server address and key (aot/utils/site_model/remote.py).
+# Only this file: the photos next to it are large raw material and are not backed
+# up. Same place as paths.root(), which would create the folder as a side effect.
+SITE_MODEL_REMOTE = os.path.join(DATABASE_PATH, "site_model", "remote.json")
+SITE_MODEL_REMOTE_BACKUP = "site_model_remote.json"
 
 BACKUP_DIR_PREFIX = "AoT-backup-"
 
@@ -268,6 +274,10 @@ def docker_backup_create():
             else:
                 logger.warning(f"Database file not found at {SQL_DATABASE_AOT}, skipping")
 
+            if os.path.isfile(SITE_MODEL_REMOTE):
+                shutil.copy2(SITE_MODEL_REMOTE,
+                             os.path.join(tmp_dir, SITE_MODEL_REMOTE_BACKUP))
+
             for src_dir, subfolder in UPLOAD_DIRS:
                 if not os.path.isdir(src_dir):
                     continue
@@ -340,6 +350,15 @@ def docker_backup_restore(src_dir):
                 sidecar = SQL_DATABASE_AOT + suffix
                 if os.path.isfile(sidecar):
                     os.remove(sidecar)
+
+        # A backup without the file leaves the current setting alone.
+        backup_remote = os.path.join(src_dir, SITE_MODEL_REMOTE_BACKUP)
+        if os.path.isfile(backup_remote):
+            os.makedirs(os.path.dirname(SITE_MODEL_REMOTE), mode=0o700, exist_ok=True)
+            tmp_remote = f"{SITE_MODEL_REMOTE}.restoring"
+            shutil.copyfile(backup_remote, tmp_remote)
+            os.chmod(tmp_remote, 0o600)
+            os.replace(tmp_remote, SITE_MODEL_REMOTE)
 
         for target_dir, subfolder in UPLOAD_DIRS:
             extract_dir = os.path.join(src_dir, subfolder)

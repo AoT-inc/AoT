@@ -1474,8 +1474,8 @@ class DaemonController:
             if not updater_status()['present']:
                 self.logger.warning(
                     "Docker auto-update is enabled but no updater service is "
-                    "running, so nothing can install the update. Enable the "
-                    "updater overlay or the host timer "
+                    "running, so nothing can install the update. Settings > "
+                    "Upgrade shows the one-time command that starts it "
                     "(docs/design/docker-auto-update.md).")
                 return
 

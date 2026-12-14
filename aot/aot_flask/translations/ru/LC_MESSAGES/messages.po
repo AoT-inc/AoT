@@ -33276,3 +33276,7 @@ msgstr "Перетащите на новое место и нажмите «Со
 #: aot/aot_flask/static/js/geo/aot-geo-panel.js
 msgid "Delete this equipment?"
 msgstr "Удалить это оборудование?"
+
+#: aot/aot_flask/utils/utils_settings.py
+msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr "Служба «Цифровой двойник» не отвечает. AoT запустит её сам, это может занять несколько минут. Страница обновляется автоматически."

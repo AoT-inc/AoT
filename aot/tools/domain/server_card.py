@@ -43,6 +43,9 @@ CALL_IF_FAILED = "screen(op='card', title='%s', text='<one-line conclusion, max 
 #: 서버 자동 카드(장소·날씨·값)의 사용자별 분당 상한 — 수신함 한도(`ai_screen_cards.RATE_PER_MIN`=6)의 나머지는 AI 몫이다.
 #: 26-11-08 실사용: 하루씩 나눈 이력 조회 7번이 자동 카드 7장을 올려 한도를 다 쓰고, AI 가 올리려던 요약 카드가 막혔다.
 AUTO_PER_MIN = 3
+#: 자동 카드 사이의 최소 간격 — 질문 하나(병렬·연속 조회 묶음)에 한 장(26-12-11 사용자 결정 1안). 장소·날씨·값을 여러 번
+#: 조회하며 설명하면 카드가 잇달아 바뀌어 화면을 가렸다. 묶음의 첫 카드만 오르고 나머지는 `auto_card_budget` 으로 건너뛴다.
+AUTO_GAP_S = 20.0
 _AUTO_LOCK = threading.Lock()
 _AUTO_SENT = {}
 
@@ -55,7 +58,7 @@ def take_auto_slot(user, now=None):
     now = time.monotonic() if now is None else now
     with _AUTO_LOCK:
         sent = [t for t in _AUTO_SENT.get(user, ()) if now - t < 60.0]
-        ok = len(sent) < AUTO_PER_MIN
+        ok = len(sent) < AUTO_PER_MIN and not (sent and now - sent[-1] < AUTO_GAP_S)
         if ok:
             sent.append(now)
         _AUTO_SENT[user] = sent

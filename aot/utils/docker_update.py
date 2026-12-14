@@ -3,8 +3,8 @@
 
 The app cannot update itself: `docker compose up -d` recreates the very
 container that ran it, killing the command midway. So the privileged work lives
-in a separate opt-in sidecar (docker/updater/), and the two talk through files
-in the shared aot_data volume:
+in the updater sidecar (docker/docker-compose.updater.yml), and the two talk
+through files in the shared aot_data volume:
 
     update/request.json    app  -> updater   "please install <version>"
     update/status.json     updater -> app    state machine + result

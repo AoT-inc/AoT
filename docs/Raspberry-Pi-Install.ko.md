@@ -74,6 +74,7 @@ docker compose version
 ```bash
 mkdir -p ~/AoT/docker && cd ~/AoT/docker
 curl -fsSLO https://raw.githubusercontent.com/AoT-inc/AoT/v<버전>/docker/docker-compose.prod.yml
+curl -fsSLO https://raw.githubusercontent.com/AoT-inc/AoT/v<버전>/docker/docker-compose.updater.yml
 curl -fsSL -o .env https://raw.githubusercontent.com/AoT-inc/AoT/v<버전>/docker/.env.prod.example
 ```
 
@@ -109,7 +110,7 @@ nano .env
 `Ctrl+O`, `Enter` 로 저장하고 `Ctrl+X` 로 나옵니다. 그리고 켭니다.
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml -f docker-compose.updater.yml up -d
 docker compose -f docker-compose.prod.yml ps
 ```
 
@@ -161,7 +162,7 @@ COMPOSE_PROFILES=matter
 `MATTER_LOG_LEVEL` 은 `info` 그대로 둡니다. `debug` 로 올리면 서버가 Wi-Fi 비밀번호를 로그에 그대로 남깁니다. 저장하고 다시 올립니다.
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml -f docker-compose.updater.yml up -d
 docker compose -f docker-compose.prod.yml ps
 ```
 
@@ -193,7 +194,7 @@ docker compose -f docker-compose.prod.yml -f docker-compose.matter-ble.yml up -d
 
 ## 업그레이드 { #upgrade }
 
-[Docker 배포판 업그레이드](Upgrade-Backup-Restore.md#docker)와 같습니다. 새 버전의 `docker-compose.prod.yml` 을 받고 `.env` 의 `AOT_IMAGE_TAG` 를 같은 번호로 바꾼 뒤 `pull` 과 `up -d` 를 합니다. Matter 서버 버전은 자동으로 올라가지 않으며 `.env` 의 `MATTER_SERVER_TAG` 로 정합니다.
+[Docker 배포판 업그레이드](Upgrade-Backup-Restore.md#docker)와 같습니다. 화면의 **관리 → 업그레이드** 에서 새 버전을 설치합니다. 업데이터가 이미지와 함께 설계도(`docker-compose.prod.yml`)도 새 버전으로 바꿉니다. Matter 서버 버전은 자동으로 올라가지 않으며 `.env` 의 `MATTER_SERVER_TAG` 로 정합니다.
 
 ## 안 될 때 { #trouble }
 

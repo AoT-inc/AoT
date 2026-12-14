@@ -69,7 +69,8 @@ Review these values in `docker/.env`:
 Start the stack:
 
 ```bash
-docker compose -f docker/docker-compose.prod.yml up -d
+docker compose -f docker/docker-compose.prod.yml \
+               -f docker/docker-compose.updater.yml up -d
 ```
 
 Then open a web browser to the host's IP address on that port.

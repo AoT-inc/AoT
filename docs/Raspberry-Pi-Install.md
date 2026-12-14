@@ -74,6 +74,7 @@ This is the same as [step 2 of the Install guide](guide/g03-install.md). `<versi
 ```bash
 mkdir -p ~/AoT/docker && cd ~/AoT/docker
 curl -fsSLO https://raw.githubusercontent.com/AoT-inc/AoT/v<version>/docker/docker-compose.prod.yml
+curl -fsSLO https://raw.githubusercontent.com/AoT-inc/AoT/v<version>/docker/docker-compose.updater.yml
 curl -fsSL -o .env https://raw.githubusercontent.com/AoT-inc/AoT/v<version>/docker/.env.prod.example
 ```
 
@@ -109,7 +110,7 @@ Check the four lines from [step 3 of the Install guide](guide/g03-install.md). O
 Save with `Ctrl+O`, `Enter` and exit with `Ctrl+X`. Then start it.
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml -f docker-compose.updater.yml up -d
 docker compose -f docker-compose.prod.yml ps
 ```
 
@@ -161,7 +162,7 @@ COMPOSE_PROFILES=matter
 Leave `MATTER_LOG_LEVEL` at `info`. If you raise it to `debug`, the server writes Wi-Fi passwords to the log as they are. Save and bring it up again.
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml -f docker-compose.updater.yml up -d
 docker compose -f docker-compose.prod.yml ps
 ```
 
@@ -193,7 +194,7 @@ As described on the [Matter page](Matter.md#add-shared), share the device from i
 
 ## Upgrading { #upgrade }
 
-This is the same as [Upgrading a Docker deployment](Upgrade-Backup-Restore.md#docker). Download the new version's `docker-compose.prod.yml`, change `AOT_IMAGE_TAG` in `.env` to the same number, then run `pull` and `up -d`. The Matter server version does not go up automatically; you set it with `MATTER_SERVER_TAG` in `.env`.
+This is the same as [Upgrading a Docker deployment](Upgrade-Backup-Restore.md#docker). Install the new version from **Manage → Upgrade** in the web interface. The updater replaces `docker-compose.prod.yml` with the new version's together with the image. The Matter server version does not go up automatically; you set it with `MATTER_SERVER_TAG` in `.env`.
 
 ## Troubleshooting { #trouble }
 
