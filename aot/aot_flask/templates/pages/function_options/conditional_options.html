@@ -1,4 +1,4 @@
-<div id="mod_function_{{each_function.unique_id}}">
+<div id="mod_function_{{each_function.unique_id}}" data-aot-tabs>
     {% from 'pages/map/map_option_macros.html' import render_device_map with context %}
     <form id="form_function_{{each_function.unique_id}}" method="post" action="/function"
           onsubmit="event.preventDefault(); var b = document.getElementById('mod_function_save_{{each_function.unique_id}}'); if (b) { b.click(); } return false;">
@@ -11,6 +11,7 @@
 
 
     {# Location settings and map #}
+    <div data-aot-tab="basic" data-aot-tab-label="{{_('Basic')}}">
     <div class="map-option-section">
       <div class="col-12 aot-col-flush">
         {{ render_device_map(
@@ -39,7 +40,7 @@
       <div class="aot-modal-body-text">
         <div class="d-flex justify-content-between align-items-center mb-2">
             <strong>{{_('Help')}}</strong>
-            <a href="{{ manual_url('Functions/#conditional') }}" target="_blank"><span class="fas fa-question-circle aot-help-icon"></span></a>
+            <a href="{{ manual_url('Functions/#conditional') }}" target="_blank" aria-label="{{ _('Help') }}"><span class="fas fa-question-circle aot-help-icon"></span></a>
         </div>
         {{_("Conditional functions can not only execute Python 3 code, but also interact with AoT using conditions and actions within the code.")}}
         {{_("For more information, see the")}} <a href="{{ manual_url('Functions/#conditional') }}" target="_blank">{{_('Conditional Functions documentation')}}</a>.
@@ -55,7 +56,7 @@
 
     <div id="return_text_{{each_function.unique_id}}" class="mb-3"></div>
 
-    <div class="aot-modal-group-title">{{_('Options')}}</div>
+    <div class="aot-modal-group-title">{{_('Basic Settings')}}</div>
     <div class="aot-modal-container">
         <div class="aot-modal-option-row">
             <label class="aot-modal-option-label">{{form_conditional.name.label(class_='mb-0')}}</label>
@@ -174,8 +175,11 @@
             </div>
         </div>
 
-        <hr class="my-3">
+    </div>
+    </div>{# /basic #}
 
+    <div data-aot-tab="options" data-aot-tab-label="{{_('Code')}}">
+    <div class="aot-modal-container">
         <div class="form-group mb-3">
             <div class="aot-modal-subgroup-title mb-2">{{form_conditional.conditional_import.label.text}}</div>
             <textarea class="form-control aot-modern-input aot-input-code" id="conditional_import"
@@ -197,12 +201,15 @@
                 name="conditional_status" rows="5" type="text">{{each_function.conditional_status}}</textarea>
         </div>
     </div>
+    </div>{# /options #}
 
   </form>
 
+  {# Outside the save form: these rows are forms of their own. #}
+  <div data-aot-tab="conditions" data-aot-tab-label="{{_('Conditions')}}">
   <div class="aot-modal-group-title">
     {{_('Conditions')}}
-    <a href="{{ manual_url('Functions/#conditional-options') }}" target="_blank">
+    <a href="{{ manual_url('Functions/#conditional-options') }}" target="_blank" aria-label="{{ _('Help') }}">
         <span class="fas fa-question-circle aot-help-icon"></span>
     </a>
   </div>
@@ -239,9 +246,12 @@
     {% endfor %}
   </div>
 
+  </div>{# /conditions #}
+
+  <div data-aot-tab="actions" data-aot-tab-label="{{_('Actions')}}">
   <div class="aot-modal-group-title">
       {{_('Actions')}}
-      <a href="{{ manual_url('Actions/') }}" target="_blank"><span class="fas fa-question-circle aot-help-icon"></span></a>
+      <a href="{{ manual_url('Actions/') }}" target="_blank" aria-label="{{ _('Help') }}"><span class="fas fa-question-circle aot-help-icon"></span></a>
   </div>
 
   <div class="aot-modal-container">
@@ -292,4 +302,5 @@
     }
     $('.clockpicker').clockpicker();
   </script>
+  </div>{# /actions #}
 </div>

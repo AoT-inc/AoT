@@ -6,13 +6,14 @@
 })
 %}
 
-<div id="mod_function_{{each_function.unique_id}}">
+<div id="mod_function_{{each_function.unique_id}}" data-aot-tabs>
   <form id="form_function_{{each_function.unique_id}}" method="post" action="/function"
         onsubmit="event.preventDefault(); var b = document.getElementById('mod_function_save_{{each_function.unique_id}}'); if (b) { b.click(); } return false;">
     {{form_mod_pid_base.csrf_token}}
     {{form_mod_pid_base.function_id(value=each_function.unique_id)}}
     {{form_mod_pid_base.function_type(value='pid')}}
 
+    <div data-aot-tab="basic" data-aot-tab-label="{{_('Basic')}}">
     {% from 'pages/map/map_option_macros.html' import render_device_map with context %}
     <div class="map-option-section">
       <div class="col-12 aot-col-flush">
@@ -161,6 +162,9 @@
         {% endif %}
     </div>
 
+    </div>{# /basic #}
+
+    <div data-aot-tab="options" data-aot-tab-label="{{_('Options')}}">
     <div class="aot-modal-group-title">{{_('PID Parameters')}}</div>
     <div class="aot-modal-container">
 
@@ -219,124 +223,16 @@
         <div class="aot-modal-option-row">
             <label class="aot-modal-option-label">{{form_mod_pid_base.integrator_max.label(class_='mb-0')}}</label>
             <div class="aot-modal-option-control">
-                {{form_mod_pid_base.integrator_max(class_='form-control aot-modern-input', value=each_function.integrator_min, **{'title':_('Limits the minimum of the integrator')})}}
+                {{form_mod_pid_base.integrator_max(class_='form-control aot-modern-input', value=each_function.integrator_max, **{'title':_('Limits the maximum of the integrator')})}}
             </div>
         </div>
         <div class="aot-modal-option-row">
             <label class="aot-modal-option-label">{{form_mod_pid_base.integrator_min.label(class_='mb-0')}}</label>
             <div class="aot-modal-option-control">
-                {{form_mod_pid_base.integrator_min(class_='form-control aot-modern-input', value=each_function.integrator_max, **{'title':_('Limits the maximum of the integrator')})}}
+                {{form_mod_pid_base.integrator_min(class_='form-control aot-modern-input', value=each_function.integrator_min, **{'title':_('Limits the minimum of the integrator')})}}
             </div>
         </div>
     </div>
-
-    <div class="aot-modal-group-title">{{_('Output Settings')}}</div>
-    <div class="aot-modal-container">
-
-        <div class="aot-modal-option-row">
-            <label class="aot-modal-option-label">{{form_mod_pid_base.raise_output_id.label(class_='mb-0')}}</label>
-            <div class="aot-modal-option-control">
-                <select class="form-control aot-modern-select selectpicker" data-style="btn-white" data-live-search="true"
-                    id="raise_output_id" name="raise_output_id" title="{{_('Select output to raise the measured value')}}">
-                    <option value="">{{_('Inactive')}}</option>
-                    {%- for each_output in choices_output_channels -%}
-                    <option value="{{each_output['value']}}" {% if each_function.raise_output_id==each_output['value'] %} selected{% endif %}>{{each_output['item']}}</option>
-                    {%- endfor -%}
-                </select>
-            </div>
-        </div>
-
-        {% for each_output in output if each_function.raise_output_id and "," in each_function.raise_output_id and each_function.raise_output_id.split(",")[0] == each_output.unique_id %}
-
-        <div class="aot-modal-option-row">
-            {% if 'output_types' in dict_outputs[each_output.output_type] and dict_outputs[each_output.output_type]['output_types']|length > 1 %}
-            <label class="aot-modal-option-label">{{form_mod_pid_base.raise_output_type.label(class_='mb-0')}}</label>
-            <div class="aot-modal-option-control">
-                <select class="form-control aot-modern-select selectpicker" data-style="btn-white"
-                    id="raise_output_type" name="raise_output_type" title="{{_('Output Action (On/Off, PWM, Value, Volume, etc.)')}}">
-                    <option value="">{{_('Select One')}}</option>
-                    {%- for each_type in dict_outputs[each_output.output_type]['output_types'] -%}
-                    <option value="{{each_type}}" {% if each_function.raise_output_type==each_type %} selected{% endif %}>{{dict_output_type[each_type]}}</option>
-                    {%- endfor -%}
-                </select>
-            </div>
-            {% else %}
-                <label class="aot-modal-option-label">{{form_mod_pid_base.raise_output_type.label(class_='mb-0')}}</label>
-                <div class="aot-modal-option-control">
-                    <input class="form-control aot-modern-input" disabled="" value="{{dict_output_type[dict_outputs[each_output.output_type]['output_types'][0]]}}" type="text">
-                    <input type="hidden" id="raise_output_type" name="raise_output_type" value="{{each_function.raise_output_type}}">
-                </div>
-            {% endif %}
-        </div>
-
-        <div class="aot-modal-container">
-            <div class="row small-gutters p-3">
-            {% if each_function.raise_output_type == 'pwm' %}
-            {% include 'pages/function_options/pid_options/output_pwm_raise.html' %}
-            {% elif each_function.raise_output_type == 'on_off' %}
-            {% include 'pages/function_options/pid_options/output_on_off_raise.html' %}
-            {% elif each_function.raise_output_type == 'value' %}
-            {% include 'pages/function_options/pid_options/output_value_raise.html' %}
-            {% elif each_function.raise_output_type == 'volume' %}
-            {% include 'pages/function_options/pid_options/output_volume_raise.html' %}
-            {% endif %}
-            </div>
-        </div>
-        {% endfor %}
-
-        <div class="aot-modal-option-row">
-            <label class="aot-modal-option-label">{{form_mod_pid_base.lower_output_id.label(class_='mb-0')}}</label>
-            <div class="aot-modal-option-control">
-                <select class="form-control aot-modern-select selectpicker" data-style="btn-white" data-live-search="true"
-                    id="lower_output_id" name="lower_output_id" title="{{_('Select output to lower the measured value')}}">
-                    <option value="">{{_('Inactive')}}</option>
-                    {%- for each_output in choices_output_channels -%}
-                    <option value="{{each_output['value']}}" {% if each_function.lower_output_id==each_output['value'] %} selected{% endif %}>{{each_output['item']}}</option>
-                    {%- endfor -%}
-                </select>
-            </div>
-        </div>
-
-        {% for each_output in output if each_function.lower_output_id and "," in each_function.lower_output_id and each_function.lower_output_id.split(",")[0] == each_output.unique_id %}
-
-        <div class="aot-modal-option-row">
-            {% if 'output_types' in dict_outputs[each_output.output_type] and dict_outputs[each_output.output_type]['output_types']|length > 1 %}
-            <label class="aot-modal-option-label">{{form_mod_pid_base.lower_output_type.label(class_='mb-0')}}</label>
-            <div class="aot-modal-option-control">
-                <select class="form-control aot-modern-select selectpicker" data-style="btn-white"
-                    id="lower_output_type" name="lower_output_type" title="{{_('Output Action (On/Off, PWM, Value, Volume, etc.)')}}">
-                    <option value="">{{_('Select One')}}</option>
-                    {%- for each_type in dict_outputs[each_output.output_type]['output_types'] -%}
-                    <option value="{{each_type}}" {% if each_function.lower_output_type==each_type %} selected{% endif %}>{{dict_output_type[each_type]}}</option>
-                    {%- endfor -%}
-                </select>
-            </div>
-            {% else %}
-                <label class="aot-modal-option-label">{{form_mod_pid_base.lower_output_type.label(class_='mb-0')}}</label>
-                <div class="aot-modal-option-control">
-                    <input class="form-control aot-modern-input" disabled="" value="{{dict_output_type[dict_outputs[each_output.output_type]['output_types'][0]]}}" type="text">
-                    <input type="hidden" id="lower_output_type" name="lower_output_type" value="{{each_function.lower_output_type}}">
-                </div>
-            {% endif %}
-        </div>
-
-        <div class="aot-modal-container">
-            <div class="row small-gutters p-3">
-            {% if each_function.lower_output_type == 'pwm' %}
-            {% include 'pages/function_options/pid_options/output_pwm_lower.html' %}
-            {% elif each_function.lower_output_type == 'on_off' %}
-            {% include 'pages/function_options/pid_options/output_on_off_lower.html' %}
-            {% elif each_function.lower_output_type == 'value' %}
-            {% include 'pages/function_options/pid_options/output_value_lower.html' %}
-            {% elif each_function.lower_output_type == 'volume' %}
-            {% include 'pages/function_options/pid_options/output_volume_lower.html' %}
-            {% endif %}
-            </div>
-        </div>
-        {% endfor %}
-
-    </div>
-
 
     <div class="aot-modal-group-title">{{_('Setpoint Tracking')}}</div>
     <div class="aot-modal-container">
@@ -419,6 +315,116 @@
         </div>
 
     </div>
+    </div>{# /options #}
+
+    <div data-aot-tab="channels" data-aot-tab-label="{{_('Output')}}">
+    <div class="aot-modal-group-title">{{_('Output Settings')}}</div>
+    <div class="aot-modal-container">
+
+        <div class="aot-modal-option-row">
+            <label class="aot-modal-option-label">{{form_mod_pid_base.raise_output_id.label(class_='mb-0')}}</label>
+            <div class="aot-modal-option-control">
+                <select class="form-control aot-modern-select selectpicker" data-style="btn-white" data-live-search="true"
+                    id="raise_output_id" name="raise_output_id" title="{{_('Select output to raise the measured value')}}">
+                    <option value="">{{_('Inactive')}}</option>
+                    {%- for each_output in choices_output_channels -%}
+                    <option value="{{each_output['value']}}" {% if each_function.raise_output_id==each_output['value'] %} selected{% endif %}>{{each_output['item']}}</option>
+                    {%- endfor -%}
+                </select>
+            </div>
+        </div>
+
+        {% for each_output in output if each_function.raise_output_id and "," in each_function.raise_output_id and each_function.raise_output_id.split(",")[0] == each_output.unique_id %}
+
+        <div class="aot-modal-option-row">
+            {% if 'output_types' in dict_outputs[each_output.output_type] and dict_outputs[each_output.output_type]['output_types']|length > 1 %}
+            <label class="aot-modal-option-label">{{form_mod_pid_base.raise_output_type.label(class_='mb-0')}}</label>
+            <div class="aot-modal-option-control">
+                <select class="form-control aot-modern-select selectpicker" data-style="btn-white"
+                    id="raise_output_type" name="raise_output_type" title="{{_('Output Action (On/Off, PWM, Value, Volume, etc.)')}}">
+                    <option value="">{{_('Select One')}}</option>
+                    {%- for each_type in dict_outputs[each_output.output_type]['output_types'] -%}
+                    <option value="{{each_type}}" {% if each_function.raise_output_type==each_type %} selected{% endif %}>{{dict_output_type[each_type]}}</option>
+                    {%- endfor -%}
+                </select>
+            </div>
+            {% else %}
+                <label class="aot-modal-option-label">{{form_mod_pid_base.raise_output_type.label(class_='mb-0')}}</label>
+                <div class="aot-modal-option-control">
+                    <input class="form-control aot-modern-input" disabled="" value="{% if each_output.output_type in dict_outputs %}{{dict_output_type[dict_outputs[each_output.output_type]['output_types'][0]]}}{% else %}{{each_output.output_type}}{% endif %}" type="text">
+                    <input type="hidden" id="raise_output_type" name="raise_output_type" value="{{each_function.raise_output_type}}">
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="aot-modal-container">
+            <div class="row small-gutters p-3">
+            {% if each_function.raise_output_type == 'pwm' %}
+            {% include 'pages/function_options/pid_options/output_pwm_raise.html' %}
+            {% elif each_function.raise_output_type == 'on_off' %}
+            {% include 'pages/function_options/pid_options/output_on_off_raise.html' %}
+            {% elif each_function.raise_output_type == 'value' %}
+            {% include 'pages/function_options/pid_options/output_value_raise.html' %}
+            {% elif each_function.raise_output_type == 'volume' %}
+            {% include 'pages/function_options/pid_options/output_volume_raise.html' %}
+            {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="aot-modal-option-row">
+            <label class="aot-modal-option-label">{{form_mod_pid_base.lower_output_id.label(class_='mb-0')}}</label>
+            <div class="aot-modal-option-control">
+                <select class="form-control aot-modern-select selectpicker" data-style="btn-white" data-live-search="true"
+                    id="lower_output_id" name="lower_output_id" title="{{_('Select output to lower the measured value')}}">
+                    <option value="">{{_('Inactive')}}</option>
+                    {%- for each_output in choices_output_channels -%}
+                    <option value="{{each_output['value']}}" {% if each_function.lower_output_id==each_output['value'] %} selected{% endif %}>{{each_output['item']}}</option>
+                    {%- endfor -%}
+                </select>
+            </div>
+        </div>
+
+        {% for each_output in output if each_function.lower_output_id and "," in each_function.lower_output_id and each_function.lower_output_id.split(",")[0] == each_output.unique_id %}
+
+        <div class="aot-modal-option-row">
+            {% if 'output_types' in dict_outputs[each_output.output_type] and dict_outputs[each_output.output_type]['output_types']|length > 1 %}
+            <label class="aot-modal-option-label">{{form_mod_pid_base.lower_output_type.label(class_='mb-0')}}</label>
+            <div class="aot-modal-option-control">
+                <select class="form-control aot-modern-select selectpicker" data-style="btn-white"
+                    id="lower_output_type" name="lower_output_type" title="{{_('Output Action (On/Off, PWM, Value, Volume, etc.)')}}">
+                    <option value="">{{_('Select One')}}</option>
+                    {%- for each_type in dict_outputs[each_output.output_type]['output_types'] -%}
+                    <option value="{{each_type}}" {% if each_function.lower_output_type==each_type %} selected{% endif %}>{{dict_output_type[each_type]}}</option>
+                    {%- endfor -%}
+                </select>
+            </div>
+            {% else %}
+                <label class="aot-modal-option-label">{{form_mod_pid_base.lower_output_type.label(class_='mb-0')}}</label>
+                <div class="aot-modal-option-control">
+                    <input class="form-control aot-modern-input" disabled="" value="{% if each_output.output_type in dict_outputs %}{{dict_output_type[dict_outputs[each_output.output_type]['output_types'][0]]}}{% else %}{{each_output.output_type}}{% endif %}" type="text">
+                    <input type="hidden" id="lower_output_type" name="lower_output_type" value="{{each_function.lower_output_type}}">
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="aot-modal-container">
+            <div class="row small-gutters p-3">
+            {% if each_function.lower_output_type == 'pwm' %}
+            {% include 'pages/function_options/pid_options/output_pwm_lower.html' %}
+            {% elif each_function.lower_output_type == 'on_off' %}
+            {% include 'pages/function_options/pid_options/output_on_off_lower.html' %}
+            {% elif each_function.lower_output_type == 'value' %}
+            {% include 'pages/function_options/pid_options/output_value_lower.html' %}
+            {% elif each_function.lower_output_type == 'volume' %}
+            {% include 'pages/function_options/pid_options/output_volume_lower.html' %}
+            {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+    </div>{# /channels #}
 
   </form>
 </div>

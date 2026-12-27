@@ -258,7 +258,7 @@ class EditEachKindTest(unittest.TestCase):
 
     def test_help_lists_each_kind(self):
         card = dispatch.help_card('configure.edit')
-        self.assertEqual(set(EDIT), set(card['by_value']))
+        self.assertEqual(set(EDIT) | {'device'}, set(card['by_value']))   # device: 장치 화면 초안
         self.assertIn('params', card['by_value']['input']['takes'])
         self.assertNotIn('params', card['by_value']['widget']['takes'])
         self.assertIn('options', card['by_value']['widget']['takes'])

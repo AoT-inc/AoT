@@ -202,7 +202,9 @@ $(document).ready(function(){
   var tmnContainer = document.getElementById('forecast-tmn-' + unique_id);
   var tmxContainer = document.getElementById('forecast-tmx-' + unique_id);
 
-  // Helper: convert a "yyyymmddhhmm" string into a Date object
+  // Helper: convert a "yyyymmddhhmm" string into a Date object.
+  // 두 벽시계(예보 시계)의 차이만 쓰므로 UTC 로 읽는다 — 브라우저 시계로 읽으면
+  // 보는 사람 쪽 서머타임 전환이 끼는 날 차이가 한 시간 틀렸다.
   function parseDateString(dstr) {
     if (!dstr || dstr.length < 12) {
       return new Date();
@@ -212,7 +214,7 @@ $(document).ready(function(){
     var day = parseInt(dstr.substr(6,2));
     var hour = parseInt(dstr.substr(8,2));
     var minute = parseInt(dstr.substr(10,2));
-    return new Date(year, month, day, hour, minute, 0, 0);
+    return new Date(Date.UTC(year, month, day, hour, minute, 0, 0));
   }
 
   // 예보의 시계 — forecast.json 의 `tz`(장치 현지). 예보의 `now` 가 그 시계의

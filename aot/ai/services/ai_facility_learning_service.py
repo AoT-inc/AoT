@@ -28,7 +28,7 @@ from aot.databases.models import (
     AIFeedbackEvent,
     AIContextRecord,
 )
-from aot.utils.timekit import naive_utc, utc_now
+from aot.utils.timekit import naive_utc, utc_now, iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -269,7 +269,7 @@ class AIFacilityLearningService:
                 "stalled": stalled,
                 "stalled_since_days": stalled_since_days,
                 "last_feedback_at": (
-                    learning_record.last_feedback_at.isoformat()
+                    iso_utc(learning_record.last_feedback_at)
                     if learning_record.last_feedback_at
                     else None
                 ),

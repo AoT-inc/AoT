@@ -4,7 +4,7 @@
         <div class="modal-content">
             <div class="modal-header border-0">
                 <h5 class="aot-modal-title w-100">{{ _('GIS Settings') }}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ _('Close') }}">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -73,6 +73,36 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    <div class="aot-modal-section-title">{{ _('Directions') }}</div>
+                    <div class="aot-modal-container">
+                        <div class="aot-modal-option-row">
+                            <label class="aot-modal-option-label">{{ _('Routing service') }}</label>
+                            <div class="aot-modal-option-control">
+                                <input type="hidden" name="route_provider" id="modal_route_provider_val">
+                                <div class="dropdown">
+                                    <button type="button" class="btn aot-pill-btn aot-pill-btn-primary dropdown-toggle" id="modal_route_provider_btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        {{ _('Select') }}
+                                    </button>
+                                    <div class="dropdown-menu" id="modal_route_provider_menu" aria-labelledby="modal_route_provider_btn"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="aot-modal-option-row" id="modal_route_key_row">
+                            <label class="aot-modal-option-label" for="modal_route_api_key">{{ _('API Key') }}</label>
+                            <div class="aot-modal-option-control">
+                                <input type="password" class="form-control aot-modern-input" name="route_api_key" id="modal_route_api_key" autocomplete="new-password">
+                            </div>
+                        </div>
+                        <div class="aot-modal-option-row" id="modal_route_clear_row">
+                            <label class="aot-modal-option-label" for="modal_route_api_key_clear">{{ _('Delete the saved key') }}</label>
+                            <div class="aot-modal-option-control">
+                                <input type="checkbox" name="route_api_key_clear" id="modal_route_api_key_clear">
+                            </div>
+                        </div>
+                        <div class="aot-option-tip" id="modal_route_tip"></div>
+                        <a class="aot-option-tip" id="modal_route_signup" target="_blank" rel="noopener noreferrer">{{ _('Sign up and get an API key') }}</a>
                     </div>
 
                     {# @manual geo/settings#design-theme-colors #}
@@ -301,11 +331,46 @@ function openGeoSettings() {
                 btn.text({{ _("Select")|tojson }});
             }
 
+            aotGeoRouteProviders = (data.saved_state && data.saved_state.route_providers) || [];
+            const rMenu = $('#modal_route_provider_menu').empty();
+            aotGeoRouteProviders.forEach(p => {
+                $('<a class="dropdown-item" href="#"></a>').attr('data-value', p.id).text(p.name).appendTo(rMenu);
+            });
+            aotGeoShowRouteProvider((data.saved_state && data.saved_state.route_provider) || '');
+
             $('#geoSettingsLoading').hide();
             form.fadeIn();
         }
     });
 }
+
+let aotGeoRouteProviders = [];
+function aotGeoShowRouteProvider(id) {
+    const p = aotGeoRouteProviders.find(x => x.id === id);
+    $('#modal_route_provider_val').val(id);
+    $('#modal_route_provider_btn').text(p ? p.name : {{ _("Select")|tojson }});
+    $('#modal_route_api_key').val('');
+    $('#modal_route_api_key_clear').prop('checked', false);
+    $('#modal_route_key_row').toggle(!!(p && p.builtin));
+    $('#modal_route_clear_row').toggle(!!(p && p.builtin && p.key_set));
+    const tips = [];
+    if (p) {
+        if (!p.builtin) {
+            tips.push({{ _("The API key of this service is set on its map layer.")|tojson }});
+        } else {
+            tips.push(p.key_set ? {{ _("A key is saved. Leave the field empty to keep it.")|tojson }}
+                                : {{ _("No key is saved yet.")|tojson }});
+        }
+        tips.push(p.traffic ? {{ _("Travel times by car include traffic.")|tojson }}
+                            : {{ _("Travel times do not include traffic.")|tojson }});
+    }
+    $('#modal_route_tip').text(tips.join(' '));
+    $('#modal_route_signup').toggle(!!(p && p.signup_url)).attr('href', (p && p.signup_url) || null);
+}
+$(document).on('click', '#modal_route_provider_menu .dropdown-item', function(e) {
+    e.preventDefault();
+    aotGeoShowRouteProvider($(this).attr('data-value'));
+});
 
 $(document).on('input change', '#geoSettingsForm .aot-geo-theme-color', function() {
     $(this).removeAttr('data-unset');

@@ -45,6 +45,9 @@ def compact_plot(p):
         row['days'] = p.get('days_since_planted')
     if p.get('ended_on'):
         row['ended_on'] = p['ended_on']
+    for k in ('plants', 'plants_est'):
+        if p.get(k) is not None:
+            row[k] = p[k]
     row['id'] = p.get('unique_id')
     return row
 
@@ -56,7 +59,8 @@ def compact_list(out):
     res = {k: v for k, v in out.items() if k != '_reading'}
     res['plots'] = [compact_plot(p) for p in out['plots']]
     if out['plots']:
-        res['_reading'] = [_NOTE]
+        res['_reading'] = [_NOTE] + [n for n in out.get('_reading') or []
+                                     if n.startswith("'plants'")]
     return res
 
 

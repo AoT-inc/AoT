@@ -186,10 +186,11 @@ Drag a layer by the grip handle on its left to reorder it; the new order is save
 
 ## Layer Preview { #layer-preview }
 
-Open a layer's settings window (gear icon) and a preview map appears at the top, drawn with the options currently entered. It reloads whenever you change an option, so a key or a style can be checked before saving.
+Open a layer's settings window (gear icon) and a preview map appears at the top, drawn with the options currently entered. On a screen that is tall enough, the map stays at the top while you scroll through the settings below it. It reloads whenever you change an option, so a key or a style can be checked before saving.
 
 - The layer button at the top right of the preview switches the base map and toggles overlay channels; those toggles are saved with the layer.
 - If no preview appears, check the API key or network connection.
+- A layer with channels lists them one per line: a name and an on/off switch. If you clear a name, the default name is used.
 
 ---
 

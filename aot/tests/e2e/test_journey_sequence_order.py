@@ -28,6 +28,8 @@ def _open_sequence_settings(page, base_url):
     card = page.locator('.grid-stack-item').filter(
         has=page.locator(f'input[value="{F.FUNCTION_SEQUENCE}"]')).first
     card.locator('a.aot-function-settings-open').first.click()
+    # Action cards live in the settings modal's "actions" tab, hidden until it is picked.
+    page.locator('.aot-option-tabs [aria-controls$="_tab_actions"]').first.click(timeout=20000)
     page.wait_for_selector('[id^="mod_action_"]', timeout=20000)
     page.wait_for_timeout(1200)
 

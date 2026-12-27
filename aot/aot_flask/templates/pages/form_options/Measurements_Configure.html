@@ -9,11 +9,11 @@
   </div>
   {% endif %}
 
-  {% for each_measurement in all_measurements %}
+  {# conversion table read once for every measurement row (was one query per row) #}{% set all_conversion = table_conversion.query.all() %}{% for each_measurement in all_measurements %}
   <input id="measurement_id_config_{{each_measurement.unique_id}}" name="measurement_id_config_{{each_measurement.unique_id}}" type="hidden" value="{{each_measurement.unique_id}}">
 
   {# (Sub-title) Channel information: no underline and left aligned #}
-  <div class="aot-modal-channel-title">
+  <div class="aot-modal-channel-title" data-aot-fold-note="{{each_measurement.name or ''}}">
     {%- if each_measurement.channel != None -%}CH{{each_measurement.channel}}{%- endif -%}
     {%- if each_measurement.measurement in dict_measurements -%}{{' ' + dict_measurements[each_measurement.measurement]['name']}}{%- endif -%}
     {%- if each_measurement.unit in dict_units and dict_units[each_measurement.unit]['unit'] -%}{{' (' + dict_units[each_measurement.unit]['unit'] + ')'}}{%- endif -%}
@@ -98,7 +98,6 @@
                 name="measurement_conversion_id_{{each_measurement.unique_id}}"
                 data-style="btn-white">
           <option value="">{{_('No Conversion')}}</option>
-          {%- set all_conversion = table_conversion.query.all() -%}
           {%- if all_conversion -%}
             {% for each_conversion in all_conversion %}
               {%- if each_conversion.convert_unit_to in dict_units and (each_conversion.convert_unit_from == each_measurement.unit or each_conversion.convert_unit_from == each_measurement.rescaled_unit) -%}

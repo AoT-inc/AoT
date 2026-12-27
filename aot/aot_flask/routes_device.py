@@ -24,17 +24,17 @@ Input(151종)/Output(54종)만큼 개수가 많을 이유가 없어 탭 분류�
 @dependency CustomController, Input, Output, device_blueprint
 """
 import json
+import threading
 
 import flask_login
 from flask import Blueprint, jsonify, redirect, render_template, request, url_for
 from flask_babel import gettext as _
 
 from aot.aot_flask.extensions import db
-from aot.aot_flask.routes_static import inject_variables
 from aot.aot_flask.utils import utils_general
 from aot.databases.models import (
     CustomController, DeviceMeasurements, DeviceMember, Input, InputChannel,
-    Output, OutputChannel,
+    Misc, Output, OutputChannel,
 )
 from aot.services.tab_service import TabService
 from aot.utils.device_blueprint import (
@@ -42,6 +42,9 @@ from aot.utils.device_blueprint import (
     unlink_member,
 )
 from aot.utils.functions import device_module_names, parse_function_information
+
+#: Device modules that have a screen (장치 화면). Same list as aot/utils/device_panel/capabilities.
+PANEL_DEVICE_MODULES = ('device_mavlink_vehicle', 'device_remote_aot')
 
 blueprint = Blueprint('routes_device',
                       __name__,
@@ -52,7 +55,9 @@ blueprint = Blueprint('routes_device',
 @blueprint.context_processor
 @flask_login.login_required
 def inject_dictionary():
-    return inject_variables()
+    # inject_variables 는 routes_static 의 app_context_processor 로 모든 렌더에
+    # 이미 실린다. 다시 부르면 같은 값을 렌더마다 한 번 더 계산한다. 로그인 확인만 남긴다.
+    return {}
 
 
 def _channel_name(custom_options_json, fallback):
@@ -65,6 +70,19 @@ def _channel_name(custom_options_json, fallback):
         opts = {}
     name = opts.get('name') if isinstance(opts, dict) else None
     return name if name else fallback
+
+
+def _can_see_device(device_id):
+    """이 사람에게 이 장치를 **보여 줄** 것인가 — 조작 판정(`scope.can_operate_device`)
+    하나만 쓴다. 규칙을 따로 두지 않는다(`page_input` 이 조작 못 하는 탭을 빼는 것과
+    같은 줄). 그룹이 없거나 면제된 사람은 늘 True 다.
+
+    ⚠ 정보 격리가 아니다. 감추는 것은 **장치 화면(이 페이지와 그 읽기 경로)** 뿐이고
+    그 장치의 값은 선택 목록·그래프·대시보드·입력/출력 페이지에서 여전히 보인다
+    (`docs/design/access-scope-groups.md`).
+    """
+    from aot.aot_flask.access import scope
+    return scope.can_operate_device(device_id)
 
 
 def _device_tab_id():
@@ -86,6 +104,9 @@ def page_device():
                    .filter(CustomController.device.in_(device_names))
                    .order_by(CustomController.position_y)
                    .all())
+        # 조작할 수 없는 장치는 카드로 내지 않는다.
+        devices = [d for d in devices if _can_see_device(d.unique_id)]
+    visible_ids = {d.unique_id for d in devices}
 
     # "장치: " 접두어는 여기서만 붙인다 — 각 device_*.py의 function_name 자체에는
     # 넣지 않는다(custom_function_options.html의 공용 메타 스트립이 그 값을
@@ -101,16 +122,25 @@ def page_device():
     # 배지로 보여준다(설계 Phase 8/9 — 계층은 항상 참조 관계이므로 이 맵은
     # secondary만 본다. primary parent_device_id는 오늘 어떤 장치 모듈도 다른
     # 장치를 청사진으로 만들지 않아 실질적으로 항상 비어 있다).
-    dict_device_parent_map = member_device_map('device')
-    dict_device_names = parent_device_names(device_names)
+    # 템플릿에 넘기는 소속·이름 맵에도 감춘 장치가 새지 않게 한다.
+    dict_device_parent_map = {
+        member: [p for p in parents if p in visible_ids]
+        for member, parents in member_device_map('device').items()
+        if member in visible_ids}
+    dict_device_names = {uid: name for uid, name
+                         in parent_device_names(device_names).items()
+                         if uid in visible_ids}
 
     return render_template(
         'pages/device.html',
+        # admin/dependencies_install.html(의존성 설치 모달)이 misc 를 읽는다.
+        misc=Misc.query.first(),
         devices=devices,
         dict_controllers=dict_controllers,
         choices_devices=choices_devices,
         dict_device_parent_map=dict_device_parent_map,
         dict_device_names=dict_device_names,
+        panel_device_modules=PANEL_DEVICE_MODULES,
         device_tab_id=_device_tab_id())
 
 
@@ -121,7 +151,7 @@ def device_summary(device_id):
     실시간 값·상태는 클라이언트가 /data_batch, /inputstate, /outputstate,
     /outputcommcapable 를 직접 폴링한다(design plan 3.4)."""
     device = CustomController.query.filter_by(unique_id=device_id).first()
-    if not device:
+    if not device or not _can_see_device(device_id):
         return jsonify({'error': 'not found'}), 404
 
     dict_controllers = parse_function_information()
@@ -181,6 +211,11 @@ def device_summary(device_id):
         }
         result['outputs'].append(outputs_entry)
 
+    # P4/P6: 장치가 직접 가진 값과, 자동화에 내놓을 수 있는(내놓은) 동작.
+    result['own_values'] = _own_values(device)
+    result['expose'] = _expose_state(device)
+    result['convert'] = _convert_state(device)
+
     # secondary(참조) 소속 — 다른 장치가 primary로 소유하거나 다른 장치의
     # secondary인 항목을 이 장치 구성에도 "참조"로 보여준다(설계 Phase 8/9).
     # "구성" 트리(위 inputs/outputs, primary 전용)와 달리 활성화 cascade와는
@@ -202,9 +237,243 @@ def device_summary(device_id):
         {'unique_id': d.unique_id, 'name': d.name,
          'device_type_name': dict_controllers.get(d.device, {}).get('function_name', d.device)}
         for d in CustomController.query.filter(CustomController.unique_id.in_(secondary_device_ids)).all()
+        if _can_see_device(d.unique_id)
     ] if secondary_device_ids else []
 
     return jsonify(result)
+
+
+def _own_values(device):
+    """장치가 직접 가진 값(P4). 값을 갖지 않는 장치는 빈 목록."""
+    from aot.utils.device_page_values import device_values
+    try:
+        return device_values(device)
+    except Exception:                       # 값을 못 읽어도 요약 전체가 죽으면 안 된다
+        return []
+
+
+EXPOSED_DRIVER = 'device_action'
+
+
+def _exposed_outputs(device_id):
+    """{action_id: Output} — 이 장치가 이미 내놓은 동작 (장치 하나에 동작 하나당 Output 하나)."""
+    found = {}
+    outs = Output.query.filter_by(parent_device_id=device_id,
+                                  output_type=EXPOSED_DRIVER).order_by(Output.id).all()
+    for out in outs:
+        for oc in OutputChannel.query.filter_by(output_id=out.unique_id).all():
+            try:
+                opts = json.loads(oc.custom_options) if oc.custom_options else {}
+            except Exception:
+                opts = {}
+            aid = opts.get('action_id') if isinstance(opts, dict) else None
+            if aid and aid not in found:
+                found[aid] = out
+    return found
+
+
+def _expose_state(device):
+    """내놓을 수 있는 동작 목록과 각각의 상태. 능력 목록이 없는 장치는 빈 목록."""
+    from aot.utils.device_panel import automation
+    from aot.utils.device_panel import capabilities as caps_mod
+    try:
+        caps = caps_mod.capabilities_for(device)
+        actions = automation.exposable_actions(caps) if caps is not None else []
+    except Exception:
+        actions = []
+    exposed = _exposed_outputs(device.unique_id)
+    items = []
+    for a in actions:
+        out = exposed.get(a['action_id'])
+        items.append({'action_id': a['action_id'], 'label': a['label'], 'kind': a['kind'],
+                      'output_id': out.unique_id if out else None,
+                      'output_name': out.name if out else None})
+    return {'actions': items}
+
+
+def _convert_state(device):
+    """새 방식으로 바꾸기 단추 상태: 'convert'(옛 방식) / 'rollback'(바꾼 장치) / None."""
+    from aot.utils.remote_aot_convert import CONVERTED_KEY, MODULE
+    from aot.utils.remote_aot_values import MODE_OWNED, load_options, values_mode
+    if device.device != MODULE:
+        return None
+    opts = load_options(device.custom_options)
+    if values_mode(opts) != MODE_OWNED:
+        return 'convert'
+    return 'rollback' if opts.get(CONVERTED_KEY) else None
+
+
+@blueprint.route('/device/<device_id>/values', methods=['GET'])
+@flask_login.login_required
+def device_values_route(device_id):
+    """장치가 직접 가진 값의 최신 값과 신선도(P4). 읽기 전용."""
+    device = CustomController.query.filter_by(unique_id=device_id).first()
+    if not device or not _can_see_device(device_id):
+        return jsonify({'error': 'not found'}), 404
+    return jsonify({'values': _own_values(device)})
+
+
+def _expose_guard(device_id, hide=False):
+    """-> (device, None) or (None, (response, status)). 역할 + 그룹 스코프.
+
+    hide=True 는 읽기 경로용 — 스코프 밖 장치를 없는 장치와 같은 404 로 답한다.
+    쓰기 경로는 403(거부 사유)을 그대로 쓴다.
+    """
+    if not utils_general.user_has_permission('edit_controllers'):
+        return None, (jsonify({'ok': False, 'message': _('Permission denied')}), 403)
+    from aot.aot_flask.access import scope
+    if not scope.can_operate_device(device_id):
+        if hide:
+            return None, (jsonify({'ok': False, 'message': _('Device not found')}), 404)
+        return None, (jsonify({'ok': False, 'message': scope.deny_message()}), 403)
+    device = CustomController.query.filter_by(unique_id=device_id).first()
+    if not device or device.device not in device_module_names():
+        return None, (jsonify({'ok': False, 'message': _('Device not found')}), 404)
+    return device, None
+
+
+_expose_lock = threading.Lock()
+
+
+# @manual Device#expose
+@blueprint.route('/device/<device_id>/expose', methods=['POST'])
+@flask_login.login_required
+def device_expose(device_id):
+    """장치 동작 하나를 자동화용 Output 으로 내놓는다(P6). 이미 내놓았으면 그대로 돌려준다.
+
+    body: {"action_id": "on_xxx"} — 내놓을 수 있는 동작 목록(능력 목록)에 있는 것만.
+    """
+    device, denied = _expose_guard(device_id)
+    if denied:
+        return denied
+    data = request.get_json(silent=True) or {}
+    action_id = data.get('action_id')
+    from aot.utils.device_panel import automation
+    from aot.utils.device_panel import capabilities as caps_mod
+    caps = caps_mod.capabilities_for(device)
+    match = None
+    if isinstance(action_id, str):
+        match = next((a for a in automation.exposable_actions(caps)
+                      if a['action_id'] == action_id), None) if caps is not None else None
+    if match is None:
+        return jsonify({'ok': False, 'message': _('This action cannot be exposed.')}), 400
+
+    from aot.utils.device_blueprint import _create_output_member
+    with _expose_lock:
+        existing = _exposed_outputs(device.unique_id).get(action_id)
+        if existing is not None:
+            return jsonify({'ok': True, 'created': False, 'output_id': existing.unique_id})
+        error = []
+        spec = {
+            'device': EXPOSED_DRIVER,
+            'name': '{{device_name}}: {}'.format(
+                str(match['label']).replace('{', '{{').replace('}', '}}')),
+            'channels': [{'device_id': device.unique_id, 'action_id': action_id,
+                          'kind': match['kind']}],
+        }
+        new_id = _create_output_member(spec, device, {}, error)
+        if not new_id:
+            return jsonify({'ok': False, 'message': '; '.join(str(e) for e in error)
+                            or _('Could not create the Output.')}), 500
+        from aot.aot_flask.utils.utils_output import manipulate_output
+        for msg in manipulate_output('Modify', new_id).get('error') or []:
+            error.append(str(msg))
+    return jsonify({'ok': True, 'created': True, 'output_id': new_id,
+                    'warnings': [str(e) for e in error]})
+
+
+class _OutputIdForm:
+    """output_del 이 읽는 최소 형태(form.output_id.data)."""
+
+    def __init__(self, output_id):
+        self.output_id = type('F', (), {'data': output_id})()
+
+
+def _convert_guard(device_id, hide=False):
+    """expose 와 같은 문(역할 + 그룹 스코프) 에 하위 AoT 장치 한정."""
+    device, denied = _expose_guard(device_id, hide=hide)
+    if denied:
+        return None, denied
+    from aot.utils.remote_aot_convert import MODULE
+    if device.device != MODULE:
+        return None, (jsonify({'ok': False, 'message': _('Device not found')}), 404)
+    return device, None
+
+
+# @manual Device#convert
+@blueprint.route('/device/<device_id>/convert/plan', methods=['GET'])
+@flask_login.login_required
+def device_convert_plan(device_id):
+    """새 방식으로 바꾸기 — 미리 보기(아무것도 바꾸지 않는다)."""
+    device, denied = _convert_guard(device_id, hide=True)
+    if denied:
+        return denied
+    from aot.utils.remote_aot_convert import build_plan
+    return jsonify({'ok': True, 'plan': build_plan(device)})
+
+
+# @manual Device#convert
+@blueprint.route('/device/<device_id>/convert/apply', methods=['POST'])
+@flask_login.login_required
+def device_convert_apply(device_id):
+    """body: {"delete_input": false} — 수집 Input 삭제는 true 로 명시했을 때만, 참조가 없을 때만."""
+    device, denied = _convert_guard(device_id)
+    if denied:
+        return denied
+    data = request.get_json(silent=True) or {}
+    from aot.utils.remote_aot_convert import apply_conversion
+    with _expose_lock:
+        ok, result = apply_conversion(device, delete_input=data.get('delete_input') is True)
+    if not ok:
+        return jsonify({'ok': False, 'code': result.get('code'),
+                        'message': _('Could not convert this device. It was left as it was.')}), 409
+    return jsonify(dict(result, ok=True, partial=bool(result.get('warnings'))))
+
+
+# @manual Device#convert
+@blueprint.route('/device/<device_id>/convert/rollback', methods=['POST'])
+@flask_login.login_required
+def device_convert_rollback(device_id):
+    device, denied = _convert_guard(device_id)
+    if denied:
+        return denied
+    from aot.utils.remote_aot_convert import rollback
+    with _expose_lock:
+        ok, result = rollback(device)
+    if not ok:
+        return jsonify({'ok': False, 'code': result.get('code'),
+                        'message': _('This device was not converted here.')}), 409
+    return jsonify(dict(result, ok=True, partial=bool(result.get('warnings'))))
+
+
+# @manual Device#expose
+@blueprint.route('/device/<device_id>/unexpose', methods=['POST'])
+@flask_login.login_required
+def device_unexpose(device_id):
+    """내놓은 동작을 거둔다(P6). 쓰는 곳이 있으면 거부하고 목록을 돌려준다.
+
+    body: {"action_id": "on_xxx"}
+    """
+    device, denied = _expose_guard(device_id)
+    if denied:
+        return denied
+    data = request.get_json(silent=True) or {}
+    action_id = data.get('action_id')
+    out = _exposed_outputs(device.unique_id).get(action_id) if isinstance(action_id, str) else None
+    if out is None:
+        return jsonify({'ok': False, 'message': _('This action is not exposed.')}), 404
+    from aot.services.device_references import (
+        deletion_blocked_message, find_device_referrers)
+    referrers = find_device_referrers([out.unique_id]).get(out.unique_id)
+    if referrers:
+        return jsonify({'ok': False, 'code': 'in_use', 'referrers': referrers,
+                        'message': deletion_blocked_message(out.name, referrers)}), 409
+    from aot.aot_flask.utils.utils_output import output_del
+    messages = output_del(_OutputIdForm(out.unique_id))
+    if not messages.get('deleted'):
+        return jsonify({'ok': False, 'message': '; '.join(str(e) for e in messages['error'])
+                        or _('Could not remove the Output.')}), 500
+    return jsonify({'ok': True, 'warnings': [str(e) for e in messages['error']]})
 
 
 @blueprint.route('/save_device_layout', methods=['POST'])
@@ -224,12 +493,27 @@ def save_device_layout():
     data = request.get_json()
     items = [d for d in (data or []) if 'id' in d and 'y' in d]
     items.sort(key=lambda d: (d['y'], d['id']))
-    for rank, each_item in enumerate(items):
+    # 조작할 수 없는 장치는 이 사람의 화면에 없으므로 순서도 건드리지 않는다.
+    devs = []
+    for each_item in items:
         dev = CustomController.query.filter(
             CustomController.unique_id == each_item['id'],
             CustomController.device.in_(device_names)).first()
-        if dev:
+        if dev and _can_see_device(dev.unique_id):
+            devs.append(dev)
+    hidden_exists = bool(device_names) and any(
+        not _can_see_device(d.unique_id) for d in
+        CustomController.query.filter(CustomController.device.in_(device_names)).all())
+    if not hidden_exists:
+        for rank, dev in enumerate(devs):
             dev.position_y = rank
+    else:
+        # 감춘 장치가 사이에 끼어 있으면 0..n 으로 다시 매기면 감춘 장치와 겹치거나
+        # 순서가 밀린다. 보이는 장치들이 차지하던 자리(position_y)를 그대로 쓰고
+        # 그 안에서만 새 순서로 돌려 놓는다.
+        slots = sorted(d.position_y or 0 for d in devs)
+        for slot, dev in zip(slots, devs):
+            dev.position_y = slot
     db.session.commit()
     return "success"
 
@@ -239,12 +523,26 @@ def save_device_layout():
 def device_candidates(device_id):
     """이 장치에 아직 연결되지 않은 Input/Output/Device 목록 — 연결 후보
     (설계 6.4, 다대다·계층 지원으로 "미소속만"이라는 제약을 해제 — Phase 8/9)."""
+    if (not CustomController.query.filter_by(unique_id=device_id).first()
+            or not _can_see_device(device_id)):
+        return jsonify({'error': 'not found'}), 404
     inputs, outputs, devices = linkable_members(device_id)
+    devices = [d for d in devices if _can_see_device(d.unique_id)]
     return jsonify({
         'inputs': [{'unique_id': i.unique_id, 'name': i.name} for i in inputs],
         'outputs': [{'unique_id': o.unique_id, 'name': o.name} for o in outputs],
         'devices': [{'unique_id': d.unique_id, 'name': d.name} for d in devices],
     })
+
+
+def _link_scope_denied(device_id, member_id):
+    """연결·해제는 **두 항목을 함께 고친다** — 장치와 붙는 입력·출력·장치 둘 다
+    조작할 수 있어야 한다. 부작용(소속 변경)보다 앞에서 부른다."""
+    from aot.aot_flask.access import scope
+    if not (scope.can_operate_device(device_id)
+            and scope.can_operate_device(member_id)):
+        return jsonify({'error': scope.deny_message()}), 403
+    return None
 
 
 @blueprint.route('/device/<device_id>/link', methods=['POST'])
@@ -258,6 +556,9 @@ def device_link(device_id):
     member_id = data.get('id')
     if member_type not in ('input', 'output', 'device') or not member_id:
         return jsonify({'error': 'invalid request'}), 400
+    denied = _link_scope_denied(device_id, member_id)
+    if denied:
+        return denied
     err = link_member(device_id, member_type, member_id)
     if err:
         return jsonify({'error': err}), 400
@@ -275,6 +576,9 @@ def device_unlink(device_id):
     member_id = data.get('id')
     if member_type not in ('input', 'output', 'device') or not member_id:
         return jsonify({'error': 'invalid request'}), 400
+    denied = _link_scope_denied(device_id, member_id)
+    if denied:
+        return denied
     err = unlink_member(device_id, member_type, member_id)
     if err:
         return jsonify({'error': err}), 400
@@ -293,6 +597,11 @@ def device_unlink(device_id):
 def device_connection_get(device_id):
     """교체 시 갈아끼우는 접속정보 필드 — 스키마 + 현재값."""
     from aot.aot_flask.utils import utils_device_connection as conn
+    # 스코프 밖 항목은 없는 항목과 같은 답을 준다(저장 POST 와 같은 판정).
+    from aot.aot_flask.access import scope
+    if not scope.can_operate_device(str(device_id or '').split('::')[0]):
+        return jsonify({'ok': False,
+                        'message': conn._t("That device no longer exists.")}), 400
     try:
         return jsonify({'ok': True, 'schema': conn.connection_schema(device_id)})
     except conn.ConnectionSettingError as err:
@@ -308,6 +617,10 @@ def device_connection_set(device_id):
     """
     if not utils_general.user_has_permission('edit_controllers'):
         return jsonify({'ok': False, 'message': _('Permission denied')}), 403
+    # 그룹 스코프 — 장치는 자기 탭으로 판정한다(입력·출력 수정과 같은 판정).
+    from aot.aot_flask.access import scope
+    if not scope.can_operate_device(device_id):
+        return jsonify({'ok': False, 'message': scope.deny_message()}), 403
 
     from aot.aot_flask.utils import utils_device_connection as conn
     data = request.get_json(silent=True) or {}

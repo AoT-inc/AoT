@@ -119,6 +119,13 @@ FUNCTION_INFORMATION = {
             'phrase': lazy_gettext('HTTP read timeout for requests to the remote server')
         },
         {
+            'id': 'values_period',
+            'type': 'integer',
+            'default_value': 30,
+            'name': lazy_gettext('Value Poll Period (Seconds)'),
+            'phrase': lazy_gettext('How often this device reads its values from the remote server. Used only by devices that keep their own values (not by the collection Input)')
+        },
+        {
             'id': 'state_query_period',
             'type': 'integer',
             'default_value': DEFAULT_STATE_QUERY_PERIOD_S,
@@ -187,9 +194,14 @@ def _auto_child_name(base_template, device_name, host, current_name=None):
 
 
 def execute_at_creation(error, new_func, dict_functions=None):
-    from aot.utils.device_blueprint import create_blueprint_members
-    error, _created = create_blueprint_members(
-        error, new_func, FUNCTION_INFORMATION['device_blueprint'])
+    """New devices keep their own values (values_mode=owned): no collection Input.
+    Devices created before keep ``children`` (no key) and are untouched."""
+    import json
+
+    from aot.utils.remote_aot_values import MODE_OWNED, VALUES_MODE_KEY, load_options
+    opts = load_options(new_func.custom_options)
+    opts[VALUES_MODE_KEY] = MODE_OWNED
+    new_func.custom_options = json.dumps(opts)
     return error, new_func
 
 
@@ -308,7 +320,9 @@ def _keep_stored(presave, postsave):
     """원격에 닿지 못한 저장에서 지난번에 적어 둔 하위 ID·사라진 채널을 잃지 않게 한다
     (폼에 없는 키라 저장마다 새 dict 에서 빠진다)."""
     from aot.utils import remote_aot_device as rad
-    for key in (rad.OPT_INSTANCE_ID, rad.OPT_INSTANCE_NAME, rad.OPT_MISSING):
+    # values_mode / value_map are not form fields either: a save must not drop them.
+    for key in (rad.OPT_INSTANCE_ID, rad.OPT_INSTANCE_NAME, rad.OPT_MISSING,
+                'values_mode', 'value_map'):
         if key in (presave or {}) and key not in postsave:
             postsave[key] = presave[key]
 
@@ -330,9 +344,39 @@ def _sync_remote_outputs(messages, parent_device, presave, postsave):
         _keep_stored(presave, postsave)
     else:
         postsave.update(stored)
+    _sync_owned_values(messages, parent_device, postsave, manifest)
     if manifest is None:
         return None
     return rad.measurement_choices_from_manifest(manifest)
+
+
+def _sync_owned_values(messages, parent_device, postsave, manifest):
+    """values_mode=owned: define the device's own values from the manifest.
+
+    ``ensure_device_values`` keeps its value_map in device.custom_options, but this save is
+    about to overwrite custom_options with ``postsave`` -- so the map goes in and comes back
+    through ``postsave``.
+    """
+    import json
+
+    from aot.utils import remote_aot_values as rav
+    if rav.values_mode(postsave) != rav.MODE_OWNED:
+        return
+    try:
+        parent_device.custom_options = json.dumps(postsave)
+        counts = rav.sync_owned_values(parent_device, manifest)
+        if counts is None:
+            return
+        postsave['value_map'] = rav.load_options(parent_device.custom_options).get('value_map', {})
+        messages["info"].append(
+            "Remote AoT: values {c} created, {u} updated, {r} retired.".format(
+                c=counts['created'], u=counts['updated'], r=counts['retired']))
+        if counts['skipped']:
+            messages["info"].append(
+                "Remote AoT: {n} value(s) skipped (limit reached).".format(n=counts['skipped']))
+    except Exception:
+        logger.exception("device_remote_aot: defining device values failed")
+        messages["info"].append("Remote AoT: saved, but defining the device values failed.")
 
 
 def execute_at_modification(
@@ -396,11 +440,64 @@ def execute_at_modification(
 FUNCTION_INFORMATION['execute_at_modification'] = execute_at_modification
 
 
-class CustomModule:
-    """장치 자신은 로직이 없는 컨테이너다 — loop()/listener() 를 선언하지 않아
-    controller_function.py 가 has_loop=False 로 판정한다. 실제 수집·제어는
-    하위 Input/Output 이 각자의 컨트롤러에서 수행한다.
-    """
+class _ChildrenModule:
+    """children mode: a container. No loop()/listener(), so controller_function.py reads
+    has_loop=False; collection and control run in the child Input/Output controllers."""
 
     def __init__(self, function, testing=False):
         pass
+
+
+def _legacy_keys(device_id):
+    """Keys an active legacy collection Input still collects (P8).
+
+    Fails closed: on error this raises, the poll step fails (nothing is written this cycle) and
+    the runner records the fault. Returning "no keys" would write every point twice."""
+    from aot.utils.remote_aot_convert import active_input_keys
+    try:
+        return active_input_keys(device_id)
+    except Exception:
+        logger.exception("device_remote_aot: reading legacy collected keys failed; skipping poll")
+        raise
+
+
+class _OwnedModule:
+    """owned mode: polls the child and writes its values as this device's own measurements."""
+
+    def __init__(self, function, testing=False):
+        from aot.databases.models import DeviceMeasurements
+        from aot.utils.database import db_retrieve_table_daemon
+        from aot.utils.remote_aot_client import RemoteAoTClient
+        from aot.utils.remote_aot_values import OwnedValuesPoller, load_options
+
+        options = load_options(function.custom_options)
+        uid = function.unique_id
+        self._poller = OwnedValuesPoller(
+            uid, options, RemoteAoTClient.from_options(options, logger_=logger),
+            lambda: db_retrieve_table_daemon(DeviceMeasurements).filter(
+                DeviceMeasurements.device_id == uid).all(),
+            skip_keys_loader=lambda: _legacy_keys(uid))
+
+    def listener(self):
+        self._poller.listener()
+
+    def stop_function(self):
+        self._poller.stop_function()
+
+    def function_status(self):
+        return self._poller.function_status()
+
+
+class CustomModule:
+    """Picks the implementation by ``custom_options['values_mode']`` (see remote_aot_values).
+
+    ``children`` (default for every existing device) returns the old container; ``owned``
+    returns the poller. A factory is used because the controller decides ``has_loop`` /
+    ``has_listener`` with ``hasattr`` right after construction.
+    """
+
+    def __new__(cls, function, testing=False):
+        from aot.utils.remote_aot_values import MODE_OWNED, load_options, values_mode
+        if values_mode(load_options(getattr(function, 'custom_options', None))) == MODE_OWNED:
+            return _OwnedModule(function, testing)
+        return _ChildrenModule(function, testing)

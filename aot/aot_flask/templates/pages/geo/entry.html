@@ -29,7 +29,7 @@
     </div>
 
     <div class="aot-entry-settings">
-        <a class="btn p-0" data-toggle="modal" data-target="#modal_config_{{each_input.unique_id}}">
+        <a class="btn p-0" data-toggle="modal" data-target="#modal_config_{{each_input.unique_id}}" aria-label="{{ _('Settings') }}">
             <i class="fas fa-cog"></i>
         </a>
     </div>
@@ -40,7 +40,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">{{ each_input.name }} {{ _('Settings') }}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ _('Close') }}">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>

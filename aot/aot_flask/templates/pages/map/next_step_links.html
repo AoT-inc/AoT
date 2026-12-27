@@ -1,0 +1,24 @@
+{#- Next-step link at the foot of a device settings modal: carries the user from
+    registering a device to the map where it is placed (or, for a camera that is
+    already placed, to where its direction is set).
+
+    The map design page opens on a map by `?uuid=`; it cannot open on one device,
+    so the link opens the map the device is on (from the placement resolver) or,
+    when the device is not placed yet, the map design page itself (last map used).
+    Hidden for roles that cannot open the map design page (edit_settings).
+
+    `wide_only`: the input/output footers already hold four buttons; a fifth
+    pushes Save off a phone screen (the footer scrolls sideways by design). On a
+    phone those modals place the device on their own map at the top of the
+    window, so the link is left out below the `sm` width there. Callers put it
+    last in the footer: the footer right-aligns by giving its first child a left
+    auto margin, so a hidden first child would leave the buttons on the left;
+    `order-sm-first` still draws it first on wider screens. -#}
+{% macro map_next_step(device_id, aim=False, wide_only=False) -%}
+{%- if user_can is defined and user_can('edit_settings') -%}
+{%- set _pl = device_placement_summary(device_id) if device_placement_summary is defined else none -%}
+{%- set _placed = _pl and _pl.basis == 'device' -%}
+{%- set _href = url_for('routes_geo.page_design', uuid=_pl.map_id) if _pl and _pl.map_id else url_for('routes_geo.page_design') -%}
+<a class="btn aot-pill-btn mr-auto aot-next-step-map{{ ' d-none d-sm-inline-block order-sm-first' if wide_only else '' }}" href="{{ _href }}">{{ _('Set direction') if (aim and _placed) else _('Place on map') }}</a>
+{%- endif -%}
+{%- endmacro %}

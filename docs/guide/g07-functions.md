@@ -28,7 +28,7 @@ and "Send an alert when sensor values stop" are all functions.
 
 ### 1. Choose the function type { #step-1 }
 
-In Settings → **Function**, choose a type and click **Add**.
+In Settings → **Function**, click **Add** to open the picker, choose a type, and click **Add** in the picker.
 A new function is **created in the off state**, so after you finish setting it up you must click **Activate** for it to run.
 
 | What you want to do | Type to choose | When not to use it |

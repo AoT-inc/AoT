@@ -34,6 +34,7 @@ import logging
 from aot.aot_flask.extensions import db
 from aot.databases.models import AIKnowledgeChunk
 from aot.ai.services.knowledge_shelve_service import find_heading_matches
+from aot.utils.timekit import iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -78,7 +79,7 @@ def list_review_items(context_state=None):
             'flagged_reason': row.flagged_reason,
             'reuse_count': row.reuse_count or 0,
             'is_enabled': bool(row.is_enabled),
-            'created_at': row.created_at.isoformat() if row.created_at else None,
+            'created_at': iso_utc(row.created_at) if row.created_at else None,
             'authoritative_match': matches[0].source_name if matches else None,
         })
     return out

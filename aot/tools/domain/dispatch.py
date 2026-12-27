@@ -451,7 +451,14 @@ def _plan(tool, arguments, ops, user, session, notes):
                 st, _w = targets.resolve(arguments['target'], accepts={'widget'}, only={'widget'})
                 if st != 'ok':
                     arguments.pop('target')
-            slots = {ta: ks & narrow for ta, ks in slots.items() if ks & narrow}
+            if (tool, o.op) == ('screen', 'act') and arguments.get('action') == 'route' \
+                    and isinstance(arguments.get('target'), str):
+                # 길 그리기에 곳 이름('3포장')이 오면 출발지다 — 거절하면 AI 가 그 곳을 따로 열어 제어 카드가 떴다
+                # (26-12-17 맥 음성). value 는 도착지로 읽는다(그 호출이 target=3포장, value=김제시청 이었다).
+                st, _w = targets.resolve(arguments['target'], accepts={'widget'}, only={'widget'})
+                if st != 'ok':
+                    _route_target_to_points(arguments)
+            slots ={ta: ks & narrow for ta, ks in slots.items() if ks & narrow}
             only = set(narrow) if only is None else (only & narrow)
             if not only:
                 return 'refuse', _error(
@@ -864,14 +871,36 @@ def _looks_like_id(ref):
     return isinstance(ref, str) and len(text) >= 6 and not any(c.isspace() for c in text)
 
 
+def _route_target_to_points(arguments):
+    """screen.act action=route 의 곳 이름 target → points 의 출발지(이미 첫 곳이면 그대로). points 가 없으면 value 가 도착지."""
+    start = arguments.pop('target').strip()
+    pts = arguments.get('points')
+    if isinstance(pts, str):
+        text = pts.strip()
+        try:
+            pts = json.loads(text) if text[:1] == '[' else ([text] if text else [])
+        except ValueError:
+            pts = [text]
+    pts = list(pts) if isinstance(pts, (list, tuple)) else []
+    if not pts and arguments.get('value') not in (None, ''):
+        pts = [str(arguments.pop('value'))]
+    if not pts or str(pts[0]).strip().casefold() != start.casefold():
+        pts = [start] + pts
+    arguments['points'] = pts
+
+
 def _narrowed_kinds(o, arguments):
-    """호출의 인자 값이 정하는 대상 종류(명부 `kinds_by_arg`). 정하지 않으면 None."""
+    """호출의 인자 값이 정하는 대상 종류(명부 `kinds_by_arg`). 정하지 않으면 None.
+
+    Tables listed later are more specific: when two disagree (nothing in common),
+    the later one decides — screen.act page='work path' takes a plot although
+    action=navigate alone takes a dashboard or tab."""
     out = None
     for arg, table in o.kinds_by_arg.items():
         value = arguments.get(arg)
         if isinstance(value, str) and value in table:
             kinds = set(table[value])
-            out = kinds if out is None else (out & kinds)
+            out = kinds if out is None or not (out & kinds) else (out & kinds)
     return out
 
 
@@ -2068,6 +2097,8 @@ def _fan_write(app, tool, arguments, inner, calls, ctx):
         if body.get('status') == 'pending_approval' and body.get('confirmation_id'):
             entry.update(confirmation_id=body['confirmation_id'],
                          read_back=body.get('confirm_with_user'))
+            if body.get('approve_on'):
+                entry['approve_on'] = body['approve_on']
             asked.append(entry)
         else:
             entry.update(status=body.get('status') or 'error',
@@ -2404,6 +2435,11 @@ def _approval_next(out, tool, arguments, ctx=None):
                  "_confirmation_id='%s')" % (tool, (arguments or {}).get('op'), cid),
         "same_arguments": again,
     }
+    if body.get('approve_on') == 'web':
+        body['next']['1_ask'] = "Read back confirm_with_user and tell the user where to approve it."
+        body['next']['2_answer'] = "control(op='confirm', target='%s', decision='reject') only" % cid
+        body['next'].pop('3_run')
+        return [dict(out[0], text=json.dumps(body, ensure_ascii=False, default=str))] + list(out[1:])
     body['message'] = (
         "Not run yet - it needs the user's approval. Follow 'next': read back what will happen and wait for "
         "their yes; after it, approve with control op=confirm at once (it also runs it) and do not ask again. "

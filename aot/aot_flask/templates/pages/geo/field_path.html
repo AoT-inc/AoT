@@ -1,0 +1,241 @@
+{% extends "layout.html" %}
+{% set active_page = "plots" %}
+
+{% block title %}{{ _('Work path (Experimental)') }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/geo-plots.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/geo-field-path.css') }}" />
+{% endblock %}
+
+{% block body %}
+<main role="main" class="container aot-page">
+  <div class="aot-page-head">
+    <h1 class="aot-page-title">{{ _('Work path (Experimental)') }}{% if plot_name %} — {{ plot_name }}{% endif %}</h1>
+    <a class="btn aot-pill-btn aot-pill-btn-secondary" href="{{ url_for('routes_geo.page_plots') }}">{{ _('Back') }}</a>
+  </div>
+
+  {% if not plot_geometry %}
+  <div class="aot-notice-box aot-notice-box-info" role="note">
+    {{ _('This plot has no outline of its own, so a path cannot be planned. Draw the plot on the map first.') }}
+  </div>
+  {% else %}
+  <div class="aot-field-path-map">
+    <div id="field-path-map" class="aot-field-path-map-canvas"></div>
+  </div>
+
+  <div class="aot-field-path-actions aot-field-path-play" id="field-path-play" hidden>
+    <span class="aot-field-path-clock" data-play-clock></span>
+    <span class="aot-field-path-speeds" role="group" aria-label="{{ _('Playback speed') }}">
+      <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary" data-play-speed="1">1×</button>
+      <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary" data-play-speed="5">5×</button>
+      <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary" data-play-speed="20">20×</button>
+    </span>
+    <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary" data-play="restart" hidden>{{ _('Start over') }}</button>
+    <button type="button" class="btn aot-pill-btn aot-pill-btn-primary" data-play="toggle">{{ _('Simulate flight') }}</button>
+  </div>
+
+  <div class="aot-modal-container" id="field-path-vehicles" hidden>
+    <div class="aot-modal-option-row"><span class="aot-modal-option-label">{{ _('Vehicles') }}</span></div>
+    <div data-vehicle-list></div>
+  </div>
+
+  {#- Send a saved path to a vehicle. Shown only to users the route lets through
+      (edit_controllers); the route checks again. Confirm is shown here, in the panel. -#}
+  <div class="aot-modal-container" id="field-path-send" hidden>
+    <div class="aot-modal-option-row"><span class="aot-modal-option-label">{{ _('Send to vehicle') }}</span></div>
+    <label class="aot-modal-option-row">
+      <span class="aot-modal-option-label">{{ _('Saved path') }}</span>
+      <span class="aot-modal-option-control"><select class="form-control aot-modern-select" data-send-path></select></span>
+    </label>
+    <label class="aot-modal-option-row">
+      <span class="aot-modal-option-label">{{ _('Vehicle') }}</span>
+      <span class="aot-modal-option-control"><select class="form-control aot-modern-select" data-send-vehicle></select></span>
+    </label>
+    <div data-send-reason></div>
+    <div data-send-confirm hidden>
+      <p class="aot-modal-body-text" data-send-confirm-title></p>
+      <div data-send-confirm-lines></div>
+    </div>
+    <div data-send-result></div>
+    <div class="aot-modal-option-row">
+      <span class="aot-modal-option-label"></span>
+      <span class="aot-modal-option-control">
+        <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary" data-send-cancel hidden>{{ _('Cancel') }}</button>
+        <button type="button" class="btn aot-pill-btn aot-pill-btn-primary" data-send-go>{{ _('Send') }}</button>
+      </span>
+    </div>
+  </div>
+
+  <div class="aot-modal-container" id="field-path-saved" hidden>
+    <div class="aot-modal-option-row"><span class="aot-modal-option-label">{{ _('Saved paths') }}</span></div>
+    <div id="field-path-saved-list"></div>
+  </div>
+
+  <div class="aot-modal-container" id="field-path-form">
+    <label class="aot-modal-option-row">
+      <span class="aot-modal-option-label">{{ _('Working width (m)') }}</span>
+      <input class="aot-modern-input aot-field-path-input" data-param="work_width_m"
+             type="number" inputmode="decimal" min="0.5" max="100" step="0.5" value="5">
+    </label>
+    <label class="aot-modal-option-row">
+      <span class="aot-modal-option-label">{{ _('Overlap (m)') }}</span>
+      <input class="aot-modern-input aot-field-path-input" data-param="overlap_m"
+             type="number" inputmode="decimal" min="0" max="99" step="0.5" value="0">
+    </label>
+    <label class="aot-modal-option-row">
+      <span class="aot-modal-option-label">{{ _('Distance kept from edges (m)') }}</span>
+      <input class="aot-modern-input aot-field-path-input" data-param="margin_m"
+             type="number" inputmode="decimal" min="2" max="100" step="0.5" value="3">
+    </label>
+    <label class="aot-modal-option-row">
+      <span class="aot-modal-option-label">{{ _('Direction (degrees, empty = automatic)') }}</span>
+      <input class="aot-modern-input aot-field-path-input" data-param="angle_deg"
+             type="number" inputmode="decimal" min="0" max="180" step="1">
+    </label>
+    <label class="aot-modal-option-row">
+      <span class="aot-modal-option-label">{{ _('Flight height above takeoff point (m)') }}</span>
+      <input class="aot-modern-input aot-field-path-input" data-param="altitude_m"
+             type="number" inputmode="decimal" min="1" max="500" step="1">
+    </label>
+    <label class="aot-modal-option-row">
+      <span class="aot-modal-option-label">{{ _('Speed (m/s)') }}</span>
+      <input class="aot-modern-input aot-field-path-input" data-param="speed_mps"
+             type="number" inputmode="decimal" min="0.5" max="30" step="0.5" value="5">
+    </label>
+  </div>
+
+  <div class="aot-field-path-actions" id="field-path-draw-actions">
+    <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary" data-act="draw">{{ _('Draw no-fly area') }}</button>
+    <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary" data-act="draw-done" hidden>{{ _('Finish area') }}</button>
+    <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary" data-act="draw-cancel" hidden>{{ _('Cancel') }}</button>
+    <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary" data-act="clear" hidden>{{ _('Remove no-fly areas') }}</button>
+    <button type="button" class="btn aot-pill-btn aot-pill-btn-primary" data-act="plan">{{ _('Calculate path') }}</button>
+  </div>
+
+  <div class="aot-field-path-messages" id="field-path-messages" role="status" aria-live="polite"></div>
+
+  <div class="aot-modal-container" id="field-path-result" hidden>
+    <div class="aot-modal-option-row"><span class="aot-modal-option-label">{{ _('Passes') }}</span><span data-stat="swaths"></span></div>
+    <div class="aot-modal-option-row"><span class="aot-modal-option-label">{{ _('Waypoints') }}</span><span data-stat="waypoints"></span></div>
+    <div class="aot-modal-option-row"><span class="aot-modal-option-label">{{ _('Distance') }}</span><span data-stat="length"></span></div>
+    <div class="aot-modal-option-row"><span class="aot-modal-option-label">{{ _('Approximate time') }}</span><span data-stat="duration"></span></div>
+    <div class="aot-modal-option-row"><span class="aot-modal-option-label">{{ _('Area covered') }}</span><span data-stat="covered"></span></div>
+  </div>
+
+  <div class="aot-modal-container" id="field-path-save" hidden>
+    <label class="aot-modal-option-row">
+      <span class="aot-modal-option-label">{{ _('Path name') }}</span>
+      <input class="aot-modern-input aot-field-path-name" id="field-path-name"
+             type="text" maxlength="128" autocomplete="off">
+    </label>
+  </div>
+  <div class="aot-field-path-actions" id="field-path-save-actions" hidden>
+    <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary" data-save="new" hidden>{{ _('Save as new') }}</button>
+    <button type="button" class="btn aot-pill-btn aot-pill-btn-primary" data-save="main">{{ _('Save this path') }}</button>
+  </div>
+
+  <div class="aot-field-path-actions" id="field-path-export-actions" hidden>
+    <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary" data-export="wpl110">{{ _('Download for Mission Planner') }}</button>
+    <button type="button" class="btn aot-pill-btn aot-pill-btn-secondary" data-export="dji_wpml">{{ _('Download for DJI Pilot 2 (Experimental, untested on a real controller)') }}</button>
+    <button type="button" class="btn aot-pill-btn aot-pill-btn-primary" data-export="qgc_plan">{{ _('Download for QGroundControl') }}</button>
+  </div>
+
+  <div class="aot-notice-box aot-notice-box-warning" role="note">
+    <p>{{ _('This is an experimental feature. It has not been tested with a real drone yet, and its behavior may change.') }}</p>
+    <p>{{ _('Before flying, check the path on site:') }}</p>
+    <ul>
+      <li>{{ _('The plot outline was drawn on a map and has not been surveyed; it can be off by several metres.') }}</li>
+      <li>{{ _('Ground height is not checked. The flight height is measured from the takeoff point, so on a slope the drone can hit the ground.') }}</li>
+      <li>{{ _('The geofence in the file is the plot outline. Take off inside the plot, or the drone may refuse to arm or trigger the fence.') }}</li>
+      <li>{{ _('Return to home flies a straight line and does not avoid no-fly areas.') }}</li>
+    </ul>
+  </div>
+  <p class="aot-field-path-note">
+    {{ _('The path starts and ends at the same point. Take off there, and add takeoff, landing and spraying in your ground station. The Mission Planner file does not carry no-fly areas as a geofence.') }}
+  </p>
+
+  <script type="application/json" id="field-path-data">{{ {
+    'plotUuid': plot_uuid,
+    'geometry': plot_geometry,
+    'canSend': permission_edit_controllers | default(false),
+    'text': {
+      'send': {
+        'no_paths': _('Save a path first.'),
+        'no_vehicle': _('No vehicle connected.'),
+        'not_linked': _('The vehicle is not connected.'),
+        'armed': _('The vehicle is armed. A mission is not replaced while armed.'),
+        'unknown': _('The vehicle state is not known yet.'),
+        'path_stale': _('The plot outline changed after this path was saved. Open the path, check it and save it again.'),
+        'sending': _('Sending'),
+        'sent': _('Sent and checked on the vehicle. The vehicle was not started; start the mission from your ground station.'),
+        'failed': _('Upload failed.'),
+        'send': _('Send'),
+        'confirm': _('Send')
+      },
+      'vehicle': {
+        'live': _('Receiving'),
+        'stale': _('No signal'),
+        'no_link': _('Not connected'),
+        'no_gps': _('Linked, position outdated'),
+        'no_position': _('No position yet'),
+        'position': _('Position'),
+        'altitude': _('Height above takeoff'),
+        'heading': _('Direction of travel'),
+        'battery': _('Battery'),
+        'mode': _('Mode'),
+        'armed': _('Armed'),
+        'yes': _('Yes'),
+        'no': _('No'),
+        'seconds': _('s ago'),
+        'minutes': _('min ago')
+      },
+      'bad_param': _('Check the value in this field:'),
+      'altitude_needed': _('Enter the flight height to download a file.'),
+      'draw_hint': _('Tap the corners of the area to avoid, then press Finish area.'),
+      'draw_few': _('A no-fly area needs at least three corners.'),
+      'failed': _('The request failed. Try again.'),
+      'minutes': _('minutes'),
+      'play': _('Simulate flight'),
+      'pause': _('Pause'),
+      'resume': _('Resume'),
+      'load': _('Load'),
+      'save_first': _('Save this path'),
+      'save_changes': _('Save changes'),
+      'delete': _('Delete'),
+      'delete_confirm': _('Delete this saved path?'),
+      'saved': _('Path saved.'),
+      'outline_changed': _('The plot outline has changed since this path was saved. Calculate and save it again.'),
+      'bad_name': _('Enter a name for the path.'),
+      'too_many': _('This plot has too many saved paths. Delete one first.'),
+      'stale': _('The plot outline has changed. Calculate the path again.'),
+      'no_altitude': _('Enter the flight height to download a file.'),
+      'not_found': _('This plot no longer exists.'),
+      'no_own_geometry': _('This plot has no outline of its own, so a path cannot be planned. Draw the plot on the map first.'),
+      'no_geometry': _('This plot has no outline of its own, so a path cannot be planned. Draw the plot on the map first.'),
+      'invalid_geometry': _('The plot outline crosses itself or is incomplete. Redraw the plot.'),
+      'multiple_parts': _('The plot is made of separate pieces. Split it into one plot per piece.'),
+      'invalid_exclusion': _('A no-fly area crosses itself. Remove it and draw it again.'),
+      'too_complex': _('The outline has too many corners to plan a path.'),
+      'no_area': _('There is no room to fly in this plot while keeping a safe distance from the edges and no-fly areas.'),
+      'disconnected': _('The edges or no-fly areas cut the plot into separate parts. Split the plot and plan each part separately.'),
+      'too_many_swaths': _('Too many passes. Increase the working width.'),
+      'no_route': _('No connection between passes stays inside the plot.'),
+      'outside_fence': _('The calculated path came too close to an edge, so it was discarded.'),
+      'blocked': _('This path cannot be downloaded.'),
+      'antimeridian': _('This plot crosses the 180th meridian, which is not supported.'),
+      'too_slow': _('The path took too long to calculate. Increase the working width or split the plot.'),
+      'spray_in_no_fly': _('The working width reaches into a no-fly area. Turn spraying off there or use a narrower width.'),
+      'spray_outside': _('The working width reaches outside the plot. Check the neighbouring land before spraying.'),
+      'short_swaths_skipped': _('Some very short passes were left out.'),
+      'low_coverage': _('A large part of the plot is not covered with these settings.'),
+      'many_waypoints': _('This path has more waypoints than some flight controllers can store.')
+    }
+  } | tojson }}</script>
+  {% endif %}
+</main>
+{% if plot_geometry %}
+{#- window.AOT_GEO_CONFIG 는 layout.html head 가 이미 같은 값으로 넣는다(같은 요청의 get_geo_config). 여기서 다시 넣으면 61KB 가 한 번 더 실린다. -#}
+<script src="{{ asset('page-field-path') }}"></script>
+{% endif %}
+{% endblock %}

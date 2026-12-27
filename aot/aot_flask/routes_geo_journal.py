@@ -256,6 +256,11 @@ def geo_journal_create():
         return _reject(gettext("Select what the journal is about."))
     if not target_id:
         return _reject(gettext("Select what the journal is about."))
+    # 그룹 스코프 — 일지는 붙은 자리(구획·구역·부지)로 판정한다. 구획은 담은
+    # 시설·지도, 도형은 담은 시설·지도(`scope.can_operate_uuid`).
+    from aot.aot_flask.access import scope
+    if not scope.can_operate_uuid(target_id):
+        return _reject(scope.deny_message(), 403)
     if start is None or end is None:
         return _reject(gettext("Enter both a start and an end date."))
     if start > end:
@@ -597,6 +602,11 @@ def geo_journal_delete(journal_uuid):
     if row is None:
         return jsonify({'ok': False,
                         'message': gettext("Journal not found.")}), 404
+
+    # 그룹 스코프 — 일지가 붙은 자리로 판정한다(만들기와 같은 규칙).
+    from aot.aot_flask.access import scope
+    if not scope.can_operate_uuid(row.target_id):
+        return scope.refusal_response()
 
     # ⚠ **거부·부재 판정이 부수 효과보다 먼저다.** 노트를 먼저 지우고 나서
     #   실패하면 일지는 남았는데 그 의견만 사라진 부분 변경이 된다.

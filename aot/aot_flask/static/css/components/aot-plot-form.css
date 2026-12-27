@@ -110,3 +110,33 @@
 .aot-twin-range .aot-modern-input {
   width: 5em;
 }
+
+/* Planting layout editor (aot-plant-layout-editor.js): the shared option modal docked to
+   one side with no backdrop, so the map stays visible and pannable while values change. */
+.modal.aot-option-modal.aot-plant-layout-dock { pointer-events: none; }
+.modal.aot-option-modal.aot-plant-layout-dock .modal-dialog.aot-modal-dialog {
+    margin: 4.5rem 1rem 1rem auto;
+    max-width: 22rem;
+    min-height: 0;
+    align-items: flex-start;
+}
+.modal.aot-option-modal.aot-plant-layout-dock .modal-content {
+    pointer-events: auto;
+    max-height: calc(100 * var(--aot-vh) - 6rem);
+    height: auto;
+}
+.modal.aot-option-modal.aot-plant-layout-dock .modal-body { overflow-y: auto; }
+.aot-plant-layout-dock .aot-plant-layout-num { width: 6.5rem; text-align: right; }
+.aot-plant-layout-dock .aot-plant-layout-range { width: 100%; }
+.aot-plant-layout-dock .aot-plant-layout-status.is-error { color: var(--aot-color-danger); }
+@media (max-width: 767.98px) {
+    .modal.aot-option-modal.aot-plant-layout-dock .modal-dialog.aot-modal-dialog {
+        margin: 0;
+        max-width: none;
+        height: auto;
+    }
+    .modal.aot-option-modal.aot-plant-layout-dock .modal-content {
+        max-height: calc(55 * var(--aot-vh));
+        min-height: 0;
+    }
+}

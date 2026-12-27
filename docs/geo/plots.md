@@ -46,6 +46,8 @@ Plots are not created from the page described below — that page manages plots 
 
 Each row shows the crop and variety, where it is (facility and bay, or map/site/zone), and — depending on what applies — a day count (**Day 12**), the name of the stage while one is running, its share of the bay, or its area in m². Typing in the search box filters the list you already have, without a round trip, and the number of matching rows sits next to the box. The row itself is not clickable: an **Edit** button appears on rows you have permission to change, and that button is what opens the drawer.
 
+If you can edit, rows that are not facility plots also get a **Work path** button. It opens the **Work path (Experimental)** screen for that plot. As the screen says, this is an experimental feature: it has not been tested with a real drone yet, and its behavior may change. Enter the working width, overlap, distance kept from edges, direction, flight height and speed, draw no-fly areas if needed, and press **Calculate path**: a path back and forth inside the plot outline appears, with the number of passes, waypoints, distance, approximate time and area covered. A calculated path can be followed on the map with **Simulate flight**, saved under a name and loaded again from **Saved paths**, and downloaded as a file for Mission Planner or QGroundControl. The plot outline is not surveyed and ground height is not checked, so as the screen advises, check the path on site before flying. A plot without an outline drawn on the map cannot get a path.
+
 ## Editing a plot { #edit }
 
 Pressing **Edit** on a row (or opening a plot from the [Plot widget](plot-widget.md) or the [map widget](map-widget.md#plot)) opens the same kind of drawer [Management Programs](programs.md) uses — same shell, same stage track — because the two screens do the same kind of work (fixing a growing schedule in place) and should not require learning twice.
@@ -66,6 +68,8 @@ The basics block holds:
 | Colour | Optional, for map display |
 
 If you can also edit farm settings, the drawer adds shortcuts next to the bay and programme fields — "Facility settings" and "Create a new program" — so a missing bay or programme can be fixed without losing the plot you're editing. Those shortcuts are hidden otherwise, since a link to a screen you can't use is not useful.
+
+The [planting layout](design-tool.md#bed-layout) of an open-field plot (beds, spacing, row direction, margin) is not in this drawer. Open the plot in the design tool and use **Adjust on the map**.
 
 ## Crop, variety and share of the bay { #crop }
 
@@ -110,8 +114,8 @@ Two things happen around the press itself. Unsaved stage edits are saved first, 
 This page does not end, succeed or delete a plot. Ending and succession are one dialog in the plot's popup on the [map widget](map-widget.md#plot); the facility screen also ends a bay-based plot, and deletion is on that screen and in the design tool's [Plot mode](design-tool.md#plot). What changes here is what those actions leave behind:
 
 - **Ending** a plot records an end date and a reason (Harvested, Lost, Replaced or Removed) without removing the row — it keeps appearing on this page, marked **Ended**. The dialog says so plainly, because the question people actually have there is whether the shape disappears; it does not.
-- **Succeeding** a plot ends it and starts a new one in the same spot in a single step. The same dialog asks what comes after the end date: leave the place empty, let it rest for a while (same place, no programme, with a resting name filled in for you to change), or start the next one (same place and share, programme and item carried forward). Unless you say otherwise, the new one starts the day after the end date.
-- **Deleting** a plot removes the row entirely, for miskeyed entries — a normal end of season uses ending instead, so the history stays. Schedules still aimed at that plot are filed away with it, and so is the plot's record of stage changes, so nothing is left pointing at a target that no longer exists. If the plot has Digital Twin results, the dialog also asks whether to erase them now — left alone, they stay until the data retention period runs out.
+- **Succeeding** a plot ends it and starts a new one in the same spot in a single step. The same dialog asks what comes after the end date: leave the place empty, let it rest for a while (same place, no programme, with a resting name filled in for you to change), or start the next one (same place and share, programme and item carried forward). Unless you say otherwise, the new one starts the day after the end date. An open-field plot also passes on its [planting layout](design-tool.md#bed-layout): all of it for the same item, and only the beds, row direction and margin for a different item, with row and plant spacing left empty. The [planting layout](design-tool.md#bed-layout) comes along: all of it when the crop stays the same, and only the beds, row direction and edge margin when the crop changes (the spacings belonged to the old crop).
+- **Deleting** a plot removes the row entirely, for miskeyed entries — a normal end of season uses ending instead, so the history stays. Schedules still aimed at that plot are filed away with it, and so are the plot's record of stage changes and the work paths saved for it, so nothing is left pointing at a target that no longer exists. If the plot has Digital Twin results, the dialog also asks whether to erase them now — left alone, they stay until the data retention period runs out.
 
 ## Journal and dashboard widgets { #related-uses }
 
@@ -123,7 +127,7 @@ A plot's ongoing record continues past this page:
 
 ## Permissions { #permissions }
 
-Viewing this page needs no permission — what is planted where is treated as information anyone on the farm may see. Editing needs `edit_plots`; the facility-settings and create-programme shortcuts in the drawer additionally need permission to edit farm settings, and are simply absent without it. Permission to edit farm settings already includes `edit_plots`, so a role that had it keeps working; the reverse does not hold — someone trusted with seasons alone does not get settings with them.
+Viewing this page needs no permission — what is planted where is treated as information anyone on the farm may see. Editing needs `edit_plots`; the facility-settings and create-programme shortcuts in the drawer additionally need permission to edit farm settings, and are simply absent without it. Permission to edit farm settings already includes `edit_plots`, so a role that had it keeps working; the reverse does not hold — someone trusted with seasons alone does not get settings with them. When access groups are in use, you can only change a plot whose facility or map is inside your groups — including saving a plot into a facility or map outside them, splitting a zone, and the work path screen; otherwise the change is refused.
 
 ## Related
 

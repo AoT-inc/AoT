@@ -893,6 +893,11 @@ class GeoOverlayManager:
                 node_ids = [d for d in deletes if isinstance(d, str)]
                 
                 if db_ids:
+                    # 이 지도의 도형만 — 남의 지도 도형 id 를 보내도 그 시설이
+                    # 지워지지 않게 시설 정리도 같은 범위로 좁힌다(그룹 스코프는
+                    # 이 지도로만 판정했다).
+                    db_ids = [row[0] for row in db.session.query(GeoShape.id).filter(
+                        GeoShape.geo_id == map_uuid, GeoShape.id.in_(db_ids)).all()]
                     GeoOverlayManager._cascade_delete_facilities_for_shapes(db_ids)
                     GeoShape.query.filter(GeoShape.geo_id == map_uuid, GeoShape.id.in_(db_ids)).delete(synchronize_session=False)
                 

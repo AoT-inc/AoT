@@ -23,6 +23,7 @@ from aot.functions.base_function import AbstractFunction
 from aot.utils.database import db_retrieve_table_daemon
 
 from aot.functions.utils.env_control.coordinator import CoordinatorState
+from aot.functions.utils.env_control.dispatch_adapters import _raise_if_failed
 from aot.functions.utils.env_control.ext_context_fallback import ExtContextCache
 from aot.functions.utils.env_control.safety_gates import (
     PreGateConfig, SafetyPreGate, SafetyPostGate,
@@ -677,7 +678,12 @@ class CustomModule(
                     adapter.send(self.control, p.actuator_id, safe_val, ch,
                                  cycle_sec=float(self.update_period or 60.0))
                 else:
-                    self.control.output_off(p.actuator_id, output_channel=ch)
+                    # 데몬 거부는 예외가 아니라 `(1, msg)` 다 — 세지 않으면 아무것도
+                    # 안 움직였는데 "0 failed" 로 알린다(검토 E-3, 2026-12-19).
+                    # 어댑터 경로는 send() 안에서 이미 같은 함수로 올린다.
+                    _raise_if_failed(
+                        self.control.output_off(p.actuator_id, output_channel=ch),
+                        p.actuator_id, 'output_off')
             except Exception as exc:
                 failed += 1
                 self.logger.error(

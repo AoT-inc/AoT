@@ -16021,7 +16021,7 @@ msgstr "ODT"
 
 #: aot_flask/templates/pages/geo/journal_view.html:317
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
 #: aot_flask/templates/pages/geo/journal_view.html:318
 msgid "JSON"
@@ -22554,6 +22554,10 @@ msgstr "葉面濡れ度"
 msgid "Lightning Distance"
 msgstr "雷の距離"
 
+#: inputs/ecowitt_mqtt.py:60
+msgid "Lightning Count"
+msgstr "雷の回数"
+
 #: inputs/ecowitt_mqtt.py:56
 msgid "Lightning Time"
 msgstr "雷の発生時刻"
@@ -23212,11 +23216,11 @@ msgstr "土壌温度 40cm"
 
 #: inputs/sensecap_weather.py:50
 msgid "PM2.5"
-msgstr ""
+msgstr "PM2.5"
 
 #: inputs/sensecap_weather.py:51
 msgid "PM10"
-msgstr ""
+msgstr "PM10"
 
 #: inputs/sensecap_weather.py:53
 msgid "Peak Wind Gust"
@@ -23319,7 +23323,7 @@ msgstr "このノードのSenseCAPセンサーの種類を選択して、正し�
 
 #: inputs/sensecap_weather.py:131
 msgid "Node EUI"
-msgstr ""
+msgstr "Node EUI"
 
 #: inputs/sensecap_weather.py:132
 msgid "Enter the SenseCAP device Node EUI."
@@ -36603,6 +36607,21 @@ msgstr "元データ · 予報の出典なし"
 msgid "Unadjusted · off"
 msgstr "元データ · オフ"
 
+msgid "Current temperature"
+msgstr "現在の気温"
+
+msgid "Current humidity"
+msgstr "現在の湿度"
+
+msgid "Current wind speed"
+msgstr "現在の風速"
+
+msgid "{name} is now adjusted while the sensor is silent"
+msgstr "{name}: センサー値がない間は補正して表示します"
+
+msgid "{name} is back to the original"
+msgstr "{name}: 元の値に戻りました"
+
 msgid "Unadjusted · not checked yet"
 msgstr "元データ · まだ確認していません"
 
@@ -36615,6 +36634,12 @@ msgstr "この敷地の気象観測に合わせて補正した予報を使って
 msgid "Using the original forecast. It switches to the adjusted one by itself once about two weeks of comparison with your weather station show it is clearly better."
 msgstr "今は元の予報を使っています。気象観測と約2週間比べて明らかに良くなれば、自動で切り替わります。"
 
+msgid "Using the original forecast. There is no sensor on this site to compare it with, so it will not change until one is added."
+msgstr "現在は元の予報を使っています。比べる現地センサーがないため、センサーを付けるまでは変わりません。"
+
+msgid "{name}: only sensors on this site are compared now, so it is back to the original"
+msgstr "{name}：比較の基準が現地センサーに変わったため、元の値に戻りました"
+
 msgid "{name} forecast is now adjusted"
 msgstr "{name}の予報を現場に合わせて補正し始めました"
 
@@ -36626,6 +36651,45 @@ msgstr "前回確認してから補正が{n}回変わりました。"
 
 msgid "Got it"
 msgstr "確認しました"
+
+msgid "No sensor on this site measures this"
+msgstr "この値を測る現場センサーがありません"
+
+msgid "The sensor for this is indoors"
+msgstr "この値を測るセンサーは屋内にあります"
+
+msgid "Only a weather service or model provides this, not a sensor on this site"
+msgstr "現場センサーではなく、気象サービスかモデルの値しかありません"
+
+msgid "Next: choose a forecast source"
+msgstr "次: 予報ソースを選んでください"
+
+msgid "Next: turn this item on in the forecast input"
+msgstr "次: 予報入力でこの項目をオンにしてください"
+
+msgid "Next: add a sensor for this on the site"
+msgstr "次: 現場にこの値を測るセンサーを追加してください"
+
+msgid "Next: about {n} more day(s) of comparison"
+msgstr "次: 比較にあと{n}日ほど必要です"
+
+msgid "Next: enough days are collected, the daily check decides"
+msgstr "次: 日数は足りています。毎日の点検で判定します"
+
+msgid "The adjusted forecast is not clearly better than the original yet"
+msgstr "補正した予報はまだ元の予報より明らかに良くはありません"
+
+msgid "Sensor: {device}"
+msgstr "センサー: {device}"
+
+msgid "Days with data: forecast {f} · sensor {s} · both {b}"
+msgstr "データのある日: 予報 {f} · センサー {s} · 両方 {b}"
+
+msgid "Next: it was switched back to the original recently and is tried again after a few days"
+msgstr "次: 最近元の予報に戻しました。数日後にもう一度試します"
+
+msgid "Next: check the sensor, no usable readings are coming in"
+msgstr "次: センサーを確認してください。使える測定値が届いていません"
 
 msgid "Forecast adjustment details"
 msgstr "予報補正の詳細"
@@ -39899,3 +39963,1176 @@ msgstr "インストール記録を見る"
 #: aot/aot_flask/utils/utils_device_catalog.py
 msgid "Installing packages needs the Edit Controllers permission."
 msgstr "ライブラリのインストールには「コントローラを編集」権限が必要です。"
+
+msgid "Temperature (NASA POWER)"
+msgstr "気温 (NASA POWER)"
+
+msgid "Humidity (NASA POWER)"
+msgstr "湿度 (NASA POWER)"
+
+msgid "Wind speed (NASA POWER)"
+msgstr "風速 (NASA POWER)"
+
+msgid "Solar radiation (NASA POWER)"
+msgstr "日射 (NASA POWER)"
+
+msgid "Soil moisture (satellite)"
+msgstr "土壌水分 (衛星データ)"
+
+msgid "Soil temperature (satellite)"
+msgstr "地温 (衛星データ)"
+
+msgid "No soil sensor with a depth of 0-10 cm in its channel name is in the same plot"
+msgstr "同じ区画に、チャンネル名に深さ 0-10 cm と書かれた土壌センサーがありません"
+
+msgid "{name} is now adjusted"
+msgstr "{name}を補正して表示するようになりました"
+
+msgid "Directions"
+msgstr "経路"
+
+msgid "Routing service"
+msgstr "経路検索サービス"
+
+msgid "Delete the saved key"
+msgstr "保存したキーを削除"
+
+msgid "Sign up and get an API key"
+msgstr "登録して API キーを取得"
+
+msgid "The API key of this service is set on its map layer."
+msgstr "このサービスの API キーは地図レイヤーで設定します。"
+
+msgid "A key is saved. Leave the field empty to keep it."
+msgstr "キーは保存済みです。そのまま使う場合は空欄にしてください。"
+
+msgid "No key is saved yet."
+msgstr "キーはまだ保存されていません。"
+
+msgid "Travel times by car include traffic."
+msgstr "車の所要時間には交通状況が含まれます。"
+
+msgid "Travel times do not include traffic."
+msgstr "所要時間に交通状況は含まれません。"
+
+msgid "Hide from map"
+msgstr "地図から隠す"
+
+msgid "Origin"
+msgstr "出発地"
+
+msgid "Destination"
+msgstr "目的地"
+
+msgid "Waypoint"
+msgstr "経由地"
+
+msgid "Choose a place above, then set it as the origin or the destination."
+msgstr "上で場所を選び、出発地または目的地に設定してください。"
+
+msgid "Car"
+msgstr "車"
+
+msgid "On foot"
+msgstr "徒歩"
+
+msgid "Leave now"
+msgstr "今すぐ出発"
+
+msgid "Set departure time"
+msgstr "出発時刻を指定"
+
+msgid "Departure time"
+msgstr "出発時刻"
+
+msgid "Clear route"
+msgstr "経路をクリア"
+
+msgid "Find route"
+msgstr "経路を検索"
+
+msgid "Finding a route…"
+msgstr "経路を検索中…"
+
+msgid "Traffic included"
+msgstr "交通状況を反映"
+
+msgid "Traffic not included"
+msgstr "交通状況は未反映"
+
+msgid "Set as origin"
+msgstr "出発地にする"
+
+msgid "Add as waypoint"
+msgstr "経由地に追加"
+
+msgid "Set as destination"
+msgstr "目的地にする"
+
+msgid "Could not find a route."
+msgstr "経路が見つかりませんでした。"
+
+msgid "Could not reach the routing service."
+msgstr "経路検索サービスに接続できませんでした。"
+
+msgid "The routing service did not answer in time."
+msgstr "経路検索サービスが時間内に応答しませんでした。"
+
+msgid "No route was found between these points."
+msgstr "これらの地点間の経路が見つかりませんでした。"
+
+msgid "The routing service did not accept the API key."
+msgstr "経路検索サービスが API キーを受け付けませんでした。"
+
+msgid "The routing service quota is used up."
+msgstr "経路検索サービスの利用上限に達しました。"
+
+msgid "Today's limit for the routing service has been reached."
+msgstr "本日の経路検索の上限に達しました。"
+
+msgid "No API key is set for the routing service. Add one in the map settings."
+msgstr "経路検索サービスの API キーがありません。地図設定で入力してください。"
+
+msgid "The selected routing service is no longer available. Choose one in the map settings."
+msgstr "選択した経路検索サービスは利用できません。地図設定で選び直してください。"
+
+msgid "The route is beyond the limits of the routing service."
+msgstr "経路検索サービスの対応範囲を超えています。"
+
+msgid "The routing service rejected these points or this departure time."
+msgstr "経路検索サービスがこの地点または出発時刻を受け付けませんでした。"
+
+msgid "The departure time is in the past."
+msgstr "出発時刻が過去です。"
+
+msgid "Work path"
+msgstr "作業経路"
+
+msgid "This plot has no outline of its own, so a path cannot be planned. Draw the plot on the map first."
+msgstr "この区画には独自の境界がないため経路を計算できません。先に地図に区画を描いてください。"
+
+msgid "Working width (m)"
+msgstr "作業幅 (m)"
+
+msgid "Overlap (m)"
+msgstr "重なり (m)"
+
+msgid "Distance kept from edges (m)"
+msgstr "境界から離す距離 (m)"
+
+msgid "Direction (degrees, empty = automatic)"
+msgstr "方向 (度、空欄で自動)"
+
+msgid "Flight height above takeoff point (m)"
+msgstr "離陸地点からの飛行高度 (m)"
+
+msgid "Speed (m/s)"
+msgstr "速度 (m/s)"
+
+msgid "Draw no-fly area"
+msgstr "飛行禁止エリアを描く"
+
+msgid "Finish area"
+msgstr "エリアを確定"
+
+msgid "Remove no-fly areas"
+msgstr "飛行禁止エリアを消す"
+
+msgid "Calculate path"
+msgstr "経路を計算"
+
+msgid "Passes"
+msgstr "作業ライン数"
+
+msgid "Waypoints"
+msgstr "ウェイポイント"
+
+msgid "Distance"
+msgstr "距離"
+
+msgid "Approximate time"
+msgstr "目安時間"
+
+msgid "Area covered"
+msgstr "カバー率"
+
+msgid "Download for Mission Planner"
+msgstr "Mission Planner 用をダウンロード"
+
+msgid "Download for QGroundControl"
+msgstr "QGroundControl 用をダウンロード"
+
+msgid "Check the value in this field:"
+msgstr "この項目の値を確認してください:"
+
+msgid "Enter the flight height to download a file."
+msgstr "ファイルをダウンロードするには飛行高度を入力してください。"
+
+msgid "Tap the corners of the area to avoid, then press Finish area."
+msgstr "避けるエリアの角を順にタップし、「エリアを確定」を押してください。"
+
+msgid "A no-fly area needs at least three corners."
+msgstr "飛行禁止エリアには角が 3 つ以上必要です。"
+
+msgid "The request failed. Try again."
+msgstr "リクエストに失敗しました。もう一度お試しください。"
+
+msgid "The plot outline has changed. Calculate the path again."
+msgstr "区画の境界が変わりました。経路を計算し直してください。"
+
+msgid "This plot no longer exists."
+msgstr "この区画はもう存在しません。"
+
+msgid "The plot outline crosses itself or is incomplete. Redraw the plot."
+msgstr "区画の境界が交差しているか、未完成です。区画を描き直してください。"
+
+msgid "The plot is made of separate pieces. Split it into one plot per piece."
+msgstr "区画が離れた複数の部分からなっています。部分ごとに区画を分けてください。"
+
+msgid "A no-fly area crosses itself. Remove it and draw it again."
+msgstr "飛行禁止エリアの線が交差しています。消して描き直してください。"
+
+msgid "The outline has too many corners to plan a path."
+msgstr "境界の頂点が多すぎて経路を計算できません。"
+
+msgid "Too many passes. Increase the working width."
+msgstr "作業ラインが多すぎます。作業幅を広げてください。"
+
+msgid "No connection between passes stays inside the plot."
+msgstr "区画内で作業ラインをつなげません。"
+
+msgid "The calculated path came too close to an edge, so it was discarded."
+msgstr "計算した経路が境界に近すぎたため破棄しました。"
+
+msgid "This path cannot be downloaded."
+msgstr "この経路はダウンロードできません。"
+
+msgid "Some very short passes were left out."
+msgstr "ごく短い作業ラインの一部は除外しました。"
+
+msgid "A large part of the plot is not covered with these settings."
+msgstr "この設定では区画のかなりの部分をカバーできません。"
+
+msgid "This path has more waypoints than some flight controllers can store."
+msgstr "ウェイポイント数が、一部のフライトコントローラーの保存上限を超えています。"
+
+msgid "Before flying, check the path on site:"
+msgstr "飛行前に現地で経路を確認してください:"
+
+msgid "The plot outline was drawn on a map and has not been surveyed; it can be off by several metres."
+msgstr "区画の境界は地図に描いたもので測量値ではないため、数 m ずれることがあります。"
+
+msgid "Ground height is not checked. The flight height is measured from the takeoff point, so on a slope the drone can hit the ground."
+msgstr "地形の高さは確認していません。飛行高度は離陸地点が基準のため、傾斜地ではドローンが地面に衝突することがあります。"
+
+msgid "The geofence in the file is the plot outline. Take off inside the plot, or the drone may refuse to arm or trigger the fence."
+msgstr "ファイルのジオフェンスは区画の境界です。区画の中から離陸してください。外から離陸するとアームできないか、ジオフェンスが作動することがあります。"
+
+msgid "Return to home flies a straight line and does not avoid no-fly areas."
+msgstr "自動帰還は直線で飛行し、飛行禁止エリアを回避しません。"
+
+msgid "The path starts and ends at the same point. Take off there, and add takeoff, landing and spraying in your ground station. The Mission Planner file does not carry no-fly areas as a geofence."
+msgstr "経路は出発した点に戻って終わります。その点から離陸し、離陸・着陸・散布は地上局ソフトで追加してください。Mission Planner 用のファイルには、飛行禁止区域はジオフェンスとして含まれません。"
+
+msgid "There is no room to fly in this plot while keeping a safe distance from the edges and no-fly areas."
+msgstr "境界と飛行禁止エリアから安全な距離を取ると、この区画には飛行できる範囲がありません。"
+
+msgid "The edges or no-fly areas cut the plot into separate parts. Split the plot and plan each part separately."
+msgstr "境界または飛行禁止エリアにより区画が分断されます。区画を分けて、部分ごとに計算してください。"
+
+msgid "This plot crosses the 180th meridian, which is not supported."
+msgstr "経度 180 度線をまたぐ区画には対応していません。"
+
+msgid "The path took too long to calculate. Increase the working width or split the plot."
+msgstr "経路の計算に時間がかかりすぎます。作業幅を広げるか、区画を分けてください。"
+
+msgid "The working width reaches into a no-fly area. Turn spraying off there or use a narrower width."
+msgstr "作業幅が飛行禁止エリアの中まで届きます。その区間は散布を止めるか、幅を狭くしてください。"
+
+msgid "The working width reaches outside the plot. Check the neighbouring land before spraying."
+msgstr "作業幅が区画の外まで届きます。散布前に隣の土地を確認してください。"
+
+msgid "This does not look like an API key. Paste the key exactly as the routing service shows it."
+msgstr "API キーではないようです。経路検索サービスに表示されたキーをそのまま貼り付けてください。"
+
+msgid "Save route"
+msgstr "ルートを保存"
+
+msgid "Route name"
+msgstr "ルート名"
+
+msgid "Route saved."
+msgstr "ルートを保存しました。"
+
+msgid "Could not save the route."
+msgstr "ルートを保存できませんでした。"
+
+msgid "Saved route removed."
+msgstr "保存したルートを削除しました。"
+
+msgid "Saved routes"
+msgstr "保存したルート"
+
+msgid "Could not load saved routes."
+msgstr "保存したルートを読み込めませんでした。"
+
+msgid "No saved routes yet."
+msgstr "保存したルートはまだありません。"
+
+msgid "Only you can see this route."
+msgstr "このルートは自分だけが見られます。"
+
+msgid "Show a route on the map"
+msgstr "地図にルートを表示"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Playback speed"
+msgstr "再生速度"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Start over"
+msgstr "最初から"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Simulate flight"
+msgstr "模擬飛行"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Saved paths"
+msgstr "保存した経路"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Path name"
+msgstr "経路名"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Save as new"
+msgstr "新規保存"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Save changes"
+msgstr "変更を保存"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Load"
+msgstr "読み込む"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Delete this saved path?"
+msgstr "保存したこの経路を削除しますか？"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Path saved."
+msgstr "経路を保存しました。"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "The plot outline has changed since this path was saved. Calculate and save it again."
+msgstr "この経路を保存した後に区画の輪郭が変わりました。経路を再計算して保存してください。"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Enter a name for the path."
+msgstr "経路名を入力してください。"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "This plot has too many saved paths. Delete one first."
+msgstr "この区画には保存した経路が多すぎます。先に一つ削除してください。"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Work Paths"
+msgstr "作業経路"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Show the work paths saved for plots on this map. A path is drawn faded when its plot outline changed after saving."
+msgstr "この地図の区画に保存した作業経路を表示します。保存後に区画の輪郭が変わった経路は薄く描きます。"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Save this path"
+msgstr "経路を保存"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Work path (Experimental)"
+msgstr "作業経路(実験)"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "This is an experimental feature. It has not been tested with a real drone yet, and its behavior may change."
+msgstr "実験的な機能です。まだ実際のドローンでは試験しておらず、動作が変わる可能性があります。"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Work Paths (Experimental)"
+msgstr "作業経路(実験)"
+
+msgid "Point"
+msgstr "地点"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Show on dashboard"
+msgstr "ダッシュボードに表示"
+
+#: aot/aot_flask/templates/pages/geo/geo_design.html
+msgid "Address and directions"
+msgstr "住所・経路検索"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "udpin:0.0.0.0:14550 (the vehicle or its radio sends to this server) or tcp:<ip>:<port>"
+msgstr "udpin:0.0.0.0:14550(機体または無線機がこのサーバーへ送信)または tcp:<ip>:<port>"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Vehicle system ID"
+msgstr "機体のシステム ID"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "0 = the first vehicle heard. Set it when several vehicles share one link"
+msgstr "0 = 最初に信号を受信した機体。1 つの通信回線に複数の機体がある場合に指定します"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Link lost after (seconds)"
+msgstr "接続断とみなす時間(秒)"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "No heartbeat from the vehicle for this long = link lost"
+msgstr "機体からのハートビートがこの時間ない場合、接続が切れたものとみなします"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Store interval while armed (seconds)"
+msgstr "アーム中の保存間隔(秒)"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "How often values are saved while the vehicle is armed"
+msgstr "機体がアームされている間に値を保存する間隔です"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Store interval while disarmed (seconds)"
+msgstr "ディスアーム中の保存間隔(秒)"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "How often values are saved while the vehicle is disarmed"
+msgstr "機体がディスアームされている間に値を保存する間隔です"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Ask the vehicle for telemetry rates"
+msgstr "機体にテレメトリ送信周期を要求"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "On by default: AoT asks the vehicle to send position, battery and speed about twice a second, because ArduPilot sends nothing but heartbeats until asked. On a radio shared with a pilot's ground station this changes the message rates the vehicle uses on that link, and may slow it. Turn off to only listen, if the vehicle already streams telemetry to this server."
+msgstr "既定はオン: ArduPilot は要求があるまでハートビートしか送らないため、AoT が位置・バッテリー・速度を毎秒約 2 回送るよう機体に要求します。操縦者の地上局と同じ無線回線を使う場合、その回線での機体のメッセージ送信周期が変わり、通信が遅くなることがあります。機体がすでにこのサーバーへテレメトリを送っている場合は、オフにして受信のみにしてください。"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Send ground station heartbeat"
+msgstr "地上局ハートビートを送信"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Off by default: AoT only listens. Turn on only if the vehicle sends no data until it hears a ground station (some PX4 setups). While on, the vehicle sees AoT as a connected ground station. If the vehicle has its ground station failsafe enabled, losing this link (AoT restart, network drop) can make it return home or land."
+msgstr "既定はオフ: AoT は受信のみ行います。地上局の信号を受けるまでデータを送らない機体(一部の PX4 設定)でのみオンにしてください。オンの間、機体は AoT を接続中の地上局として認識します。機体で地上局 failsafe が有効な場合、この接続が切れる(AoT の再起動、ネットワーク断)と、機体が帰還または着陸することがあります。"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Telemetry from a vehicle running ArduPilot or PX4 over MAVLink. Created by the MAVLink Vehicle device; change the connection on the device. Position is stored only while the vehicle has a GPS fix."
+msgstr "ArduPilot または PX4 の機体から MAVLink でテレメトリを受信します。MAVLink 機体デバイスが作成します。接続設定はデバイス側で変更してください。位置は機体が GPS 測位できているときだけ保存されます。"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "MAVLink Vehicle"
+msgstr "MAVLink 機体"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "MAVLink"
+msgstr "MAVLink"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "A drone or ground vehicle running ArduPilot or PX4, connected over MAVLink (UDP or TCP). AoT records position, altitude, speed, heading, battery, armed state and flight mode, and can send a saved work path as a mission. It does not directly control the vehicle. One device uses one connection."
+msgstr "MAVLink で接続した ArduPilot または PX4 搭載のドローン・地上走行体です(UDP または TCP)。AoT は位置、高度、速度、方位、バッテリー、アーム状態、飛行モードを記録し、保存済みの作業経路をミッションとして送ることができます。機体を直接操縦することはありません。1 つのデバイスで 1 つの接続を使います。"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Vehicles"
+msgstr "機体"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Receiving"
+msgstr "受信中"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "No signal"
+msgstr "信号なし"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "No position yet"
+msgstr "位置情報なし"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Height above takeoff"
+msgstr "離陸地点からの高さ"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Armed"
+msgstr "アーム状態"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "s ago"
+msgstr "秒前"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "min ago"
+msgstr "分前"
+
+#: aot/widgets/AoT_map.py
+msgid "Vehicles (Experimental)"
+msgstr "機体（実験的機能）"
+
+#: aot/widgets/AoT_map.py
+msgid "Show the live position of connected vehicles on the map. A vehicle without a signal is drawn faded."
+msgstr "接続中の機体のリアルタイム位置を地図に表示します。信号のない機体は薄く表示されます。"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Linked, position outdated"
+msgstr "接続中、位置情報が古い"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "Saved path not found."
+msgstr "保存されたパスが見つかりません。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "Vehicle not found."
+msgstr "機体が見つかりません。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The vehicle input is not active."
+msgstr "機体の入力が有効になっていません。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The plot outline changed after this path was saved. Open the path, check it and save it again."
+msgstr "パスの保存後に区画の外形が変更されました。パスを開いて確認し、保存し直してください。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "This path cannot be used. Check its warnings."
+msgstr "このパスは使用できません。警告を確認してください。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "Set a flight height before sending the path."
+msgstr "パスを送る前に飛行高度を設定してください。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The path has too many points for a vehicle mission."
+msgstr "機体のミッションとして送るにはパスの地点が多すぎます。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The confirmation expired. Start again."
+msgstr "確認の有効時間が過ぎました。最初からやり直してください。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The path changed since it was shown. Start again."
+msgstr "表示後にパスが変更されました。最初からやり直してください。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "No recent telemetry from the vehicle."
+msgstr "機体から最近のテレメトリが届いていません。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The vehicle state is not known yet."
+msgstr "機体の状態がまだ分かりません。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The vehicle is armed. A mission is not replaced while armed."
+msgstr "機体がアームされています。アーム中はミッションを置き換えません。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "Another upload is running."
+msgstr "別の送信が実行中です。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The vehicle did not answer in time. Nothing was confirmed."
+msgstr "機体が時間内に応答しませんでした。送信は確認されていません。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The vehicle rejected the mission."
+msgstr "機体がミッションを拒否しました。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The mission was sent but could not be read back. Check it in the ground station."
+msgstr "ミッションは送信されましたが、読み戻して確認できませんでした。地上局で確認してください。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The vehicle holds a different mission than the one sent. Check it in the ground station."
+msgstr "機体に保存されているミッションが、送ったミッションと異なります。地上局で確認してください。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The AoT daemon could not reach the vehicle input."
+msgstr "AoT デーモンが機体の入力に接続できませんでした。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+#, python-format
+msgid "Vehicle: %(name)s"
+msgstr "機体: %(name)s"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+#, python-format
+msgid "%(n)d waypoints, flight height %(alt).0f m, speed %(speed).1f m/s"
+msgstr "ウェイポイント %(n)d 個、飛行高度 %(alt).0f m、速度 %(speed).1f m/s"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+#, python-format
+msgid "First point: %(lat).6f, %(lon).6f"
+msgstr "最初の地点: %(lat).6f, %(lon).6f"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+#, python-format
+msgid "Last point: %(lat).6f, %(lon).6f"
+msgstr "最後の地点: %(lat).6f, %(lon).6f"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+#, python-format
+msgid "Vehicle mode: %(mode)s, not armed"
+msgstr "機体モード: %(mode)s、ディスアーム中"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "This replaces the mission stored on the vehicle. The vehicle is not started; start it from your ground station."
+msgstr "機体に保存されているミッションがこのパスに置き換わります。機体は開始されません。地上局から開始してください。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "Send path to vehicle"
+msgstr "パスを機体へ送信"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The path contains values the vehicle input does not accept."
+msgstr "パスに、機体の入力が受け付けない値が含まれています。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The mission on the vehicle may be incomplete. Send it again or check it in the ground station before flying."
+msgstr "機体のミッションが不完全な可能性があります。飛行前に再送するか、地上局で確認してください。"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+#, python-format
+msgid "Commands: %(waypoints)d waypoints and %(speed)d speed setting. No takeoff, landing, return to launch or start command."
+msgstr "コマンド: ウェイポイント %(waypoints)d 個と速度設定 %(speed)d 個。離陸・着陸・帰還・開始のコマンドは含まれません。"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Send to vehicle"
+msgstr "機体へ送信"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Saved path"
+msgstr "保存されたパス"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Vehicle"
+msgstr "機体"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Save a path first."
+msgstr "先にパスを保存してください。"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "No vehicle connected."
+msgstr "接続されている機体がありません。"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "The vehicle is not connected."
+msgstr "機体が接続されていません。"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Sending"
+msgstr "送信中"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Sent and checked on the vehicle. The vehicle was not started; start the mission from your ground station."
+msgstr "機体へ送信し、読み戻して確認しました。機体は開始されていません。地上局からミッションを開始してください。"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Direction of travel"
+msgstr "進行方向"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute"
+msgstr "承認して実行"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute All"
+msgstr "すべて承認して実行"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "Sign in again to approve this action."
+msgstr "この操作を承認するには、もう一度サインインしてください。"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "You do not have permission to run this action."
+msgstr "この操作を実行する権限がありません。"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "The permission check failed, so this action was not run."
+msgstr "権限の確認に失敗したため、この操作は実行されませんでした。"
+
+#: aot/ai/services/chat_approval_messages.py
+#, python-format
+msgid "%(name)s has %(count)d channels (%(channels)s). Ask again and name the channel to use. Nothing was sent."
+msgstr "%(name)s には %(count)d 個のチャンネルがあります（%(channels)s）。使うチャンネルを指定してもう一度依頼してください。何も送信していません。"
+
+#: aot/aot_flask/app.py
+msgid "This API key is read-only. It can read data but cannot make changes, including GET routes that change something."
+msgstr "この API キーは読み取り専用です。データは読めますが、変更はできません（変更を伴う GET ルートも含みます）。"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Approved before"
+msgstr "以前に承認した内容"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Until approved again"
+msgstr "再承認まで"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Does not run"
+msgstr "実行しない"
+
+#: aot/utils/device_panel
+msgid "No GPS"
+msgstr "GPSなし"
+
+#: aot/utils/device_panel
+msgid "No fix"
+msgstr "測位なし"
+
+#: aot/utils/device_panel
+msgid "2D fix"
+msgstr "2D測位"
+
+#: aot/utils/device_panel
+msgid "3D fix"
+msgstr "3D測位"
+
+#: aot/utils/device_panel
+msgid "DGPS"
+msgstr "DGPS"
+
+#: aot/utils/device_panel
+msgid "RTK float"
+msgstr "RTKフロート"
+
+#: aot/utils/device_panel
+msgid "RTK fixed"
+msgstr "RTK固定"
+
+#: aot/utils/device_panel
+msgid "Relative altitude"
+msgstr "相対高度"
+
+#: aot/utils/device_panel
+msgid "Ground speed"
+msgstr "対地速度"
+
+#: aot/utils/device_panel
+msgid "Battery voltage"
+msgstr "バッテリー電圧"
+
+#: aot/utils/device_panel
+msgid "GPS fix"
+msgstr "GPS状態"
+
+#: aot/utils/device_panel
+msgid "Satellites"
+msgstr "衛星数"
+
+#: aot/utils/device_panel
+msgid "Flight mode"
+msgstr "飛行モード"
+
+#: aot/utils/device_panel
+msgid "Send work path as mission"
+msgstr "作業経路をミッションとして送る"
+
+#: aot/utils/device_panel
+#, python-format
+msgid "Turn on %(name)s"
+msgstr "%(name)s をオンにする"
+
+#: aot/utils/device_panel
+#, python-format
+msgid "Turn off %(name)s"
+msgstr "%(name)s をオフにする"
+
+#: aot/utils/device_panel
+#, python-format
+msgid "Set %(name)s duty"
+msgstr "%(name)s のデューティを設定"
+
+#: aot/utils/device_panel
+msgid "You do not have permission to use this."
+msgstr "この機能を使う権限がありません。"
+
+#: aot/utils/device_panel
+msgid "This device is outside your group."
+msgstr "この機器はあなたのグループの外にあります。"
+
+#: aot/utils/device_panel
+msgid "The device could not be read. Try again later."
+msgstr "機器を読み取れません。しばらくしてからやり直してください。"
+
+#: aot/utils/device_panel
+msgid "This screen is a draft. Approve it to use the action."
+msgstr "この画面は下書きです。承認すると操作を使えます。"
+
+#: aot/utils/device_panel
+msgid "Not available now."
+msgstr "今は使えません。"
+
+#: aot/utils/device_panel
+msgid "The action changed. Check this screen again."
+msgstr "操作が変わりました。この画面をもう一度確認してください。"
+
+#: aot/utils/device_panel
+msgid "Not available."
+msgstr "使えません。"
+
+#: aot/utils/device_panel
+msgid "Arguments must be an object."
+msgstr "引数はオブジェクトである必要があります。"
+
+#: aot/utils/device_panel
+msgid "Unknown argument."
+msgstr "不明な引数です。"
+
+#: aot/utils/device_panel
+msgid "A required argument is missing."
+msgstr "必要な引数がありません。"
+
+#: aot/utils/device_panel
+msgid "An argument must be a number."
+msgstr "引数は数値である必要があります。"
+
+#: aot/utils/device_panel
+msgid "An argument is out of range."
+msgstr "引数が範囲外です。"
+
+#: aot/utils/device_panel
+msgid "An argument must be a reference."
+msgstr "引数は参照である必要があります。"
+
+#: aot/utils/device_panel
+msgid "Unknown argument type."
+msgstr "不明な引数の種類です。"
+
+#: aot/utils/device_panel
+#, python-format
+msgid "Turn on for %(s)d seconds"
+msgstr "%(s)d秒間オンにする"
+
+#: aot/utils/device_panel
+msgid "Turn on until you turn it off"
+msgstr "オフにするまでオンにする"
+
+#: aot/utils/device_panel
+#, python-format
+msgid "Set duty to %(d).0f %%"
+msgstr "デューティを %(d).0f %% に設定"
+
+#: aot/utils/device_panel
+msgid "The command did not reach the device."
+msgstr "コマンドが機器に届きませんでした。"
+
+#: aot/utils/device_panel
+msgid "This screen has no such action."
+msgstr "この画面にそのような操作はありません。"
+
+#: aot/utils/device_panel
+msgid "This screen is a draft. Approve it to run actions."
+msgstr "この画面は下書きです。承認すると操作を実行できます。"
+
+#: aot/utils/device_panel
+msgid "Device not found."
+msgstr "機器が見つかりません。"
+
+#: aot/utils/device_panel
+msgid "This device has no screen."
+msgstr "この機器には画面がありません。"
+
+#: aot/utils/device_panel
+msgid "Screen not found."
+msgstr "画面が見つかりません。"
+
+#: aot/utils/device_panel
+msgid "The screen could not be read."
+msgstr "画面を読み取れません。"
+
+#: aot/utils/device_panel
+msgid "The screen has errors."
+msgstr "画面にエラーがあります。"
+
+#: aot/utils/device_panel
+msgid "The screen no longer fits this device. Edit and save it again."
+msgstr "この画面はもう機器に合っていません。修正して保存し直してください。"
+
+#: aot/utils/device_panel
+msgid "Fill from device"
+msgstr "機器から入力"
+
+#: aot/utils/device_panel
+msgid "Save draft"
+msgstr "下書きを保存"
+
+#: aot/utils/device_panel
+msgid "No value"
+msgstr "値なし"
+
+#: aot/utils/device_panel
+msgid "This screen is a draft. Actions only show what they would do; approve it to run them."
+msgstr "この画面は下書きです。操作は実行内容を表示するだけです。承認すると実行できます。"
+
+#: aot/utils/device_panel
+msgid "Draft: the action only shows what it would do."
+msgstr "下書き: 操作は実行内容を表示するだけです。"
+
+#: aot/utils/device_panel
+msgid "The device changed since this screen was approved. Check this screen."
+msgstr "この画面の承認後に機器が変わりました。画面を確認してください。"
+
+#: aot/utils/device_panel
+msgid "The device could not be read. Showing what is stored."
+msgstr "機器を読み取れません。保存済みの値を表示しています。"
+
+#: aot/utils/device_panel
+msgid "Some values on this screen are no longer offered by the device."
+msgstr "この画面の一部の値を機器がもう提供していません。"
+
+#: aot/utils/device_panel
+msgid "Choose a saved path"
+msgstr "保存済みの経路を選択"
+
+#: aot/utils/device_panel
+msgid "outdated"
+msgstr "古い"
+
+#: aot/utils/device_panel
+msgid "Seconds (empty: until turned off)"
+msgstr "秒（空欄: オフにするまで）"
+
+#: aot/utils/device_panel
+msgid "Duty (percent)"
+msgstr "デューティ（パーセント）"
+
+#: aot/utils/device_panel
+msgid "Done."
+msgstr "完了しました。"
+
+#: aot/utils/device_panel
+msgid "active"
+msgstr "使用中"
+
+#: aot/utils/device_panel
+msgid "draft"
+msgstr "下書き"
+
+#: aot/utils/device_panel
+msgid "older"
+msgstr "以前の版"
+
+#: aot/utils/device_panel
+msgid "No screen has been set up for this device."
+msgstr "この機器にはまだ画面がありません。"
+
+#: aot/utils/device_panel
+msgid "No screen has been set up for this device. Press Edit to create one from what the device offers."
+msgstr "この機器にはまだ画面がありません。編集を押すと、機器が提供する値から作成できます。"
+
+#: aot/utils/device_panel
+msgid "The screen is JSON. Save it as a draft, look at it, then approve it. Only values and actions the device offers can be used."
+msgstr "画面は JSON です。下書きとして保存して確認し、承認してください。機器が提供する値と操作だけを使えます。"
+
+#: aot/utils/device_panel
+msgid "This is not valid JSON."
+msgstr "有効な JSON ではありません。"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html:108
+msgid "Download for DJI Pilot 2 (Experimental, untested on a real controller)"
+msgstr "DJI Pilot 2 用をダウンロード（試験機能、実機の送信機では未確認）"
+
+#: aot/aot_flask/routes_device.py
+msgid "Fresh"
+msgstr "最新"
+
+#: aot/aot_flask/routes_device.py
+msgid "Stale"
+msgstr "古い"
+
+#: aot/aot_flask/routes_device.py
+msgid "Automation"
+msgstr "自動化"
+
+#: aot/aot_flask/routes_device.py
+msgid "Device values"
+msgstr "機器の値"
+
+#: aot/aot_flask/routes_device.py
+msgid "Remove from automation"
+msgstr "自動化から外す"
+
+#: aot/aot_flask/routes_device.py
+msgid "Use in automation"
+msgstr "自動化で使う"
+
+#: aot/aot_flask/routes_device.py
+msgid "Device not found"
+msgstr "機器が見つかりません"
+
+#: aot/aot_flask/routes_device.py
+msgid "This action cannot be exposed."
+msgstr "この操作は自動化に出せません。"
+
+#: aot/aot_flask/routes_device.py
+msgid "This action is not exposed."
+msgstr "この操作は自動化に出していません。"
+
+#: aot/aot_flask/routes_device.py
+msgid "Could not create the Output."
+msgstr "出力を作成できませんでした。"
+
+#: aot/aot_flask/routes_device.py
+msgid "Could not remove the Output."
+msgstr "出力を削除できませんでした。"
+
+#: aot/aot_flask/routes_device.py
+msgid "Set by \"Expose\" on the device page."
+msgstr "機器ページの「自動化で使う」で設定されます。"
+
+#: aot/widgets/widget_device_panel.py
+msgid "Device Screen"
+msgstr "デバイス画面"
+
+#: aot/widgets/widget_device_panel.py
+msgid "Show Title"
+msgstr "タイトルを表示"
+
+#: aot/widgets/widget_device_panel.py
+msgid "The device and its saved screen to show"
+msgstr "表示するデバイスと保存済みの画面"
+
+#: aot/widgets/widget_device_panel.py
+msgid "Auto switches to the small display when the widget is narrow"
+msgstr "自動はウィジェットが狭いと小さい表示に切り替わります"
+
+#: aot/widgets/widget_device_panel.py
+msgid "Show the screen title above the values"
+msgstr "値の上に画面タイトルを表示します"
+
+#: aot/widgets/widget_device_panel.py
+msgid "No device screen has been saved yet. Create one on the Devices page."
+msgstr "保存されたデバイス画面がまだありません。デバイスページで作成してください。"
+
+#: aot/widgets/widget_device_panel.py
+msgid "Shows a device screen saved on the Devices page: live values and the actions of that screen. Choose the device and the screen in the options. A small widget shows only the parts of the screen marked for small displays."
+msgstr "デバイスページに保存したデバイス画面のリアルタイム値と操作を表示します。オプションでデバイスと画面を選んでください。小さいウィジェットでは、小さい表示用に指定された部分だけを表示します。"
+
+#: aot/widgets/widget_device_panel.py
+msgid "This screen is not available. Choose another one in the widget options."
+msgstr "この画面は利用できません。ウィジェットのオプションで別の画面を選んでください。"
+
+#: aot/widgets/widget_device_panel.py
+msgid "Choose a device screen in the widget options."
+msgstr "ウィジェットのオプションでデバイス画面を選んでください。"
+
+#: aot/aot_flask/routes_device.py
+msgid "Connection outputs stay as they are and keep working. Nothing is deleted unless you check it."
+msgstr "接続用の出力はそのまま動作し続けます。チェックしない限り何も削除しません。"
+
+#: aot/aot_flask/routes_device.py
+msgid "Kept for the connection, works as before"
+msgstr "接続用、そのまま動作"
+
+#: aot/aot_flask/routes_device.py
+msgid "Collection Input: keeps collecting %(n)s values"
+msgstr "収集Input: %(n)s件の値を引き続き収集"
+
+#: aot/aot_flask/routes_device.py
+msgid "Also delete this unused collection Input"
+msgstr "使われていない収集Inputも削除する"
+
+#: aot/aot_flask/routes_device.py
+msgid "Convert"
+msgstr "変換する"
+
+#: aot/aot_flask/routes_device.py
+msgid "Converted"
+msgstr "変換しました"
+
+#: aot/aot_flask/routes_device.py
+msgid "Go back to the previous method?"
+msgstr "以前の方式に戻しますか?"
+
+#: aot/aot_flask/routes_device.py
+msgid "Converted back"
+msgstr "元に戻しました"
+
+#: aot/aot_flask/routes_device.py
+msgid "Go back to the previous method"
+msgstr "以前の方式に戻す"
+
+#: aot/aot_flask/routes_device.py
+msgid "Switch to the new method"
+msgstr "新方式に切り替える"
+
+#: aot/aot_flask/routes_device.py
+msgid "Could not convert this device. It was left as it was."
+msgstr "このデバイスを変換できませんでした。元のままです。"
+
+#: aot/aot_flask/routes_device.py
+msgid "This device was not converted here."
+msgstr "このデバイスはここで変換したものではありません。"
+
+#: aot/aot_flask/routes_device.py
+msgid "Changed, but a step failed. Check the device."
+msgstr "変更しましたが、一部の手順が失敗しました。デバイスを確認してください。"
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "Device screen"
+msgstr "デバイス画面"
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "Added to automation"
+msgstr "追加しました"
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "Removed from automation"
+msgstr "削除しました"
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "Value storage method"
+msgstr "値の保管方法"
+
+#: aot/widgets/widget_device_panel.py
+msgid "Show all"
+msgstr "すべて"
+
+#: aot/functions/custom_functions/device_remote_aot.py
+msgid "Value Poll Period (Seconds)"
+msgstr "値の取得周期(秒)"
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "Groups that can operate this device"
+msgstr "このデバイスを操作できるグループ"
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "Everyone can operate this device (no group assigned)."
+msgstr "全員がこのデバイスを操作できます（グループ未割り当て）。"
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "Warning: nobody would be able to operate this device."
+msgstr "警告: このデバイスを操作できるユーザーがいなくなります。"
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "The device screen has unsaved changes that will be lost. Continue?"
+msgstr "デバイス画面の未保存の変更は失われます。続けますか？"
+
+msgid "The editor has unsaved changes. Approving uses the last saved version and these changes will be lost. Continue?"
+msgstr "エディターに未保存の変更があります。承認すると最後に保存した版が使われ、この変更は失われます。続けますか？"
+
+msgid "Approval"
+msgstr "承認方法"
+
+msgid "In the chat or by voice"
+msgstr "チャットまたは音声で承認"
+
+msgid "Device control on the AoT screen only"
+msgstr "機器の制御はAoT画面でのみ承認"
+
+msgid "Everything on the AoT screen only"
+msgstr "すべてAoT画面でのみ承認"
+
+msgid "Choose where requests are approved for this key."
+msgstr "このキーの承認方法を選んでください。"
+
+msgid "Where a request made by an AI can be approved. On the AoT screen only, a yes typed or spoken to this AI app does not run it. AI apps that sign in without a key, such as claude.ai, always accept chat and voice approval."
+msgstr "AIが出した要求をどこで承認するかを決めます。AoT画面でのみ承認にすると、このAIアプリに文字や音声で承認と伝えても実行されません。claude.aiのようにキーなしでログインするAIアプリは、いつでもチャットと音声で承認できます。"

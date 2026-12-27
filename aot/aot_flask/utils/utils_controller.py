@@ -301,6 +301,9 @@ def controller_del(cond_id):
             # 정리하지 않아 고아 도형을 만들었다.
             from aot.space.device_binding import end_all_for_device
             end_all_for_device(cond_id)
+            # 장치 화면(device panel)은 장치와 함께 지운다 — 장치 없이는 의미가 없다.
+            from aot.databases.models import DevicePanel
+            DevicePanel.query.filter_by(device_id=cond_id).delete(synchronize_session=False)
             delete_entry_with_id(
                 CustomController, cond_id, flash_message=False)
             # [P3] 원칙 1 — 지도는 장치의 소유물이 아니다. 장치를 지워도 지도는

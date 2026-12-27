@@ -8,6 +8,8 @@ import contextlib
 import logging
 import math
 import signal
+import threading
+import time
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -287,6 +289,26 @@ class NewSampleOnlyTest(unittest.TestCase):
         self.assertEqual(1_762_000_000.5, c.last_time)
 
 
+@contextlib.contextmanager
+def own_thread_sleeps():
+    """`time.sleep` 을 가로채되 **이 시험 스레드**의 호출만 기록한다.
+
+    전역 `time.sleep` 을 통째로 목으로 바꾸면 앞선 시험이 남긴 스레드(예: influx 쓰기 재시도의
+    `time.sleep(5)`)의 호출까지 세어져 가끔 실패한다. 다른 스레드는 진짜 sleep 으로 보낸다.
+    """
+    me = threading.get_ident()
+    real = time.sleep
+    seen = []
+
+    def fake(seconds):
+        if threading.get_ident() == me:
+            seen.append(seconds)
+        else:
+            real(seconds)
+    with mock.patch('time.sleep', fake):
+        yield seen
+
+
 class RetryOnlyReadsTest(unittest.TestCase):
     def test_output_failure_does_not_stack_integration(self):
         # 고치기 전: check_pid 전체를 3번 재시도해 한 주기에 적분이 3배(15)가 됐다.
@@ -297,11 +319,11 @@ class RetryOnlyReadsTest(unittest.TestCase):
             calls['n'] += 1
             raise RuntimeError('output_on RPC 실패')
         c.manipulate_output = flaky
-        with mock.patch('time.sleep') as sleep, mock.patch('time.monotonic', lambda: 5.0):
+        with own_thread_sleeps() as sleeps, mock.patch('time.monotonic', lambda: 5.0):
             c.run_cycle()
         self.assertEqual(ERROR, c.PID_Controller.integrator)
         self.assertEqual(1, calls['n'])                  # 출력 단계는 재시도 안 한다
-        sleep.assert_not_called()
+        self.assertEqual([], sleeps)                     # 이 스레드는 쉬지 않는다
         self.assertEqual(5.0, c._last_run_mono)
 
     def test_read_failure_is_retried(self):
@@ -314,10 +336,10 @@ class RetryOnlyReadsTest(unittest.TestCase):
                 raise RuntimeError('influx 일시 오류')
             c.last_measurement_success = True
         c.get_last_measurement_pid = flaky_read
-        with mock.patch('time.sleep') as sleep:
+        with own_thread_sleeps() as sleeps:
             c.run_cycle()
         self.assertEqual(3, calls['n'])
-        self.assertEqual(2, sleep.call_count)
+        self.assertEqual(2, len(sleeps))
         self.assertEqual(ERROR, c.PID_Controller.integrator)
 
 

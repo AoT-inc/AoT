@@ -177,7 +177,7 @@ claude.ai 는 **도구 단위로** 허락을 묻고, 도구 표시(`readOnlyHint
 | `record` | 쓰기(기록) | 노트·공지·일지·일정·조언·지식 쓰기 | create_note · create_notice · create_plot_journal · add_schedule · submit_advice · knowledge_shelve |
 | `cultivate` | 쓰기(구획) | 구획·단계·프로그램 | create_plot · modify_plot · end_plot · plot_stage · create_program |
 | `configure` | 쓰기(설정) | 장치·함수·위젯·탭·지도·AI·도구 묶음 | create_input · create_function · create_widget · set_device_location · set_tool_profile |
-| `screen` | 쓰기(화면) | 화면 열기·강조·지도 조작 | screen_action |
+| `screen` | 쓰기(화면) | 화면 열기·강조·지도 조작·지도 위젯에 길 그리기(action=route) | screen_action |
 | `remove` | 쓰기(지우기) | 공지·일정·보관·구획·단계·프로그램·장치·함수·위젯·탭·지도 도형·AI 지우기 | delete_* · remove_plot_stage |
 | (승인 응답) | 쓰기 | 승인 대기에 답하기 | respond_to_confirmation → `record`·`control` 의 `op=confirm` |
 
@@ -363,13 +363,13 @@ measure — 센서 값. op:
 | `overview` | get_place_overview · get_system_brief · get_anomalies · get_crop_status · get_control_state · get_active_functions_summary · get_facility_capacity · analyze_system_failure · get_system_update_status · get_storage_tier_status · list_pending_confirmations |
 | `measure` | get_sensor_reading · get_sensor_detail · get_device_measurements · get_zone_sensor_summary · get_device_freshness · get_energy_report · get_cumulative_status · get_output_state |
 | `weather` | get_weather · get_weather_forecast · get_local_time |
-| `find` | resolve_target · search_devices · get_device_list · get_spatial_tree · list_geo_maps · list_plots · get_map_equipment · get_device_location · nearest · distance_between · get_address · find_location · find_favorites · get_function_list · list_programs · list_dashboards · list_tabs · list_widget_types · list_device_types · list_ai_agents · list_gis_inputs · list_lookup_sources · list_library_source_types |
+| `find` | resolve_target · search_devices · get_device_list · get_spatial_tree · list_geo_maps · list_plots · get_map_equipment · get_device_location · nearest · distance_between · get_address · find_location · find_favorites · find_route · find_routes · get_function_list · list_programs · list_dashboards · list_tabs · list_widget_types · list_device_types · list_ai_agents · list_gis_inputs · list_lookup_sources · list_library_source_types |
 | `detail` | get_device_detail · get_plot · get_plot_history · get_function_detail · get_program · get_widget · get_map_equipment_detail · get_device_type_options · propose_plot_split(미리보기) |
 | `records` | search_notes · get_note_attachment · list_notices · list_plot_journals · get_plot_journal · search_schedule · list_advice · knowledge_search · search_archives · get_archived_document · list_ai_entries · query_data_source · query_reference_table · smartfarmkorea_lookup |
 | `screen_view` | get_screen |
 | `help` | get_tool_detail |
 | `control` | operate_device · schedule_device_control · activate_function · deactivate_function · modify_function_options · modify_sequence_schedule · modify_sequence_step · configure_sequence_day · respond_to_confirmation(승인 응답) |
-| `record` | create_note · modify_note · create_notice · modify_notice · delete_notice · create_plot_journal · add_schedule · add_schedule_batch · edit_schedule · delete_schedule · submit_advice · knowledge_shelve · archive_note · restore_note_from_archive · set_document_tier · delete_archive |
+| `record` | create_note · modify_note · record_route · create_notice · modify_notice · delete_notice · create_plot_journal · add_schedule · add_schedule_batch · edit_schedule · delete_schedule · submit_advice · knowledge_shelve · archive_note · restore_note_from_archive · set_document_tier · delete_archive |
 | `cultivate` | create_plot · modify_plot · end_plot · delete_plot · copy_plot · apply_plot_split · add/remove/reschedule/confirm/undo_plot_stage · set_plot_stage_guidance · apply_plot_resources · save_plot_schedule_as_program · create_program · modify_program · delete_program |
 | `configure` | create/modify/delete_input · create/modify/delete_output · create_function · delete_function · create_sequence_function · create/modify/delete_gis_input · activate_gis_input · create/modify/delete_widget · create/modify/delete_tab · create/modify/delete_ai_agent · set_device_location · delete_geo_shape · configure_library_source · set_tool_profile |
 | `screen` | screen_action |

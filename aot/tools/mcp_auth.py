@@ -88,8 +88,9 @@ SERVICE_ACCOUNT_PROVIDER = 'system'
 RoleInfo = namedtuple('RoleInfo', ['name', 'can_write', 'user_id',
                                    'can_edit_settings', 'can_use_ai_chat',
                                    'can_edit_plots', 'tool_profile', 'key_id',
-                                   'link_id', 'read_only', 'grants'],
-                      defaults=(None, None, None, None, None, None, False, None))
+                                   'link_id', 'read_only', 'grants',
+                                   'approval_channel'],
+                      defaults=(None, None, None, None, None, None, False, None, None))
 
 
 def role_row_allows(row, permission) -> bool:
@@ -192,7 +193,8 @@ def _with_key_profile(role, user, key_row):
     if role is None:
         return None
     return role._replace(tool_profile=key_tool_profile(user, key_row),
-                         key_id=getattr(key_row, 'unique_id', None))
+                         key_id=getattr(key_row, 'unique_id', None),
+                         approval_channel=getattr(key_row, 'effective_approval_channel', None))
 
 
 def require_auth() -> bool:

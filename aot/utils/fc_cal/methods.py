@@ -16,7 +16,7 @@
 import math
 from typing import Dict, List, Optional
 
-from .common import (KIND_D, KIND_H, Pair, age_weight, clear_sky_ghi, dew_point_c, rh_from_dew)
+from .common import (KIND_D, KIND_H, KIND_N, KIND_P, KIND_S, Pair, age_weight, clear_sky_ghi, dew_point_c, rh_from_dew)
 
 WS_EPS = 0.5
 WS_RANGE = (0.5, 2.0)
@@ -202,6 +202,77 @@ class ClearSkyRatio(_StrataMethod):
         return min(out, max(pr.fc, cs * 1.05)) if cs > 0 else out
 
 
+# ── valid-time kinds (daily, one stratum) ─────────────────────────────────
+
+class AdditiveRH(Additive):
+    """Daily mean humidity of a gridded source: additive, clamped to 0-100 %."""
+    name = 'additive_rh'
+    unit_tol = 1.0
+
+    def apply_coef(self, coef, pr, ctx, t_cal=None):
+        return _clamp(pr.fc + coef['b'], 0.0, 100.0)
+
+
+class DailyRatio(_StrataMethod):
+    """Daily mean solar radiation: ratio of the means, same bounds as the hourly clear-sky ratio."""
+    name = 'daily_ratio'
+    coef_key = 'g'
+    unit_tol = 0.03
+
+    def contrib(self, pr, ctx):
+        return (max(0.0, pr.ob), max(0.0, pr.fc))
+
+    def finalize(self, a, p):
+        if a.s2 <= 0 or a.s1 <= 0:
+            return {'g': 0.0}
+        g = math.log(a.s1 / a.s2) * a.n_eff / (a.n_eff + p.shrink_k)
+        return {'g': round(_clamp(g, math.log(SOL_RANGE[0]), math.log(SOL_RANGE[1])), 4)}
+
+    def apply_coef(self, coef, pr, ctx, t_cal=None):
+        return max(0.0, pr.fc * math.exp(coef['g']))
+
+
+class Rescale:
+    """Gridded soil value -> one probe's scale: match the probe's weighted mean and standard deviation, clamped to the
+    physical range. `mf`/`mo` = source and probe mean, `k` = ratio of the standard deviations."""
+    name = 'rescale'
+    K_RANGE = (0.2, 5.0)
+    RANGE = {'SM': (0.0, 1.0), 'ST': (-40.0, 70.0)}
+    TOL = {'SM': 0.01, 'ST': 0.2}
+
+    def __init__(self, kind, var):
+        self.kind, self.var = kind, var
+
+    def eligible(self, pr, ctx):
+        return True
+
+    def fit(self, pairs, now, p, ctx) -> Optional[Dict]:
+        if len(pairs) < p.min_n(self.kind):
+            return None
+        ws = [age_weight(now, pr.t, p.half_life_days) for pr in pairs]
+        sw = sum(ws)
+        if sw <= 0:
+            return None
+        mf = sum(w * pr.fc for w, pr in zip(ws, pairs)) / sw
+        mo = sum(w * pr.ob for w, pr in zip(ws, pairs)) / sw
+        vf = sum(w * (pr.fc - mf) ** 2 for w, pr in zip(ws, pairs)) / sw
+        vo = sum(w * (pr.ob - mo) ** 2 for w, pr in zip(ws, pairs)) / sw
+        k = 1.0 if vf < 1e-12 else _clamp(math.sqrt(vo / vf), *self.K_RANGE)
+        return {'method': self.name, 'mf': round(mf, 5), 'mo': round(mo, 5), 'k': round(k, 4), 'n': len(pairs)}
+
+    def apply(self, model, pr: Pair, ctx, t_cal=None):
+        lo, hi = self.RANGE[self.var]
+        return _clamp(model['mo'] + (pr.fc - model['mf']) * model['k'], lo, hi)
+
+    def material_change(self, a, b) -> bool:
+        if not a or not b:
+            return a != b
+        tol = self.TOL[self.var]
+        xs = (a['mf'] - tol * 5, a['mf'], a['mf'] + tol * 5)
+        return any(abs(self.apply(a, Pair(0, 0, x, None, None), None) - self.apply(b, Pair(0, 0, x, None, None), None)) > tol
+                   for x in xs)
+
+
 # ── 비 ────────────────────────────────────────────────────────────────────
 
 def _rain_score(fc, pop, thr):
@@ -349,7 +420,11 @@ def method_for(kind, var):
     """(종류, 변수) → 방법 객체."""
     if var == 'RAIN':
         return Rain(kind)
-    if kind == KIND_H:
+    if kind == KIND_S:
+        return Rescale(kind, var)
+    if kind == KIND_P:
+        return {'T': Additive, 'RH': AdditiveRH, 'WS': LogRatio, 'SOL': DailyRatio}[var](kind, var)
+    if kind == KIND_H or (kind == KIND_N and var in ('T', 'RH', 'WS')):
         if var == 'T':
             return Additive(kind, var)
         if var == 'RH':

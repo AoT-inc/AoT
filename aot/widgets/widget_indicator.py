@@ -121,7 +121,16 @@ WIDGET_INFORMATION = {
       $.ajax(url, {
         success: function (data, responseText, jqXHR) {
           if (jqXHR.status !== 204) {
-            if (data !== null) {
+            if (data === 'fault' || data === 'pending') {
+              // 장치가 응답하지 않거나(fault) 확인 대기 중(pending)이다. 'off' 가
+              // 아니라는 이유로 켜짐 처리하면 꺼진 장치가 켜진 것으로 보인다.
+              document.getElementById('value-' + widget_id).title = (data === 'fault') ? "{{_('Fault')}}" : "{{_('Pending')}}";
+              document.getElementById('value-' + widget_id).src = '/static/img/button-yellow.png';
+            } else if (data === null) {
+              // 한 번도 응답한 적 없는 장치(join 전) — 켜짐도 꺼짐도 아니다.
+              document.getElementById('value-' + widget_id).title = "{{_('Not connected')}}";
+              document.getElementById('value-' + widget_id).src = '/static/img/button-yellow.png';
+            } else {
               if (data !== 'off') {
                 document.getElementById('value-' + widget_id).title = "{{_('On')}}";
               } else {

@@ -419,6 +419,14 @@ class MCPBridgeService:
             # Mark result metadata so caller (ai_action_service) knows validation failed
             result["_schema_warn"] = True
 
+        # MCP 규격: 도구 실행 오류는 JSON-RPC error 가 아니라 정상 응답의 isError 로 온다.
+        if isinstance(result, dict) and result.get("isError") is True:
+            texts = [c.get("text") for c in (result.get("content") or [])
+                     if isinstance(c, dict) and c.get("type") == "text" and c.get("text")]
+            return {"status": "error",
+                    "message": "\n".join(texts) or "MCP tool reported an error",
+                    "result": result}
+
         return {"status": "success", "result": result}
 
     @classmethod

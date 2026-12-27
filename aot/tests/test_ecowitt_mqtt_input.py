@@ -174,3 +174,13 @@ def test_기기_목록_헬퍼가_인자를_받는다():
 
 if __name__ == '__main__':
     pytest.main([__file__, '-v'])
+
+
+def test_번개_센서는_게이트웨이가_실제로_보내는_키를_받는다():
+    """WH57 은 게이트웨이 업로드에 `lightning`(거리)·`lightning_num`(오늘 횟수)·
+    `lightning_time`(마지막 시각, epoch)·`wh57batt` 를 싣는다. 예전 목록
+    (`lightningdist` 등)에만 있으면 '기기 종류에 없는 키' 로 전부 버려져
+    번개 입력은 값이 하나도 저장되지 않았다(2026-12-17, GW3000 설치 중 발견)."""
+    mod = _load()
+    names = {k for k, _ in mod.ecowitt_measurement_options('distance_sensor')}
+    assert {'lightning', 'lightning_num', 'lightning_time', 'wh57batt'} <= names

@@ -16,12 +16,14 @@ on:
       - AI Tool Registry SSOT
       - Alembic Chain
       - Driver Dependency Pins
+      - E2E (NAS)
       - Geo Data Integrity
       - i18n Catalog Sync
       - Import Layers
       - JS Bundle Drift
       - Security Checks
       - Static Cache Busting
+      - Unit Tests
       - Deploy Documentation
       - Publish Docker image
     types: [completed]
@@ -39,7 +41,10 @@ jobs:
         with:
           script: |
             const run = context.payload.workflow_run;
-            const failed = run.conclusion === 'failure';
+            // 취소·건너뜀은 성공도 실패도 아니다. 복구로 치면 E2E 처럼 자주 취소되는
+            // 워크플로의 이슈가 고쳐지지 않은 채 닫힌다.
+            const failed = ['failure', 'timed_out'].includes(run.conclusion);
+            if (!failed && run.conclusion !== 'success') return;
             const marker = `<!-- ci-failure:${run.name} -->`;
 
             // 마커로 찾는다 — 제목 문구를 나중에 바꿔도 짝이 유지된다.

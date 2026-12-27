@@ -42,6 +42,12 @@
           </div>
         </div>
         <div class="col-auto">
+          {{form_setup.totp_code.label(class_='control-label')}}
+          <div>
+            {{form_setup.totp_code(class_='form-control', autocomplete='one-time-code', inputmode='numeric')}}
+          </div>
+        </div>
+        <div class="col-auto">
           {{form_setup.add(class_='form-control btn btn-primary btn-sm')}}
         </div>
       </div>

@@ -114,6 +114,9 @@ class SequenceTriggerController(AbstractController, threading.Thread):
         self.activation_timestamp = 0
         self.current_schedule = []
         self.active_actions = set()
+        # 켠 스텝 → 그때 켠 `(출력 id, 채널)`. 스텝의 출력 지정이 도는 중에 바뀌어도
+        # OFF·재개 확인은 **실제로 켠 출력**으로 간다(검토 S-2, 2026-12-19).
+        self._on_targets = {}
         self._close_grace_started = None
         self._runt_logged_start = None
         self._skip_logged_start = None
@@ -572,6 +575,14 @@ class SequenceTriggerController(AbstractController, threading.Thread):
             self.active_weekday = active_vars.get('active_weekday')
             restored_actions = active_vars.get('active_actions') or []
             self.active_actions = set(restored_actions)
+            # 이 키가 없는 옛 저장분이면 비어 있고, 그때는 예전처럼 현재 설정으로 푼다.
+            self._on_targets = {}
+            for aid, t in (active_vars.get('on_targets') or {}).items():
+                try:
+                    if aid in self.active_actions and t and t[0]:
+                        self._on_targets[aid] = (t[0], int(t[1]))
+                except (TypeError, ValueError, IndexError):
+                    continue
 
             # Rebuild the schedule for the resumed cycle directly (bypassing
             # start_new_cycle(), which would call stop_all_active() and undo
@@ -606,6 +617,9 @@ class SequenceTriggerController(AbstractController, threading.Thread):
                 row.active_vars_json = json.dumps({
                     'active_weekday': self.active_weekday,
                     'active_actions': list(self.active_actions),
+                    'on_targets': {
+                        aid: list(t) for aid, t in self._on_target_map().items()
+                        if aid in self.active_actions},
                 })
                 row.updated_at = time.time()
                 sess.commit()
@@ -1255,7 +1269,7 @@ class SequenceTriggerController(AbstractController, threading.Thread):
         for act_id in self._off_order(self.active_actions, old_schedule):
             item = next((i for i in old_schedule
                          if i['action'].unique_id == act_id), None)
-            key = self._output_key(item['action']) if item else None
+            key = self._live_key(item['action']) if item else None
             if key is not None and key in keep and key not in handover:
                 handover[key] = act_id
                 self.active_actions.discard(act_id)
@@ -1304,6 +1318,18 @@ class SequenceTriggerController(AbstractController, threading.Thread):
         cache[ck] = key
         return key
 
+    def _live_key(self, action):
+        """이미 켠 스텝의 출력 키 — 켠 뒤 출력 지정이 바뀌었으면 **켠 출력**이다.
+
+        이어받기 판정(같은 출력이면 끄지 않는다)이 지금 설정으로 키를 풀면, 도는
+        중에 출력을 V1→V3 로 고친 스텝이 "V3 를 다음 스텝이 쓴다" 로 읽혀 끄지
+        않고 놓아주고, 실제로 열린 V1 은 아무도 닫지 않는다(검토 S-2).
+        """
+        key = self._output_key(action)
+        if key is None:
+            return None
+        return self._on_target_map().get(getattr(action, 'unique_id', None)) or key
+
     def _output_keys_desired_at(self, elapsed):
         keys = set()
         for item in getattr(self, 'current_schedule', None) or []:
@@ -1330,6 +1356,7 @@ class SequenceTriggerController(AbstractController, threading.Thread):
             self.turn_on_action(action, item)
             return
         out_id, channel_index = target
+        self._on_target_map()[action.unique_id] = target
         # 여유를 더한다 — 이 타이머의 끝은 다음 경계와 같은 순간이라, 그 경계의
         # 이어받기·OFF 가 루프 지연으로 조금만 늦어도 출력층이 먼저 끄고 곧바로 다시
         # 켜지는 OFF→ON 이 되살아난다. 스텝이 끝나면 시퀀스가 어차피 명시적으로
@@ -1357,6 +1384,7 @@ class SequenceTriggerController(AbstractController, threading.Thread):
     def _release_without_off(self, act_id):
         """끝난 스텝을 놓아준다 — 같은 출력을 다른 스텝이 이어받았으므로 끄지 않는다."""
         self.active_actions.discard(act_id)
+        self._on_target_map().pop(act_id, None)
         self._save_runtime_state()
 
     def _off_order(self, action_ids, schedule=None):
@@ -1416,7 +1444,7 @@ class SequenceTriggerController(AbstractController, threading.Thread):
                     key = self._output_key(item['action'])
                     if key is not None:
                         if held is None:
-                            held = {self._output_key(self._item_for(a)['action'])
+                            held = {self._live_key(self._item_for(a)['action'])
                                     for a in self.active_actions if self._item_for(a)}
                         if key in handover or key in held:
                             handover.pop(key, None)
@@ -1443,11 +1471,11 @@ class SequenceTriggerController(AbstractController, threading.Thread):
                 # item can be found by ID
                 found_item = next((i for i in self.current_schedule if i['action'].unique_id == act_id), None)
                 if found_item:
-                    key = self._output_key(found_item['action'])
+                    key = self._live_key(found_item['action'])
                     if key is not None:
                         if running_keys is None:
                             running_keys = {
-                                self._output_key(self._item_for(a)['action'])
+                                self._live_key(self._item_for(a)['action'])
                                 for a in self.active_actions
                                 if a in desired_active and self._item_for(a)}
                         if key in running_keys:
@@ -1478,6 +1506,7 @@ class SequenceTriggerController(AbstractController, threading.Thread):
         # 출처를 밝히고 명령한다. 안 심으면 `resolve_origin()` 이 판정을 전부
         # 흘려보내 'unknown' 으로 남는다 — 행위자도 IP 도 없는 감사 기록은
         # 정상적인 시퀀스 동작과 진짜 인증 우회를 구별하지 못하게 만든다.
+        self._remember_target(action)
         set_execution_context(source_type=SOURCE_SEQUENCE, source_id=self.unique_id)
         try:
             trigger_action(self.dict_actions, action.unique_id,
@@ -1524,6 +1553,29 @@ class SequenceTriggerController(AbstractController, threading.Thread):
             # 가 먼저 오고, 이 타이머는 시퀀스가 멈췄을 때만 쓰인다.
             value['value'] = {'duration': duration + self.RENEW_GRACE_S}
         return value
+
+    def _on_target_map(self):
+        """`_on_targets` — 스레드를 __init__ 없이 만든 경우(시험 하네스)에도 있게."""
+        m = self.__dict__.get('_on_targets')
+        if m is None:
+            m = self._on_targets = {}
+        return m
+
+    def _target_for(self, action):
+        """이미 켠 스텝이면 **그때 켠** 출력, 아니면 지금 설정이 가리키는 출력."""
+        aid = getattr(action, 'unique_id', None)
+        target = self._on_target_map().get(aid) if aid is not None else None
+        return target if target else self._resolve_output_target(action)
+
+    def _remember_target(self, action):
+        if getattr(action, 'action_type', None) != 'output_on_off':
+            return
+        try:
+            target = self._resolve_output_target(action)
+        except Exception:
+            target = None
+        if target:
+            self._on_target_map()[action.unique_id] = target
 
     def _resolve_output_target(self, action):
         """스텝이 가리키는 `(출력 unique_id, 채널 index)`. 못 구하면 None."""
@@ -1594,7 +1646,7 @@ class SequenceTriggerController(AbstractController, threading.Thread):
                 self.active_actions.discard(act_id)
                 continue
 
-            target = self._resolve_output_target(item['action'])
+            target = self._target_for(item['action'])
             if not target:
                 continue
             out_id, channel_index = target
@@ -1645,7 +1697,7 @@ class SequenceTriggerController(AbstractController, threading.Thread):
         if not item.get('is_output'):
             return True
 
-        target = self._resolve_output_target(action)
+        target = self._target_for(action)
         if not target:
             # 재시도해도 대상이 생기지 않는다. 되풀이 대신 한 번 크게 남긴다 —
             # 이 경우 출력은 켜진 채로 남아 있을 수 있다.
@@ -1696,6 +1748,7 @@ class SequenceTriggerController(AbstractController, threading.Thread):
         if self._dispatch_off(action, item):
             self._off_failures.pop(aid, None)
             self.active_actions.discard(aid)
+            self._on_target_map().pop(aid, None)
             self._save_runtime_state()
             return True
 
@@ -1708,6 +1761,7 @@ class SequenceTriggerController(AbstractController, threading.Thread):
                 "직접 확인하십시오.")
             self._off_failures.pop(aid, None)
             self.active_actions.discard(aid)
+            self._on_target_map().pop(aid, None)
             self._save_runtime_state()
             return False
 
@@ -1789,6 +1843,15 @@ class SequenceTriggerController(AbstractController, threading.Thread):
                 "activated -- state persisted for resume, outputs left running.")
         else:
             self.stop_all_active()
+            # OFF 가 실패한 스텝이 남았으면 이 스레드가 끝나기 전에 다시 시도한다.
+            # 루프가 더는 돌지 않으므로 여기서 안 하면 재시도가 영영 없고, 출력은
+            # 안전 타이머까지 켜진 채 남는다(검토 S-3, 2026-12-19). 실패가 없으면
+            # 한 번도 돌지 않는다. 횟수는 `turn_off_action` 의 상한이 끝낸다.
+            for _ in range(self.OFF_MAX_ATTEMPTS):
+                if not (getattr(self, '_off_failures', None) and self.active_actions):
+                    break
+                time.sleep(self.OFF_RETRY_INTERVAL_SEC)
+                self.stop_all_active()
             # 사용자가 의도적으로 끈 경우다. 다시 켤 때 이어서 갈지 처음부터
             # 갈지는 시퀀스 설정이 정한다 — 기본은 이어서(기존 동작).
             #

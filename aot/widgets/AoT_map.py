@@ -1264,6 +1264,30 @@ WIDGET_INFORMATION = {
             )
         },
         {
+            # Saved drone work paths of the plots on this map. Off by default:
+            # most maps have none, and when off nothing is fetched.
+            'id': 'show_work_paths',
+            'type': 'bool',
+            'default_value': False,
+            'name': lazy_gettext('Work Paths (Experimental)'),
+            'phrase': lazy_gettext(
+                'Show the work paths saved for plots on this map. '
+                'A path is drawn faded when its plot outline changed after saving.'
+            )
+        },
+        {
+            # Live position of connected vehicles (drone, ground robot). Off by
+            # default: most maps have none, and when off nothing is fetched.
+            'id': 'show_vehicles',
+            'type': 'bool',
+            'default_value': False,
+            'name': lazy_gettext('Vehicles (Experimental)'),
+            'phrase': lazy_gettext(
+                'Show the live position of connected vehicles on the map. '
+                'A vehicle without a signal is drawn faded.'
+            )
+        },
+        {
             'id': 'show_facility_shape',
             'type': 'bool',
             'default_value': False,
@@ -1373,26 +1397,27 @@ WIDGET_INFORMATION = {
 
     'widget_dashboard_js_ready': """<!-- No JS ready content -->""",
 
-    'widget_dashboard_js_ready_end': """
-  ;(function() {
-      // 1. Inject Unit Configuration from Dashboard Context
-      // This maps Measurement Unique ID -> Unit String (Symbol)
-      var aotMapUnits = {};
-      
-      {% if dict_measure_units is defined %}
-          {% for m_id, u_id in dict_measure_units.items() %}
-              {% if dict_units is defined and u_id in dict_units %}
-                  aotMapUnits['{{ m_id }}'] = '{{ dict_units[u_id].unit }}';
-              {% else %}
-                  aotMapUnits['{{ m_id }}'] = '{{ u_id }}';
-              {% endif %}
-          {% endfor %}
-      {% endif %}
-
-      // Expose to Global Scope for Map JS to use
-      window.aotMapUnits = aotMapUnits;
-
+    # Measurement -> display-unit map for the map bundle (window.aotMapUnits).
+    # Emitted ONCE per page as compact JSON. It used to sit in
+    # widget_dashboard_js_ready_end, i.e. once per map widget, as one
+    # whitespace-padded JS statement per measurement: ~55 KB per map widget on
+    # the 2026-11-24 test dashboard. tojson also makes a unit containing a quote safe.
+    'widget_dashboard_js': """
+  window.aotMapUnits = (function () {
+    {%- set _aot_units = {} -%}
+    {%- if dict_measure_units is defined -%}
+      {%- for m_id, u_id in dict_measure_units.items() -%}
+        {%- if dict_units is defined and u_id in dict_units -%}
+          {%- set _ = _aot_units.update({m_id: dict_units[u_id].unit}) -%}
+        {%- else -%}
+          {%- set _ = _aot_units.update({m_id: u_id}) -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif %}
+    return {{ _aot_units | tojson }};
   })();
-"""
+""",
+
+    'widget_dashboard_js_ready_end': """// units map (window.aotMapUnits): see widget_dashboard_js"""
 }
 

@@ -188,6 +188,36 @@ class TestLayerShape:
         assert self.make_layer(api_key='').get_data_at_location(35.05, 127.05) is None
 
 
+class TestTimestamps:
+    """Soil and NDVI are observed at different times; neither may take the other's dt."""
+
+    SOIL_DT = 1522108800
+    NDVI_DT = 1521504000
+
+    def fetch(self, monkeypatch, soil, ndvi):
+        monkeypatch.setattr(ag, 'fetch_soil', lambda *a, **k: dict(soil))
+        monkeypatch.setattr(ag, 'fetch_ndvi', lambda *a, **k: dict(ndvi))
+        layer = TestLayerShape().make_layer(polygon_id='POLY')
+        return layer.get_data_at_location(35.05, 127.05)
+
+    def test_both(self, monkeypatch):
+        data = self.fetch(monkeypatch,
+                          {'moisture': 0.175, 'dt': self.SOIL_DT},
+                          {'ndvi': 0.62, 'dt': self.NDVI_DT})
+        assert data['dt'] == self.SOIL_DT
+        assert data['ndvi_dt'] == self.NDVI_DT
+
+    def test_soil_failed(self, monkeypatch):
+        data = self.fetch(monkeypatch, {}, {'ndvi': 0.62, 'dt': self.NDVI_DT})
+        assert 'dt' not in data
+        assert data['ndvi_dt'] == self.NDVI_DT
+
+    def test_ndvi_failed(self, monkeypatch):
+        data = self.fetch(monkeypatch, {'moisture': 0.175, 'dt': self.SOIL_DT}, {})
+        assert data['dt'] == self.SOIL_DT
+        assert 'ndvi_dt' not in data
+
+
 class TestRegistration:
     def test_필수_키가_있다(self):
         for key in ('input_name_unique', 'input_name', 'key_field',

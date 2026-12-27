@@ -815,6 +815,7 @@ class AbstractOutput(AbstractBaseController, ConfirmableOutputMixin):
                     self.output_type in self.output_types['on_off'] and
                     amount != 0):
                 # If a minimum off duration is set, determine the time the output is allowed to turn on again
+                prev_off_until = self.output_off_until.get(output_channel)
                 if min_off:
                     self.output_off_until[output_channel] = (
                         current_time + timedelta(seconds=abs(amount) + min_off))
@@ -866,6 +867,7 @@ class AbstractOutput(AbstractBaseController, ConfirmableOutputMixin):
                     session_start = self.output_session_start.get(output_channel)
                     session_max = self.output_session_max.get(output_channel, 0)
                     proposed_until = current_time + timedelta(seconds=abs(amount))
+                    capped = False
                     if renew:
                         self.output_session_start[output_channel] = current_time
                         self.output_session_max[output_channel] = abs(amount)
@@ -873,12 +875,20 @@ class AbstractOutput(AbstractBaseController, ConfirmableOutputMixin):
                         hard_limit = session_start + timedelta(seconds=session_max)
                         if proposed_until > hard_limit:
                             proposed_until = hard_limit
+                            capped = True
 
                     msg = f"Output {self.unique_id} CH{output_channel} ({self.output_name}) is already on for an " \
                           f"amount of {abs(self.output_last_duration[output_channel]):.2f} seconds " \
                           f"(with {remaining_time:.2f} seconds remaining). Recording the amount of time " \
                           f"the output has been on ({time_on:.2f} sec) and updating the amount " \
                           f"to {abs(amount):.2f} seconds."
+                    if capped:
+                        # 상한(아래 주석)은 그대로 두고, 요청대로 늘었다고 말하지 않는다 —
+                        # 실제로는 첫 세션 끝에 꺼진다(검토 O-3, 2026-12-19).
+                        msg = f"Output {self.unique_id} CH{output_channel} ({self.output_name}) is already on " \
+                              f"(session limit {session_max:.2f} s). Requested {abs(amount):.0f} s was capped: " \
+                              f"it turns off in {(proposed_until - current_time).total_seconds():.2f} s, " \
+                              f"at the end of the current session."
                     self.logger.debug(msg)
                     self.output_on_until[output_channel] = proposed_until
                     self.output_last_duration[output_channel] = amount
@@ -937,6 +947,9 @@ class AbstractOutput(AbstractBaseController, ConfirmableOutputMixin):
                     self._command_dispatched[output_channel] = True
                     failed, fail_msg = self._switch_failed(out_ret)
                     if failed:
+                        # 켜지 못했으면 최소 꺼짐 시간도 걸지 않는다 — 걸면 연결이
+                        # 돌아온 뒤의 재시도가 amount+min_off 동안 거절된다(검토 O-2).
+                        self.output_off_until[output_channel] = prev_off_until
                         self.logger.error(
                             f"Output {self.unique_id} CH{output_channel} ({self.output_name}) "
                             f"failed to turn on: {fail_msg}")
@@ -1060,6 +1073,18 @@ class AbstractOutput(AbstractBaseController, ConfirmableOutputMixin):
             # Allow next ON to record a fresh start marker
             self._started_at_written[output_channel] = False
 
+        # 위 어느 분기도 받지 않은 켜기 — 이 모듈이 모르는 형식(PWM 전용 모듈에
+        # 형식 없는 'on', on/off 모듈에 'value' 등)이다. 아무것도 보내지 않았으니
+        # 성공이 아니다. 예전에는 (0, '') 라 감사로그에 성공으로 남았다(검토 O-4).
+        # 이미 켜져 있음·확인 대기 등 보내지 않는 정상 분기는 위에서 먼저 돌아간다.
+        if state == 'on' and not msg and not self._command_dispatched.get(output_channel):
+            msg = (f"Output {self.unique_id} CH{output_channel} ({self.output_name}) "
+                   f"does not support turning on with output_type={output_type!r} "
+                   f"(module types: {self.OUTPUT_INFORMATION.get('output_types') if self.OUTPUT_INFORMATION else None}); "
+                   f"nothing was sent.")
+            self.logger.error(msg)
+            return 1, msg
+
         if trigger_conditionals:
             try:
                 self.check_triggers(self.unique_id, amount=amount, output_channel=output_channel)
@@ -1148,7 +1173,7 @@ class AbstractOutput(AbstractBaseController, ConfirmableOutputMixin):
         # Execute the Trigger Actions for each Output Trigger
         # for this particular Output device
         for each_trigger in trigger_output.all():
-            timestamp = datetime.fromtimestamp(time.time()).strftime('%Y-%m-%d %H:%M:%S')
+            timestamp = to_tz(utc_now(), output_id).strftime('%Y-%m-%d %H:%M:%S')
             message = f"{timestamp}\n[Trigger {each_trigger.unique_id.split('-')[0]} ({each_trigger.name})] " \
                       f"Output {output_id} CH{output_channel} {each_trigger.output_state}"
 
@@ -1191,7 +1216,7 @@ class AbstractOutput(AbstractBaseController, ConfirmableOutputMixin):
             if not trigger_trigger:
                 continue
 
-            timestamp = datetime.fromtimestamp(time.time()).strftime('%Y-%m-%d %H:%M:%S')
+            timestamp = to_tz(utc_now(), output_id).strftime('%Y-%m-%d %H:%M:%S')
             message = f"{timestamp}\n[Trigger {each_trigger.unique_id.split('-')[0]} ({each_trigger.name})] " \
                       f"Output {output_id} CH{output_channel} Duty Cycle {duty_cycle} " \
                       f"{each_trigger.output_state} {each_trigger.output_duty_cycle}"

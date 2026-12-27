@@ -81,7 +81,8 @@ INPUT_INFORMATION = {
     'options_enabled': [
         'measurements_select',
         'pre_output',
-        'max_age_only'
+        'period',        # expected interval between values — a listener does not poll on it,
+                        # but freshness falls back to it until arrivals are measured
     ],
 
     'dependencies_module': [
@@ -626,6 +627,9 @@ class InputModule(AbstractInput):
                         break
                 frac = (frac + '000000')[:6]
                 ts = f"{head}.{frac}{sign}" if sign else f"{head}.{frac}+00:00"
+            else:
+                # RFC3339 omits the fraction when it is zero ("...T03:04:05Z") — give it one.
+                ts = f"{ts[:19]}.000000{ts[19:] or '+00:00'}"
             dt = datetime.datetime.strptime(ts, '%Y-%m-%dT%H:%M:%S.%f%z')
             return dt.astimezone(datetime.timezone.utc).replace(tzinfo=None)
         except Exception:

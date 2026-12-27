@@ -616,7 +616,9 @@ DOMAIN_CEILING = {'operations': 10000, 'configuration': 15000}
 # → 설정 12,730(-56) · 운영 8,830(-47)(measure 3건 손질로 늘어난 설명은 다른 use 줄 다듬기로 상쇄). 옛 카탈로그는 안쪽 도구를 안 건드려 그대로.
 # 2026-11-09 claude.ai 점검: 설명이 말하는 인자(weather·find 의 detail, screen.card 의 card·attach)를 스키마에 올리고
 # a|b|c 나열 인자를 enum 으로 — 같은 뜻을 되풀이하던 use 줄 꼬리(detail=true …, card=<id> …)는 뺐다 → 운영 9,025 · 설정 12,757.
-DOMAIN_MEASURED = {'operations': 9025, 'configuration': 12757}
+# 2026-12-17 경로 즐겨찾기(사용자 승인): find.routes·record.route·screen.act action=route 를 더하고(+165) 다른 use 줄
+# 열다섯을 다듬어 상쇄(-117) → 운영 9,325 · 설정 13,052(직전 실측 9,277 · 13,009, 기록은 11-09 이후 그대로였다).
+DOMAIN_MEASURED = {'operations': 9325, 'configuration': 13052}
 DOMAIN_SLACK = 1.03
 
 

@@ -71,6 +71,51 @@ class _FormAdapter:
         return True
 
 
+def transport_driver_names(dict_controllers=None):
+    """Input drivers a device blueprint declares as hidden transport (`transport: True`).
+
+    Derived from the blueprint, not stored on the row, so devices created before the flag
+    existed keep working with no migration; a spec without the flag is an ordinary Input.
+    """
+    if dict_controllers is None:
+        try:
+            from aot.utils.functions import parse_function_information
+            dict_controllers = parse_function_information()
+        except Exception:
+            # Module scan needs a full app (babel etc.); without it nothing is hidden,
+            # which is today's behavior.
+            logger.debug('transport_driver_names: module scan unavailable', exc_info=True)
+            return set()
+    names = set()
+    for info in dict_controllers.values():
+        try:
+            specs = (info.get('device_blueprint') or {}).get('inputs') or []
+        except AttributeError:
+            continue
+        for spec in specs:
+            if spec.get('transport') and spec.get('device'):
+                names.add(spec['device'])
+    return names
+
+
+def is_transport_input(input_row, driver_names=None):
+    """True for a device-owned Input that only carries the device's connection."""
+    if input_row is None or not getattr(input_row, 'parent_device_id', None):
+        return False
+    if driver_names is None:
+        driver_names = transport_driver_names()
+    return input_row.device in driver_names
+
+
+def exclude_transport_inputs(rows):
+    """Drop transport Inputs from a list shown to people (list page, pickers, AI find)."""
+    rows = list(rows)
+    names = transport_driver_names()
+    if not names:
+        return rows
+    return [r for r in rows if not is_transport_input(r, names)]
+
+
 def _default_tab_id(page_type):
     try:
         tab = TabService.get_default_tab(page_type)
@@ -305,6 +350,12 @@ def _create_output_member(spec, parent_device, parent_options, error):
         error.append(f"장치 청사진: 알 수 없는 Output 드라이버 '{device_name}'")
         return None
 
+    # 그룹 스코프 — 청사진 채널이 이 사람에게 거부된 릴레이를 가리키면 만들기 전에 거절한다.
+    from aot.aot_flask.access import scope
+    if scope.paired_refs_deny(device_name, spec.get('channels') or []):
+        error.append(scope.deny_message())
+        return None
+
     # output_add()도 input_add()와 동일하게 콤마 1개를 요구한다 — 위 Input 쪽과
     # 같은 이유로 iface가 비어 있어도 콤마를 항상 붙인다.
     iface = _module_interface(dict_outputs, device_name)
@@ -346,6 +397,36 @@ def _create_output_member(spec, parent_device, parent_options, error):
 # --------------------------------------------------------------------- #
 # 공개 API
 # --------------------------------------------------------------------- #
+
+def first_unmet_member_dependency(blueprint):
+    """청사진 하위(Input/Output) 중 의존성이 빠진 첫 모듈.
+
+    장치를 만들기 **전에** 부르는 점검이다 — 하위는 장치 행이 만들어지는 도중에
+    하나씩 생성되므로, 늦게 발견하면 앞서 만든 하위가 남는다. 의존성은 하위
+    드라이버 모듈 소속이라 설치 대상도 하위 모듈 이름이다(Input 을 직접 추가할 때와
+    같다). 여러 개가 빠졌으면 첫 번째만 돌려주고, 설치 뒤 다시 추가하면 다음이 나온다.
+
+    :return: None 또는 (module, unmet 목록, 안내문, 표시 이름)
+    """
+    from aot.aot_flask.utils.utils_general import return_dependencies, dependency_sections
+    sections = dependency_sections()
+    for key, parse in (('inputs', parse_input_information),
+                       ('outputs', parse_output_information)):
+        specs = (blueprint or {}).get(key) or []
+        if not specs:
+            continue
+        info = parse()
+        for spec in specs:
+            module = spec.get('device')
+            if not module or module not in info:
+                continue            # 알 수 없는 드라이버는 기존 생성 경로가 오류로 알린다
+            unmet, _met, message = return_dependencies(module, sections=sections)
+            if unmet:
+                entry = info[module]
+                label = (entry.get('input_name') or entry.get('output_name') or module)
+                return module, unmet, message, str(label)
+    return None
+
 
 def create_blueprint_members(error, new_device, blueprint):
     """장치 모듈의 execute_at_creation 이 위임하는 진입점.

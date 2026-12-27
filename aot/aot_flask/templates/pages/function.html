@@ -654,11 +654,9 @@
             }
             if (action === 'delete_action' && 'action_id' in data.data) {
               document.getElementById("mod_action_" + data.data.action_id).remove();
-              popup_response(data);
             }
             if (action === 'delete_condition' && 'condition_id' in data.data) {
               document.getElementById("mod_function_condition_" + data.data.condition_id).remove();
-              popup_response(data);
             }
             if (action === 'function_mod' && 'function_id' in data.data) {
               if ('tab_id' in data.data.messages && data.data.messages.tab_id !== tabId) {

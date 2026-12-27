@@ -19,7 +19,8 @@ from flask_login import login_required
 from aot.aot_flask.geo import device_split
 from aot.aot_flask.routes_geo import blueprint  # noqa: E402
 from aot.aot_flask.routes_geo_plot import (  # 공용 분할 파라미터 계층
-    _require_edit, compute_split, split_args_from, split_kwargs_from)
+    _require_edit, _scope_refused, compute_split, split_args_from,
+    split_kwargs_from)
 
 logger = logging.getLogger(__name__)
 
@@ -50,12 +51,20 @@ def api_device_split_apply():
         return fail
     _strips, _info, shape = out
 
-    result, error = device_split.split_shape_into_device_areas(
-        shape, name_base=(data.get('name') or '').strip() or None,
-        # 어느 종류의 장치로 나눌지 — 비우면 전 종류가 후보다(그러면 마커가
-        # 섞인 지도에서는 거의 전부 '애매함' 이 된다, device_split 주석 참조).
-        device_kind=(data.get('device_kind') or '').strip() or None,
-        **split_kwargs_from(args))
+    # 경로에 구획이 없어서 `_require_edit()` 는 역할만 본다 — 조각이 생길
+    # 지도의 그룹 스코프는 여기서 본다(식생 분할과 같은 규칙, #912).
+    from aot.aot_flask.access import write_scope
+    try:
+        with write_scope.acting_as_current_user(tool='split_device_area'):
+            result, error = device_split.split_shape_into_device_areas(
+                shape, name_base=(data.get('name') or '').strip() or None,
+                # 어느 종류의 장치로 나눌지 — 비우면 전 종류가 후보다(그러면
+                # 마커가 섞인 지도에서는 거의 전부 '애매함' 이 된다,
+                # device_split 주석 참조).
+                device_kind=(data.get('device_kind') or '').strip() or None,
+                **split_kwargs_from(args))
+    except write_scope.WriteScopeDenied:
+        return _scope_refused()
     if error:
         return jsonify({'ok': False, 'message': error}), 400
 

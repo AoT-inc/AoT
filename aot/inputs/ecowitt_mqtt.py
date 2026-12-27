@@ -54,6 +54,12 @@ DEVICE_CHANNELS = {
         {'json_name': 'leafwetness', 'label': lazy_gettext('Leaf Wetness')},
     ],
     'distance_sensor': [
+        # WH57 lightning sensor. The gateway (GW1000/GW1100/GW2000/GW3000)
+        # sends these keys; the three below them never appear in its upload.
+        {'json_name': 'lightning',     'label': lazy_gettext('Lightning Distance')},
+        {'json_name': 'lightning_num', 'label': lazy_gettext('Lightning Count')},
+        {'json_name': 'lightning_time','label': lazy_gettext('Lightning Time')},
+        {'json_name': 'wh57batt',      'label': lazy_gettext('Battery')},
         {'json_name': 'lightningdist', 'label': lazy_gettext('Lightning Distance')},
         {'json_name': 'lightningtime', 'label': lazy_gettext('Lightning Time')},
         {'json_name': 'lightningpower','label': lazy_gettext('Lightning Energy')},

@@ -13,7 +13,7 @@ import logging
 from datetime import date, timedelta, datetime
 
 from aot.aot_flask.extensions import db
-from aot.space import plot_context
+from aot.space import plot_context, plot_layout
 # 종류 어휘는 프로그램 쪽이 정본이다 — 두 벌을 두면 한쪽만 늘어난다.
 from aot.space.program_io import VALID_KINDS
 from aot.databases.models import GeoPlot
@@ -72,6 +72,28 @@ def _invalidate_caches():
         containment_cache.invalidate()
     except Exception as exc:
         logger.warning('[Plot] 포함 캐시 무효화 실패: %s', exc)
+
+
+def _scope_guard(row):
+    """쓰기 시점 그룹 스코프 — 구획은 담은 시설·지도로 판정한다.
+
+    묶인 사람이 없으면(웹 라우트·백그라운드) 아무것도 하지 않는다. 웹은
+    `routes_geo_plot._require_edit` 가 앞에서 같은 판정을 한다. 막히면
+    `write_scope.WriteScopeDenied` 를 던진다(권한 감사 MCP-A).
+    """
+    if row is None:
+        return
+    from aot.aot_flask.access import write_scope
+    write_scope.enforce(row)
+
+
+def _scope_target_guard(facility_uuid, map_uuid):
+    """저장될 자리(시설, 없으면 지도)의 쓰기 시점 그룹 스코프."""
+    from aot.aot_flask.access import write_scope
+    if facility_uuid:
+        write_scope.enforce(('GeoFacility', facility_uuid))
+    elif map_uuid:
+        write_scope.enforce(('GeoMap', map_uuid))
 
 
 def _parse_date(value, field):
@@ -333,6 +355,7 @@ def save_plot(data):
         row = GeoPlot.query.filter_by(unique_id=unique_id).first()
         if row is None:
             return None, 'plot not found: %s' % unique_id
+        _scope_guard(row)
         map_uuid = map_uuid or row.geo_id
 
     # 시설을 주면 지도는 **시설이 알고 있다**. 둘 다 요구하면 "3동에 토마토"
@@ -367,6 +390,14 @@ def save_plot(data):
             eff_facility, eff_bay, err = _resolve_parent(map_uuid, raw_fac, raw_bay)
             if err:
                 return None, err
+
+    # 만들거나 옮겨 갈 자리의 그룹 스코프 — 편집과 같은 규칙(`scope.plot_resources`:
+    # 시설이 있으면 시설, 없으면 지도)으로 **저장될 자리**를 본다. 위 `_scope_guard`
+    # 는 지금 있는 자리만 보므로, 새 구획과 다른 시설로 옮기는 저장은 여기서 걸린다.
+    # 있는 구획의 지도는 저장으로 바뀌지 않는다(`geo_id` 는 만들 때만 적는다) — 그래서
+    # 수정이면 본문의 map_uuid 가 아니라 구획 자신의 지도를 본다. 묶인 사람이 없으면
+    # 아무것도 하지 않는다(웹 라우트는 묶고 부른다).
+    _scope_target_guard(eff_facility, row.geo_id if row is not None else map_uuid)
 
     # ── 대상 종류 ─────────────────────────────────────────────────────
     # 페이로드에 키가 있을 때만 건드린다(부분 저장 원칙). 새 구획의 기본은
@@ -427,6 +458,19 @@ def save_plot(data):
         eff_allocation, err = _resolve_allocation(data.get('allocation'), has_geom)
         if err:
             return None, err
+
+    # Planting layout (p7_21) — touched only when the key is present; null clears.
+    eff_layout = row.layout if row else None
+    if 'layout' in data:
+        eff_layout, err = plot_layout.clean(data.get('layout'))
+        if err:
+            return None, err
+        if eff_layout and not has_geom:
+            return None, 'layout applies only to a plot with its own drawn area'
+        # VP-6: an ended season keeps the arrangement it had.
+        if not is_new and row.ended_on is not None and eff_layout != row.layout:
+            return None, ('종료된 작기의 배치는 수정할 수 없습니다 '
+                          '(이력 보호 — VP-6). 새 작기를 만드세요.')
 
     # VP-6 확장 — 종료된 작기는 기하뿐 아니라 **소속**도 못 바꾼다. 위치가
     # 바뀌면 "작년에 여기 뭐가 있었나" 의 답이 달라지는 것은 부모 참조에서도
@@ -548,6 +592,7 @@ def save_plot(data):
                 allocation=eff_allocation,
                 auto_advance=bool(data.get('auto_advance')),
                 chosen_zone_uuid=eff_chosen,
+                layout=eff_layout,
             )
             db.session.add(row)
         else:
@@ -559,6 +604,8 @@ def save_plot(data):
             row.program_uuid = eff_program
             row.program_version = eff_program_version
             row.kind = eff_kind
+            if 'layout' in data:
+                row.layout = eff_layout
             # 몫도 페이로드에 있는 키만 — 없는 키를 None 으로 덮으면 부분 저장이
             # (예: 날짜만 고치는 저장) 적어 둔 몫을 지운다.
             if 'allocation' in data:
@@ -612,6 +659,7 @@ def end_plot(unique_id, ended_on=None, reason='harvested'):
     row = GeoPlot.query.filter_by(unique_id=unique_id).first()
     if row is None:
         return None, 'plot not found: %s' % unique_id
+    _scope_guard(row)
 
     if reason not in _VALID_END_REASONS:
         return None, 'ended_reason 허용값 아님: %r' % reason
@@ -646,6 +694,7 @@ def delete_plot(unique_id):
     row = GeoPlot.query.filter_by(unique_id=unique_id).first()
     if row is None:
         return None, 'plot not found: %s' % unique_id
+    _scope_guard(row)
     # 이 구획을 대상으로 한 일정은 함께 정리한다. 안 하면 대상이 사라진
     # 일정이 남아 화면·AI 양쪽에서 "어디의 일인지 모르는 일" 이 된다.
     #
@@ -672,6 +721,9 @@ def delete_plot(unique_id):
     try:
         stage_events = GeoPlotStageEvent.query.filter_by(
             plot_uuid=unique_id).delete(synchronize_session=False)
+        # Saved work paths only make sense over this plot's outline.
+        from aot.aot_flask.geo import field_path_store
+        work_paths = field_path_store.delete_for_plot(unique_id)
         db.session.delete(row)
         db.session.commit()
     except Exception as exc:
@@ -683,6 +735,7 @@ def delete_plot(unique_id):
     twin = data_retention.on_target_deleted('plot', unique_id)
     return {'ok': True, 'deleted': unique_id, 'archived_jobs': orphaned,
             'deleted_stage_events': stage_events,
+            'deleted_work_paths': work_paths,
             'twin_history_kept': twin['history_kept']}, None
 
 
@@ -705,6 +758,7 @@ def copy_plot(unique_id, started_on=None, subject=None,
     src = GeoPlot.query.filter_by(unique_id=unique_id).first()
     if src is None:
         return None, 'plot not found: %s' % unique_id
+    _scope_guard(src)
 
     payload = {
         'map_uuid': src.geo_id,
@@ -726,6 +780,9 @@ def copy_plot(unique_id, started_on=None, subject=None,
     payload['program_uuid'] = (src.program_uuid if program_uuid is _UNSET
                                else program_uuid)
     payload['variety'] = src.variety if variety is _UNSET else variety
+    if src.has_own_geometry():
+        payload['layout'] = plot_layout.for_successor(
+            plot_layout.of(src), payload['subject'] == src.subject)
     return save_plot(payload)
 
 
@@ -756,6 +813,7 @@ def succeed_plot(unique_id, ended_on=None, reason='harvested',
     src = GeoPlot.query.filter_by(unique_id=unique_id).first()
     if src is None:
         return None, 'plot not found: %s' % unique_id
+    _scope_guard(src)
 
     parsed_end, err = _parse_date(ended_on, 'ended_on')
     if err:
@@ -798,6 +856,7 @@ def accept_stage(plot_uuid, stage_key=None, stage_index=None, started_on=None,
     row = GeoPlot.query.filter_by(unique_id=plot_uuid).first()
     if row is None:
         return None, '구획을 찾을 수 없습니다: %s' % plot_uuid
+    _scope_guard(row)
     if not row.program_uuid:
         return None, '프로그램이 없는 구획에는 단계가 없습니다'
 
@@ -882,6 +941,7 @@ def undo_stage(plot_uuid, decided_by=None):
     from aot.databases.models import GeoPlotStageEvent
     from aot.utils.timekit import utc_now
 
+    _scope_guard(GeoPlot.query.filter_by(unique_id=plot_uuid).first())
     anchor = plot_context.stage_anchor(
         GeoPlot.query.filter_by(unique_id=plot_uuid).first())
     if not anchor:
@@ -997,6 +1057,7 @@ def _plan_context(plot_uuid):
     row = GeoPlot.query.filter_by(unique_id=plot_uuid).first()
     if row is None:
         return None, None, None, None, '구획을 찾을 수 없습니다: %s' % plot_uuid
+    _scope_guard(row)
     if not row.program_uuid:
         return None, None, None, None, '프로그램이 없는 구획에는 단계가 없습니다'
     prog = GeoProgram.query.filter_by(unique_id=row.program_uuid).first()
@@ -1741,6 +1802,7 @@ def apply_stage_resources(plot_uuid):
     row = GeoPlot.query.filter_by(unique_id=plot_uuid).first()
     if row is None:
         return None, '구획을 찾을 수 없습니다: %s' % plot_uuid
+    _scope_guard(row)
 
     st = plot_context.stage_of(row)
     if not st or st.get('state') != 'running':

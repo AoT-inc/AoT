@@ -126,6 +126,8 @@ class RemoteSetup(FlaskForm):
         lazy_gettext('Password'),
         validators=[DataRequired()]
     )
+    # 원격 계정이 2단계 인증을 켰을 때만 필요하다(원격 /newremote/ 가 요구한다).
+    totp_code = StringField(lazy_gettext('Two-factor code (if enabled)'))
     add = SubmitField(lazy_gettext('Add Host'))
     delete = SubmitField(lazy_gettext('Delete Host'))
 

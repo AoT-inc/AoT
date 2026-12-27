@@ -156,3 +156,5 @@ aot/outputs/custom_outputs/on_off_mqtt_farmon_v1.py
 # 초기 커밋에 섞여 들어가는 바람에, 예보 Input 을 쓰지 않는 설치까지 2026-02-13
 # 발표분을 받아 들고 시작했다 — 앱에서 예보 장치를 지워도 pull 하면 되살아났다.
 aot/aot_flask/static/json/forecast.json
+# daily call counter of the routing services (runtime data)
+aot/databases/route_usage.json

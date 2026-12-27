@@ -45,13 +45,26 @@
     <!-- Page Title -->
     <div class="aot-settings-title">
         <h3>{{ _('Scheduler') }}
-            <a href="{{ manual_url('ai/overview/') }}" target="_blank">
+            <a href="{{ manual_url('ai/overview/') }}" target="_blank" aria-label="{{ _('Help') }}">
                 <span class="fas fa-question-circle aot-help-icon"></span>
             </a>
         </h3>
         <div class="d-flex sched-toolbar">
             <input class="btn aot-pill-btn aot-pill-btn-primary" type="button" value="{{ _('New Task') }}"
                    data-toggle="modal" data-target="#addTaskModal" />
+            {#- Next step: connect the calendar. Each user connects their own Google
+                account in the User Settings window (needs the schedule-edit role);
+                before the server is set up, only an administrator can set it up,
+                under Integrations (the same check as its save route). Hidden when
+                there is nothing the role can do, or the account is already
+                connected. -#}
+            {% if google_login_configured %}
+              {% if can_edit_human_tasks() and not (google_connection and google_connection.is_active) %}
+            <button type="button" class="btn aot-pill-btn aot-sched-connect-calendar">{{ _('Connect Google Calendar') }}</button>
+              {% endif %}
+            {% elif user_can('edit_settings') and current_user.role_id == 1 %}
+            <a class="btn aot-pill-btn" href="{{ url_for('routes_integrations.settings_integrations') }}">{{ _('Connect Google Calendar') }}</a>
+            {% endif %}
         </div>
     </div>
 
@@ -104,7 +117,7 @@
         </div>
         <div class="aot-entry-content-item aot-col-icon">
             <a class="btn p-0 sched-icon-btn"
-               data-toggle="modal" data-target="#modal_job_{{ job.id }}">
+               data-toggle="modal" data-target="#modal_job_{{ job.id }}" aria-label="{{ _('Details') }}">
                 <i class="fas fa-cog sched-icon-sm" title="{{ _('Details') }}"></i>
             </a>
         </div>
@@ -206,7 +219,7 @@
         </div>
         <div class="aot-entry-content-item aot-col-icon">
             <a class="btn p-0 sched-icon-btn"
-               data-toggle="modal" data-target="#modal_history_job_{{ job.id }}">
+               data-toggle="modal" data-target="#modal_history_job_{{ job.id }}" aria-label="{{ _('Details') }}">
                 <i class="fas fa-cog sched-icon-sm" title="{{ _('Details') }}"></i>
             </a>
         </div>
@@ -614,6 +627,16 @@
 </div>
 
 <script>
+// [Connect Google Calendar] — opens the User Settings window at its Google section.
+$(document).on('click', '.aot-sched-connect-calendar', function () {
+    var $modal = $('#modal_config_theme');
+    $modal.one('shown.bs.modal', function () {
+        var el = document.getElementById('aot-user-google-calendar');
+        if (el) el.scrollIntoView({block: 'start'});
+    });
+    $modal.modal('show');
+});
+
 // --- Task metadata ---
 var outputData = {{ outputs|tojson }};
 var pidData = {{ pids|tojson }};

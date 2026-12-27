@@ -155,6 +155,7 @@ _PAGE_RULES = (
     (re.compile(r'^/output(?:/|$)'), 'outputs'),
     (re.compile(r'^/function(?:/|$)'), 'functions'),
     (re.compile(r'^/device(?:/|$)'), 'devices'),
+    (re.compile(r'^/plots/(%s)/work-path' % _UUID), 'work path'),
     (re.compile(r'^/plots(?:/|$)'), 'plots'),
     (re.compile(r'^/geo/programs'), 'crop programs'),
     (re.compile(r'^/geo/journal'), 'plot journal'),
@@ -181,7 +182,47 @@ NAVIGABLE = {
     'notes': '/notes',
     'crop programs': '/geo/programs',
     'plot journal': '/geo/journal',
+    # One plot's page: navigate also needs the plot (target). See WITH_PLOT.
+    'work path': '/plots/%s/work-path',
 }
+
+#: navigate pages that open one plot — the URL takes the plot id.
+WITH_PLOT = ('work path',)
+
+
+def plot_page(page, plot_uuid):
+    """navigate to one plot's page → (args for the screen, problem)."""
+    from aot.databases.models import GeoPlot
+    p = GeoPlot.query.filter(GeoPlot.unique_id == str(plot_uuid).strip()).first() \
+        if plot_uuid else None
+    if p is None:
+        return None, "page='%s' opens one plot's page: pass the plot as target." % page
+    label = p.name or p.subject or ''
+    return {'url': NAVIGABLE[page] % p.unique_id, 'page': page, 'label': label,
+            'describe': "open the %s page of plot '%s'" % (page, label)}, None
+
+
+def plot_page_label(kind, plot_uuid):
+    """'work path of plot 들깨 2구' — screen_view's name for a one-plot page."""
+    from aot.databases.models import GeoPlot
+    p = GeoPlot.query.filter(GeoPlot.unique_id == plot_uuid).first()
+    return "%s of plot '%s'" % (kind, p.name or p.subject) if p else kind
+
+
+def layer_choices(target, w, op):
+    """그 지도 위젯에서 고를 수 있는 레이어 이름 — 화면이 보고한 목록에서.
+    get_screen 에는 싣지 않고(사용자가 보는 것이 아니다) map_control 검사에서만 쓴다."""
+    import json
+    try:
+        st = json.loads(target.get('client_state') or '{}')
+    except ValueError:
+        return []
+    key = 'base_layers' if op == 'base_layer' else 'overlays'
+    for m in st.get('maps') or []:
+        if isinstance(m, dict) and str(m.get('widget_id')) == str(
+                getattr(w, 'unique_id', '')):
+            return [str(x)[:80] for x in (m.get(key) or [])][:12]
+    return []
 
 
 #: 탭이 있는 페이지 → Tab.page_type. 탭은 주소의 `?tab_id=` 로 고른다(없으면 그

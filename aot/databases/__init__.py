@@ -59,7 +59,7 @@ def set_uuid():
 CLONE_CROSS_REF_DENYLIST = ('map_overlay_id', 'geo_id')
 
 
-def clone_model(model, **kwargs):
+def clone_model(model, _commit=True, **kwargs):
     """Clone an arbitrary SQLAlchemy model object without its primary key values.
 
     Loads the model's data, copies all non-pk columns into a new instance,
@@ -87,5 +87,9 @@ def clone_model(model, **kwargs):
 
     clone = model.__class__(**data)
     db.session.add(clone)
-    db.session.commit()
+    if _commit:
+        db.session.commit()
+    else:
+        # 호출자가 같은 커밋에 다른 행(예: 그룹 부여)을 더 쓰도록 flush 만 한다.
+        db.session.flush()
     return clone

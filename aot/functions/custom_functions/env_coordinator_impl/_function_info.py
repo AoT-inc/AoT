@@ -465,6 +465,8 @@ FUNCTION_INFORMATION = {
             # 같은 것을 두 곳에서 고치게 된다.
             'id': 'disabled_actuators',
             'type': 'text',
+            # AI 도구가 이름을 id 로 바꿔 저장하게(aot/tools/option_names.py).
+            'id_list_of': ['Output'],
             'default_value': '',
             'required': False,
             'advanced_only': True,

@@ -348,6 +348,13 @@ class InputModule(AbstractGisInput):
             
             current = data.get('current', {})
             result = {}
+            # Time the values are valid for (Open-Meteo answers in UTC), for `fc_cal.valid`. None = not stated.
+            self.valid_time = None
+            try:
+                from aot.utils.timekit import parse_utc
+                self.valid_time = parse_utc(current.get('time')).timestamp()
+            except ValueError:
+                pass
             
             if 'soil_moisture_0_to_10cm' in current:
                 result['soil_moisture_0_to_10cm'] = current['soil_moisture_0_to_10cm']

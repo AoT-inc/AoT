@@ -23,7 +23,7 @@ from unittest import mock
 
 from aot.aot_flask.access import scope, write_scope
 from aot.aot_flask.extensions import db
-from aot.databases.models import (Dashboard, GeoShape, GroupGrant, Input,
+from aot.databases.models import (CustomController, Dashboard, GeoShape, GroupGrant, Input,
                                   MCPConfirmation, Role, SchedulerJobMeta,
                                   User, UserGroup, Widget)
 from aot.databases.models.function import Actions, Conditional, Trigger
@@ -61,6 +61,9 @@ class _WS(_Base):
         self.dash = str(uuid.uuid4())
         self.widget = str(uuid.uuid4())
         self.shape = str(uuid.uuid4())
+        self.dev = str(uuid.uuid4())
+        db.session.add(CustomController(unique_id=self.dev, name=_PREFIX + 'Dev',
+                                        device='MAVLINK_VEHICLE', tab_id=self._tab))
         db.session.add(Trigger(unique_id=self.trig, name=_PREFIX + 'Seq',
                                trigger_type='trigger_sequence', tab_id=self._tab))
         db.session.add(Conditional(unique_id=self.cond, name=_PREFIX + 'Cond',
@@ -92,7 +95,7 @@ class _WS(_Base):
         for model, uid in ((Trigger, self.trig), (Conditional, self.cond),
                            (Input, self.inp), (Actions, self.action),
                            (Widget, self.widget), (Dashboard, self.dash),
-                           (GeoShape, self.shape)):
+                           (GeoShape, self.shape), (CustomController, self.dev)):
             model.query.filter(model.unique_id == uid).delete(
                 synchronize_session=False)
         Trigger.query.filter(Trigger.name.like(_PREFIX + '%')).delete(
@@ -663,6 +666,9 @@ _ENFORCED = {
     'modify_widget': 'write_scope.enforce',
     'delete_widget': 'write_scope.enforce',
     'modify_tab': 'write_scope.enforce',
+    'save_device_panel_draft': 'write_scope.enforce',
+    'activate_device_panel': 'write_scope.enforce',
+    'operate_device_action': 'write_scope.enforce',
     'delete_tab': 'write_scope.enforce',
     'set_device_location': 'write_scope.enforce',
     'delete_geo_shape': 'write_scope.enforce',
@@ -711,6 +717,8 @@ _UNSCOPED = {
     'create_notice': 'notice board', 'modify_notice': 'notice board',
     'delete_notice': 'notice board',
     'configure_library_source': 'library',
+    # 경로 즐겨찾기 — 장치·탭에 묶이지 않는 북마크. 개인용 가시성은 geo_saved_routes 가 본다.
+    'record_route': 'saved map route, no device/tab binding; owner/shared checked in handler',
     # 작기 운영 — 구획·프로그램·단계는 웹에서도 그룹 스코프 밖이다.
     'add_plot_stage': 'plot', 'apply_plot_resources': 'plot',
     'apply_plot_split': 'plot', 'confirm_plot_stage': 'plot', 'copy_plot': 'plot',
@@ -806,6 +814,9 @@ class TestEveryWriteToolIsCovered(_WS):
             'modify_widget': {'widget_id': self.widget, 'name': 'x'},
             'delete_widget': {'widget_id': self.widget},
             'modify_tab': {'tab_id': self._tab, 'name': 'x'},
+            'save_device_panel_draft': {'device_id': self.dev, 'params': {}},
+            'activate_device_panel': {'device_id': self.dev, 'panel_uid': 'p'},
+            'operate_device_action': {'device_id': self.dev, 'action': 'x'},
             'delete_tab': {'tab_id': self._tab},
             'set_device_location': {'device_id': self.output_id, 'lat': 1, 'lng': 2},
             'delete_geo_shape': {'shape_id': self.shape},

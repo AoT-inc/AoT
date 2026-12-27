@@ -30,7 +30,7 @@ from aot.databases.models import (
     AIContextRecord,
 )
 from aot.ai.services.ai_facility_learning_service import AIFacilityLearningService
-from aot.utils.timekit import utc_now
+from aot.utils.timekit import utc_now, iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -337,11 +337,11 @@ class AIOnboardingService:
 
             return {
                 "onboarding_started": True,
-                "onboarding_started_at": record.onboarding_started_at.isoformat() if record.onboarding_started_at else None,
+                "onboarding_started_at": iso_utc(record.onboarding_started_at) if record.onboarding_started_at else None,
                 "contract_acknowledged": record.contract_acknowledged_at is not None,
-                "contract_acknowledged_at": record.contract_acknowledged_at.isoformat() if record.contract_acknowledged_at else None,
+                "contract_acknowledged_at": iso_utc(record.contract_acknowledged_at) if record.contract_acknowledged_at else None,
                 "onboarding_complete": record.onboarding_completed_at is not None,
-                "onboarding_completed_at": record.onboarding_completed_at.isoformat() if record.onboarding_completed_at else None,
+                "onboarding_completed_at": iso_utc(record.onboarding_completed_at) if record.onboarding_completed_at else None,
                 "facility_type": record.facility_type,
                 "operator_experience": record.operator_experience,
                 "critical_parameters": critical_params,

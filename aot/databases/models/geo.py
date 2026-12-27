@@ -124,6 +124,10 @@ class GeoMap(CRUDMixin, db.Model):
         return changed
 
 
+#: Keys of the built-in routing services in `GeoSetting.keys`. Server-only: `state_dict()` leaves them out.
+ROUTE_KEY_PREFIX = 'route_'
+
+
 # ------------------------------------------------------------------------------
 # GeoSetting (Previously MapGlobalSettings)
 # Global configurations for the Geo system.
@@ -180,7 +184,8 @@ class GeoSetting(CRUDMixin, db.Model):
     def state_dict(self):
         return {
             'providers': self._loads(self.providers),
-            'keys': self._loads(self.keys),
+            'keys': {k: v for k, v in (self._loads(self.keys) or {}).items()
+                     if not str(k).startswith(ROUTE_KEY_PREFIX)},
             'zoom': self.zoom,
             'max_zoom': self.max_zoom,
             'digital_zoom': self.digital_zoom,

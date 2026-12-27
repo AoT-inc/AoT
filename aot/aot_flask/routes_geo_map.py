@@ -105,6 +105,12 @@ def api_geo_settings():
         # theme_config/providers JSON blobs is a lost-update race otherwise).
         # Re-fetch fresh inside the lock so this request's merge is based on
         # the latest committed row, not whatever was read before the lock.
+        from aot.aot_flask.geo import geo_routes
+        try:        # refuse a bad routing key before anything is saved, and say so
+            geo_routes.apply_settings(data, {}, {})
+        except geo_routes.RouteError as e:
+            return jsonify({'ok': False, 'message': _(e.message)})
+
         utils_geo.GEO_SETTINGS_SAVE_LOCK.acquire()
         try:
             global_settings = GeoSetting.query.populate_existing().first() or global_settings
@@ -120,6 +126,11 @@ def api_geo_settings():
                 maplibre_local = data.get('maplibre_local_serving')
                 if maplibre_local is not None:
                      providers_state['maplibre_local_serving'] = (str(maplibre_local).lower() == 'true')
+                keys_state = json.loads(global_settings.keys) if global_settings.keys else {}
+                keys_before = dict(keys_state)
+                geo_routes.apply_settings(data, providers_state, keys_state)
+                if keys_state != keys_before:
+                    global_settings.keys = json.dumps(keys_state)
                 global_settings.providers = json.dumps(providers_state)
             except Exception as e:
                 current_app.logger.error(f"Error processing geo providers: {e}")
@@ -208,6 +219,8 @@ def api_geo_settings():
         return jsonify({'ok': False, 'message': 'Permission Denied'}), 403
 
     saved_state = global_settings.state_dict()
+    from aot.aot_flask.geo import geo_routes
+    saved_state.update(geo_routes.settings_view())
     geo_layers = GeoLayer.query.filter_by(is_activated=True).all()
     layers_data = [{'unique_id': l.unique_id, 'name': l.name, 'type': l.type} for l in geo_layers]
 

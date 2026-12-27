@@ -258,6 +258,11 @@ def remote_host_add(form_setup, display_order):
                 'user': form_setup.username.data,
                 'passw': form_setup.password.data
             }
+            # 원격 계정이 2단계 인증을 켰으면 원격이 코드를 요구한다.
+            totp_code = (getattr(form_setup, 'totp_code', None) and
+                         (form_setup.totp_code.data or '').strip())
+            if totp_code:
+                credentials['totp'] = totp_code
             url = 'https://{}/newremote/'.format(host)
             try:
                 http = urllib3.PoolManager(cert_reqs='CERT_REQUIRED',

@@ -113,7 +113,7 @@ def run_due(io=None, now=None, params=None, force=False, sleep_between=1.0, skip
                 row = store.site_row(sid)
                 if row is not None and row.mode == 'off' and not store.has_used(sid):
                     continue                            # 끈 대지는 쓰던 보정이 있을 때만 한 번 되돌려 알린다
-                if not io.has_forecast(sid):
+                if not (io.has_forecast(sid) or getattr(io, 'has_valid', lambda s: False)(sid)):
                     continue
                 if not force and not site_due(now, io.site_tz(sid), row.last_run_at if row else None, low):
                     continue

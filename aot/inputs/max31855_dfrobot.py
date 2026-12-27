@@ -72,6 +72,12 @@ class InputModule(AbstractInput):
             try:
                 temp = self.sensor.read_celsius()
 
+                if temp is False:
+                    # read_celsius() signals the fault bits (open/short thermocouple)
+                    # with False, which would otherwise be averaged in as 0 C.
+                    self.logger.debug("Thermocouple fault reported by the MAX31855")
+                    continue
+
                 if temp < -300 or temp > 1400:
                     self.logger.error(f"Incorrect temperature reading: {temp}")
                     continue

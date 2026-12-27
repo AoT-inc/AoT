@@ -17,7 +17,7 @@ L0 예보 값 + 쓰는 판의 계수 → 보정값. 계수는 **원본에서 보
 import math
 from typing import Dict, Iterable, List, Mapping, Optional, Tuple
 
-from .common import (BANDS, DAY_S, HOUR_S, KIND_D, KIND_H, USED_STATES, Ctx, Pair, band_of)
+from .common import (BANDS, DAY_S, HOUR_S, KIND_D, KIND_H, Ctx, Pair, band_of, current_picker, usable)
 from .methods import method_for
 
 #: 응답 변수 이름 → (보정 변수, 종류) — 시간 칸(`forecast_series.VARIABLES`). inst = 순간 값(칸 시작), cell = 칸 값(칸 끝).
@@ -44,9 +44,9 @@ def models_of(entries: Mapping, scope: str = SCOPE_USED) -> Dict[Tuple[str, str,
     out = {}
     for key, e in (entries or {}).items():
         coef = e.get('coef')
-        if not coef:
-            continue
-        if scope == SCOPE_USED and e.get('status') not in USED_STATES:
+        if not coef or not current_picker(e) or key[0] not in (KIND_H, KIND_D):
+            continue                    # kinds `n` and the valid-time kinds do not correct the forecast series
+        if scope == SCOPE_USED and not usable(e):
             continue
         if e.get('status') == 'off':
             continue

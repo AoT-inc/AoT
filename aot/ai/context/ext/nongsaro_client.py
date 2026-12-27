@@ -18,7 +18,7 @@ from typing import Optional
 import requests
 
 from aot.ai.context.ext_translation_table import translate_kr
-from aot.utils.timekit import utc_now
+from aot.utils.timekit import utc_now, iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -418,7 +418,7 @@ class NongsaroClient:
                         'title':      r.title,
                         'content':    r.content,
                         'season':     r.season,
-                        'fetched_at': r.fetched_at.isoformat() if r.fetched_at else None,
+                        'fetched_at': iso_utc(r.fetched_at) if r.fetched_at else None,
                     }
                     for r in rows
                 ]
@@ -455,7 +455,7 @@ class NongsaroClient:
                         'title':      r.title,
                         'content':    r.content,
                         'season':     r.season,
-                        'fetched_at': r.fetched_at.isoformat() if r.fetched_at else None,
+                        'fetched_at': iso_utc(r.fetched_at) if r.fetched_at else None,
                     }
                     for r in rows
                 ]

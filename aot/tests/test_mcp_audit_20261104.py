@@ -157,7 +157,8 @@ class TestFunctionListSameFacility(unittest.TestCase):
             out = S.modify_function_options('c9', {'geo_facility_id': 'shape-a'})
             self.assertEqual(out.get('status'), 'modified', out)
             self.assertIn('overlaps', out)
-            self.assertIn('shape-a', CustomController.query.filter_by(unique_id='c9').first().custom_options)
+            # 도형 id 로 줘도 설정 화면이 저장하는 시설 id 로 남는다.
+            self.assertIn('fac-a', CustomController.query.filter_by(unique_id='c9').first().custom_options)
             ok = S.modify_function_options('c9', {'geo_facility_id': 'fac-a', 'bay_scope': 'bay-2'})
             self.assertEqual(ok.get('status'), 'modified', ok)
             self.assertNotIn('overlaps', ok)

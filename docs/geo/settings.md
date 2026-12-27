@@ -18,6 +18,20 @@ Move the map to the location and zoom you want, then click **Get Location** on t
 
 ---
 
+## Directions { #directions }
+
+Chooses the service that the map widget's directions use to calculate a route.
+
+| Item | Description |
+|------|-------------|
+| Routing service | The service that calculates routes. The list shows the built-in services together with services registered as [GIS layers](layers.md) that support routing |
+| API Key | Shown only when a built-in service is chosen. Saving with the field empty keeps the stored key. A key that contains characters keys do not use, such as spaces, is not saved, and the reason is shown |
+| Delete the saved key | Shown only when the chosen built-in service has a stored key. Turn it on and save to delete the key |
+
+The note under the fields says whether a key is stored and whether travel times by car include traffic. The key of a service registered as a layer is set on that layer, not here. The **Sign up and get an API key** link opens the chosen service's sign-up page in a new window.
+
+---
+
 ## Design Theme Colors { #design-theme-colors }
 
 Per-layer colors used in the design tool and map widget.
@@ -97,7 +111,7 @@ GET /api/geo/settings
 
 Returns the current global settings as JSON. It requires the Edit Settings permission; without it the request is refused.
 
-The response is `{"ok": true, "saved_state": { ... }, "geo_layers": [...], "search_inputs": [...], "terrain_available": false, "search_provider": "..."}`. `saved_state` carries the stored settings — note that the default start zoom comes back as `zoom` — along with the saved map provider keys.
+The response is `{"ok": true, "saved_state": { ... }, "geo_layers": [...], "search_inputs": [...], "terrain_available": false, "search_provider": "..."}`. `saved_state` carries the stored settings — note that the default start zoom comes back as `zoom` — along with the saved map provider keys. Routing service keys are not included; instead it carries the chosen service (`route_provider`) and the list of services to choose from (`route_providers`: name, whether a key is stored, travel modes, whether traffic is included, and so on).
 
 ```http
 POST /api/geo/settings
@@ -124,11 +138,14 @@ Content-Type: application/json
   "theme_equipment": "#6b7280",
   "theme_device": "#dc2626",
   "theme_panel_bg": "#ffffff",
-  "theme_panel_opacity": 90
+  "theme_panel_opacity": 90,
+  "route_provider": "openrouteservice",
+  "route_api_key": "",
+  "route_api_key_clear": false
 }
 ```
 
-Every key is optional — an omitted key keeps its stored value, and keys that are not on the accepted list are silently ignored. Form-encoded bodies are accepted as well as JSON. Theme values are sent as flat `theme_*` keys, not as a nested object; the design drawer's visibility toggles are saved through the same `theme_*` family. An empty `search_provider` means "follow map settings". A successful save answers `{"ok": true, "message": "Settings Saved"}`, and saving also requires the Edit Settings permission.
+Every key is optional — an omitted key keeps its stored value, and keys that are not on the accepted list are silently ignored. Form-encoded bodies are accepted as well as JSON. Theme values are sent as flat `theme_*` keys, not as a nested object; the design drawer's visibility toggles are saved through the same `theme_*` family. An empty `search_provider` means "follow map settings". An empty `route_api_key` keeps the stored key, and `route_api_key_clear: true` deletes the key of the chosen built-in service. A `route_api_key` with characters keys do not use is refused with `{"ok": false, "message": "..."}` before anything is saved. A successful save answers `{"ok": true, "message": "Settings Saved"}`, and saving also requires the Edit Settings permission.
 
 The length unit is not part of this endpoint. It has its own:
 

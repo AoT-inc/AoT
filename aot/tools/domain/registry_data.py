@@ -29,7 +29,7 @@ OPS = (
     ),
     Op(
         tool='overview', op='anomalies',
-        use='Device connectivity problems (offline, link drops), alert level',
+        use='Device link problems (offline, drops), alert level',
         inner={'none': 'get_anomalies', 'map': 'get_anomalies'},
         effect='read',
         target_arg={'map': 'scope_id'},
@@ -51,14 +51,14 @@ OPS = (
 
     Op(
         tool='overview', op='facility_capacity',
-        use='Facility design capacity: heating, cooling, volume, ventilation',
+        use='Design capacity: heating, cooling, volume, ventilation',
         inner={'none': 'get_facility_capacity', 'facility': 'get_facility_capacity'},
         effect='read',
         target_arg={'facility': 'facility_name'},
     ),
     Op(
         tool='overview', op='failure',
-        use='Why something failed: failed AI tasks, MCP connection health',
+        use='Why it failed: failed AI tasks, MCP connection health',
         inner={'none': 'analyze_system_failure', 'input': 'analyze_system_failure', 'output': 'analyze_system_failure', 'device': 'analyze_system_failure'},
         effect='read',
         target_arg={'input': 'device_id', 'output': 'device_id', 'device': 'device_id'},
@@ -134,14 +134,14 @@ OPS = (
     ),
     Op(
         tool='measure', op='energy',
-        use='Energy over the last hour to month (no date filter), farm-wide or by zone',
+        use='Energy, last hour to month (no date filter), farm or zone',
         inner={'none': 'get_energy_report', 'zone': 'get_energy_report', 'site': 'get_energy_report'},
         effect='read',
         target_arg={'zone': 'zone_id', 'site': 'zone_id'},
     ),
     Op(
         tool='measure', op='cumulative',
-        use='Daily light integral and degree days of one function, with deficit',
+        use='Daily light integral and degree days of a function, with deficit',
         inner={'function': 'get_cumulative_status', 'facility': 'get_cumulative_status'},
         effect='read',
         args={'period': 'days'},
@@ -198,7 +198,7 @@ OPS = (
     # ==================== find
     Op(
         tool='find', op='resolve',
-        use='Resolve a spoken name to one entity before a write; lists children',
+        use='One entity for a spoken name, before a write; lists children',
         inner={'none': 'resolve_target'},
         effect='read',
         args={'query': 'target_name'},
@@ -206,7 +206,7 @@ OPS = (
     ),
     Op(
         tool='find', op='devices',
-        use='Find devices by keyword and/or measurement; no keyword = all, 40 per page',
+        use='Devices by keyword and/or measurement; none = all, 40 a page',
         inner={'none': 'search_devices'},
         effect='read',
         args={'query': 'query', 'measurement': 'measurement_type', 'limit': 'limit', 'offset': 'offset'},
@@ -244,7 +244,7 @@ OPS = (
     ),
     Op(
         tool='find', op='map_equipment',
-        use='Map equipment with specs and per-zone irrigation summary',
+        use='Map equipment, specs, irrigation per zone',
         inner={'none': 'get_map_equipment', 'zone': 'get_map_equipment', 'site': 'get_map_equipment'},
         effect='read',
         target_arg={'zone': 'area_name', 'site': 'area_name'},
@@ -255,7 +255,7 @@ OPS = (
 
     Op(
         tool='find', op='nearest',
-        use="Rank candidates by distance from one reference; one = its distance",
+        use="Rank candidates by distance from a reference; one = its distance",
         inner={'site': 'nearest', 'zone': 'nearest', 'facility': 'nearest', 'plot': 'nearest', 'input': 'nearest', 'output': 'nearest', 'device': 'nearest'},
         effect='read',
         target_arg={'site': 'reference', 'zone': 'reference', 'facility': 'reference', 'plot': 'reference', 'input': 'reference', 'output': 'reference', 'device': 'reference'},
@@ -265,7 +265,7 @@ OPS = (
 
     Op(
         tool='find', op='address',
-        use='Address of a place, device or point (GIS input reverse geocoding)',
+        use='Address of a place, device or point',
         inner={'none': 'get_address', 'site': 'get_address', 'zone': 'get_address', 'facility': 'get_address', 'input': 'get_address', 'output': 'get_address', 'device': 'get_address'},
         effect='read',
         target_arg={'site': 'target_id', 'zone': 'target_id', 'facility': 'target_id', 'input': 'target_id', 'output': 'target_id', 'device': 'target_id'},
@@ -273,7 +273,7 @@ OPS = (
     ),
     Op(
         tool='find', op='location',
-        use='Coordinates of an address or place name (GIS input geocoding)',
+        use='Coordinates of an address or place name',
         inner={'none': 'find_location'},
         effect='read',
         args={'query': 'query', 'limit': 'limit'},
@@ -282,14 +282,31 @@ OPS = (
     ),
     Op(
         tool='find', op='favorites',
-        use='Saved map places (favorites) shared on this farm',
+        use='Saved map places shared on this farm',
         inner={'none': 'find_favorites'},
         effect='read',
         args={'query': 'query', 'limit': 'limit'},
     ),
     Op(
+        tool='find', op='route',
+        use='Travel time and distance via places in order',
+        inner={'none': 'find_route'},
+        effect='read',
+        args={'at': 'time'},
+        extra_args={'points': 'in order: AoT place, saved place, address, lat,lng or here', 'mode': 'car|walk'},
+        required=('points',),
+        shown=('mode',),
+    ),
+    Op(
+        tool='find', op='routes',
+        use='Saved routes and their places',
+        inner={'none': 'find_routes'},
+        effect='read',
+        args={'query': 'query', 'limit': 'limit'},
+    ),
+    Op(
         tool='find', op='functions',
-        use='Control functions with type, trigger and activation state',
+        use='Control functions: type, trigger, on/off',
         inner={'none': 'get_function_list'},
         effect='read',
         # query 는 이름 조각이다(실사용 26-11-07~09: query='VPD'·'일일타이머' 가 거절됐다). 장소 이름이면 dispatch 가 target 으로 옮긴다.
@@ -369,7 +386,7 @@ OPS = (
     ),
     Op(
         tool='find', op='lookup_sources',
-        use='Lookups available: reference tables, connected data APIs',
+        use='Reference tables and connected data APIs',
         inner={'none': 'list_lookup_sources'},
         effect='read',
         args={'limit': 'limit', 'offset': 'offset'},
@@ -424,7 +441,7 @@ OPS = (
     # 출력(밸브)도 대상이다 — 구획과 무관하게 그 밸브의 담당 구역 전체(작기가 끝나도·구획을 지워도 답한다).
     Op(
         tool='measure', op='water_delivered',
-        use='Water a plot or valve gave lately: litres, mm, pump kWh, caveats',
+        use='Water a plot or valve gave lately: litres, mm, pump kWh',
         inner={'plot': 'get_plot', 'output': 'get_plot'},
         effect='read',
         args={'period': 'recent_days'},
@@ -435,7 +452,7 @@ OPS = (
     # 같은 방식(detail=water_estimate): 켜기 전 읽기 전용 사전 계산. 켤 Output 은 대상, 시간은 duration_*.
     Op(
         tool='measure', op='water_estimate',
-        use='Water a valve would give if turned on, no approval: litres, mm, tank (default 1h)',
+        use='Water a valve would give if on, no approval: litres, mm, tank (default 1h)',
         inner={'plot': 'get_plot', 'output': 'get_plot'},
         effect='read',
         target_arg={'plot': 'plot_id', 'output': 'device_ids'},
@@ -561,7 +578,7 @@ OPS = (
 
     Op(
         tool='records', op='schedule',
-        use='The schedule ledger: device reservations, human tasks, AI jobs',
+        use='Schedule ledger: device reservations, human tasks, AI jobs',
         inner={'none': 'search_schedule', 'site': 'search_schedule', 'zone': 'search_schedule', 'facility': 'search_schedule', 'input': 'search_schedule', 'output': 'search_schedule', 'device': 'search_schedule'},
         effect='read',
         args={'query': 'query', 'limit': 'limit', 'offset': 'offset'},
@@ -638,7 +655,8 @@ OPS = (
         effect='physical',
         args={'value': 'value', 'duration': 'duration_seconds'},
         target_arg={'output': 'device_id'},
-        extra_args={'state': 'on|off|set_value'},
+        extra_args={'state': 'on|off|set_value',
+                    'channel': 'channel number of a multi-channel output (relay board)'},
         fan_write=True, max_targets=8,
         required=('target', 'state'),
         help_extra={'set_value': (
@@ -648,6 +666,16 @@ OPS = (
             "lowest level; off stops it. With duration it goes back afterwards by itself: a "
             "position output closes (0 %), a PWM output switches off; other value outputs "
             "refuse a duration.")},
+    ),
+    Op(
+        tool='control', op='device_action',
+        use="Device screen action: preview first, then run with confirm_token (asks a person)",
+        inner={'device': 'operate_device_action'},
+        effect='physical',
+        target_arg={'device': 'device_id'},
+        extra_args={'action': 'action id from the device capabilities', 'params': 'action arguments, keyed by name', 'confirm_token': 'from the preview; the run needs approval'},
+        required=('target', 'action'),
+        shown=('params', 'confirm_token'),
     ),
     Op(
         tool='control', op='output_timed',
@@ -693,7 +721,7 @@ OPS = (
     ),
     Op(
         tool='control', op='function_options',
-        use="Change a function's options, reloading it if running (not sequences)",
+        use="Change a function's options; reloads if running (not sequences)",
         inner={'function': 'modify_function_options'},
         effect='automation',
         target_arg={'function': 'function_id'},
@@ -746,7 +774,7 @@ OPS = (
     # ==================== record
     Op(
         tool='record', op='note',
-        use='Write a note; given a note id, edit, move or hide that note',
+        use='Write a note; with a note id, edit, move or hide it',
         inner={'none': 'create_note', 'site': 'create_note', 'zone': 'create_note', 'facility': 'create_note', 'plot': 'create_note', 'input': 'create_note', 'output': 'create_note', 'device': 'create_note', 'note': 'modify_note'},
         effect='record',
         args={'text': 'note', 'title': 'name'},
@@ -755,8 +783,18 @@ OPS = (
         shown=('target_name', 'tags', 'attach', 'archive'),
     ),
     Op(
+        tool='record', op='route',
+        use='Save a route; query = a saved one to change',
+        inner={'none': 'record_route'},
+        effect='record',
+        args={'query': 'query'},
+        extra_args={'name': 'route name', 'points': 'places in order; none = route on screen', 'mode': 'car|walk',
+                    'screen': 'From screen_view'},
+        shown=('name',),
+    ),
+    Op(
         tool='record', op='alias_add',
-        use='Save what the user calls a target, when asked',
+        use='Save what the user calls a target',
         inner={'map': 'add_target_alias', 'site': 'add_target_alias', 'zone': 'add_target_alias', 'facility': 'add_target_alias', 'plot': 'add_target_alias', 'input': 'add_target_alias', 'output': 'add_target_alias', 'device': 'add_target_alias', 'function': 'add_target_alias', 'widget': 'add_target_alias', 'dashboard': 'add_target_alias', 'tab': 'add_target_alias'},
         effect='record',
         target_arg={'map': 'target_id', 'site': 'target_id', 'zone': 'target_id', 'facility': 'target_id', 'plot': 'target_id', 'input': 'target_id', 'output': 'target_id', 'device': 'target_id', 'function': 'target_id', 'widget': 'target_id', 'dashboard': 'target_id', 'tab': 'target_id'},
@@ -766,7 +804,7 @@ OPS = (
     ),
     Op(
         tool='record', op='notice_add',
-        use='Post a notice on the notice board',
+        use='Post a notice on the board',
         inner={'none': 'create_notice'},
         effect='record',
         args={'text': 'body'},
@@ -797,7 +835,7 @@ OPS = (
         period_pair=('start', 'end'),
     ),
     merge_branches(
-        'record', 'schedule_add', 'A dated task or memo for a person (weeding, inspection); entries = one per target', 'entries',
+        'record', 'schedule_add', 'A dated task or memo for a person; entries = one per target', 'entries',
         {
             '': Op(
                 tool='record', op='schedule_add',
@@ -847,7 +885,7 @@ OPS = (
     ),
     Op(
         tool='record', op='knowledge_shelve',
-        use='Save researched knowledge to the library as an unconfirmed note',
+        use='Save researched knowledge to the library, unconfirmed',
         inner={'none': 'knowledge_shelve'},
         effect='record',
         args={'text': 'content'},
@@ -969,7 +1007,7 @@ OPS = (
     ),
     Op(
         tool='cultivate', op='plot_resources',
-        use="Start the irrigation/fertigation functions the stage declares",
+        use="Start the stage's irrigation/fertigation functions",
         inner={'plot': 'apply_plot_resources'},
         effect='automation',
         target_arg={'plot': 'plot_id'},
@@ -1070,6 +1108,16 @@ OPS = (
                 extra_args={'name': 'new tab name'},
                 required=('target', 'name'),
             ),
+            'device': Op(
+                tool='configure', op='device_screen_edit',
+                use="Save a device's screen (spec) as a draft; a person approves it",
+                inner={'device': 'save_device_panel_draft'},
+                effect='config',
+                target_arg={'device': 'device_id'},
+                extra_args={'params': 'device screen spec (JSON from the device capabilities)', 'panel_uid': 'edit that screen; omit for a new one'},
+                required=('target', 'params'),
+                shown=('params', 'panel_uid'),
+            ),
             'ai_agent': Op(
                 tool='configure', op='ai_agent_edit',
                 use="Update an AI agent's role, prompt, tier or tool access",
@@ -1090,12 +1138,14 @@ OPS = (
     ),
     Op(
         tool='configure', op='activate',
-        use='Turn an input (sensor) or GIS input on or off',
-        inner={'input': 'activate_input', 'gis_layer': 'activate_gis_input'},
+        use='Turn an input or GIS input on or off; a device: make its draft screen live (asks a person)',
+        inner={'input': 'activate_input', 'gis_layer': 'activate_gis_input', 'device': 'activate_device_panel'},
         effect='config',
-        target_arg={'input': 'input_id', 'gis_layer': 'layer_id'},
+        target_arg={'input': 'input_id', 'gis_layer': 'layer_id', 'device': 'device_id'},
         args={'state': 'active'},
+        extra_args={'panel_uid': 'device: the screen to make live (required)'},
         required=('target', 'state'),
+        shown=('panel_uid',),
     ),
     Op(
         tool='configure', op='output_create',
@@ -1344,12 +1394,12 @@ OPS = (
     # ==================== screen
     Op(
         tool='screen', op='act',
-        use="Show on screen: target opens it (map, widget, dashboard); a place/device adds its controls",
+        use="Show on screen: target opens it (map, widget, dashboard); place/device adds controls",
         inner={'none': 'screen_action', 'site': 'screen_action', 'zone': 'screen_action', 'facility': 'screen_action', 'plot': 'screen_action', 'input': 'screen_action', 'output': 'screen_action', 'device': 'screen_action', 'widget': 'screen_action', 'dashboard': 'screen_action', 'tab': 'screen_action'},
         effect='screen',
         args={'value': 'value', 'map_op': 'op'},
         target_arg={'site': 'item', 'zone': 'item', 'facility': 'item', 'plot': 'item', 'input': 'item', 'output': 'item', 'device': 'item', 'widget': 'widget', 'dashboard': 'dashboard', 'tab': 'tab'},
-        extra_args={'screen': 'From screen_view; needed when several are open', 'action': 'navigate|highlight|open_map_item|open_notes|open_widget_settings|modal_tab|map_control|close_modal|close_card|read|reload', 'page': 'navigate: dashboard|inputs|outputs|functions|devices|plots|map|notes', 'kind': 'site, zone, facility, plot, device', 'layer': 'map layer name', 'center': 'centre the map', 'card': 'card id, or words to find cards (read: none = list; close_card: none = all)', 'confirm_token': 'from the first call, after user OK'},
+        extra_args={'screen': 'From screen_view; needed when several are open', 'action': 'navigate|highlight|open_map_item|open_notes|open_widget_settings|modal_tab|map_control|close_modal|close_card|read|reload|route', 'points': 'route: places in order; none = keep the shown ones', 'mode': 'route: car|walk', 'page': 'navigate: dashboard|inputs|outputs|functions|devices|plots|map|notes|work path (+plot)', 'kind': 'site, zone, facility, plot, device', 'layer': 'map layer name', 'center': 'centre the map', 'card': 'card id, or words to find cards (read: none = list; close_card: none = all)', 'confirm_token': 'from the first call, after user OK'},
         renamed={'map_op': "only with action=map_control: zoom_in, zoom_out, rotate, tilt, labels, base_layer, overlay, time …"},
         shown=('screen', 'action', 'page', 'confirm_token'),
         defaults_by_kind={
@@ -1364,9 +1414,11 @@ OPS = (
             'open_notes': _MAP_ITEMS,
             'highlight': ('widget',) + _MAP_ITEMS,
             'open_widget_settings': ('widget',),
-            'map_control': ('widget',),
+            'map_control': ('widget',), 'route': ('widget',),
             'modal_tab': (), 'close_modal': (), 'close_card': (), 'read': (), 'reload': (),
-        }},
+        },
+            # One plot's page (navigate): page decides over action — see _narrowed_kinds.
+            'page': {'work path': ('plot',)}},
     ),
     Op(
         tool='screen', op='card',
@@ -1393,7 +1445,7 @@ OPS = (
     ),
     Op(
         tool='find', op='controllable',
-        use='Switches and live sensors, 40 a page; narrow by query, kind, place',
+        use='Switches and live sensors, 40 a page; by query, kind, place',
         inner={'none': 'list_available_devices', 'site': 'list_available_devices',
                'zone': 'list_available_devices', 'facility': 'list_available_devices'},
         effect='read',

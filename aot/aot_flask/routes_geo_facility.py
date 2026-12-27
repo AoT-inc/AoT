@@ -385,6 +385,38 @@ def _with_includes(result, facility_uuid, parts):
     return result
 
 
+def _facility_scope_denied(facility_uuid):
+    """시설 편집·복제·삭제의 그룹 스코프. 막히면 (본문, 403), 통과면 None.
+
+    제어 경로(`api_facility_control` 등)와 같은 `can_operate('geo_facility')`
+    다. 시설을 지우거나 고치면 그 안의 장치·구획이 그룹 밖 사람 손에 놓인다
+    — 탭 삭제를 스코프로 막는 것과 같은 이유다(권한 감사 I-9, 2026-12-20 결정).
+    """
+    if (isinstance(facility_uuid, str) and facility_uuid
+            and not scope.can_operate('geo_facility', facility_uuid)):
+        return jsonify({'ok': False, 'message': scope.deny_message()}), 403
+    return None
+
+
+def _facility_map_scope_denied(geo_id, facility_uuid=None):
+    """시설을 **만들거나 옮겨 갈 지도**의 그룹 스코프. 막히면 (본문, 403), 통과면 None.
+
+    새 시설과 복제본은 그 지도에 생기므로 지도를 조작할 수 있어야 한다. 이미 있는
+    시설을 같은 지도에서 고치는 저장은 시설 자신의 스코프(`_facility_scope_denied`)만
+    본다 — 지도가 바뀔 때(다른 지도로 옮김)만 여기서 지도를 본다.
+    """
+    if not (isinstance(geo_id, str) and geo_id):
+        return None
+    if isinstance(facility_uuid, str) and facility_uuid:
+        from aot.databases.models import GeoFacility
+        row = GeoFacility.query.filter_by(unique_id=facility_uuid).first()
+        if row is not None and row.geo_id == geo_id:
+            return None
+    if not scope.can_operate('geo_map', geo_id):
+        return jsonify({'ok': False, 'message': scope.deny_message()}), 403
+    return None
+
+
 # @manual geo/api-reference#facilities
 @blueprint.route('/api/geo/facility', methods=['POST'])
 @login_required
@@ -396,6 +428,12 @@ def api_facility_save():
     """
     if not utils_general.user_has_permission('edit_settings'):
         return jsonify({'ok': False, 'message': 'Permission Denied'}), 403
+    body = request.get_json(silent=True) or {}
+    body = body if isinstance(body, dict) else {}
+    denied = (_facility_scope_denied(body.get('facility_uuid'))
+              or _facility_map_scope_denied(body.get('geo_id'), body.get('facility_uuid')))
+    if denied:
+        return denied
 
     from aot.aot_flask.geo import FacilityManager
     from aot.space.facility_integration import invalidate_facility_integration_cache
@@ -424,6 +462,9 @@ def api_facility_save_section(facility_uuid):
     """
     if not utils_general.user_has_permission('edit_settings'):
         return jsonify({'ok': False, 'message': 'Permission Denied'}), 403
+    denied = _facility_scope_denied(facility_uuid)
+    if denied:
+        return denied
 
     from aot.aot_flask.geo import FacilityManager
     from aot.space.facility_integration import invalidate_facility_integration_cache
@@ -459,6 +500,14 @@ def api_facility_clone(facility_uuid):
     """Duplicate a facility (same geometry/spec, device bindings reset to empty)."""
     if not utils_general.user_has_permission('edit_settings'):
         return jsonify({'ok': False, 'message': 'Permission Denied'}), 403
+    denied = _facility_scope_denied(facility_uuid)
+    if not denied:
+        from aot.databases.models import GeoFacility
+        src = GeoFacility.query.filter_by(unique_id=facility_uuid).first()
+        # 복제본은 원본과 같은 지도에 새로 생긴다.
+        denied = _facility_map_scope_denied(src.geo_id if src is not None else None)
+    if denied:
+        return denied
 
     from aot.aot_flask.geo import FacilityManager
     result, error = FacilityManager.clone_facility(facility_uuid, user_id=current_user.id)
@@ -475,6 +524,9 @@ def api_facility_delete(facility_uuid):
     """Delete a facility — requires confirm_name in payload (Constitution Art.5)."""
     if not utils_general.user_has_permission('edit_settings'):
         return jsonify({'ok': False, 'message': 'Permission Denied'}), 403
+    denied = _facility_scope_denied(facility_uuid)
+    if denied:
+        return denied
 
     from aot.aot_flask.geo import FacilityManager
     payload = request.get_json(silent=True) or {}
@@ -985,6 +1037,9 @@ def api_facility_actuator_order(facility_uuid):
 
     if not utils_general.user_has_permission('edit_settings'):
         return jsonify({'ok': False, 'message': 'Insufficient permission'}), 403
+    denied = _facility_scope_denied(facility_uuid)
+    if denied:
+        return denied
 
     facility = GeoFacility.query.filter_by(unique_id=facility_uuid).first()
     if not facility:
@@ -1079,6 +1134,9 @@ def api_facility_bay_capacity(facility_uuid):
     # 권한으로 연다 — 설계 화면에 못 가는 사람이 실제로 이 값을 쓴다.
     if not utils_general.user_has_permission('edit_plots'):
         return jsonify({'ok': False, 'message': 'Insufficient permission'}), 403
+    denied = _facility_scope_denied(facility_uuid)
+    if denied:
+        return denied
 
     facility = GeoFacility.query.filter_by(unique_id=facility_uuid).first()
     if not facility:
@@ -1416,6 +1474,14 @@ def api_facility_apply(facility_uuid):
                 if any(slot_key == alias or slot_key.startswith(alias) for alias in aliases):
                     kind_to_uuids.setdefault(kind, []).append(uuid)
 
+    # ── 장치 부여 — 보내기 전에 **대상 전부**를 먼저 본다 ──────────────────────────
+    # 시설 제어는 시설로 판정하되(위) 출력을 소유한 장치의 그룹은 따른다(탭 규칙은 적용하지 않는다).
+    # 하나라도 막히면 전체를 거부해 시설이 절반만 적용된 채 남지 않게 한다.
+    for _cmd in commands:
+        for _uid in kind_to_uuids.get(_cmd.get('kind', ''), []):
+            if not scope.can_operate_by_assignment(_uid):
+                return jsonify({'ok': False, 'message': scope.deny_message()}), 403
+
     # ── Execute commands ────────────────────────────────────────────────────────
     # 'set' (pct) is converted to the output_type the device actually supports before dispatch.
     # (If output_type='value' is sent to every device, base_output ignores the command on a
@@ -1433,21 +1499,21 @@ def api_facility_apply(facility_uuid):
         module_name = row.output_type if row else ''
         types_list = (_out_info.get(module_name, {}) or {}).get('output_types') or []
         if 'value' in types_list:
-            control.output_on(uuid, output_type='value', amount=pct,
-                              additional_options={'source': 'system'})
+            return control.output_on(uuid, output_type='value', amount=pct,
+                                     additional_options={'source': 'system'})
         elif 'pwm' in types_list:
             if pct > 0.0:
-                control.output_on(uuid, output_type='pwm', amount=pct)
+                return control.output_on(uuid, output_type='pwm', amount=pct)
             else:
-                control.output_off(uuid)
+                return control.output_off(uuid)
         elif 'on_off' in types_list:
             if pct >= 5.0:
-                control.output_on(uuid, output_type='sec',
-                                  amount=max(1.0, 60.0 * pct / 100.0))
+                return control.output_on(uuid, output_type='sec',
+                                         amount=max(1.0, 60.0 * pct / 100.0))
             else:
-                control.output_off(uuid)
+                return control.output_off(uuid)
         else:
-            control.output_on(uuid, output_type='value', amount=pct)
+            return control.output_on(uuid, output_type='value', amount=pct)
 
     control = DaemonControl()
     applied = 0
@@ -1466,13 +1532,18 @@ def api_facility_apply(facility_uuid):
         for uuid in uuids:
             try:
                 if action == 'off':
-                    control.output_off(uuid)
+                    result = control.output_off(uuid)
                 elif action == 'on':
-                    control.output_on(uuid, output_type='sec', amount=0)
+                    result = control.output_on(uuid, output_type='sec', amount=0)
                 elif action == 'set':
-                    _dispatch_set(control, uuid, pct)
+                    result = _dispatch_set(control, uuid, pct)
                 else:
                     failed.append({'kind': kind, 'uuid': uuid, 'reason': _('Unknown action: %(action)s', action=action)})
+                    continue
+                # 데몬이 (1, msg) 로 거절하면 적용된 것으로 세지 않는다. None 등 옛 반환은 성공.
+                if isinstance(result, (tuple, list)) and result and result[0]:
+                    failed.append({'kind': kind, 'uuid': uuid,
+                                   'reason': str(result[1]) if len(result) > 1 else ''})
                     continue
                 applied += 1
             except Exception as exc:

@@ -158,6 +158,10 @@ _NAIVE_HINTS = {
     'now': ('시각이면 to_tz(utc_now(), 장소), 간격이면 time.monotonic()',
             '인자 없는 datetime.now() 는 서버 OS 시계다'),
     'today': ('today_at(장소)', '장소가 없으면 today_at(FARM) — date.today() 는 서버 날짜다'),
+    'fromtimestamp': ('to_tz(parse_utc(epoch), 장소)',
+                      'tz 없는 fromtimestamp 는 서버 OS 시계(컨테이너 TZ)로 읽는다 — UTC 면 parse_utc(epoch)'),
+    'strftime': ('to_tz(utc_now(), 장소).strftime(fmt)',
+                 '인자 하나뿐인 time.strftime 은 서버 OS 시계(컨테이너 TZ)다'),
 }
 _RAW_TZ_HINTS = {
     'timezone': ('tz_of(이름)', ''),
@@ -213,6 +217,9 @@ EXCEPTIONS = [
      "epoch 초 기본값 주입(`now` 인자가 없을 때 time.time) — 시간대와 무관하고 시험이 now 를 주입한다"),
     ('aot/utils/fc_cal/sources.py', 'private_helper', 'def site_tz',
      "Sources 인터페이스 메서드 — 시험의 가짜 소스가 같은 이름을 구현하고, 몸통은 forecast_series 에 위임한다"),
+    # ── 부르지 않고 넘긴 기본값: 실제로는 쓰이지 않는다 ──
+    ('aot/databases/models/function_cumulative.py', 'naive_now', 'default=_date.today',
+     "죽은 기본값 — 유일한 쓰는 곳(cumulative_tracker)이 date=acc.day_local(농장 날짜)을 늘 넘긴다. 환경 제어 모델이라 지우는 것은 따로 결정"),
     # ── 개발자 CLI: 서버 시계로 파일 이름·날짜를 찍는 일회성 도구 ──
     ('aot/scripts/backfill_facility_bay_crops.py', 'naive_now', None,
      "개발자 CLI(1회성 백필) — 기록 날짜를 실행한 기계의 날짜로 찍는다"),
@@ -220,6 +227,10 @@ EXCEPTIONS = [
      "개발자 CLI — 매뉴얼 장부·로그 파일 이름에 실행한 기계의 시각을 쓴다"),
     ('aot/scripts/purge_phantom_shapes.py', 'naive_now', None,
      "개발자 CLI — 백업 파일 이름에 실행한 기계의 시각을 쓴다"),
+    ('aot/utils/docker_backup.py', 'naive_now', 'time.strftime(',
+     "백업 파일 이름의 정렬용 시각 조각 — 화면·제어에 쓰지 않는다(서버 시계여도 정렬은 같다)"),
+    ('aot/utils/PID_hirschmann/pid_simulation.py', 'naive_now', 'time.strftime(',
+     "개발자용 PID 시뮬레이션 — 결과 파일 이름에 실행한 기계의 시각을 쓴다"),
     ('aot/scripts/release_helper.py', 'naive_now', None,
      "개발자 CLI — CHANGELOG 릴리스 절 날짜를 릴리스하는 사람의 오늘로 찍는다"),
     # ── Mycodo 원본 / 트윈 ──
@@ -302,6 +313,28 @@ def _delegates_to_timekit(func):
     return False
 
 
+def _std_aliases(tree):
+    """표준 시간 모듈의 별칭 → 원래 이름 집합.
+
+    `import time as _time` → {'_time': {'time'}},
+    `from datetime import datetime as _dt, date as _date` → {'_dt': {'datetime'}, '_date': {'date'}},
+    `import datetime as _dt` → {'_dt': {'datetime'}} (모듈이면 `_dt.datetime.now()` 의 바로 앞 이름이
+    이미 datetime 이라 따로 볼 것이 없다). 같은 별칭이 함수마다 다른 것을 가리켜도 합집합으로 본다 —
+    잘못 짚은 쪽은 그 속성이 없어서 실제 코드에서 나올 수 없다.
+    """
+    out = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module in ('datetime', 'time'):
+            for a in node.names:
+                if a.asname and a.name in ('datetime', 'date'):
+                    out.setdefault(a.asname, set()).add(a.name)
+        elif isinstance(node, ast.Import):
+            for a in node.names:
+                if a.asname and a.name in ('time', 'datetime'):
+                    out.setdefault(a.asname, set()).add(a.name)
+    return out
+
+
 def scan_python_detail(source, rel=None):
     """[Hit] — tz-ok 표시한 줄은 뺀다. `rel` 이 옛 정의 파일이면 새 규칙을 건너뛴다."""
     tree = ast.parse(source)
@@ -336,6 +369,7 @@ def scan_python_detail(source, rel=None):
                 base = _mod_base(a.name)
                 if base in _LEGACY_MODULES:
                     module_aliases[a.asname or base] = base
+    std = _std_aliases(tree)
     # 이 파일 최상위에 같은 이름을 다시 정의한 것(중복 입구)
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -345,7 +379,15 @@ def scan_python_detail(source, rel=None):
                 add(node, 'old_entry', ent[0], '이 파일의 중복 정의 — 삭제하고 새 입구를 쓴다')
 
     docs_ok = docs
+    called = {id(n.func) for n in ast.walk(tree) if isinstance(n, ast.Call)}
     for node in ast.walk(tree):
+        # ── 부르지 않고 넘긴 서버 시계 함수(`default=date.today`, `f = datetime.now`) ──
+        if isinstance(node, ast.Attribute) and id(node) not in called:
+            rkinds = std.get(_last(node.value), set()) | {_last(node.value)}
+            if ((node.attr == 'now' and rkinds & {'datetime', '_dt', 'dt'})
+                    or (node.attr == 'today' and rkinds & {'date', 'datetime'})
+                    or (node.attr in ('localtime', 'ctime', 'mktime') and 'time' in rkinds)):
+                add(node, 'naive_now', *_NAIVE_HINTS['today' if node.attr == 'today' else 'now'])
         # ── 옛 입구 호출 ──
         if isinstance(node, ast.Call):
             f = node.func
@@ -361,13 +403,24 @@ def scan_python_detail(source, rel=None):
             # ── naive_now ──
             if isinstance(f, ast.Attribute):
                 base = _last(f.value)
+                # 별칭(`import time as _time`, `from datetime import date as _date` 등)을 원래 이름으로
+                kinds = std.get(base, set()) | {base}
                 if f.attr in ('utcnow', 'utcfromtimestamp'):
                     add(node, 'naive_now', *_NAIVE_HINTS[f.attr])
-                elif f.attr == 'now' and not node.args and not node.keywords and base in (
-                        'datetime', '_dt', 'dt'):
+                elif f.attr == 'now' and not node.args and not node.keywords and kinds & {
+                        'datetime', '_dt', 'dt'}:
                     add(node, 'naive_now', *_NAIVE_HINTS['now'])
-                elif f.attr == 'today' and base in ('date', 'datetime'):
+                elif f.attr == 'today' and kinds & {'date', 'datetime'}:
                     add(node, 'naive_now', *_NAIVE_HINTS['today'])
+                elif (f.attr == 'fromtimestamp' and kinds & {'datetime', '_dt', 'dt'}
+                      and len(node.args) < 2
+                      and not any(k.arg == 'tz' for k in node.keywords)):
+                    add(node, 'naive_now', *_NAIVE_HINTS['fromtimestamp'])
+                elif 'time' in kinds and (
+                        (f.attr == 'strftime' and len(node.args) < 2)
+                        or f.attr == 'ctime'                # ctime(secs) 도 localtime 이다
+                        or (f.attr == 'asctime' and not node.args)):
+                    add(node, 'naive_now', *_NAIVE_HINTS['strftime'])
                 # ── raw_tz ──
                 elif f.attr == 'timezone' and base == 'pytz':
                     utc_only = (len(node.args) == 1 and isinstance(node.args[0], ast.Constant)
@@ -376,7 +429,7 @@ def scan_python_detail(source, rel=None):
                         add(node, 'raw_tz', *_RAW_TZ_HINTS['timezone'])
                 elif f.attr == 'localize' and _TZ_RECEIVER.search(ast.unparse(f.value)):
                     add(node, 'raw_tz', *_RAW_TZ_HINTS['localize'])
-                elif f.attr in ('mktime', 'localtime') and base == 'time':
+                elif f.attr in ('mktime', 'localtime') and 'time' in kinds:
                     add(node, 'raw_tz', *_RAW_TZ_HINTS[f.attr])
                 # ── iso_by_hand ──
                 elif (f.attr == 'replace' and node.args

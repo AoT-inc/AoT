@@ -570,7 +570,9 @@ def test_tmp_fallback_not_reachable_by_device_key(world):
 
 
 @pytest.mark.parametrize('path', ['/cam-view/status', '/cam-view/media', '/cam-view/events'])
-def test_read_endpoints_are_rate_limited(world, path):
+def test_read_endpoints_are_rate_limited(world, path, monkeypatch):
+    # A window far longer than any request, so a slow runner cannot let the second read slip past it.
+    monkeypatch.setattr(camera_share, 'READ_MIN_INTERVAL_S', 60.0)
     client, keys, _ = world
     assert get(client, keys['device'], path).status_code == 200
     resp = get(client, keys['device'], path)

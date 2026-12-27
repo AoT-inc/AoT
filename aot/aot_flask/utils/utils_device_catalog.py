@@ -123,6 +123,8 @@ INPUT_GROUPS = (
         'acceleration_y',
         'acceleration_z',
         'angle',
+        'latitude',
+        'longitude',
         'revolutions',
         'magnetic_flux_density'})),
     (PURPOSE_POWER, frozenset({
@@ -274,7 +276,8 @@ OUTPUT_GROUPS = (
         'MODBUS_TCP_COIL',
         'chirpstack_downlink',
         'remote_output',
-        'remote_output_pwm'})),
+        'remote_output_pwm',
+        'device_action'})),
     (OUTPUT_KIND_SCRIPT, frozenset({
         'python',
         'python_pwm',
@@ -745,6 +748,7 @@ OUTPUT_CONN_BY_MODULE = {
     'output_spacer': ('system',),
     'virtual_on_off_multi': ('system',),
     'virtual_on_off_single': ('system',),
+    'device_action': ('system',),
     'actuator_paired': ('system',),
     'actuator_paired_bus': ('system',),
 }

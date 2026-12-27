@@ -35,7 +35,6 @@ from aot.config import (BACKUP_LOG_FILE, BACKUP_PATH, CAMERA_INFO,
 from aot.databases.models import Misc
 from aot.aot_flask.extensions import db
 from aot.aot_flask.forms import forms_dependencies, forms_misc
-from aot.aot_flask.routes_static import inject_variables
 from aot.aot_flask.utils import utils_general
 from aot.utils.actions import parse_action_information
 from aot.utils.docker_backup import (docker_backup_create,
@@ -74,7 +73,9 @@ blueprint = Blueprint(
 @blueprint.context_processor
 @flask_login.login_required
 def inject_dictionary():
-    return inject_variables()
+    # inject_variables 는 routes_static 의 app_context_processor 로 모든 렌더에
+    # 이미 실린다. 다시 부르면 같은 값을 렌더마다 한 번 더 계산한다. 로그인 확인만 남긴다.
+    return {}
 
 
 @blueprint.route('/admin/backup', methods=('GET', 'POST'))

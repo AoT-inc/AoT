@@ -196,6 +196,11 @@ class DefinitionToolsMixin:
         if not iface:
             ifaces = types[input_type].get('interfaces') or []
             iface = ifaces[0] if ifaces else ''
+        # 만든 뒤에 거절되면 설정이 빠진 입력만 남고 응답은 성공이었다 — 만들기 전에 본다.
+        params, problem = cls._device_params('input', input_type, params)
+        if problem:
+            return problem
+        cls._enforce_params_scope(params)
         blocked = cls._dependency_block('input', input_type)
         if blocked:
             return blocked
@@ -256,39 +261,53 @@ class DefinitionToolsMixin:
         return custom, columns
 
     @classmethod
-    def _device_params_problem(cls, kind, row, params):
-        """입출력 수정 params 의 문제(거절 본문) 또는 None. 종류 정의를 모르면 키를 보지 않는다."""
+    def _device_params(cls, kind, module_type, params, stored=None):
+        """입출력 params → (이름을 저장 형태로 바꾼 params, 거절 본문 또는 None).
+        종류 정의를 모르면 키를 보지 않는다. stored: 지금 저장된 옵션 JSON."""
+        import json as _json
         if params in (None, {}):
-            return None
+            return params, None
         if not isinstance(params, dict):
-            return {"error": "params must be an object of {option_id: value}. "
-                             "Nothing was changed."}
-        spec = cls._device_option_spec(
-            kind, row.device if kind == 'input' else row.output_type)
+            return params, {"error": "params must be an object of {option_id: value}. "
+                                     "Nothing was changed."}
+        spec = cls._device_option_spec(kind, module_type)
         if spec is None:
-            return None
+            return params, None
         custom, columns = spec
         unknown = sorted(k for k in params if k not in custom and k not in columns)
-        bad = {}
-        for k, v in params.items():
-            if k in custom:
-                why = cls._option_value_problem(custom[k], v)
-            elif k in columns and columns[k][1] != 'text':
-                why = cls._option_value_problem({'type': columns[k][1]}, v)
-            else:
-                why = None
-            if why:
-                bad[k] = why
+        kinds = dict(custom)
+        for col, (_label, typ) in columns.items():
+            kinds[col] = ({'type': 'select_channel', 'options_select': ['Output_Channels']}
+                          if col == 'pre_output_id' else {'type': typ})
+        try:
+            stored = _json.loads(stored or '{}')
+        except ValueError:
+            stored = {}
+        params, bad = cls._resolved_params(kinds, params, stored)
         if not unknown and not bad:
-            return None
+            return params, None
         parts = []
         if unknown:
             parts.append("unknown option key(s): %s" % ", ".join(unknown))
         if bad:
             parts.append("invalid value(s): %s" % "; ".join(
                 "%s %s" % (k, why) for k, why in sorted(bad.items())))
-        return {"error": "; ".join(parts) + ". Nothing was changed.",
-                "valid_keys": sorted(custom) + sorted(columns)}
+        return params, {"error": "; ".join(parts) + ". Nothing was changed.",
+                        "valid_keys": sorted(custom) + sorted(columns)}
+
+    @staticmethod
+    def _enforce_params_scope(params):
+        """params 가 가리키는 장치도 그룹 범위 안의 것만. 이름은 앞 단계 판정에 안 보이므로
+        id 로 바꾼 뒤, 무엇이든 만들거나 적기 전에 묻는다."""
+        from aot.aot_flask.access import scope as _scope
+        from aot.aot_flask.access import write_scope
+        write_scope.enforce(list(dict.fromkeys(_scope._uuid_values(params or {}))))
+
+    @classmethod
+    def validate_create_device(cls, input_type=None, output_type=None, params=None, **_extra):
+        """create_input·create_output 의 params 를 승인 앞에서 본다."""
+        return cls._device_params('input' if input_type else 'output',
+                                  input_type or output_type, params)[1]
 
     @classmethod
     def validate_device_options(cls, input_id=None, output_id=None, params=None, **_extra):
@@ -304,7 +323,8 @@ class DefinitionToolsMixin:
             return None
         if row is None:
             return None
-        return cls._device_params_problem(kind, row, params)
+        return cls._device_params(kind, row.device if kind == 'input' else row.output_type,
+                                  params, row.custom_options)[1]
 
     @staticmethod
     def _column_value(typ, value):
@@ -327,9 +347,10 @@ class DefinitionToolsMixin:
             return {"error": f"Input not found: {input_id}"}
         from aot.aot_flask.access import write_scope
         write_scope.enforce(inp)  # 쓰기 시점 그룹 스코프(묶여 있을 때만)
-        problem = cls._device_params_problem('input', inp, params)
+        params, problem = cls._device_params('input', inp.device, params, inp.custom_options)
         if problem:
             return problem
+        cls._enforce_params_scope(params)
         changed = []
         if name:
             inp.name = name; changed.append("name")
@@ -337,8 +358,6 @@ class DefinitionToolsMixin:
             spec = cls._device_option_spec('input', inp.device)
             columns = spec[1] if spec else {}
             custom = {k: v for k, v in params.items() if k not in columns}
-            if params.get('pre_output_id'):
-                write_scope.enforce(params['pre_output_id'])  # 사전 출력도 그룹 범위 안의 것만
             for col in (k for k in params if k in columns):
                 setattr(inp, col, cls._column_value(columns[col][1], params[col]))
                 changed.append(col)
@@ -487,6 +506,10 @@ class DefinitionToolsMixin:
         if not iface:
             ifaces = types[output_type].get('interfaces') or []
             iface = ifaces[0] if ifaces else ''
+        params, problem = cls._device_params('output', output_type, params)
+        if problem:
+            return problem
+        cls._enforce_params_scope(params)
         blocked = cls._dependency_block('output', output_type)
         if blocked:
             return blocked
@@ -546,9 +569,11 @@ class DefinitionToolsMixin:
             return {"error": f"Output not found: {output_id}"}
         from aot.aot_flask.access import write_scope
         write_scope.enforce(out)  # 쓰기 시점 그룹 스코프(묶여 있을 때만)
-        problem = cls._device_params_problem('output', out, params)
+        params, problem = cls._device_params('output', out.output_type, params,
+                                             out.custom_options)
         if problem:
             return problem
+        cls._enforce_params_scope(params)
         changed = []
         if name:
             out.name = name; changed.append("name")

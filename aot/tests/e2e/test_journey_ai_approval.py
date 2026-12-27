@@ -220,3 +220,92 @@ def test_approving_runs_exactly_what_was_asked(daemon, page, admin_http,
         assert F.APPROVAL_FOR_APPROVE not in _pending(admin_http, base_url)
     finally:
         _set_output(admin_http, base_url, output_id, 'off')
+
+
+def test_approving_on_a_multi_channel_output_is_refused_and_moves_nothing(
+        daemon, page, admin_http, base_url, output_states):
+    """채널이 여럿인 출력에 channel 을 주지 않으면 승인해도 실행되지 않는다.
+
+    예전에는 가장 낮은 채널을 골라 켜고 성공이라 했다 — 다른 밸브가 열린다(#883).
+    이제는 `dispatched: False`, `reason_code: ambiguous` 로 거절하고 어느 채널도
+    움직이지 않아야 한다.
+    """
+    row = _row(admin_http, base_url, F.APPROVAL_FOR_AMBIGUOUS)
+    output_id = row['params']['device_id']
+    before = dict(output_states().get(output_id) or {})
+
+    _open_approvals(page, base_url)
+    card = _item(page, F.APPROVAL_FOR_AMBIGUOUS)
+    card.wait_for(state='visible', timeout=20000)
+    card.locator('.aot-ai-appr__approve').click()
+    run = card.locator('.aot-ai-appr__run')
+    run.wait_for(state='visible', timeout=20000)
+    with page.expect_response(lambda r: r.url.endswith('/approve'),
+                              timeout=40000) as decided:
+        run.click()
+    body = decided.value.json()
+    execution = body.get('execution') or {}
+    assert execution.get('dispatched') is False, (
+        f'채널을 고를 수 없는 요청이 보내졌습니다: HTTP {decided.value.status}, {body}')
+    assert execution.get('reason_code') == 'ambiguous', (
+        f"거절 사유가 'ambiguous' 가 아닙니다: {execution}")
+    assert body.get('executed') is not True, f'실행됐다고 답했습니다: {body}'
+    time.sleep(3.0)     # 늦게라도 움직이지 않는지 한 박자 기다린다
+    after = dict(output_states().get(output_id) or {})
+    assert after == before, (
+        f'거절됐는데 채널 상태가 바뀌었습니다: {before} → {after}')
+
+
+def test_approving_with_a_channel_switches_only_that_channel(
+        daemon, page, admin_http, base_url, output_states):
+    """채널을 골라 올린 요청(`channel=1`)은 승인하면 **그 채널만** 켜진다.
+
+    같은 다채널 출력에 채널 없이 올린 요청은 위 검사가 거절을 고정한다(ambiguous,
+    아무것도 안 움직임). 여기서는 반대쪽 — 고른 채널은 켜지고 나머지 채널과 승인 문구는
+    그 채널을 밝혀야 한다. 도구 실행은 승인 경로(`/approve`)를 거쳐 닿는다.
+    """
+    row = _row(admin_http, base_url, F.APPROVAL_FOR_CHANNEL)
+    output_id = row['params']['device_id']
+    assert row['params'].get('channel') == 1
+    for ch in range(F.EXPECTED_OUTPUT_MULTI_CHANNELS):
+        resp = admin_http.get(f'{base_url}/output_mod/{output_id}/{ch}/off/sec/0', timeout=30)
+        assert resp.status_code == 200, f'채널 {ch} 끄기가 HTTP {resp.status_code}'
+    time.sleep(2.0)
+    before = dict(output_states().get(output_id) or {})
+    assert before.get('1') != 'on', f'시작 상태를 끄지 못했습니다: {before}'
+
+    try:
+        _open_approvals(page, base_url)
+        card = _item(page, F.APPROVAL_FOR_CHANNEL)
+        card.wait_for(state='visible', timeout=20000)
+        card.locator('.aot-ai-appr__approve').click()
+        run = card.locator('.aot-ai-appr__run')
+        run.wait_for(state='visible', timeout=20000)
+        with page.expect_response(lambda r: r.url.endswith('/approve'),
+                                  timeout=40000) as decided:
+            run.click()
+        body = decided.value.json()
+        assert decided.value.status == 200 and body.get('executed') is True, (
+            f'채널을 고른 요청이 실행되지 않았습니다: HTTP {decided.value.status}, {body}')
+
+        after = _wait_for_channel(output_states, output_id, '1', 'on')
+        assert after == 'on', f"채널 1 이 켜지지 않았습니다(데몬: '{after}')"
+        time.sleep(2.0)
+        state = dict(output_states().get(output_id) or {})
+        others = {ch: v for ch, v in state.items() if ch != '1'}
+        assert all(v != 'on' for v in others.values()), (
+            f'채널 1 만 켜야 하는데 다른 채널도 켜졌습니다: {state}')
+    finally:
+        for ch in range(F.EXPECTED_OUTPUT_MULTI_CHANNELS):
+            admin_http.get(f'{base_url}/output_mod/{output_id}/{ch}/off/sec/0', timeout=30)
+
+
+def _wait_for_channel(output_states, output_id, channel, expected, timeout_s=25):
+    deadline = time.time() + timeout_s
+    seen = None
+    while time.time() < deadline:
+        seen = (output_states().get(output_id) or {}).get(channel)
+        if seen == expected:
+            return seen
+        time.sleep(1.0)
+    return seen

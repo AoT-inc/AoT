@@ -5,9 +5,11 @@ Scheduler routes - Page views and API endpoints for the collaborative scheduler.
 import json
 import logging
 from datetime import datetime, timezone
+from types import SimpleNamespace
 
 import flask_login
 from flask import Blueprint, render_template, request, jsonify, redirect, url_for
+from flask_babel import gettext
 from flask_login import login_required
 
 from aot.databases.models import db, Misc, Output, OutputChannel, Input
@@ -76,8 +78,112 @@ def _resolve_target_name(target_id):
     return None
 
 
+def _resolve_target_names(target_ids):
+    """`{id: _resolve_target_name(id)}` for many ids in three queries.
+
+    The schedule list called `_resolve_target_name` per row — a GeoShape, then an
+    Output, then an Input query each (2026-12-20: 246 queries for 110 rows). Same
+    order of preference: a named shape, else an Output name, else an Input name.
+    """
+    ids = [t for t in dict.fromkeys(target_ids) if t and t != 'none']
+    names = {}
+    if not ids:
+        return names
+    try:
+        import json as _json
+        from aot.databases.models.geo import GeoShape
+        for shape in GeoShape.query.filter(GeoShape.unique_id.in_(ids)).all():
+            if shape.unique_id in names:
+                continue  # .first() in the per-id lookup: keep the first row
+            try:
+                feat = shape.feature if isinstance(shape.feature, dict) else _json.loads(shape.feature or '{}')
+                name = (feat.get('properties') or {}).get('name')
+            except Exception:
+                name = None
+            names[shape.unique_id] = name or None
+    except Exception:
+        pass
+    names = {k: v for k, v in names.items() if v}
+    for model in (Output, Input):
+        rest = [t for t in ids if t not in names]
+        if not rest:
+            break
+        try:
+            for row in model.query.filter(model.unique_id.in_(rest)).all():
+                names.setdefault(row.unique_id, row.name)
+        except Exception:
+            pass
+    return names
+
+
+def _enrich_jobs_display(jobs):
+    """`_enrich_job_display` for a list, with the location names read in one go."""
+    names = _resolve_target_names(j.target_id for j in jobs)
+    for j in jobs:
+        _enrich_job_display(j, names=names)
+    return jobs
+
+
+def _job_command_display(job):
+    """(명령, 켜 두는 분) — 승인하는 사람이 **실제로 무엇이 실행될지** 보게 한다.
+
+    장치 제어 예약은 제목(사람이 쓴 글)과 실행할 명령(해석한 결과)이 다를 수
+    있다 — 캘린더에서 들인 '열기 50%' 는 열기로, 숫자만 쓴 '50%' 는 끄기로
+    읽힌다(#906). 제목만 보여 주면 그 해석을 승인하는 사람이 볼 수 없다.
+    시간은 실행이 따르는 값(params.duration_minutes)을 먼저 쓴다.
+    """
+    try:
+        raw = getattr(job, 'params_json', None)
+        params = json.loads(raw) if raw else {}
+    except Exception:
+        params = {}
+    if not isinstance(params, dict):
+        params = {}
+    minutes = None
+    if params.get('duration_minutes'):
+        try:
+            minutes = int(float(params['duration_minutes']))
+        except (TypeError, ValueError):
+            minutes = None
+    if minutes is None and getattr(job, 'duration_sec', None):
+        minutes = job.duration_sec // 60
+    if getattr(job, 'action_type', None) != 'control_output':
+        return None, minutes
+    state = params.get('state')
+    if state == 'set_value' and params.get('value') is not None:
+        return '{} {}'.format(gettext('Value'), params['value']), minutes
+    from aot.utils.calendar_event_format import state_display
+    return (state_display(state) if state else None), minutes
+
+
+def _approved_before_display(job, fmt):
+    """What was approved before a calendar edit sent the job back for approval
+    (calendar_sync._hold_for_reapproval) — '명령 · 분 · 시각 · 대상', or None."""
+    try:
+        params = json.loads(getattr(job, 'params_json', None) or '{}')
+        snap = params.get('_approved_before') if isinstance(params, dict) else None
+    except Exception:
+        snap = None
+    if not isinstance(snap, dict):
+        return None
+    old = SimpleNamespace(action_type=getattr(job, 'action_type', None),
+                          params_json=json.dumps(snap), duration_sec=snap.get('duration_sec'))
+    command, minutes = _job_command_display(old)
+    when = None
+    if snap.get('schedule_time'):
+        try:
+            when = fmt(datetime.fromisoformat(snap['schedule_time']), '%Y-%m-%d %H:%M')
+        except Exception:
+            when = None
+    target = snap.get('target_name')
+    if not target and snap.get('target_id') and snap.get('target_id') != getattr(job, 'target_id', None):
+        target = _resolve_target_name(snap['target_id'])
+    parts = [command, '{} {}'.format(minutes, gettext('min')) if minutes else None, when, target]
+    return ' · '.join(str(p) for p in parts if p)
+
+
 # @manual ai/scheduler#time-display
-def _enrich_job_display(job):
+def _enrich_job_display(job, names=None):
     """Attach human-facing display fields to a SchedulerJobMeta ROW (plain Python
     attributes, not DB columns) so the template never has to touch target_id/
     params_json directly. Reuses AoTDataToolService._schedule_summary (already
@@ -87,7 +193,12 @@ def _enrich_job_display(job):
     from aot.tools.aot_data_tool_service import AoTDataToolService
     summary = AoTDataToolService._schedule_summary(job)
     job.display_content = summary['content']
-    job.display_location = summary['location'] or _resolve_target_name(job.target_id)
+    if summary['location']:
+        job.display_location = summary['location']
+    elif names is not None:
+        job.display_location = names.get(job.target_id)
+    else:
+        job.display_location = _resolve_target_name(job.target_id)
     job.display_editable = summary['editable']
     job.display_deletable = summary['deletable']
     job.display_worker = summary['worker']
@@ -118,6 +229,8 @@ def _enrich_job_display(job):
     job.display_schedule_time = _fmt(job.schedule_time, '%Y-%m-%d %H:%M')
     job.display_end_time = _fmt(job.end_time, '%Y-%m-%d %H:%M')
     job.display_tz = anchor  # shown as a label next to the time so device≠viewer is explicit
+    job.display_command, job.display_duration_min = _job_command_display(job)
+    job.display_approved_before = _approved_before_display(job, _fmt)
     # 위치를 몰라 시스템 시간대로 추정한 앵커 — '장치 현지 시각' 이라고 말하지
     # 않는다. (§3.2: 시스템 tz 사용은 라벨한다)
     job.display_tz_guess = (anchor_source == 'system')
@@ -149,8 +262,7 @@ def page_scheduler():
         base = base.filter(SchedulerJobMeta.action_type != 'automated_fire')
 
     jobs = base.order_by(SchedulerJobMeta.created_at.desc()).limit(200).all()
-    for j in jobs:
-        _enrich_job_display(j)
+    _enrich_jobs_display(jobs)
 
     # 책임자 — 없으면(시스템 예약·지워진 책임자) 화면에 "책임자 없음" 으로
     # 드러내고, 사용자 관리 권한이 있는 사람은 여기서 지정한다(설계 §6-2a).
@@ -204,15 +316,28 @@ def page_scheduler():
     # materialized device.timezone column — O(1), no per-row finder. §6·§7
     # tz_guess: 위치를 몰라 시스템 시간대로 추정한 대상 — 화면이 '장치 현지' 라
     # 말하지 않고 추정이라고 적는다(§3.2).
-    from aot.utils.timekit import SOURCE_SYSTEM, SOURCE_UTC, resolve_tz
+    from aot.utils.timekit import SOURCE_SYSTEM, SOURCE_UTC, resolve_tz_many
+
+    # 장치마다 resolve_tz 를 부르면 위치 리졸버가 행마다 다시 적재한다(N+1,
+    # 2026-12-19 실측 108행에 2.3초). 같은 답을 한 번에 푼다.
+    out_rows = Output.query.order_by(Output.name).all()
+    pid_rows = PID.query.order_by(PID.name).all()
+    fn_rows = Function.query.order_by(Function.name).all()
+    _tz_fields = {}
+    _all_rows = out_rows + pid_rows + fn_rows
+    for row, (tz, src) in zip(_all_rows, resolve_tz_many(_all_rows)):
+        _tz_fields[id(row)] = {'tz': str(tz), 'tz_guess': src in (SOURCE_SYSTEM, SOURCE_UTC)}
 
     def _row_tz_fields(row):
-        tz, src = resolve_tz(row)
-        return {'tz': str(tz), 'tz_guess': src in (SOURCE_SYSTEM, SOURCE_UTC)}
+        return _tz_fields[id(row)]
+
+    channels_by_output = {}
+    for ch in OutputChannel.query.order_by(OutputChannel.channel).all():
+        channels_by_output.setdefault(ch.output_id, []).append(ch)
 
     manual_outputs = []
-    for o in Output.query.order_by(Output.name).all():
-        channels = OutputChannel.query.filter_by(output_id=o.unique_id).order_by(OutputChannel.channel).all()
+    for o in out_rows:
+        channels = channels_by_output.get(o.unique_id, [])
         manual_outputs.append({
             'unique_id': o.unique_id,
             'name': o.name,
@@ -222,9 +347,9 @@ def page_scheduler():
         })
 
     manual_pids = [{'unique_id': p.unique_id, 'name': p.name, **_row_tz_fields(p)}
-                   for p in PID.query.order_by(PID.name).all()]
+                   for p in pid_rows]
     manual_functions = [{'unique_id': f.unique_id, 'name': f.name, **_row_tz_fields(f)}
-                        for f in Function.query.order_by(Function.name).all()]
+                        for f in fn_rows]
 
     manual_zones = []
     for z in GeoShape.query.filter_by(type='zone').all():
@@ -276,6 +401,9 @@ def api_smart_propose():
     same _dispatch_actions this endpoint's frontend (scheduler.html askAI())
     already expects, so no caller-side change was needed.
     """
+    # 이 화면(page_scheduler)과 형제 쓰기 경로가 보는 권한과 같다.
+    if not user_has_permission('edit_controllers', silent=True):
+        return jsonify({'status': 'error', 'message': 'permission denied'}), 403
     data = request.json
     agent_id = data.get('agent_id')
     command = data.get('command')
@@ -697,11 +825,12 @@ def api_timeline_events():
     jobs = _tl.order_by(SchedulerJobMeta.created_at.desc()).limit(200).all()
 
     events = []
+    _names = _resolve_target_names(j.target_id for j in jobs)
     for j in jobs:
         tz_name = _job_target_tz_name(j)
         # 달력 제목은 사람 말이다 — 예전에는 "control_output: 3f2a9c1e"(대상 UUID 앞
         # 8자)였다. 목록 카드와 같은 풀이(_enrich_job_display)를 쓴다.
-        _enrich_job_display(j)
+        _enrich_job_display(j, names=_names)
         title = j.display_content or ''
         if j.display_location:
             title = f"{title} · {j.display_location}" if title else j.display_location

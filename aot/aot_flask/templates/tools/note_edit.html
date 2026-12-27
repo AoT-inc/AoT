@@ -9,7 +9,7 @@
 <div class="container">
   {% include 'flash_messages.html' %}
 
-  <h4>{{_('Notes')}} <a href="{{help_page[0]}}" target="_blank"><span class="fas fa-question-circle aot-help-icon"></span></a></h4>
+  <h4>{{_('Notes')}} <a href="{{help_page[0]}}" target="_blank" aria-label="{{ _('Help') }}"><span class="fas fa-question-circle aot-help-icon"></span></a></h4>
 
   <div class="aot-vspace-lg"></div>
 
@@ -93,7 +93,7 @@
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title">{{ _('These schedules lose their text') }}</h5>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <button type="button" class="close" data-dismiss="modal" aria-label="{{ _('Close') }}">
             <span aria-hidden="true">&times;</span>
           </button>
         </div>

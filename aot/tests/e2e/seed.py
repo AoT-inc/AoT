@@ -572,13 +572,24 @@ def _seed_approvals(output_ids):
     검사가 상태를 바꾸므로 쓰임새마다 한 건씩 둔다.
     """
     now = datetime.datetime.utcnow()
-    for title in (F.APPROVAL_FOR_APPROVE, F.APPROVAL_FOR_REJECT,
-                  F.APPROVAL_FOR_GUEST):
+    # 실행되는 건은 채널이 하나뿐인 출력을 대상으로 한다 — operate_device 는 채널이
+    # 여럿인 출력에 channel 을 주지 않으면 거절한다(#883). 그 거절은 AMBIGUOUS 가 본다.
+    fan = Output.query.filter(Output.name == F.OUTPUT_STATE_FAN).first()
+    targets = (
+        (F.APPROVAL_FOR_APPROVE, fan.unique_id),
+        (F.APPROVAL_FOR_AMBIGUOUS, output_ids[0]),
+        (F.APPROVAL_FOR_CHANNEL, output_ids[0]),
+        (F.APPROVAL_FOR_REJECT, output_ids[0]),
+        (F.APPROVAL_FOR_GUEST, output_ids[0]),
+    )
+    for title, device_id in targets:
         row = MCPConfirmation()
         row.tool_name = 'operate_device'
         row.title = title
-        row.params_json = json.dumps({'device_id': output_ids[0],
-                                      'state': 'on'})
+        params = {'device_id': device_id, 'state': 'on'}
+        if title == F.APPROVAL_FOR_CHANNEL:
+            params['channel'] = 1        # 채널을 골라 켜는 요청 — 그 채널만 움직여야 한다
+        row.params_json = json.dumps(params)
         row.reason = 'E2E'
         row.agent_id = 'e2e'
         row.status = 'pending'

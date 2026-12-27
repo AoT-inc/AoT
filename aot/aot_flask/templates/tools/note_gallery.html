@@ -103,9 +103,9 @@
         </div>
 
         <div class="gallery-content" id="touch-area">
-            <button class="nav-btn prev" onclick="navigate(-1)"><i class="fas fa-chevron-left"></i></button>
+            <button class="nav-btn prev" onclick="navigate(-1)" aria-label="{{ _('Previous') }}"><i class="fas fa-chevron-left"></i></button>
             <img id="main-img" src="/note_attachment/{{ image_files[0] }}" alt="Gallery Image">
-            <button class="nav-btn next" onclick="navigate(1)"><i class="fas fa-chevron-right"></i></button>
+            <button class="nav-btn next" onclick="navigate(1)" aria-label="{{ _('Next') }}"><i class="fas fa-chevron-right"></i></button>
         </div>
 
         <div class="gallery-footer">

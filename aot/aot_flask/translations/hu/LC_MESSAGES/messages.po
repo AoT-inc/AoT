@@ -16705,7 +16705,7 @@ msgstr "ODT"
 
 #: aot_flask/templates/pages/geo/journal_view.html:317
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
 #: aot_flask/templates/pages/geo/journal_view.html:318
 msgid "JSON"
@@ -18860,7 +18860,7 @@ msgid ""
 "The sampling rate of the AoT daemon controller can be changed below. A "
 "daemon restart is required to apply new settings. Restart the daemon by "
 "selecting Manage -> Restart Backend."
-msgstr ""
+msgstr "Az AoT daemon vezérlő mintavételi sebessége lent módosítható. Az új beállítások érvénybe lépéséhez a daemont újra kell indítani. Indítsa újra a daemont: Kezelés -> Háttérrendszer újraindítása."
 
 #: aot_flask/templates/settings/group_detail.html:24
 msgid ""
@@ -21839,7 +21839,6 @@ msgstr ""
 "első végrehajtás késleltetéséhez."
 
 #: config/__init__.py:634
-#, fuzzy
 msgid ""
 "A Sequence Trigger runs an ordered list of Actions one step at a time "
 "when activated. Actions can run individually or as groups that fire "
@@ -21849,11 +21848,12 @@ msgid ""
 "vent, wait, then turn on a fan."
 msgstr ""
 "A szekvencia-eseményindító aktiváláskor egy rendezett műveletlistát "
-"futtat le, lépésenként egyet-egyet. Adjon hozzá műveleteket a "
-"szekvenciához — ezek felülről lefelé, a lépések között opcionális "
-"késleltetéssel hajtódnak végre. Használja többlépéses folyamatok "
-"automatizálására — például egy szellőzőnyílás kinyitása, várakozás, majd "
-"egy ventilátor bekapcsolása."
+"futtat le, lépésről lépésre. A műveletek futhatnak egyenként vagy együtt "
+"induló csoportokban, az egyes lépések időtartama lehet rögzített "
+"késleltetés, vagy élőben vezérelheti egy bemenet mérése, a lépések "
+"átfedhetik egymást, és követhetnek a hét napjai szerinti ütemezést. "
+"Használja többlépéses folyamatok automatizálására — például egy "
+"szellőzőnyílás kinyitása, várakozás, majd egy ventilátor bekapcsolása."
 
 #: functions/AoT_VPD.py:50
 msgid "AoT VPD"
@@ -23811,6 +23811,10 @@ msgstr "Levélnedvesség"
 #: inputs/ecowitt_mqtt.py:55
 msgid "Lightning Distance"
 msgstr "Villámlás távolsága"
+
+#: inputs/ecowitt_mqtt.py:60
+msgid "Lightning Count"
+msgstr "Villámok száma"
 
 #: inputs/ecowitt_mqtt.py:56
 msgid "Lightning Time"
@@ -30986,65 +30990,65 @@ msgid "AI tools changed. A connected AI app may need to reconnect to see the new
 msgstr "Az AI-eszközök megváltoztak. Előfordulhat, hogy a csatlakoztatott AI-alkalmazásnak újra kell csatlakoznia az új eszközlista megtekintéséhez."
 
 msgid "Send Email"
-msgstr ""
+msgstr "E-mail küldése"
 
 msgid "Send Email with Photo"
-msgstr ""
+msgstr "E-mail küldése fényképpel"
 
 msgid "Environment Control"
-msgstr ""
+msgstr "Környezetszabályozás"
 
 msgid "Execute Python 3 Code"
-msgstr ""
+msgstr "Python 3 kód végrehajtása"
 
 msgid "E-Mail Address"
-msgstr ""
+msgstr "E-mail-cím"
 
 msgid "Python 3 Code"
-msgstr ""
+msgstr "Python 3 kód"
 
 msgid "The code to execute"
-msgstr ""
+msgstr "A végrehajtandó kód"
 
 msgid "Select the Camera to take a photo with"
-msgstr ""
+msgstr "Válassza ki a fényképező kamerát"
 
 msgid "Daily Time Point"
-msgstr ""
+msgstr "Napi időpont"
 
 msgid "Daily Time Span"
-msgstr ""
+msgstr "Napi időszak"
 
 msgid "Run PWM Method"
-msgstr ""
+msgstr "PWM-módszer futtatása"
 
 msgid "Sunrise/Sunset"
-msgstr ""
+msgstr "Napkelte/napnyugta"
 
 msgid "Time-Based"
-msgstr ""
+msgstr "Időalapú"
 
 msgid "Sine Wave"
-msgstr ""
+msgstr "Szinuszhullám"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "Bézier-görbe"
 
 msgid "Multi-Point"
-msgstr ""
+msgstr "Többpontos"
 
 msgid "PWM Slider"
-msgstr ""
+msgstr "PWM-csúszka"
 
 msgid "E-mail recipient(s) (separate multiple addresses with commas)"
-msgstr ""
+msgstr "E-mail címzettek (több címet vesszővel válasszon el)"
 
 msgid "E-mail recipient(s). Separate multiple with commas."
-msgstr ""
+msgstr "E-mail címzettek. Többet vesszővel válasszon el."
 
 #, python-format
 msgid "%(day)s: period (%(period)ss) > window length (%(win_sec)ss) — cycle will be cut short"
-msgstr ""
+msgstr "%(day)s: periódus (%(period)ss) > ablakhossz (%(win_sec)ss) — a ciklus megrövidül"
 
 msgid "%(name)s Copy"
 msgstr "%(name)s másolat"
@@ -31083,442 +31087,442 @@ msgstr "Kioszk"
 
 #: outputs/on_off_chirpstack.py:225
 msgid "Always send command regardless of current state"
-msgstr ""
+msgstr "A parancs küldése mindig, az aktuális állapottól függetlenül"
 
 #: outputs/on_off_python.py:200 outputs/pwm_python.py:216
 msgid "Analyze your Python code with pylint when saving"
-msgstr ""
+msgstr "A Python-kód elemzése pylint-tel mentéskor"
 
 #: outputs/motor_stepper_bipolar_generic.py:119
 msgid "Choose when to pull the enable pin high to energize the motor."
-msgstr ""
+msgstr "Válassza ki, mikor legyen magas szintű az engedélyező láb a motor feszültség alá helyezéséhez."
 
 #: outputs/motor_stepper_bipolar_generic.py:130
 msgid "Choose whether the enable pin in pulled high (Enable) or low (Disable) when AoT shuts down."
-msgstr ""
+msgstr "Válassza ki, hogy az engedélyező láb magas (Engedélyezés) vagy alacsony (Letiltás) szintre kerüljön az AoT leállításakor."
 
 #: outputs/pump_atlas_ezo_pmp.py:94 outputs/pump_gpio.py:131
 #: outputs/pump_grove_motor_driver_v1_0.py:140
 #: outputs/pump_grove_motor_driver_v1_3.py:141 outputs/pump_mcp23017.py:142
 #: outputs/pump_pcf8574.py:133
 msgid "Desired flow rate in ml/minute when Specify Flow Rate set"
-msgstr ""
+msgstr "Kívánt átfolyás ml/perc egységben, ha az Átfolyás megadása van beállítva"
 
 #: outputs/pump_l298n.py:113 outputs/pump_l298n_pi5.py:109
 msgid "Enable the use of the Enable Pin"
-msgstr ""
+msgstr "Az engedélyező láb használatának engedélyezése"
 
 #: outputs/on_off_mqtt.py:186 outputs/on_off_mqtt_multi.py:158
 #: outputs/pwm_mqtt.py:144 outputs/value_mqtt.py:131
 msgid "Encrypt the connection with TLS (broker port is usually 8883). Required when the broker is reachable over the internet."
-msgstr ""
+msgstr "A kapcsolat titkosítása TLS-sel (a bróker portja általában 8883). Kötelező, ha a bróker az internetről elérhető."
 
 #: outputs/on_off_neopixel_rgb.py:86
 msgid "Enter the GPIO Pin connected to your device data wire (BCM numbering)."
-msgstr ""
+msgstr "Adja meg az eszköz adatvezetékéhez csatlakoztatott GPIO-lábat (BCM-számozás)."
 
 #: outputs/on_off_chirpstack.py:126
 msgid "Enter the JWT token value (without Bearer prefix)"
-msgstr ""
+msgstr "Adja meg a JWT-token értékét (Bearer előtag nélkül)"
 
 #: outputs/on_off_chirpstack.py:232
 msgid "Execute trigger function when output switches at startup"
-msgstr ""
+msgstr "Az eseményindító funkció végrehajtása, ha a kimenet indításkor vált"
 
 #: outputs/remote_output_on_off.py:115
 msgid "HTTP read timeout for ON/OFF commands. Must be longer than the slowest command on the remote host (e.g. if the remote command has time.sleep(15), set this to at least 20)."
-msgstr ""
+msgstr "HTTP-olvasási időkorlát a BE/KI parancsokhoz. Hosszabbnak kell lennie a távoli gép leglassabb parancsánál (pl. ha a távoli parancs time.sleep(15)-öt tartalmaz, állítsa legalább 20-ra)."
 
 #: outputs/on_off_chirpstack.py:118
 msgid "Host:port format (e.g., 127.0.0.1:8080) or http(s)://host:port"
-msgstr ""
+msgstr "Gép:port formátum (pl. 127.0.0.1:8080) vagy http(s)://gép:port"
 
 #: outputs/on_off_neopixel_rgb.py:93 outputs/on_off_neopixel_rgb_spi.py:85
 msgid "How many LEDs in the string?"
-msgstr ""
+msgstr "Hány LED van a szalagon?"
 
 #: outputs/on_off_ecowitt.py:99 outputs/remote_output_on_off.py:108
 #: outputs/remote_output_pwm.py:131
 msgid "How often to query the state of the output"
-msgstr ""
+msgstr "Milyen gyakran kérdezze le a kimenet állapotát"
 
 #: outputs/on_off_neopixel_rgb.py:136 outputs/on_off_neopixel_rgb_spi.py:128
 msgid "How the rainbow is displayed"
-msgstr ""
+msgstr "Hogyan jelenjen meg a szivárvány"
 
 #: outputs/on_off_ecowitt.py:73
 msgid "ID of WFC01/WFC02/AC1100 (e.g., 11044)"
-msgstr ""
+msgstr "A WFC01/WFC02/AC1100 azonosítója (pl. 11044)"
 
 #: outputs/value_dac_mcp4728.py:164 outputs/value_gp8xxx_iic_dual_dac.py:123
 msgid "If Specified Value is selected, set the shutdown state value"
-msgstr ""
+msgstr "Ha a Megadott érték van kiválasztva, adja meg a leállítási állapot értékét"
 
 #: outputs/value_dac_mcp4728.py:145 outputs/value_gp8xxx_iic_dual_dac.py:104
 msgid "If Specified Value is selected, set the start state value"
-msgstr ""
+msgstr "Ha a Megadott érték van kiválasztva, adja meg az indítási állapot értékét"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:131
 msgid "If Specified Value to apply when turned off"
-msgstr ""
+msgstr "Kikapcsoláskor alkalmazott megadott érték"
 
 #: outputs/pump_l298n.py:149 outputs/pump_l298n_pi5.py:137
 msgid "If a pump, the measured flow rate (ml/min) at the set Duty Cycle"
-msgstr ""
+msgstr "Szivattyú esetén a mért átfolyás (ml/perc) a beállított kitöltési tényezőnél"
 
 #: outputs/pwm_gpio.py:157 outputs/pwm_mqtt.py:231 outputs/pwm_pca9685.py:169
 #: outputs/pwm_python.py:294 outputs/pwm_rpi_gpio.py:144
 #: outputs/pwm_shell.py:124 outputs/remote_output_pwm.py:194
 msgid "Invert the value that is saved to the measurement database"
-msgstr ""
+msgstr "A mérési adatbázisba mentett érték megfordítása"
 
 #: outputs/pwm_gpio.py:92 outputs/pwm_mqtt.py:186 outputs/pwm_pca9685.py:122
 #: outputs/pwm_python.py:249 outputs/pwm_rpi_gpio.py:90 outputs/pwm_shell.py:79
 #: outputs/remote_output_pwm.py:151
 msgid "Last Known Value"
-msgstr ""
+msgstr "Utolsó ismert érték"
 
 #: outputs/on_off_ecowitt.py:65
 msgid "Local IP address of the Ecowitt hub (e.g., 192.168.1.100)"
-msgstr ""
+msgstr "Az Ecowitt hub helyi IP-címe (pl. 192.168.1.100)"
 
 #: outputs/on_off_chirpstack.py:190
 msgid "Log connection/enqueue/confirmation notices (INFO/WARNING) for this device. Errors are always logged. Leave off in production."
-msgstr ""
+msgstr "A kapcsolódási/sorba állítási/megerősítési értesítések (INFO/WARNING) naplózása ennél az eszköznél. A hibák mindig naplózásra kerülnek. Éles környezetben hagyja kikapcsolva."
 
 #: outputs/on_off_mqtt_multi.py:77
 msgid "Number of channels. Save to add or remove channel rows."
-msgstr ""
+msgstr "A csatornák száma. Mentse a csatornasorok hozzáadásához vagy eltávolításához."
 
 #: outputs/pwm_mqtt.py:136 outputs/value_mqtt.py:123
 msgid "Password for connecting to the server."
-msgstr ""
+msgstr "A kiszolgálóhoz csatlakozás jelszava."
 
 #: outputs/on_off_mqtt.py:178 outputs/on_off_mqtt_multi.py:150
 #: inputs/ecowitt_mqtt.py:190 inputs/mqtt_paho.py:133 inputs/mqtt_paho_json.py:149
 msgid "Password for connecting to the server. Leave blank to disable."
-msgstr ""
+msgstr "A kiszolgálóhoz csatlakozás jelszava. Hagyja üresen a letiltáshoz."
 
 #: outputs/on_off_mqtt.py:195 outputs/on_off_mqtt_multi.py:167
 #: outputs/pwm_mqtt.py:153 outputs/value_mqtt.py:140
 #: inputs/mqtt_paho.py:114 inputs/mqtt_paho_json.py:130
 msgid "Path to the CA certificate file that signed the broker certificate. Leave blank to use the system CA store (for brokers with a publicly-trusted certificate, e.g. Let's Encrypt)."
-msgstr ""
+msgstr "A brókertanúsítványt aláíró CA-tanúsítványfájl elérési útja. Hagyja üresen a rendszer CA-tárának használatához (nyilvánosan megbízható tanúsítvánnyal rendelkező brókerekhez, pl. Let's Encrypt)."
 
 #: outputs/pwm_python.py:232
 msgid "Python code to execute to set the PWM duty cycle (%)"
-msgstr ""
+msgstr "A PWM kitöltési tényezőjének (%) beállításához végrehajtandó Python-kód"
 
 #: outputs/potentiometer_ds3502.py:68
 msgid "Round direction to the nearest step value"
-msgstr ""
+msgstr "Az irány kerekítése a legközelebbi lépésértékre"
 
 #: outputs/pwm_mqtt.py:176
 msgid "Round the payload value to an integer."
-msgstr ""
+msgstr "A hasznos adat értékének kerekítése egész számra."
 
 #: outputs/on_off_sequent_8_relay_hat.py:78
 msgid "Select the board stack number when multiple boards are used"
-msgstr ""
+msgstr "Válassza ki a kártyacsomag számát, ha több kártyát használ"
 
 #: outputs/value_dac_mcp4728.py:126
 msgid "Select the channel Gain"
-msgstr ""
+msgstr "Válassza ki a csatorna erősítését (Gain)"
 
 #: outputs/value_dac_mcp4728.py:115
 msgid "Select the channel VREF"
-msgstr ""
+msgstr "Válassza ki a csatorna VREF értékét"
 
 #: outputs/value_dac_mcp4728.py:156 outputs/value_gp8xxx_iic_dual_dac.py:115
 msgid "Select the channel shutdown state"
-msgstr ""
+msgstr "Válassza ki a csatorna leállítási állapotát"
 
 #: outputs/value_dac_mcp4728.py:137 outputs/value_gp8xxx_iic_dual_dac.py:96
 msgid "Select the channel start state"
-msgstr ""
+msgstr "Válassza ki a csatorna indítási állapotát"
 
 #: outputs/on_off_chirpstack.py:161
 msgid "Select the payload encoding format"
-msgstr ""
+msgstr "Válassza ki a hasznos adat kódolási formátumát"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:82
 msgid "Select your GP8XXX device"
-msgstr ""
+msgstr "Válassza ki a GP8XXX eszközt"
 
 #: outputs/on_off_chirpstack.py:150
 msgid "Send command as confirmed (await acknowledgment)"
-msgstr ""
+msgstr "A parancs küldése megerősítettként (visszaigazolásra várva)"
 
 #: outputs/on_off_mqtt.py:162 outputs/on_off_mqtt_multi.py:134
 #: outputs/pwm_mqtt.py:120 outputs/value_mqtt.py:107
 #: inputs/ecowitt_mqtt.py:165 inputs/mqtt_paho.py:97 inputs/mqtt_paho_json.py:112
 msgid "Send login credentials"
-msgstr ""
+msgstr "Bejelentkezési adatok küldése"
 
 #: outputs/value_dac_mcp4728.py:93
 msgid "Set the VREF voltage"
-msgstr ""
+msgstr "A VREF feszültség beállítása"
 
 #: outputs/on_off_mqtt_multi.py:235
 msgid "Set the channel state when AoT starts"
-msgstr ""
+msgstr "A csatorna állapotának beállítása az AoT indulásakor"
 
 #: outputs/on_off_mcp23017.py:92 outputs/on_off_pcf8574.py:89
 #: outputs/on_off_pcf8575.py:89 outputs/on_off_sequent_8_relay_hat.py:111
 #: outputs/on_off_sparkfun_board_4_relays.py:92 outputs/on_off_xl9535.py:89
 msgid "Set the state of the GPIO when AoT shuts down"
-msgstr ""
+msgstr "A GPIO állapotának beállítása az AoT leállításakor"
 
 #: outputs/on_off_mcp23017.py:81 outputs/on_off_pcf8574.py:78
 #: outputs/on_off_pcf8575.py:78 outputs/on_off_sequent_8_relay_hat.py:100
 #: outputs/on_off_sparkfun_board_4_relays.py:81 outputs/on_off_xl9535.py:78
 msgid "Set the state of the GPIO when AoT starts"
-msgstr ""
+msgstr "A GPIO állapotának beállítása az AoT indulásakor"
 
 #: outputs/on_off_grove_multichannel_relay.py:153
 msgid "Set the state of the relay when AoT shuts down"
-msgstr ""
+msgstr "A relé állapotának beállítása az AoT leállításakor"
 
 #: outputs/on_off_grove_multichannel_relay.py:142
 msgid "Set the state of the relay when AoT starts"
-msgstr ""
+msgstr "A relé állapotának beállítása az AoT indulásakor"
 
 #: outputs/on_off_52pi_4ch.py:114
 msgid "Set the state of the relay when aot shuts down"
-msgstr ""
+msgstr "A relé állapotának beállítása az AoT leállításakor"
 
 #: outputs/on_off_52pi_4ch.py:103
 msgid "Set the state of the relay when aot starts"
-msgstr ""
+msgstr "A relé állapotának beállítása az AoT indulásakor"
 
 #: outputs/on_off_chirpstack.py:218
 msgid "State to apply when AoT shuts down"
-msgstr ""
+msgstr "A leállításkor alkalmazott állapot"
 
 #: outputs/on_off_chirpstack.py:206
 msgid "State to apply when AoT starts"
-msgstr ""
+msgstr "Az indításkor alkalmazott állapot"
 
 #: outputs/on_off_neopixel_rgb.py:111 outputs/on_off_neopixel_rgb_spi.py:103
 msgid "The Color when turning on in Single Color Mode, RGB format (red, green, blue), 0 - 255 each."
-msgstr ""
+msgstr "A bekapcsoláskor használt szín egyszínű módban, RGB-formátum (piros, zöld, kék), egyenként 0 - 255."
 
 #: outputs/pump_l298n.py:122 outputs/pump_l298n_pi5.py:118
 msgid "The Enable pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "A vezérlő engedélyező lába (BCM-számozás)"
 
 #: outputs/motor_stepper_bipolar_generic.py:87
 msgid "The Full Step Delay of the controller"
-msgstr ""
+msgstr "A vezérlő teljes lépéskésleltetése"
 
 #: outputs/pwm_gpio.py:143
 msgid "The Herts to output the PWM signal (0 - 70,000)"
-msgstr ""
+msgstr "A PWM-jel kimeneti frekvenciája hertzben (0 - 70 000)"
 
 #: outputs/pwm_pca9685.py:102
 msgid "The Herts to output the PWM signal (40 - 1600)"
-msgstr ""
+msgstr "A PWM-jel kimeneti frekvenciája hertzben (40 - 1600)"
 
 #: outputs/pwm_rpi_gpio.py:130
 msgid "The Hertz to output the PWM signal"
-msgstr ""
+msgstr "A PWM-jel kimeneti frekvenciája hertzben"
 
 #: outputs/pump_l298n.py:97 outputs/pump_l298n_pi5.py:93
 msgid "The Input Pin 1 of the controller (BCM numbering)"
-msgstr ""
+msgstr "A vezérlő 1. bemeneti lába (BCM-számozás)"
 
 #: outputs/pump_l298n.py:106 outputs/pump_l298n_pi5.py:102
 msgid "The Input Pin 2 of the controller (BCM numbering)"
-msgstr ""
+msgstr "A vezérlő 2. bemeneti lába (BCM-számozás)"
 
 #: outputs/on_off_mqtt_multi.py:109
 msgid "The MQTT topic to subscribe to for confirming each channel's operating state. Leave blank to disable status feedback."
-msgstr ""
+msgstr "A feliratkozandó MQTT-téma az egyes csatornák működési állapotának megerősítéséhez. Hagyja üresen az állapot-visszajelzés letiltásához."
 
 #: outputs/on_off_mqtt_multi.py:101
 msgid "The MQTT topic used to publish on/off commands (control direction)."
-msgstr ""
+msgstr "A be/ki parancsok közzétételére használt MQTT-téma (vezérlési irány)."
 
 #: outputs/remote_output_on_off.py:125 outputs/remote_output_pwm.py:141
 msgid "The Remote AoT Output to control"
-msgstr ""
+msgstr "A vezérelt távoli AoT-kimenet"
 
 #: outputs/motor_stepper_uln2003.py:109
 msgid "The Step Delay of the controller"
-msgstr ""
+msgstr "A vezérlő lépéskésleltetése"
 
 #: outputs/motor_stepper_bipolar_generic.py:150
 #: outputs/motor_stepper_uln2003.py:126
 msgid "The Step Resolution of the controller"
-msgstr ""
+msgstr "A vezérlő lépésfelbontása"
 
 #: outputs/motor_stepper_bipolar_generic.py:79
 msgid "The Step pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "A vezérlő lépéslába (BCM-számozás)"
 
 #: outputs/pump_atlas_ezo_pmp.py:139
 msgid "The actual volume (ml) that was dispensed"
-msgstr ""
+msgstr "A ténylegesen kiadagolt térfogat (ml)"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:98
 msgid "The brightness to set, in percent (0 - 100)"
-msgstr ""
+msgstr "A beállítandó fényerő százalékban (0 - 100)"
 
 #: outputs/on_off_neopixel_rgb_spi.py:69
 msgid "The color (e.g 10, 0 0)"
-msgstr ""
+msgstr "A szín (pl. 10, 0 0)"
 
 #: outputs/on_off_neopixel_rgb.py:69
 msgid "The color (e.g 10, 0, 0)"
-msgstr ""
+msgstr "A szín (pl. 10, 0, 0)"
 
 #: outputs/on_off_neopixel_rgb.py:104 outputs/on_off_neopixel_rgb_spi.py:96
 msgid "The color mode when turned on"
-msgstr ""
+msgstr "A bekapcsoláskor használt színmód"
 
 #: outputs/output_spacer.py:27
 msgid "The color of the name text"
-msgstr ""
+msgstr "A névszöveg színe"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:167
 msgid "The color temperature to set, in degrees Kelvin"
-msgstr ""
+msgstr "A beállítandó színhőmérséklet kelvinben"
 
 #: outputs/on_off_virtual_multi.py:65 outputs/on_off_virtual_single.py:66
 msgid "The current draw of the virtual device"
-msgstr ""
+msgstr "A virtuális eszköz áramfelvétele"
 
 #: outputs/pump_l298n.py:141 outputs/pump_l298n_pi5.py:129
 msgid "The direction to turn the motor"
-msgstr ""
+msgstr "A motor forgásiránya"
 
 #: outputs/pump_l298n.py:130
 msgid "The duty cycle to apply to the Enable Pin (percent, 1 - 100)"
-msgstr ""
+msgstr "Az engedélyező lábra alkalmazott kitöltési tényező (százalék, 1 - 100)"
 
 #: outputs/pwm_gpio.py:64 outputs/pwm_mqtt.py:63 outputs/pwm_python.py:200
 #: outputs/pwm_rpi_gpio.py:62 outputs/remote_output_pwm.py:62
 msgid "The duty cycle to set"
-msgstr ""
+msgstr "A beállítandó kitöltési tényező"
 
 #: outputs/remote_output_pwm.py:180
 msgid "The duty cycle to set at shutdown, if enabled"
-msgstr ""
+msgstr "A leállításkor beállítandó kitöltési tényező, ha engedélyezve van"
 
 #: outputs/remote_output_pwm.py:161
 msgid "The duty cycle to set at startup, if enabled"
-msgstr ""
+msgstr "Az indításkor beállítandó kitöltési tényező, ha engedélyezve van"
 
 #: outputs/pump_gpio.py:104 outputs/pump_grove_motor_driver_v1_0.py:148
 #: outputs/pump_grove_motor_driver_v1_3.py:149 outputs/pump_mcp23017.py:115
 #: outputs/pump_pcf8574.py:106
 msgid "The fastest rate that the pump can dispense (ml/min)"
-msgstr ""
+msgstr "A szivattyú legnagyobb adagolási sebessége (ml/perc)"
 
 #: outputs/on_off_mqtt.py:60 outputs/on_off_mqtt_multi.py:85
 #: outputs/pwm_mqtt.py:80 outputs/value_mqtt.py:59
 msgid "The hostname of the MQTT server"
-msgstr ""
+msgstr "Az MQTT-kiszolgáló gépneve"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:91 outputs/on_off_kasa_rgb_bulbs.py:114
 #: outputs/on_off_kasa_rgb_bulbs.py:137 outputs/on_off_kasa_rgb_bulbs.py:160
 #: outputs/on_off_kasa_rgb_bulbs.py:183
 msgid "The hsv transition period"
-msgstr ""
+msgstr "Az HSV-átmenet időtartama"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:121
 msgid "The hue to set, in degrees (0 - 360)"
-msgstr ""
+msgstr "A beállítandó színárnyalat fokban (0 - 360)"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:190
 msgid "The hue, saturation, brightness to set, e.g. \"200, 20, 50\""
-msgstr ""
+msgstr "A beállítandó árnyalat, telítettség és fényerő, pl. „200, 20, 50”"
 
 #: outputs/on_off_mqtt.py:85 outputs/on_off_mqtt_multi.py:119
 #: outputs/pwm_mqtt.py:105 outputs/value_mqtt.py:84
 msgid "The keepalive timeout value for the client. Set to 0 to disable."
-msgstr ""
+msgstr "A kliens keepalive időkorlátjának értéke. A letiltáshoz állítsa 0-ra."
 
 #: outputs/on_off_neopixel_rgb.py:125 outputs/on_off_neopixel_rgb_spi.py:117
 msgid "The maximum brightness of LEDs in Rainbow Mode (1 - 255)"
-msgstr ""
+msgstr "A LED-ek maximális fényereje szivárványmódban (1 - 255)"
 
 #: outputs/pump_gpio.py:112 outputs/pump_mcp23017.py:123
 #: outputs/pump_pcf8574.py:114
 msgid "The minimum duration the pump should be turned on for every 60 second period"
-msgstr ""
+msgstr "A szivattyú minimális bekapcsolási ideje minden 60 másodperces időszakban"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:156
 msgid "The minimum duration the pump turns on for every 60 second period (only used for Specify Flow Rate mode)."
-msgstr ""
+msgstr "A szivattyú minimális bekapcsolási ideje minden 60 másodperces időszakban (csak az Átfolyás megadása módban használatos)."
 
 #: outputs/pump_grove_motor_driver_v1_0.py:121
 #: outputs/pump_grove_motor_driver_v1_3.py:122
 msgid "The motor output that determines the speed"
-msgstr ""
+msgstr "A sebességet meghatározó motorkimenet"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:171
 msgid "The new I2C to set the sensor to"
-msgstr ""
+msgstr "Az érzékelőre beállítandó új I2C-cím"
 
 #: outputs/on_off_mqtt_multi.py:205
 msgid "The payload published to the Control Topic to turn this channel OFF."
-msgstr ""
+msgstr "A vezérlőtémában közzétett hasznos adat a csatorna KIKAPCSOLÁSÁHOZ."
 
 #: outputs/on_off_mqtt_multi.py:197
 msgid "The payload published to the Control Topic to turn this channel ON."
-msgstr ""
+msgstr "A vezérlőtémában közzétett hasznos adat a csatorna BEKAPCSOLÁSÁHOZ."
 
 #: outputs/on_off_mqtt.py:109
 msgid "The payload to send when turned off"
-msgstr ""
+msgstr "Kikapcsoláskor küldött hasznos adat"
 
 #: outputs/on_off_mqtt.py:101
 msgid "The payload to send when turned on"
-msgstr ""
+msgstr "Bekapcsoláskor küldött hasznos adat"
 
 #: outputs/on_off_kasa_hs300.py:79 outputs/on_off_kasa_kp303.py:79
 msgid "The period between checking if connected and output states."
-msgstr ""
+msgstr "A kapcsolati és kimeneti állapotok ellenőrzése közötti időszak."
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:83 outputs/on_off_kasa_kp303_0_4_2.py:83
 #: outputs/on_off_kasa_plugs.py:84 outputs/on_off_kasa_rgb_bulbs.py:249
 msgid "The period between checking if connected and output states. 0 disables."
-msgstr ""
+msgstr "A kapcsolati és kimeneti állapotok ellenőrzése közötti időszak. A 0 letiltja."
 
 #: outputs/motor_stepper_uln2003.py:74
 msgid "The pin (BCM numbering) connected to IN1 of the ULN2003"
-msgstr ""
+msgstr "Az ULN2003 IN1 lábához csatlakoztatott láb (BCM-számozás)"
 
 #: outputs/motor_stepper_uln2003.py:83
 msgid "The pin (BCM numbering) connected to IN2 of the ULN2003"
-msgstr ""
+msgstr "Az ULN2003 IN2 lábához csatlakoztatott láb (BCM-számozás)"
 
 #: outputs/motor_stepper_uln2003.py:92
 msgid "The pin (BCM numbering) connected to IN3 of the ULN2003"
-msgstr ""
+msgstr "Az ULN2003 IN3 lábához csatlakoztatott láb (BCM-számozás)"
 
 #: outputs/motor_stepper_uln2003.py:101
 msgid "The pin (BCM numbering) connected to IN4 of the ULN2003"
-msgstr ""
+msgstr "Az ULN2003 IN4 lábához csatlakoztatott láb (BCM-számozás)"
 
 #: outputs/on_off_mqtt.py:68 outputs/on_off_mqtt_multi.py:93
 #: outputs/pwm_mqtt.py:88 outputs/value_mqtt.py:67
 msgid "The port of the MQTT server"
-msgstr ""
+msgstr "Az MQTT-kiszolgáló portja"
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:92 outputs/on_off_kasa_kp303_0_4_2.py:92
 #: outputs/on_off_kasa_plugs.py:93 outputs/on_off_kasa_rgb_bulbs.py:258
 msgid "The port to start the asyncio RPC server. Must be unique from other Kasa Outputs."
-msgstr ""
+msgstr "Az asyncio RPC-kiszolgáló indítási portja. Különböznie kell a többi Kasa-kimenetétől."
 
 #: outputs/on_off_kasa_rgb_bulbs.py:144
 msgid "The saturation to set, in percent (0 - 100)"
-msgstr ""
+msgstr "A beállítandó telítettség százalékban (0 - 100)"
 
 #: outputs/on_off_neopixel_rgb.py:118 outputs/on_off_neopixel_rgb_spi.py:110
 msgid "The speed to change colors in Rainbow Mode"
-msgstr ""
+msgstr "A színváltás sebessége szivárványmódban"
 
 #: outputs/on_off_52pi_4ch.py:125 outputs/on_off_gpio.py:92
 #: outputs/on_off_grove_multichannel_relay.py:164
@@ -31528,48 +31532,48 @@ msgstr ""
 #: outputs/on_off_sparkfun_board_4_relays.py:103 outputs/on_off_xl9535.py:100
 #: outputs/pump_gpio.py:96
 msgid "The state of the GPIO that corresponds to an On state"
-msgstr ""
+msgstr "A GPIO azon állapota, amely a Be állapotnak felel meg"
 
 #: outputs/pump_mcp23017.py:107 outputs/pump_pcf8574.py:98
 msgid "The state of the output channel that corresponds to the pump being on"
-msgstr ""
+msgstr "A kimeneti csatorna azon állapota, amely a szivattyú bekapcsolt állapotának felel meg"
 
 #: outputs/on_off_mqtt.py:76 outputs/pwm_mqtt.py:96 outputs/value_mqtt.py:75
 msgid "The topic to publish with"
-msgstr ""
+msgstr "A téma, amelyre közzétesz"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:206 outputs/on_off_kasa_rgb_bulbs.py:222
 msgid "The transition period"
-msgstr ""
+msgstr "Az átmenet időtartama"
 
 #: outputs/value_mqtt.py:100
 msgid "The value to send when an Off command is given"
-msgstr ""
+msgstr "A Ki parancs esetén küldött érték"
 
 #: outputs/pump_atlas_ezo_pmp.py:124
 msgid "The volume (ml) that is instructed to be dispensed"
-msgstr ""
+msgstr "Az adagolásra utasított térfogat (ml)"
 
 #: outputs/pump_gpio.py:71 outputs/pump_mcp23017.py:83
 #: outputs/pump_pcf8574.py:82
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately."
-msgstr ""
+msgstr "Meghatározott térfogatok pontos adagolásához az alábbi beállításokat helyesen kell megadni. A szivattyú átfolyásának meghatározásához először légtelenítse a folyadékvezetéket. Ezután kapcsolja be a szivattyút 60 másodpercre, és gyűjtse össze a kiadagolt folyadékot. Végül mérje meg a kiadagolt folyadék mennyiségét, és írja be ml-ben a Legnagyobb sebesség (ml/perc) mezőbe. A szivattyúnak most már kalibrálva kell lennie a térfogatok pontos adagolásához."
 
 #: outputs/pump_grove_motor_driver_v1_0.py:95
 #: outputs/pump_grove_motor_driver_v1_3.py:96
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately. Since Peristaltic Pump Output controllers are capable of accepting multiple different dispersal value types, Default Dispersal Method must be set in order to specify whether the peristaltic pump should output for a duration or a specific volume when other controllers (such as PID controllers) send a value instructing it to dispense."
-msgstr ""
+msgstr "Meghatározott térfogatok pontos adagolásához az alábbi beállításokat helyesen kell megadni. A szivattyú átfolyásának meghatározásához először légtelenítse a folyadékvezetéket. Ezután kapcsolja be a szivattyút 60 másodpercre, és gyűjtse össze a kiadagolt folyadékot. Végül mérje meg a kiadagolt folyadék mennyiségét, és írja be ml-ben a Legnagyobb sebesség (ml/perc) mezőbe. A szivattyúnak most már kalibrálva kell lennie a térfogatok pontos adagolásához. Mivel a perisztaltikus szivattyú kimeneti vezérlői többféle adagolási értéktípust fogadhatnak, meg kell adni az Alapértelmezett adagolási módszert, hogy a perisztaltikus szivattyú időtartamra vagy meghatározott térfogatra adagoljon-e, amikor más vezérlők (például PID-vezérlők) adagolásra utasító értéket küldenek."
 
 #: outputs/on_off_mqtt.py:93 outputs/on_off_mqtt_multi.py:127
 #: outputs/pwm_mqtt.py:113 outputs/value_mqtt.py:92
 msgid "Unique client ID for connecting to the MQTT server"
-msgstr ""
+msgstr "Egyedi kliensazonosító az MQTT-kiszolgálóhoz csatlakozáshoz"
 
 #: outputs/on_off_mqtt.py:205 outputs/on_off_mqtt_multi.py:177
 #: outputs/pwm_mqtt.py:163 outputs/value_mqtt.py:150
 #: inputs/ecowitt_mqtt.py:198 inputs/mqtt_paho.py:141 inputs/mqtt_paho_json.py:157
 msgid "Use websockets to connect to the server."
-msgstr ""
+msgstr "WebSocketek használata a kiszolgálóhoz csatlakozáshoz."
 
 #: outputs/pwm_gpio.py:91 outputs/pwm_gpio.py:112 outputs/pwm_mqtt.py:185
 #: outputs/pwm_mqtt.py:206 outputs/pwm_pca9685.py:121
@@ -31578,112 +31582,112 @@ msgstr ""
 #: outputs/pwm_rpi_gpio.py:110 outputs/pwm_shell.py:78 outputs/pwm_shell.py:99
 #: outputs/remote_output_pwm.py:150 outputs/remote_output_pwm.py:170
 msgid "User Set Value"
-msgstr ""
+msgstr "Felhasználó által megadott érték"
 
 #: outputs/on_off_mqtt_multi.py:222
 msgid "When this exact value is received on the Status Topic, the channel is marked OFF. Leave blank to disable OFF detection for this channel."
-msgstr ""
+msgstr "Ha pontosan ez az érték érkezik az állapottémán, a csatorna KI állapotúnak lesz jelölve. Hagyja üresen a KI-érzékelés letiltásához ennél a csatornánál."
 
 #: outputs/on_off_mqtt_multi.py:213
 msgid "When this exact value is received on the Status Topic, the channel is marked ON. Leave blank to disable ON detection for this channel."
-msgstr ""
+msgstr "Ha pontosan ez az érték érkezik az állapottémán, a csatorna BE állapotúnak lesz jelölve. Hagyja üresen a BE-érzékelés letiltásához ennél a csatornánál."
 
 #: outputs/on_off_ecowitt.py:92
 msgid "When turning on, open valve to this percent (0-100)"
-msgstr ""
+msgstr "Bekapcsoláskor a szelep nyitása ennyi százalékra (0-100)"
 
 #: outputs/on_off_neopixel_rgb.py:62 outputs/on_off_neopixel_rgb_spi.py:62
 msgid "Which LED in the strip to change"
-msgstr ""
+msgstr "A szalag melyik LED-jét módosítsa"
 
 #: outputs/on_off_chirpstack.py:169
 msgid "e.g., 010110 (Hex) or JSON string"
-msgstr ""
+msgstr "pl. 010110 (hex) vagy JSON-karakterlánc"
 
 #: outputs/on_off_chirpstack.py:177
 msgid "e.g., 010210 (Hex) or JSON string"
-msgstr ""
+msgstr "pl. 010210 (hex) vagy JSON-karakterlánc"
 
 
 #: aot_flask/templates/modals/geo_settings_modal.html:171
 msgid "Max Site Polygons"
-msgstr ""
+msgstr "Telephelypoligonok max. száma"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:172
 msgid "Max Zone Polygons"
-msgstr ""
+msgstr "Zónapoligonok max. száma"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:173
 msgid "Max Device Polygons"
-msgstr ""
+msgstr "Eszközpoligonok max. száma"
 
 #: inputs/ecowitt_mqtt.py:140 inputs/mqtt_paho_json.py:87
 msgid "Topic"
-msgstr ""
+msgstr "Téma"
 
 #: inputs/ecowitt_mqtt.py:141 inputs/mqtt_paho_json.py:88
 msgid "The topic to subscribe to"
-msgstr ""
+msgstr "A téma, amelyre feliratkozik"
 
 #: inputs/ecowitt_mqtt.py:158 inputs/mqtt_paho.py:90 inputs/mqtt_paho_json.py:105
 msgid "Unique client ID for connecting to the server"
-msgstr ""
+msgstr "Egyedi kliensazonosító a kiszolgálóhoz csatlakozáshoz"
 
 #: inputs/ecowitt_mqtt.py:164 inputs/mqtt_paho.py:96 inputs/mqtt_paho_json.py:111
 msgid "Use Login"
-msgstr ""
+msgstr "Bejelentkezés használata"
 
 #: inputs/ecowitt_mqtt.py:171 inputs/mqtt_paho.py:103 inputs/mqtt_paho_json.py:118
 msgid "Use TLS"
-msgstr ""
+msgstr "TLS használata"
 
 #: inputs/ecowitt_mqtt.py:174 inputs/mqtt_paho.py:106 inputs/mqtt_paho_json.py:122
 msgid "Encrypt the connection to the broker with TLS"
-msgstr ""
+msgstr "A brókerhez való kapcsolat titkosítása TLS-sel"
 
 #: inputs/ecowitt_mqtt.py:197 inputs/mqtt_paho.py:140 inputs/mqtt_paho_json.py:156
 msgid "Use Websockets"
-msgstr ""
+msgstr "WebSocketek használata"
 
 #: inputs/ecowitt_mqtt.py:216 inputs/mqtt_paho_json.py:175
 msgid "JMESPATH Expression"
-msgstr ""
+msgstr "JMESPath-kifejezés"
 
 #: inputs/ecowitt_mqtt.py:217 inputs/mqtt_paho_json.py:176
 msgid "JMESPATH expression to find value in JSON response"
-msgstr ""
+msgstr "JMESPath-kifejezés az érték megkereséséhez a JSON-válaszban"
 
 #: inputs/mqtt_paho.py:159
 msgid "Subscription Topic"
-msgstr ""
+msgstr "Feliratkozási téma"
 
 #: inputs/mqtt_paho.py:160
 msgid "The MQTT topic to subscribe to"
-msgstr ""
+msgstr "A feliratkozandó MQTT-téma"
 
 #: outputs/on_off_gpio.py:88
 msgid "HIGH"
-msgstr ""
+msgstr "MAGAS"
 
 #: outputs/on_off_gpio.py:89
 msgid "LOW"
-msgstr ""
+msgstr "ALACSONY"
 
 #: aot_flask/utils/utils_input.py
 msgid "All measurements must have a name and unit/measurement set"
-msgstr ""
+msgstr "Minden mérésnek rendelkeznie kell névvel és mértékegységgel/mennyiséggel"
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller and is running in the background."
-msgstr ""
+msgstr "A parancs elküldve a(z) {controller} vezérlőnek, és a háttérben fut."
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller."
-msgstr ""
+msgstr "A parancs elküldve a(z) {controller} vezérlőnek."
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller. Returned: {returned}"
-msgstr ""
+msgstr "A parancs elküldve a(z) {controller} vezérlőnek. Visszaadott érték: {returned}"
 
 msgid "Current position"
 msgstr "Jelenlegi pozíció"
@@ -31696,339 +31700,339 @@ msgstr "Többhajós"
 
 #: aot/ai/services/intent_resolver.py
 msgid "valves"
-msgstr ""
+msgstr "szelepek"
 
 #: aot/ai/services/intent_resolver.py
 msgid "pumps"
-msgstr ""
+msgstr "szivattyúk"
 
 #: aot/ai/services/intent_resolver.py
 msgid "motors"
-msgstr ""
+msgstr "motorok"
 
 #: aot/ai/services/intent_resolver.py
 msgid "lights"
-msgstr ""
+msgstr "lámpák"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "New Camera"
-msgstr ""
+msgstr "Új kamera"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error adding camera"
-msgstr ""
+msgstr "Hiba a kamera hozzáadásakor"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error updating camera"
-msgstr ""
+msgstr "Hiba a kamera frissítésekor"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error deleting camera"
-msgstr ""
+msgstr "Hiba a kamera törlésekor"
 
 #: aot/aot_flask/utils/utils_function.py
 msgid "Execute All"
-msgstr ""
+msgstr "Mind végrehajtása"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Humidify"
-msgstr ""
+msgstr "Párásítás"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Dehumidify"
-msgstr ""
+msgstr "Párátlanítás"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Enrichment"
-msgstr ""
+msgstr "CO2-dúsítás"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Conservation"
-msgstr ""
+msgstr "Fenntartás"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Emergency"
-msgstr ""
+msgstr "Vészhelyzet"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Partial Control"
-msgstr ""
+msgstr "Részleges vezérlés"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Natural Ventilation"
-msgstr ""
+msgstr "Természetes szellőztetés"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Target Unattainable"
-msgstr ""
+msgstr "Elérhetetlen cél"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Fogger"
-msgstr ""
+msgstr "Ködképző"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Injector"
-msgstr ""
+msgstr "CO2-injektor"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Water (VPD)"
-msgstr ""
+msgstr "Víz (VPD)"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Light Level"
-msgstr ""
+msgstr "Fényszint"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Required"
-msgstr ""
+msgstr "Kötelező"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start date/time, end date/time, start setpoint"
-msgstr ""
+msgstr "Kezdő dátum/idő, záró dátum/idő, kezdő célérték"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Invalid Date/Time format"
-msgstr ""
+msgstr "Érvénytelen dátum-/időformátum"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "YYYY/MM/DD HH:MM:SS"
-msgstr ""
+msgstr "ÉÉÉÉ/HH/NN ÓÓ:PP:MM"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start time, end time, start setpoint"
-msgstr ""
+msgstr "Kezdő idő, záró idő, kezdő célérték"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Duration must be positive"
-msgstr ""
+msgstr "Az időtartamnak pozitívnak kell lennie"
 
 #: aot/inputs_gis/gis_sentinelhub.py
 msgid "index"
-msgstr ""
+msgstr "index"
 
 #: aot/utils/calendar_event_format.py
 msgid "Setting"
-msgstr ""
+msgstr "Beállítás"
 
 #: aot/utils/log_reader.py
 msgid "Daemon"
-msgstr ""
+msgstr "Daemon"
 
 #: aot/utils/log_reader.py
 msgid "Daemon (PID settings)"
-msgstr ""
+msgstr "Daemon (PID-beállítások)"
 
 #: aot/utils/log_reader.py
 msgid "Daemon keepup"
-msgstr ""
+msgstr "Daemon felügyelete"
 
 #: aot/utils/log_reader.py
 msgid "Web app"
-msgstr ""
+msgstr "Webalkalmazás"
 
 #: aot/utils/log_reader.py
 msgid "Web login"
-msgstr ""
+msgstr "Webes bejelentkezés"
 
 #: aot/utils/log_reader.py
 msgid "Web access"
-msgstr ""
+msgstr "Webes hozzáférés"
 
 #: aot/utils/log_reader.py
 msgid "Web error"
-msgstr ""
+msgstr "Webes hiba"
 
 #: aot/utils/log_reader.py
 msgid "Web"
-msgstr ""
+msgstr "Web"
 
 #: aot/utils/log_reader.py
 msgid "Nginx"
-msgstr ""
+msgstr "Nginx"
 
 #: aot/utils/log_reader.py
 msgid "Import settings"
-msgstr ""
+msgstr "Beállítások importálása"
 
 #: aot/utils/log_reader.py
 msgid "AoT restore"
-msgstr ""
+msgstr "AoT-visszaállítás"
 
 #: aot/utils/log_reader.py
 msgid "AoT upgrade"
-msgstr ""
+msgstr "AoT-frissítés"
 
 #: aot/utils/log_reader.py
 msgid "Unknown log source"
-msgstr ""
+msgstr "Ismeretlen naplóforrás"
 
 #: aot/utils/log_reader.py
 msgid "Timed out reading this log source"
-msgstr ""
+msgstr "Időtúllépés a naplóforrás olvasásakor"
 
 #: aot/services/device_references.py
 msgid "%(kind)s '%(name)s'"
-msgstr ""
+msgstr "%(kind)s „%(name)s”"
 
 #: aot/services/device_references.py
 msgid "%(kind)s of '%(parent)s'"
-msgstr ""
+msgstr "„%(parent)s” %(kind)s eleme"
 
 #: aot/services/device_references.py
 msgid "%(list)s and %(count)d more"
-msgstr ""
+msgstr "%(list)s és még %(count)d"
 
 #: aot/services/device_references.py
 msgid "Cannot delete '%(device)s' — it is still used by: %(referrers)s. Remove or repoint those references first."
-msgstr ""
+msgstr "A(z) „%(device)s” nem törölhető — még használja: %(referrers)s. Előbb távolítsa el vagy irányítsa át ezeket a hivatkozásokat."
 
 #: aot/services/resolvers/device_resolver.py
 msgid "no tab"
-msgstr ""
+msgstr "nincs lap"
 
 #: aot/services/resolvers/device_resolver.py
 msgid "More than one %(kind)s is named '%(name)s' (tabs: %(tabs)s). Say which one you mean, or use its exact id."
-msgstr ""
+msgstr "Több %(kind)s neve is „%(name)s” (lapok: %(tabs)s). Adja meg, melyikre gondol, vagy használja a pontos azonosítóját."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No device was given."
-msgstr ""
+msgstr "Nem lett megadva eszköz."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "That device no longer exists."
-msgstr ""
+msgstr "Ez az eszköz már nem létezik."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(kind)s entries have no connection settings to change."
-msgstr ""
+msgstr "A(z) %(kind)s típusú elemeknek nincsenek módosítható kapcsolatbeállításai."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s must be a number."
-msgstr ""
+msgstr "A(z) %(field)s értékének számnak kell lennie."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No changes were submitted."
-msgstr ""
+msgstr "Nem érkezett módosítás."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "'%(field)s' is not a connection setting of this device."
-msgstr ""
+msgstr "A(z) „%(field)s” nem ennek az eszköznek a kapcsolatbeállítása."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is fixed by this device's driver and cannot be changed."
-msgstr ""
+msgstr "A(z) %(field)s értékét az eszköz illesztőprogramja rögzíti, és nem módosítható."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is not a connection setting."
-msgstr ""
+msgstr "A(z) %(field)s nem kapcsolatbeállítás."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "The device is saved but stayed off. Turn it back on from its settings page."
-msgstr ""
+msgstr "Az eszköz el lett mentve, de kikapcsolva maradt. Kapcsolja vissza a beállítási oldalán."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Connection settings changed (hardware swap)."
-msgstr ""
+msgstr "A kapcsolatbeállítások módosultak (hardvercsere)."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Replaced: %(name)s"
-msgstr ""
+msgstr "Lecserélve: %(name)s"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Browsed the tool list"
-msgstr ""
+msgstr "Böngészte az eszközlistát"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Checked pending approvals"
-msgstr ""
+msgstr "Ellenőrizte a függő jóváhagyásokat"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Answered an approval request"
-msgstr ""
+msgstr "Jóváhagyási kérésre válaszolt"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up devices"
-msgstr ""
+msgstr "Utánanézett az eszközöknek"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Read sensor values"
-msgstr ""
+msgstr "Érzékelőértékeket olvasott"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up functions and controllers"
-msgstr ""
+msgstr "Utánanézett a funkcióknak és vezérlőknek"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the schedule"
-msgstr ""
+msgstr "Utánanézett az ütemezésnek"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up notes and knowledge"
-msgstr ""
+msgstr "Utánanézett a jegyzeteknek és a tudásnak"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the map and zones"
-msgstr ""
+msgstr "Utánanézett a térképnek és a zónáknak"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up device definitions"
-msgstr ""
+msgstr "Utánanézett az eszközdefinícióknak"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up AI settings and system status"
-msgstr ""
+msgstr "Utánanézett az AI-beállításoknak és a rendszerállapotnak"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked something up"
-msgstr ""
+msgstr "Utánanézett valaminek"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Made a change"
-msgstr ""
+msgstr "Módosítást végzett"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a recurring operation. Should I set it up as a repeating automation (a Function), or reserve it just this once?"
-msgstr ""
+msgstr "Ez ismétlődő műveletnek tűnik. Ismétlődő automatizálásként (Funkció) állítsam be, vagy csak erre az egy alkalomra foglaljam le?"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Repeating automation (Function)"
-msgstr ""
+msgstr "Ismétlődő automatizálás (Funkció)"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Just this once"
-msgstr ""
+msgstr "Csak most"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a condition-based operation. Should I set it up as a conditional automation (a Function), or reserve it at a fixed time?"
-msgstr ""
+msgstr "Ez feltétel alapú műveletnek tűnik. Feltételes automatizálásként (Funkció) állítsam be, vagy foglaljam le rögzített időpontra?"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Conditional automation (Function)"
-msgstr ""
+msgstr "Feltételes automatizálás (Funkció)"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Fixed-time reservation"
-msgstr ""
+msgstr "Rögzített idejű foglalás"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "GDD (accumulated)"
-msgstr ""
+msgstr "GDD (halmozott)"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "D%(n)s"
-msgstr ""
+msgstr "D%(n)s"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "h"
-msgstr ""
+msgstr "ó"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "s"
-msgstr ""
+msgstr "mp"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "Weather station %(name)s"
-msgstr ""
+msgstr "%(name)s meteorológiai állomás"
 
 #: aot_flask/utils/utils_action.py
 msgid "Action added"
@@ -32132,15 +32136,15 @@ msgstr "Módosítás Kiváltó"
 
 #: aot_flask/utils/utils_function.py
 msgid "All actions executed"
-msgstr ""
+msgstr "Minden művelet végrehajtva"
 
 #: config/__init__.py
 msgid "with Timestamp"
-msgstr ""
+msgstr "időbélyeggel"
 
 #: actions/create_log_line.py
 msgid "Daemon Log Line"
-msgstr ""
+msgstr "Daemon naplósora"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Env Coordinator"
@@ -32148,417 +32152,419 @@ msgstr "Integrált környezetvezérlés"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Coordinates the actuators of the linked facility to optimise photosynthesis. VPD is the primary control target; temperature and humidity act as safety constraints. Actuators and sensors come from the linked facility. External environment data (outdoor temperature, humidity, wind, rain, solar, CO₂) comes from the facility's outdoor sensors, or optionally from the External Environment Context Collector function."
-msgstr ""
+msgstr "Összehangolja a csatolt létesítmény beavatkozóit a fotoszintézis optimalizálásához. A fő szabályozási cél a VPD; a hőmérséklet és a páratartalom biztonsági korlátként működik. A beavatkozók és az érzékelők a csatolt létesítményből származnak. A külső környezeti adatok (külső hőmérséklet, páratartalom, szél, eső, napsugárzás, CO₂) a létesítmény kültéri érzékelőiből vagy opcionálisan az External Environment Context Collector funkcióból érkeznek."
 
 #: aot_flask/static/js/common/aot-scale-input.js
 msgid "These values do not match any step — see them under [Advanced]."
-msgstr ""
+msgstr "Ezek az értékek egyik lépéshez sem illenek — lásd a [Speciális] alatt."
 
 #: aot_flask/routes_mcp_auth.py:64
 #: aot_flask/routes_mcp_auth.py:128
 msgid "Your permissions do not allow this action"
-msgstr ""
+msgstr "A jogosultságai nem teszik lehetővé ezt a műveletet"
 
 #: aot_flask/routes_mcp_auth.py:86
 msgid "The authorization server address must start with https:// (http only for localhost)."
-msgstr ""
+msgstr "Az engedélyezési kiszolgáló címének https://-sel kell kezdődnie (http csak localhostnál)."
 
 #: aot_flask/routes_mcp_auth.py:88
 msgid "The public MCP address must be a full address with a path, such as https://farm.example.com/mcp."
-msgstr ""
+msgstr "A nyilvános MCP-címnek teljes, útvonalat tartalmazó címnek kell lennie, például https://farm.example.com/mcp."
 
 #: aot_flask/routes_mcp_auth.py:90
 msgid "The public web address must be a full address such as https://farm.example.com."
-msgstr ""
+msgstr "A nyilvános webcímnek teljes címnek kell lennie, például https://farm.example.com."
 
 #: aot_flask/routes_mcp_auth.py:93
 msgid "To turn on central authentication, enter both the authorization server address and the public MCP address."
-msgstr ""
+msgstr "A központi hitelesítés bekapcsolásához adja meg az engedélyezési kiszolgáló címét és a nyilvános MCP-címet is."
 
 #: aot_flask/routes_mcp_auth.py:118
 msgid "MCP authentication settings saved."
-msgstr ""
+msgstr "Az MCP-hitelesítés beállításai elmentve."
 
 #: aot_flask/routes_mcp_auth.py:137
 msgid "Authorization server"
-msgstr ""
+msgstr "Engedélyezési kiszolgáló"
 
 #: aot_flask/routes_mcp_auth.py:138
 msgid "Public MCP address"
-msgstr ""
+msgstr "Nyilvános MCP-cím"
 
 #: aot_flask/routes_mcp_auth.py:139
 msgid "Authorization server metadata"
-msgstr ""
+msgstr "Az engedélyezési kiszolgáló metaadatai"
 
 #: aot_flask/routes_mcp_auth.py:140
 msgid "Signing keys"
-msgstr ""
+msgstr "Aláírókulcsok"
 
 #: aot_flask/routes_mcp_auth.py:141
 msgid "Account linking"
-msgstr ""
+msgstr "Fiókösszekötés"
 
 #: aot_flask/routes_mcp_auth.py:153
 msgid "Account linking is not set up yet. Ask an administrator to finish the MCP authentication settings."
-msgstr ""
+msgstr "A fiókösszekötés még nincs beállítva. Kérje meg a rendszergazdát, hogy fejezze be az MCP-hitelesítés beállításait."
 
 #: aot_flask/routes_mcp_auth.py:170
 msgid "The account link request expired or does not match. Try linking again."
-msgstr ""
+msgstr "A fiókösszekötési kérés lejárt vagy nem egyezik. Próbálja újra az összekötést."
 
 #: aot_flask/routes_mcp_auth.py:173
 msgid "The authorization server did not approve the account link."
-msgstr ""
+msgstr "Az engedélyezési kiszolgáló nem hagyta jóvá a fiókösszekötést."
 
 #: aot_flask/routes_mcp_auth.py:182
 #, python-format
 msgid "Could not link the account: %(err)s"
-msgstr ""
+msgstr "A fiók összekötése nem sikerült: %(err)s"
 
 #: aot_flask/routes_mcp_auth.py:186
 msgid "Your account is linked. AI connections signed in with this account now act as you."
-msgstr ""
+msgstr "A fiókja össze van kötve. Az ezzel a fiókkal bejelentkezett AI-kapcsolatok mostantól az Ön nevében járnak el."
 
 #: aot_flask/routes_mcp_auth.py:202
 msgid "Your account is unlinked. AI connections signed in with it can no longer act here."
-msgstr ""
+msgstr "A fiókja le van választva. Az azzal bejelentkezett AI-kapcsolatok már nem járhatnak el itt."
 
 #: tools/mcp_central.py:320
 msgid "The authorization server address is empty or not https."
-msgstr ""
+msgstr "Az engedélyezési kiszolgáló címe üres vagy nem https."
 
 #: tools/mcp_central.py:323
 msgid "The public MCP address is empty or malformed (it needs a path such as /mcp)."
-msgstr ""
+msgstr "A nyilvános MCP-cím üres vagy hibás (útvonal kell hozzá, például /mcp)."
 
 #: tools/mcp_central.py:330
 #, python-format
 msgid "Cannot reach %(address)s (%(error)s)."
-msgstr ""
+msgstr "A(z) %(address)s nem érhető el (%(error)s)."
 
 #: tools/mcp_central.py:340
 msgid "The server did not publish authorization server metadata."
-msgstr ""
+msgstr "A kiszolgáló nem tett közzé engedélyezési kiszolgáló metaadatokat."
 
 #: tools/mcp_central.py:343
 #, python-format
 msgid "The server says its issuer is \"%(issuer)s\", not the address entered."
-msgstr ""
+msgstr "A kiszolgáló szerint a kibocsátója „%(issuer)s”, nem a megadott cím."
 
 #: tools/mcp_central.py:346
 msgid "Authorization server metadata found."
-msgstr ""
+msgstr "Az engedélyezési kiszolgáló metaadatai megtalálva."
 
 #: tools/mcp_central.py:353
 #, python-format
 msgid "%(count)s signing key(s) published."
-msgstr ""
+msgstr "%(count)s aláírókulcs közzétéve."
 
 #: tools/mcp_central.py:354
 msgid "No ES256 signing keys at /.well-known/jwks.json."
-msgstr ""
+msgstr "Nincs ES256 aláírókulcs a /.well-known/jwks.json címen."
 
 #: tools/mcp_central.py:357
 msgid "client ID"
-msgstr ""
+msgstr "kliensazonosító"
 
 #: tools/mcp_central.py:358
 msgid "client secret"
-msgstr ""
+msgstr "kliens titka"
 
 #: tools/mcp_central.py:359
 msgid "public web address"
-msgstr ""
+msgstr "nyilvános webcím"
 
 #: tools/mcp_central.py:360
 msgid "Account linking is ready."
-msgstr ""
+msgstr "A fiókösszekötés készen áll."
 
 #: tools/mcp_central.py:361
 #, python-format
 msgid "Account linking needs: %(missing)s."
-msgstr ""
+msgstr "A fiókösszekötéshez szükséges: %(missing)s."
 
 #: aot_flask/templates/settings/general.html:192
 msgid "MCP Authentication"
-msgstr ""
+msgstr "MCP-hitelesítés"
 
 #: aot_flask/templates/settings/general.html:194
 msgid "Configure"
-msgstr ""
+msgstr "Beállítás"
 
 #: aot_flask/templates/settings/general.html:196
 #, python-format
 msgid "API keys, and access tokens from %(issuer)s"
-msgstr ""
+msgstr "API-kulcsok és a(z) %(issuer)s hozzáférési tokenjei"
 
 #: aot_flask/templates/settings/general.html:196
 msgid "API keys only"
-msgstr ""
+msgstr "Csak API-kulcsok"
 
 #: aot_flask/templates/settings/general.html:478
 msgid "MCP Authentication Settings"
-msgstr ""
+msgstr "MCP-hitelesítés beállításai"
 
 #: aot_flask/templates/settings/general.html:487
 msgid "Connection Methods"
-msgstr ""
+msgstr "Kapcsolódási módok"
 
 #: aot_flask/templates/settings/general.html:491
 msgid "Always accepted"
-msgstr ""
+msgstr "Mindig elfogadva"
 
 #: aot_flask/templates/settings/general.html:493
 msgid "An AI client sends a user's API key in the X-API-KEY header. Keys are issued under Settings > Users. This works on any network, including closed VPNs."
-msgstr ""
+msgstr "Az AI-kliens a felhasználó API-kulcsát az X-API-KEY fejlécben küldi. A kulcsokat a Beállítások > Felhasználók alatt lehet kiállítani. Bármilyen hálózaton működik, zárt VPN-eken is."
 
 #: aot_flask/templates/settings/general.html:496
 msgid "Central Authentication"
-msgstr ""
+msgstr "Központi hitelesítés"
 
 #: aot_flask/templates/settings/general.html:505
 msgid "Also accept access tokens issued by an OAuth authorization server, such as AoT Central Authentication. Sign-in and consent happen there; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
-msgstr ""
+msgstr "Az OAuth-engedélyezési kiszolgáló (például AoT Central Authentication) által kiállított hozzáférési tokenek elfogadása is. A bejelentkezés és a hozzájárulás ott történik; ez az AoT csak az egyes tokeneket ellenőrzi. Az alábbi címeken érhető el ez a kiszolgáló és az engedélyezési kiszolgáló — bármilyen tartomány vagy hálózat megfelel."
 
 #: aot_flask/templates/settings/general.html:508
 msgid "Addresses"
-msgstr ""
+msgstr "Címek"
 
 #: aot_flask/templates/settings/general.html:511
 msgid "Authorization Server"
-msgstr ""
+msgstr "Engedélyezési kiszolgáló"
 
 #: aot_flask/templates/settings/general.html:517
 msgid "The issuer address of the authorization server (https). Its signing keys are fetched from here, so this server must be able to reach it."
-msgstr ""
+msgstr "Az engedélyezési kiszolgáló kibocsátói címe (https). Az aláírókulcsait innen kéri le, ezért ennek a kiszolgálónak el kell érnie."
 
 #: aot_flask/templates/settings/general.html:520
 msgid "Public MCP Address"
-msgstr ""
+msgstr "Nyilvános MCP-cím"
 
 #: aot_flask/templates/settings/general.html:526
 msgid "The address AI clients connect to. Access tokens must name exactly this address. Route /mcp and /.well-known/oauth-protected-resource at this address to the MCP server (port 5700)."
-msgstr ""
+msgstr "Az a cím, amelyhez az AI-kliensek csatlakoznak. A hozzáférési tokeneknek pontosan ezt a címet kell megnevezniük. A /mcp és a /.well-known/oauth-protected-resource címet ezen a címen irányítsa az MCP-kiszolgálóra (5700-as port)."
 
 #: aot_flask/templates/settings/general.html:529
 msgid "Public Web Address"
-msgstr ""
+msgstr "Nyilvános webcím"
 
 #: aot_flask/templates/settings/general.html:535
 msgid "The address people open this AoT at. Account linking returns here. Shared with the Google integration setting."
-msgstr ""
+msgstr "Az a cím, amelyen az emberek megnyitják ezt az AoT-t. A fiókösszekötés ide tér vissza. Megosztva a Google-integráció beállításával."
 
 #: aot_flask/templates/settings/general.html:538
 msgid "Account Linking Client"
-msgstr ""
+msgstr "Fiókösszekötő kliens"
 
 #: aot_flask/templates/settings/general.html:548
 msgid "Client Secret"
-msgstr ""
+msgstr "Kliens titka"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Set by environment"
-msgstr ""
+msgstr "A környezet állítja be"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Saved — leave blank to keep"
-msgstr ""
+msgstr "Elmentve — hagyja üresen a megtartáshoz"
 
 #: aot_flask/templates/settings/general.html:555
 msgid "Issued by the authorization server when this site is registered. Used only to link a person's account there to their user here."
-msgstr ""
+msgstr "Az engedélyezési kiszolgáló állítja ki az oldal regisztrálásakor. Csak arra szolgál, hogy egy személy ottani fiókját az itteni felhasználójához kösse."
 
 #: aot_flask/templates/settings/general.html:557
 msgid "Fields that are greyed out are set by environment variables on this server and cannot be changed here."
-msgstr ""
+msgstr "A szürkített mezőket a kiszolgáló környezeti változói határozzák meg, és itt nem módosíthatók."
 
 #: aot_flask/templates/settings/general.html:561
 msgid "Register at the Authorization Server"
-msgstr ""
+msgstr "Regisztráció az engedélyezési kiszolgálón"
 
 #: aot_flask/templates/settings/general.html:564
 msgid "Resource"
-msgstr ""
+msgstr "Erőforrás"
 
 #: aot_flask/templates/settings/general.html:568
 msgid "Redirect URI"
-msgstr ""
+msgstr "Átirányítási URI"
 
 #: aot_flask/templates/settings/general.html:572
 msgid "Scopes"
-msgstr ""
+msgstr "Hatókörök"
 
 #: aot_flask/templates/settings/general.html:573
 msgid "required"
-msgstr ""
+msgstr "kötelező"
 
 #: aot_flask/templates/settings/general.html:575
 msgid "aot.read lets the AI read; aot.control lets it operate devices; aot.config lets it change settings. The user's own role still applies on top."
-msgstr ""
+msgstr "Az aot.read lehetővé teszi az AI-nak az olvasást; az aot.control az eszközök működtetését; az aot.config a beállítások módosítását. A felhasználó saját szerepköre ezen felül is érvényes."
 
 #: aot_flask/templates/settings/general.html:577
 msgid "Check Connection"
-msgstr ""
+msgstr "Kapcsolat ellenőrzése"
 
 #: aot_flask/templates/settings/general.html:579
 msgid "Check"
-msgstr ""
+msgstr "Ellenőrzés"
 
 #: aot_flask/templates/settings/general.html:586
 msgid "My Account"
-msgstr ""
+msgstr "Fiókom"
 
 #: aot_flask/templates/settings/general.html:589
 #, python-format
 msgid "Linked: %(who)s"
-msgstr ""
+msgstr "Összekötve: %(who)s"
 
 #: aot_flask/templates/settings/general.html:589
 msgid "Not linked"
-msgstr ""
+msgstr "Nincs összekötve"
 
 #: aot_flask/templates/settings/general.html:592
 msgid "Unlink My Account"
-msgstr ""
+msgstr "Fiókom leválasztása"
 
 #: aot_flask/templates/settings/general.html:594
 msgid "Link My Account"
-msgstr ""
+msgstr "Fiókom összekötése"
 
 #: aot_flask/templates/settings/general.html:598
 msgid "AI connections signed in at the authorization server act as the AoT user their account is linked to. Link your own account while signed in here as yourself."
-msgstr ""
+msgstr "Az engedélyezési kiszolgálóra bejelentkezett AI-kapcsolatok annak az AoT-felhasználónak a nevében járnak el, akivel a fiókjuk össze van kötve. Kösse össze a saját fiókját, miközben itt saját magaként van bejelentkezve."
 
 #: aot_flask/templates/settings/general.html:598
 msgid "Account linking needs the client ID, client secret and public web address to be saved first."
-msgstr ""
+msgstr "A fiókösszekötéshez előbb el kell menteni a kliensazonosítót, a klienstitkot és a nyilvános webcímet."
 
 #: aot_flask/templates/settings/general.html:631
 msgid "Checking…"
-msgstr ""
+msgstr "Ellenőrzés…"
 
 #: aot_flask/templates/settings/general.html:648
 msgid "The check could not be run. Reload the page and try again."
-msgstr ""
+msgstr "Az ellenőrzést nem sikerült futtatni. Töltse újra az oldalt, és próbálja újra."
 
 #: aot_flask/templates/settings/general.html:658
 msgid "Pass"
-msgstr ""
+msgstr "Megfelelt"
 
 msgid "Look at sensors, devices, schedules and notes."
-msgstr ""
+msgstr "Érzékelők, eszközök, ütemezések és jegyzetek megtekintése."
 
 msgid "Turn devices and functions on and off."
-msgstr ""
+msgstr "Eszközök és funkciók be- és kikapcsolása."
 
 msgid "Change settings, plots and records."
-msgstr ""
+msgstr "Beállítások, parcellák és bejegyzések módosítása."
 
 msgid "Read"
-msgstr ""
+msgstr "Olvasás"
 
 msgid "This AI app's request is not valid (%(reason)s). Go back to the app and try again."
-msgstr ""
+msgstr "Ennek az AI-alkalmazásnak a kérése érvénytelen (%(reason)s). Lépjen vissza az alkalmazásba, és próbálja újra."
 
 msgid "This AoT can act as the authorization server only at an https address (http only for localhost)."
-msgstr ""
+msgstr "Ez az AoT csak https-címen működhet engedélyezési kiszolgálóként (http csak localhostnál)."
 
 msgid "To turn on authentication, enter the public MCP address."
-msgstr ""
+msgstr "A hitelesítés bekapcsolásához adja meg a nyilvános MCP-címet."
 
 msgid "Settings were saved, but the signing key could not be created. Check that the data folder is writable."
-msgstr ""
+msgstr "A beállítások elmentve, de az aláírókulcsot nem sikerült létrehozni. Ellenőrizze, hogy az adatmappa írható-e."
 
 msgid "That connection was not found."
-msgstr ""
+msgstr "Ez a kapcsolat nem található."
 
 msgid "The connection was closed. That AI app has to be authorized again to use this AoT."
 msgstr ""
+"A kapcsolat le lett zárva. Az AI-alkalmazást újra fel kell hatalmazni, "
+"hogy használhassa ezt az AoT-t."
 
 msgid "The public MCP address must be https (http only for localhost)."
-msgstr ""
+msgstr "A nyilvános MCP-címnek https-nek kell lennie (http csak localhostnál)."
 
 msgid "Issuer (this server): %(issuer)s"
-msgstr ""
+msgstr "Kibocsátó (ez a kiszolgáló): %(issuer)s"
 
 msgid "Cannot create or read the signing key (%(error)s)."
-msgstr ""
+msgstr "Az aláírókulcs nem hozható létre vagy olvasható (%(error)s)."
 
 msgid "Allow AI access"
-msgstr ""
+msgstr "AI-hozzáférés engedélyezése"
 
 msgid "An AI app that calls itself \"%(client)s\" wants to use your account on this AoT."
-msgstr ""
+msgstr "Egy „%(client)s” nevű AI-alkalmazás az Ön fiókját szeretné használni ezen az AoT-n."
 
 msgid "Signed in as %(user)s."
-msgstr ""
+msgstr "Bejelentkezve mint %(user)s."
 
 msgid "What it may do"
-msgstr ""
+msgstr "Mit tehet"
 
 msgid "What it can actually do is limited by your role on this AoT. You can cut the connection off by changing your password or from Settings."
-msgstr ""
+msgstr "Hogy valójában mit tehet, azt az Ön ezen az AoT-n betöltött szerepköre korlátozza. A kapcsolatot a jelszava megváltoztatásával vagy a Beállításokból szakíthatja meg."
 
 msgid "Deny"
-msgstr ""
+msgstr "Elutasítás"
 
 msgid "API keys, and access tokens issued by this AoT"
-msgstr ""
+msgstr "API-kulcsok és az ezen az AoT-n kiállított hozzáférési tokenek"
 
 msgid "OAuth Authentication"
-msgstr ""
+msgstr "OAuth-hitelesítés"
 
 msgid "Also accept OAuth access tokens, which is how claude.ai connectors sign in. Choose below who issues them. API keys keep working either way."
-msgstr ""
+msgstr "OAuth-hozzáférési tokenek elfogadása is, amelyekkel a claude.ai-összekötők bejelentkeznek. Lent válassza ki, ki állítja ki őket. Az API-kulcsok mindkét esetben tovább működnek."
 
 msgid "Token Issuer"
-msgstr ""
+msgstr "Tokenkibocsátó"
 
 msgid "Central (AoT Central Authentication)"
-msgstr ""
+msgstr "Központi (AoT Central Authentication)"
 
 msgid "This AoT (built in)"
-msgstr ""
+msgstr "Ez az AoT (beépített)"
 
 msgid "Sign-in and consent happen at a separate authorization server; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
-msgstr ""
+msgstr "A bejelentkezés és a hozzájárulás külön engedélyezési kiszolgálón történik; ez az AoT csak az egyes tokeneket ellenőrzi. Az alábbi címeken érhető el ez a kiszolgáló és az engedélyezési kiszolgáló — bármilyen tartomány vagy hálózat megfelel."
 
 msgid "This AoT signs people in and issues the tokens itself, so no other server is needed. The AI service (for example claude.ai) reaches it over the internet, so it needs a public https address. Only one of the two can be on at a time."
-msgstr ""
+msgstr "Ez az AoT maga jelentkezteti be az embereket és állítja ki a tokeneket, ezért másik kiszolgálóra nincs szükség. Az AI-szolgáltatás (például a claude.ai) az interneten át éri el, ezért nyilvános https-címre van szüksége. A kettő közül egyszerre csak az egyik lehet bekapcsolva."
 
 msgid "Before You Turn This On"
-msgstr ""
+msgstr "Mielőtt bekapcsolja"
 
 msgid "Opening this AoT to the internet exposes its sign-in page and the /mcp address to everyone. Use strong passwords and turn on two-factor authentication (TOTP) for every account that can control devices."
-msgstr ""
+msgstr "Ha ezt az AoT-t megnyitja az internet felé, a bejelentkezési oldala és a /mcp cím mindenki számára elérhető lesz. Használjon erős jelszavakat, és kapcsolja be a kétfaktoros hitelesítést (TOTP) minden olyan fióknál, amely eszközöket vezérelhet."
 
 msgid "On a private network or VPN the AI service cannot reach this AoT. Use an API key there instead."
-msgstr ""
+msgstr "Magánhálózaton vagy VPN-en az AI-szolgáltatás nem éri el ezt az AoT-t. Ott használjon inkább API-kulcsot."
 
 msgid "Route the public address to this AoT like this: /mcp and /.well-known/oauth-protected-resource go to the MCP server (port 5700); everything else, including /authorize, /token, /register, /revoke and /.well-known/oauth-authorization-server, goes to the web server (port 8084)."
-msgstr ""
+msgstr "A nyilvános címet így irányítsa erre az AoT-re: a /mcp és a /.well-known/oauth-protected-resource az MCP-kiszolgálóra (5700-as port) megy; minden más, beleértve a /authorize, /token, /register, /revoke és /.well-known/oauth-authorization-server címeket, a webkiszolgálóra (8084-es port)."
 
 msgid "Accepted Redirect Addresses"
-msgstr ""
+msgstr "Elfogadott átirányítási címek"
 
 msgid "Only AI apps that register one of these addresses can connect. http://localhost and http://127.0.0.1 are for tools that run on a person's own computer, such as Claude Code."
-msgstr ""
+msgstr "Csak azok az AI-alkalmazások csatlakozhatnak, amelyek ezen címek egyikét regisztrálják. A http://localhost és a http://127.0.0.1 a személy saját számítógépén futó eszközöknek való, például a Claude Code-nak."
 
 msgid "This AoT is its own authorization server at the same web address, so its issuer is this address without the path."
-msgstr ""
+msgstr "Ez az AoT ugyanazon a webcímen a saját engedélyezési kiszolgálója, így a kibocsátója ez a cím útvonal nélkül."
 
 msgid "My Connected AI Apps"
-msgstr ""
+msgstr "Összekötött AI-alkalmazásaim"
 
 msgid "last used"
-msgstr ""
+msgstr "utoljára használva"
 
 msgid "No AI app is connected with your account yet."
-msgstr ""
+msgstr "Még nincs AI-alkalmazás összekötve a fiókjával."
 
 msgid "The map cannot be displayed. Browser graphics acceleration (WebGL) may be off, or all available map views are in use. Close other map windows or reload the page."
-msgstr ""
+msgstr "A térkép nem jeleníthető meg. A böngésző grafikus gyorsítása (WebGL) kikapcsolt lehet, vagy az összes elérhető térképnézet használatban van. Zárjon be más térképablakokat, vagy töltse újra az oldalt."
 
 #: aot/aot_flask/static/js/geo/design/aot-geo-water-pressure.js
 msgid "Horizontal / slant"
@@ -33329,3 +33335,56 @@ msgstr "Törli ezt a berendezést?"
 #: aot/aot_flask/utils/utils_settings.py
 msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
 msgstr "A Digitális iker szolgáltatás nem válaszol. Az AoT magától elindítja, ez néhány percig tarthat. Ez az oldal magától frissül."
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Show on dashboard"
+msgstr "Megjelenítés az irányítópulton"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Set direction"
+msgstr "Irány beállítása"
+
+#: aot/aot_flask/templates/pages/geo/geo_design.html
+msgid "Address and directions"
+msgstr "Cím és útvonal"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute"
+msgstr "Jóváhagyás és végrehajtás"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute All"
+msgstr "Összes jóváhagyása és végrehajtása"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "Sign in again to approve this action."
+msgstr "Jelentkezzen be újra a művelet jóváhagyásához."
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "You do not have permission to run this action."
+msgstr "Nincs jogosultsága a művelet végrehajtásához."
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "The permission check failed, so this action was not run."
+msgstr "A jogosultság-ellenőrzés sikertelen volt, ezért a művelet nem futott le."
+
+#: aot/ai/services/chat_approval_messages.py
+#, python-format
+msgid "%(name)s has %(count)d channels (%(channels)s). Ask again and name the channel to use. Nothing was sent."
+msgstr "%(name)s %(count)d csatornás (%(channels)s). Kérje újra, és nevezze meg a csatornát. Semmi sem lett elküldve."
+
+#: aot/aot_flask/app.py
+msgid "This API key is read-only. It can read data but cannot make changes, including GET routes that change something."
+msgstr "Ez az API-kulcs csak olvasható. Adatokat olvashat, de nem módosíthat, a módosító GET-útvonalakon keresztül sem."
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Approved before"
+msgstr "Korábban jóváhagyva"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Until approved again"
+msgstr "Újbóli jóváhagyásig"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Does not run"
+msgstr "Nem fut le"

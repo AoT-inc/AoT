@@ -355,7 +355,7 @@
   // and .fail() ("did not answer") paths so both say the same thing.
   function markAllDisconnected() {
     {% for each_output in output %}
-    {% for each_output_channel in dict_outputs[each_output.output_type]['channels_dict'] %}
+    {% for each_output_channel in (dict_outputs.get(each_output.output_type) or {}).get('channels_dict', {}) %}
     if (document.getElementById("{{each_output.unique_id}}-{{each_output_channel}}-input-output-state")) {
       document.getElementById("{{each_output.unique_id}}-{{each_output_channel}}-input-output-state").className = 'form-control btn btn-primary btn-sm btn-block fault-background';
       document.getElementById("{{each_output.unique_id}}-{{each_output_channel}}-input-output-state").value = {{ _('No Connection')|tojson }};
@@ -661,6 +661,15 @@
       if (!$form.length) {
         $form = $(button).parents('form');
       }
+    }
+
+    // Delete must not depend on the settings form: when it never loaded (e.g. the
+    // output's driver is not installed here) post the card's own form, which
+    // carries the CSRF token and output_id — all output_delete reads.
+    if (!$form.length && action === 'output_delete') {
+      var delMatch = /^mod_output_form_(.+)$/.exec(formId || '');
+      var cardEl = delMatch ? document.getElementById('output_status_' + delMatch[1]) : null;
+      if (cardEl) $form = $(cardEl).closest('form');
     }
 
     if (!$form.length) {

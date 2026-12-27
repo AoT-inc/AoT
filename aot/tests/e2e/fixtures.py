@@ -121,9 +121,14 @@ CAMERA_IMAGE_URL = 'http://127.0.0.1/static/img/aot-hero-dashboard-v2.jpg'
 # 일정 — 달력에 뜨는지 보는 데 쓴다.
 SCHEDULE_TITLE = 'E2E Scheduled Run'
 
-# AI 승인 대기 — 모두 E2E Virtual Multi 를 켜 달라는 요청이다. 검사마다 상태를
-# 바꾸므로(승인·거부) 한 건을 나눠 쓰지 않고 쓰임새별로 따로 둔다.
+# AI 승인 대기 — 검사마다 상태를 바꾸므로(승인·거부) 한 건을 나눠 쓰지 않고
+# 쓰임새별로 따로 둔다. 승인 실행 건(APPROVE)은 채널이 하나뿐인 E2E State Fan 을,
+# 나머지는 E2E Virtual Multi 를 켜 달라는 요청이다. operate_device 는 채널이 여럿인
+# 출력에 channel 을 주지 않으면 고르지 않고 거절한다(#883) — AMBIGUOUS 가 그 거절을
+# 고정한다. channel 을 주면 그 채널만 켠다(#904, CHANNEL).
 APPROVAL_FOR_APPROVE = 'E2E Approval Approve'
+APPROVAL_FOR_AMBIGUOUS = 'E2E Approval Ambiguous'
+APPROVAL_FOR_CHANNEL = 'E2E Approval Channel'    # E2E Virtual Multi 의 채널 1 만 켜 달라는 요청
 APPROVAL_FOR_REJECT = 'E2E Approval Reject'
 APPROVAL_FOR_GUEST = 'E2E Approval Guest'
 

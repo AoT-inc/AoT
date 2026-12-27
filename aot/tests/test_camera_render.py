@@ -157,3 +157,32 @@ def test_two_starts_cannot_both_run(cam):
     assert cr.start(cam, day, popen=slow)['reason'] == 'busy'
     assert len(procs) == 1
     procs[0].wait()
+
+
+def test_state_writes_from_two_threads_do_not_collide(cam):
+    """The request thread (status) and the job thread (_finish) both write one camera's state file.
+    A temp name shared by the whole process made one rename fail with FileNotFoundError."""
+    import json
+    import threading
+    uid = cam.unique_id
+    errors = []
+    gate = threading.Barrier(2)
+
+    def writer(tag):
+        gate.wait()
+        for i in range(300):
+            try:
+                cr._write(uid, state='running', tag=tag, i=i)
+            except Exception as exc:                            # noqa: BLE001
+                errors.append(exc)
+                return
+
+    threads = [threading.Thread(target=writer, args=(t,)) for t in ('a', 'b')]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == []
+    with open(cr._state_path(uid)) as f:
+        assert json.load(f)['state'] == 'running'
+    assert [n for n in os.listdir(cr.STATE_DIR) if n.endswith('.tmp')] == []    # no temp left behind

@@ -139,10 +139,31 @@
           </div>
           {% endif %}
           {% endif %}
-          {% if d.duration_sec %}
+          {#- 장치 제어 예약: 제목(사람이 쓴 글) 옆에 **실행할 명령**(해석 결과)을 따로 둔다 —
+              캘린더에서 들인 '50%' 처럼 글과 명령이 다르게 읽히는 경우를 승인 전에 본다. -#}
+          {% if d.display_command %}
+          <div class="aot-modal-option-row">
+            <div class="aot-modal-option-label">{{ _('Command') }}</div>
+            <div class="aot-modal-option-control aot-control-grow justify-content-end">{{ d.display_command }}</div>
+          </div>
+          {% endif %}
+          {#- 시간은 실행이 따르는 값(_job_command_display) — 일정 칸 길이가 아니다. -#}
+          {% if d.display_duration_min %}
           <div class="aot-modal-option-row">
             <div class="aot-modal-option-label">{{ _('Duration') }}</div>
-            <div class="aot-modal-option-control aot-control-grow justify-content-end">{{ (d.duration_sec // 60) }} {{ _('min') }}</div>
+            <div class="aot-modal-option-control aot-control-grow justify-content-end">{{ d.display_duration_min }} {{ _('min') }}</div>
+          </div>
+          {% endif %}
+          {#- 승인한 뒤 캘린더에서 실행할 내용이 바뀌어 다시 승인을 기다리는 예약 —
+              전에 승인한 내용과, 그 사이에는 돌지 않는다는 것을 같은 행으로 보인다. -#}
+          {% if d.display_approved_before %}
+          <div class="aot-modal-option-row">
+            <div class="aot-modal-option-label">{{ _('Approved before') }}</div>
+            <div class="aot-modal-option-control aot-control-grow justify-content-end text-right aot-break-word">{{ d.display_approved_before }}</div>
+          </div>
+          <div class="aot-modal-option-row">
+            <div class="aot-modal-option-label">{{ _('Until approved again') }}</div>
+            <div class="aot-modal-option-control aot-control-grow justify-content-end">{{ _('Does not run') }}</div>
           </div>
           {% endif %}
         </div>

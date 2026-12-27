@@ -12,7 +12,6 @@ from aot.config_translations import TRANSLATIONS
 from aot.databases.models import DisplayOrder, Method, MethodData
 from aot.aot_flask.extensions import db
 from aot.aot_flask.forms import forms_method
-from aot.aot_flask.routes_static import inject_variables
 from aot.aot_flask.utils import utils_general, utils_method
 from aot.utils.method import create_method_handler
 from aot.utils.outputs import output_types
@@ -29,7 +28,9 @@ blueprint = Blueprint('routes_method',
 @blueprint.context_processor
 @flask_login.login_required
 def inject_dictionary():
-    return inject_variables()
+    # inject_variables 는 routes_static 의 app_context_processor 로 모든 렌더에
+    # 이미 실린다. 다시 부르면 같은 값을 렌더마다 한 번 더 계산한다. 로그인 확인만 남긴다.
+    return {}
 
 
 @blueprint.context_processor

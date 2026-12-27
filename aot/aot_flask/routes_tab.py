@@ -8,7 +8,6 @@ import flask_login
 from flask import Blueprint, request, jsonify, url_for, redirect
 from aot.services.tab_service import TabService, TAB_PAGE_TYPES
 from aot.aot_flask.utils import utils_general
-from aot.aot_flask.routes_static import inject_variables
 
 logger = logging.getLogger('aot.aot_flask.routes_tab')
 
@@ -21,7 +20,9 @@ blueprint = Blueprint('routes_tab',
 @blueprint.context_processor
 @flask_login.login_required
 def inject_dictionary():
-    return inject_variables()
+    # inject_variables 는 routes_static 의 app_context_processor 로 모든 렌더에
+    # 이미 실린다. 다시 부르면 같은 값을 렌더마다 한 번 더 계산한다. 로그인 확인만 남긴다.
+    return {}
 
 
 @blueprint.route('/tab/list', methods=['GET'])

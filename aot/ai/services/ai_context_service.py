@@ -465,7 +465,9 @@ class AIContextService:
 
             def _fmt(n):
                 try:
-                    t = n.date_time.strftime('%Y-%m-%d') if n.date_time else ''
+                    # Placed note → that place's clock, else the farm clock (same as
+                    # the 'created' field below and knowledge_search).
+                    t = to_tz(n.date_time, n.target_id or FARM).strftime('%Y-%m-%d') if n.date_time else ''
                 except Exception:
                     t = ''
                 txt = (n.note or n.name or '').strip().replace('\n', ' ')
@@ -994,7 +996,8 @@ class AIContextService:
                     "topic": n.target_type,
                     "content": n.note,
                     "tags": tags,
-                    "created": n.date_time.isoformat()
+                    # 장소 노트는 그 장소의 시계, 아니면 농장 시계 — 오프셋을 단다(맨 ISO 는 AI 가 현지로 읽는다)
+                    "created": iso_at(n.date_time, n.target_id or FARM)
                 })
             
             # 2. Strategic AITasks (Major goals or milestones)

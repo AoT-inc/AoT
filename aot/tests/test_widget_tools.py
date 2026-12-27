@@ -16,7 +16,8 @@ AI 가 대시보드를 만질 수 있게 되면서 새로 생긴 위험 두 가�
    "설정했다는데 화면이 안 바뀐다" 로 나타나고, 그때 원인이 위젯인지 도구인지
    가릴 방법이 없다.
 
-DB·데몬·앱 컨텍스트를 쓰지 않는다 — 순수 로직과 소스 검사만 본다.
+DB·데몬·앱 컨텍스트를 쓰지 않는다 — 순수 로직과 소스 검사만 본다. 장치·측정을 고르는
+옵션은 실제 장치와 맞춰 보므로 `test_mcp_option_names.py` 가 본다.
 """
 import ast
 import inspect
@@ -32,17 +33,16 @@ class TestWidgetOptionCoercion(unittest.TestCase):
         {'id': 'count', 'type': 'integer'},
         {'id': 'ratio', 'type': 'float'},
         {'id': 'shown', 'type': 'bool'},
-        {'id': 'source', 'type': 'select_measurement'},
         {'id': 'label', 'type': 'text'},
     ]}
 
     def test_types_are_coerced(self):
         clean, errors = Service._coerce_widget_options(
             self.SCHEMA, {'count': '5', 'ratio': '1.5', 'shown': 1,
-                          'source': 'abc,input,0', 'label': 'x'})
+                          'label': 'x'})
         self.assertEqual(errors, [])
         self.assertEqual(clean, {'count': 5, 'ratio': 1.5, 'shown': True,
-                                 'source': 'abc,input,0', 'label': 'x'})
+                                 'label': 'x'})
 
     def test_unknown_option_is_rejected_not_ignored(self):
         clean, errors = Service._coerce_widget_options(

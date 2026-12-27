@@ -198,16 +198,18 @@ def _plot_ended_on(controller):
 from aot.tools.data_tools.definition import DefinitionToolsMixin
 from aot.tools.data_tools.function import FunctionToolsMixin
 from aot.tools.data_tools.device import DeviceToolsMixin
+from aot.tools.data_tools.device_panel import DevicePanelToolsMixin
 from aot.tools.data_tools.measurement import MeasurementToolsMixin
 from aot.tools.data_tools.schedule import ScheduleToolsMixin
 from aot.tools.data_tools.record import RecordToolsMixin
 from aot.tools.data_tools.space import SpaceToolsMixin
 from aot.tools.data_tools.water import WaterToolsMixin
+from aot.tools.data_tools.route import RouteToolsMixin
 from aot.tools.data_tools.system import SystemToolsMixin
 from aot.tools.data_tools._common import CommonToolsMixin
 
 
-class AoTDataToolService(DefinitionToolsMixin, FunctionToolsMixin, DeviceToolsMixin, MeasurementToolsMixin, ScheduleToolsMixin, RecordToolsMixin, SpaceToolsMixin, WaterToolsMixin, SystemToolsMixin, CommonToolsMixin):
+class AoTDataToolService(DefinitionToolsMixin, FunctionToolsMixin, DeviceToolsMixin, DevicePanelToolsMixin, MeasurementToolsMixin, ScheduleToolsMixin, RecordToolsMixin, SpaceToolsMixin, WaterToolsMixin, RouteToolsMixin, SystemToolsMixin, CommonToolsMixin):
     """
     AoT 내부 데이터를 AI 도구 규격에 맞게 제공하는 서비스 레이어.
     가상 MCP 워커(mcp_aot)가 이를 호출합니다.

@@ -24,7 +24,6 @@ from aot.aot_flask.extensions import db
 from aot.aot_flask.utils.utils_trace import trace_modal
 from aot.aot_flask.utils.utils_lazy import Lazy, val
 from aot.aot_flask.forms import forms_action, forms_input
-from aot.aot_flask.routes_static import inject_variables
 from aot.aot_flask.utils import utils_action, utils_device_catalog, utils_general, utils_input
 from aot.space.device_membership import map_for_device
 from aot.aot_flask.utils.utils_general import generate_form_action_list
@@ -74,7 +73,10 @@ def _load_map_overlays(map_uuid):
 @blueprint.context_processor
 @flask_login.login_required
 def inject_dictionary():
-    return inject_variables()
+    # inject_variables 는 routes_static 의 app_context_processor 로 모든 렌더에
+    # 이미 실린다. 여기서 다시 부르면 같은 값을 한 번 더 계산한다(설정 모달
+    # 조각 하나에 SQL 약 25문). 로그인 확인만 남긴다.
+    return {}
 
 
 @blueprint.route('/i2c_scan')
@@ -278,6 +280,9 @@ def page_input():
             Input.tab_id == current_tab.unique_id
         ).order_by(Input.position_y, Input.id).all()
 
+    from aot.utils.device_blueprint import exclude_transport_inputs
+    input_dev = exclude_transport_inputs(input_dev)
+
     each_input = None
     each_action = None
 
@@ -329,6 +334,16 @@ def page_input():
     dict_inputs = parse_input_information()
     dict_actions = parse_action_information()
 
+    # A device whose driver is not installed on this system (a driver kept out of
+    # this tree, or removed) has no option list to draw: the form templates index
+    # dict_inputs by the driver name and fail mid-render with a 500. Answer like a
+    # missing input instead — the page shows its usual "could not load settings"
+    # in the card and the user can retry; the row itself is left untouched.
+    if input_type == 'options' and each_input.device not in dict_inputs:
+        logger.warning("input %s: driver '%s' is not installed here — no settings form",
+                       each_input.unique_id, each_input.device)
+        return "Input driver not installed", 404
+
     # 소속 장치 배지(설계 6.3/8/9) — primary(parent_device_id) + secondary
     # (DeviceMember) 를 합쳐 카드마다 배지가 0개 이상 나올 수 있다. 장치
     # 개수가 적어 전체를 한 번에 읽어 두는 편이 N+1보다 싸다.
@@ -377,9 +392,10 @@ def page_input():
     # (N+1 — was adding a per-card DB round trip to the page's TTFB).
     def _measure_units_and_enabled():
         units, enabled = {}, {}
+        # One read of the conversion table, not one per measurement (503 rows).
+        conversion_by_id = {c.unique_id: c for c in Conversion.query.all()}
         for each_measurement in DeviceMeasurements.query.all():
-            conversion = Conversion.query.filter(
-                Conversion.unique_id == each_measurement.conversion_id).first()
+            conversion = conversion_by_id.get(each_measurement.conversion_id)
             _, m_unit, _ = return_measurement_info(each_measurement, conversion)
             units[each_measurement.unique_id] = m_unit
             if each_measurement.is_enabled:
@@ -711,7 +727,9 @@ def page_input():
                                tabs=tabs,
                                current_tab=current_tab)
     elif input_type == 'actions':
-        return render_template('pages/actions.html',
+        if not each_action:
+            return "Action not found", 404
+        return render_template('pages/data_options/input_actions.html',
                                and_=and_,
                                action=action,
                                choices_actions=choices_actions,

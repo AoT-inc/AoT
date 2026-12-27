@@ -137,8 +137,17 @@ class PhysicalControlResolver(BaseActionResolver):
         if device_id and 'channel' not in arguments:
             try:
                 from aot.databases.models.output import OutputChannel
-                oc = OutputChannel.query.filter_by(output_id=device_id).first()
-                if oc is not None and oc.channel is not None:
+                rows = OutputChannel.query.filter_by(output_id=device_id).all()
+                # Fill in only when there is exactly one channel. With several,
+                # picking one would be a guess on a physical command: pass none
+                # on so operate_device refuses as 'ambiguous' and names them.
+                oc = rows[0] if len(rows) == 1 else None
+                if len(rows) > 1:
+                    logger.info(
+                        f"[PhysicalControl][CHANNEL_AMBIGUOUS] device_id='{device_id}' "
+                        f"has {len(rows)} channels and none was given; not choosing one."
+                    )
+                elif oc is not None and oc.channel is not None:
                     arguments = dict(arguments)
                     arguments['channel'] = oc.channel
                     logger.info(
@@ -189,7 +198,11 @@ class PhysicalControlResolver(BaseActionResolver):
              confirmed" 로 기록됐다. 실행 증거가 없는 것을 성공이라 부르는 것이
              정확히 PC-099 가 금지하는 것이다.
         """
-        if result.get('status') == 'error':
+        # 브리지는 MCP `isError` 응답을 status 'error' 로 돌려준다(검토 SF-AI-03).
+        # 그 안의 내용(`performed:"unknown"` 등)은 아래 해석을 그대로 거친다.
+        _is_error_reply = bool((result.get('result') or {}).get('isError')) \
+            if isinstance(result.get('result'), dict) else False
+        if result.get('status') == 'error' and not _is_error_reply:
             # 요청이 서버에 닿은 뒤 끊겼다(시간 초과·크래시·실행 중 예외) — 도구가
             # 이미 장치를 움직였을 수 있다. "실패" 라고 하면 재시도로 두 번 움직인다.
             if result.get('dispatched') is True:

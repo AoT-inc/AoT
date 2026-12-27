@@ -78,7 +78,8 @@ INPUT_INFORMATION = {
     'listener': True,
     'options_enabled': [
         'measurements_select',
-        'max_age_only'
+        'period',        # expected interval between values — a listener does not poll on it,
+                        # but freshness falls back to it until arrivals are measured
     ],
     'options_disabled': ['interface'],
 

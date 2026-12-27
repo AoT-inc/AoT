@@ -150,8 +150,9 @@ class DeviceToolsMixin:
             # 태울 근거가 없으므로 후보를 그대로 낸다.
             if not query:
                 results = []
-                for item in Input.query.filter(
-                        Input.unique_id.in_(list(candidate_ids))).all():
+                from aot.utils.device_blueprint import exclude_transport_inputs
+                for item in exclude_transport_inputs(Input.query.filter(
+                        Input.unique_id.in_(list(candidate_ids))).all()):
                     results.append(_tag_sim({"id": item.unique_id, "name": item.name, "type": "input", "device": item.device},
                          item.name))
                 for item in Output.query.filter(
@@ -251,9 +252,10 @@ class DeviceToolsMixin:
 
             for term in search_terms:
                 q = f"%{term}%"
-                for item in Input.query.filter(
+                from aot.utils.device_blueprint import exclude_transport_inputs
+                for item in exclude_transport_inputs(Input.query.filter(
                     or_(Input.name.like(q), Input.device.like(q))
-                ).all():
+                ).all()):
                     if item.unique_id not in seen_ids:
                         seen_ids.add(item.unique_id)
                         results.append(_tag_sim({"id": item.unique_id, "name": item.name, "type": "input", "device": item.device},
@@ -578,7 +580,8 @@ class DeviceToolsMixin:
         try:
             results = []
             seen_ids = set()
-            for item in Input.query.all():
+            from aot.utils.device_blueprint import exclude_transport_inputs
+            for item in exclude_transport_inputs(Input.query.all()):
                 if item.unique_id not in seen_ids:
                     seen_ids.add(item.unique_id)
                     # active — 켜짐 여부(출력은 켜고 끄는 상태가 아니라 칸이 없다).
@@ -777,9 +780,16 @@ class DeviceToolsMixin:
             db.session.rollback()
             logger.warning(f"[operate_device_tool] return schedule archive failed: {e}")
 
+    @staticmethod
+    def _channel_list(rows):
+        """"CH0 'Valve 0', CH1 ..." — 사람이 읽는 채널 목록(UUID 없음)."""
+        return ", ".join(
+            f"CH{r.channel}" + (f" '{r.name}'" if getattr(r, 'name', '') else '')
+            for r in rows)
+
     @classmethod
     def operate_device_tool(cls, device_id, state, duration_seconds=None,
-                            duration_minutes=None, **kwargs):
+                            duration_minutes=None, channel=None, **kwargs):
         """
         [분류 A - 물리 제어 전용 도구]
         장치를 직접 제어합니다. (on, off, open, close, set_value 등)
@@ -838,11 +848,35 @@ class DeviceToolsMixin:
             # Eliminates 'output channel doesn't exist: None' — channel=0 is a valid integer.
             resolved_uid = target.unique_id
             output_channel = None
+            multi_channels = None
+            picked_row = None
             try:
                 from aot.databases.models.output import OutputChannel as _OC
-                oc_row = (_OC.query.filter_by(output_id=resolved_uid)
-                          .order_by(_OC.channel).first())
-                if oc_row is not None and oc_row.channel is not None:
+                oc_rows = (_OC.query.filter_by(output_id=resolved_uid)
+                           .order_by(_OC.channel).all())
+                oc_row = oc_rows[0] if oc_rows else None
+                # 채널이 여럿인 출력(릴레이 보드 등)은 `channel` 로 고른다. 안 주면 예전처럼
+                # 가장 낮은 채널을 켜고 성공이라 하지 않고, 채널을 밝혀 거절한다(검토 O-1).
+                # 준 채널은 불변 번호(OutputChannel.channel)로 찾고, 없으면 보내지 않는다.
+                if channel not in (None, ''):
+                    try:
+                        want = int(str(channel).strip())
+                    except (TypeError, ValueError):
+                        want = None
+                    pick = next((r for r in oc_rows if want is not None
+                                 and r.channel is not None and int(r.channel) == want), None)
+                    if pick is None:
+                        return {"error": (
+                                    f"Output '{target.name}' has no channel {channel}; "
+                                    f"channels: {cls._channel_list(oc_rows) or 'none'}. "
+                                    f"Nothing was sent."),
+                                "reason_code": "unknown_channel",
+                                "dispatched": False}
+                    output_channel = int(pick.channel)
+                    picked_row = pick
+                elif len(oc_rows) > 1:
+                    multi_channels = oc_rows
+                elif oc_row is not None and oc_row.channel is not None:
                     output_channel = int(oc_row.channel)
                     logger.info(
                         f"[operate_device_tool][CHANNEL_RESOLVED] "
@@ -865,6 +899,15 @@ class DeviceToolsMixin:
                     f"[PC-099-ERROR][CHANNEL_LOOKUP_FAILED] OutputChannel query failed "
                     f"for device='{resolved_uid}': {_ch_err}"
                 )
+
+            if multi_channels:
+                listed = cls._channel_list(multi_channels)
+                return {"error": (
+                            f"Output '{target.name}' has {len(multi_channels)} channels "
+                            f"({listed}); pass channel=<number> to choose one. "
+                            f"Nothing was sent."),
+                        "reason_code": "ambiguous",
+                        "dispatched": False}
 
             # 5. 출력 모듈이 받는 명령 형식으로 바꾼다. 데몬의 output_on_off 는
             # 모듈이 모르는 형식(PWM 출력에 'sec', 값 출력에 'on')을 받으면
@@ -915,6 +958,8 @@ class DeviceToolsMixin:
             
             logger.info(f"[operate_device_tool] OK: device={resolved_uid}({target.name}), state={state}, duration={duration}s")
             out = {"status": "success", "execution_result": out_msg}
+            if picked_row is not None and len(oc_rows) > 1:
+                out["channel"] = output_channel
             if plan['output_type'] == 'sec':
                 out["resolved_duration"] = duration
             else:

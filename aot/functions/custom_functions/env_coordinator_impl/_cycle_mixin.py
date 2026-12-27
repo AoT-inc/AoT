@@ -2126,11 +2126,7 @@ class CycleMixin:
             external, _od_cache = self._collect_external_context(max_age)
             internal = self._collect_internal(
                 max_age, outdoor_data=_od_cache or None) or {}
-            self._compute_light_est(internal, external)
-            gate_env    = self._build_gate_env(internal, external)
-            gate_result = self._pre_gate.evaluate(gate_env, self._profiles,
-                                                  self.unique_id)
-            self._note_frost(gate_result, gate_env, internal)
+            gate_env, gate_result = self._evaluate_pre_gate(internal, external)
         except Exception as exc:
             self.logger.error(
                 'EnvCoordinator: 운전 시간대 밖 안전 게이트 평가 실패 — '
@@ -2287,6 +2283,8 @@ class CycleMixin:
                 _LC.write_sensor_status(
                     uid, _sensor_status.snapshot(self),
                     facility_id=self.geo_facility_id_device_id or None)
+            # 실내 값이 없어도 비·강풍 게이트는 돈다(검토 E-4) — `_helpers_mixin`.
+            self._gate_without_internal(internal, external, cycle_sec)
             return
 
         # ── 분무용 물 공급(`water_supply`) — internal['_water_available'] 에 싣는다 ──────

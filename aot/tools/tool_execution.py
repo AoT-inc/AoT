@@ -1783,9 +1783,9 @@ def _execute_tool(app, tool_name, arguments, agent_id="unknown", role=None,
     if tool_name == "set_tool_profile":
         arguments = dict(arguments, key_id=getattr(role, "key_id", None),
                          link_id=getattr(role, "link_id", None))
-    # 화면 조회도 **부른 키 주인의 것**만 — 인자의 user_id 는 무엇이든 덮어쓴다.
-    # 예보도 같은 키 주인의 화면에서 "지금 보는 장소" 를 읽는다.
-    if tool_name in ("get_screen", "screen_action", "get_weather_forecast"):
+    # 화면 조회도 **부른 키 주인의 것**만 — 인자의 user_id 는 무엇이든 덮어쓴다. 예보도 같은 키 주인의 화면에서
+    # "지금 보는 장소" 를, 길 찾기는 "여기"(화면이 알려 온 현재 위치)를 읽고, 경로 즐겨찾기는 그 사람의 개인용까지 보인다(남의 개인용은 안 보인다).
+    if tool_name in ("get_screen", "screen_action", "get_weather_forecast", "find_route", "find_routes", "record_route"):
         arguments = dict(arguments, user_id=scope_user_uuid)
     # AI 수신함 카드(screen_action post)의 보낸 쪽 이름은 **인증된 연결의 키**에서만 온다 —
     # 인자로 들어온 ai_key_id/ai_link_id 는 무엇이든 덮어쓴다(출처 위조 방지).
@@ -1927,7 +1927,7 @@ def _execute_tool(app, tool_name, arguments, agent_id="unknown", role=None,
                     result = _respond_to_confirmation(arguments, agent_id, role,
                                                       profile=enforced)
                     if isinstance(result, dict) and \
-                            result.get("reason_code") == "tool_profile":
+                            result.get("reason_code") in ("tool_profile", "approval_channel"):
                         blocked = result
                 else:
                     result, blocked = _run_gated_tool(
@@ -2152,11 +2152,11 @@ def _run_gated_tool(tool_name, arguments, agent_id, role, reason, elicit_fn,
 #: 도구별 추가 검증 — AoTDataToolService 의 메서드 이름. (인자) → None | 오류 dict.
 _PRE_GATE_VALIDATORS = {
     'modify_function_options': 'validate_function_options',
-    # 구조화 Conditional 규칙 — 틀린 규칙을 승인 대기에 올리지 않는다(26-11-28).
-    'create_function': 'validate_create_function',
+    'create_function': 'validate_create_function',   # 틀린 규칙·옵션을 승인 대기에 올리지 않는다(26-11-28)
     # 입출력 옵션 키·값 — 정의 밖 키를 저장하고 성공하던 것(2026-10-28 점검).
-    'modify_input': 'validate_device_options',
-    'modify_output': 'validate_device_options',
+    **dict.fromkeys(('modify_input', 'modify_output'), 'validate_device_options'),
+    **dict.fromkeys(('create_input', 'create_output'), 'validate_create_device'),
+    **dict.fromkeys(('create_widget', 'modify_widget'), 'validate_widget_options'),
     'confirm_plot_stage': 'validate_confirm_plot_stage',
     # 'AI 판단에 포함' 을 끈 출력 — 승인 큐에 넣지 않고 이유와 함께 거절한다.
     'operate_device': 'validate_ai_control_target',
@@ -2972,8 +2972,7 @@ def _respond_to_confirmation(arguments, agent_id, role, profile=None):
     호출을 막는 것과 같은 이유로 막는다. 거절 본문은 도구 이름을 싣지 않는다
     (목록도 가린다 — _mask_out_of_profile_pending).
     """
-    from aot.tools import mcp_safety_gate as gate
-    from aot.tools import tool_registry as registry
+    from aot.tools import approval_channel, mcp_safety_gate as gate, tool_registry as registry
     # 무엇이든 하나는 결정할 수 있는 역할인가(제어·작기 운영·설정 편집). 항목별
     # 판정은 gate._decide 가 도구의 쓰기 권한으로 한다 — 키 역할(role)과 키
     # 소유자의 DB 역할을 **둘 다** 본다(읽기 전용 키는 역할이 무엇이든 못 한다).
@@ -3010,14 +3009,15 @@ def _respond_to_confirmation(arguments, agent_id, role, profile=None):
         if own_only and not _is_own_service_item(cid, agent_id, gate):
             results.append({"confirmation_id": cid, "status": "error",
                             "reason_code": "insufficient_role",
-                            "message": "Insufficient permission: this connection may "
-                                       "only decide its own tool-list requests."})
+                            "message": "Insufficient permission: this connection may only decide its own tool-list requests."})
             continue
         target = (_confirmation_tool(cid)
                   if decision == "approve" and profile is not None else None)
         if target and not registry.tool_in_profile(
                 target, profile, via_domain=domain_surface_enabled()):
             r = _approval_refusal(target, profile, role)
+        elif decision == "approve" and (limited := approval_channel.refusal(role, cid)):
+            r = limited
         elif decision == "approve":
             r = gate.approve(cid, user_id=user_id, role=role)
             if r.get("status") == "success":
@@ -3030,7 +3030,7 @@ def _respond_to_confirmation(arguments, agent_id, role, profile=None):
 
     if len(results) == 1:
         return results[0]
-    return {
+    return approval_channel.batch_refusal(results) or {
         "status": "batch_complete",
         "count": len(results),
         "succeeded": sum(1 for r in results if r.get("status") == "success"),

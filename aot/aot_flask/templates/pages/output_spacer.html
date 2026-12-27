@@ -9,11 +9,11 @@
         <i class="fa fa-grip-lines"></i>
       </div>
       <div class="aot-entry-content-item aot-output-col-4">
-        <div id="output_name_{{each_output.unique_id}}" class="form-control aot-entry-name-input"
-          style="color: {{custom_options_values_outputs[each_output.unique_id]['color']}}; background: transparent; border-color: transparent;">{{each_output.name}}</div>
+        <div class="form-control aot-entry-name-input"
+          style="color: {{custom_options_values_outputs[each_output.unique_id]['color']}}; background: transparent; border-color: transparent;"><div id="output_name_{{each_output.unique_id}}" class="text-truncate">{{each_output.name}}</div></div>
       </div>
       <div class="aot-entry-settings">
-        <a class="btn p-0" data-toggle="modal" data-target="#modal_config_{{each_output.unique_id}}">
+        <a class="btn p-0" data-toggle="modal" data-target="#modal_config_{{each_output.unique_id}}" aria-label="{{ _('Settings') }}">
           <i class="fas fa-cog"></i>
         </a>
       </div>
@@ -28,7 +28,7 @@
       <div class="modal-header">
         <h5 class="modal-title">{{_('Output Settings')}}{% if each_output.output_type in dict_outputs %}:
           {{dict_outputs[each_output.output_type]['output_name']}}{% endif %}</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <button type="button" class="close" data-dismiss="modal" aria-label="{{ _('Close') }}">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>

@@ -35,7 +35,8 @@ class RegistryTest(unittest.TestCase):
         from aot.tools.domain.registry import find_op
         from aot.tools.domain.registry_data import OPS
         o = find_op(OPS, 'configure', 'activate')        # input_activate·gis_input_activate 는 activate 로 합쳐졌다(재설계 PR 3)
-        self.assertEqual({'input': 'activate_input', 'gis_layer': 'activate_gis_input'}, o.inner)
+        self.assertEqual({'input': 'activate_input', 'gis_layer': 'activate_gis_input',
+                          'device': 'activate_device_panel'}, o.inner)
         self.assertEqual(('target', 'state'), o.required)      # 2026-11-03 재설계 PR 2: active → state(on|off)
         self.assertIn('activate_input', R.approval_required_tools())
         self.assertIn('activate_input', R.write_tools())

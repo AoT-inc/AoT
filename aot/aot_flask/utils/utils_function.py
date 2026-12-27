@@ -163,6 +163,22 @@ def function_add(form_add_func, tab_id=None):
 
             return messages, dep_name, list_unmet_deps, dep_message, None
 
+        # 장치(is_device)는 하위 Input/Output 의 의존성도 미리 본다 — 아무것도
+        # 만들기 전에 막아야 중간까지 만들어진 장치·하위가 남지 않는다.
+        _bp = (dict_controllers.get(function_name) or {}).get('device_blueprint')
+        if _bp:
+            from aot.utils.device_blueprint import first_unmet_member_dependency
+            _member = first_unmet_member_dependency(_bp)
+            if _member:
+                _module, _unmet, dep_message, dep_name = _member
+                messages["error"].append(
+                    f"{_module} " + _("has unmet dependencies. They must be installed before the input can be added."))
+                for each_dep in _unmet:
+                    list_unmet_deps.append(each_dep[3])
+                    if each_dep[2] == 'pip-pypi':
+                        dep_message += _("Python package %(package)s was not found because '%(module)s' could not be imported.") % {'package': each_dep[3], 'module': each_dep[0]}
+                return messages, dep_name, list_unmet_deps, dep_message, None
+
     new_func = None
 
     try:
@@ -657,6 +673,13 @@ def action_execute_all(form):
             Function.unique_id == form.function_id.data).first()
     else:
         messages["error"].append(_("Unknown function type: '{}'").format(form.function_type.data))
+
+    # 그룹 스코프 — 이 자동화 **자신**을 조작할 수 있어야 한다. 그것이 참조하는 출력까지 따로 묻지
+    # 않는다(허락된 자동화는 사람이 직접 못 켜는 출력도 움직일 수 있다, 설계 §6-1). 스레드를 띄우기 전에.
+    if not messages["error"] and func is not None:
+        from aot.aot_flask.access import scope
+        if not scope.can_operate_device(form.function_id.data):
+            messages["error"].append(scope.deny_message())
 
     if not messages["error"]:
         try:

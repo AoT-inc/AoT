@@ -1,5 +1,7 @@
 {% extends 'layout.html' %}
 {% set help_page = [manual_url("geo/design-tool/"), _('Design Tool')] %}
+{#- aot-geo-all.bundle.js 는 아래 본문에서 코어 번들 뒤에 직접 싣는다 — layout 은 다시 싣지 않는다. -#}
+{% set geo_all_in_page = true %}
 {% block title %}{{ _('Geo Design') }}{% endblock %}
 
 {% block head %}
@@ -536,7 +538,7 @@
                 <!-- Group: Location -->
                 <div class="tool-group mt-2">
                     <button class="btn btn-white" id="tool-fullscreen" title="{{ _('Fullscreen') }}"><i class="fas fa-expand"></i></button>
-                    <button class="btn btn-white" id="tool-search" title="{{ _('Search Address') }}"><i class="fas fa-search"></i></button>
+                    <button class="btn btn-white" id="tool-search" title="{{ _('Address and directions') }}"><i class="fas fa-search"></i></button>
                     <button class="btn btn-white" id="tool-locate" title="{{ _('My Location') }}"><i class="fas fa-crosshairs"></i></button>
                     <button class="btn btn-white" id="tool-reset" title="{{ _('Reset View') }}"><i class="fas fa-undo"></i></button>
                     <button class="btn btn-white aot-terrain-toggle" id="tool-terrain" type="button" title="{{ _('3D Terrain') }}" hidden>3D</button>
@@ -651,7 +653,7 @@
                 <div class="modal-dialog aot-modal-dialog" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ _('Search Address') }}</h5>
+                            <h5 class="modal-title">{{ _('Address and directions') }}</h5>
                             <button type="button" class="close" data-dismiss="modal"
                                     aria-label="{{ _('Close') }}"><span aria-hidden="true">&times;</span></button>
                         </div>
@@ -721,7 +723,7 @@
 <!-- Scripts -->
 
 <script>
-    window.AOT_GEO_CONFIG = {{ geo_config | tojson | safe }};
+    // window.AOT_GEO_CONFIG: layout.html head 가 이미 넣는다(같은 값).
     // 설비 부품 표(놓을 부품 목록·정격 입력) — 정본은 functions/utils/water_net/parts.py
     window.AOT_EQUIPMENT_PARTS = {{ equipment_parts | tojson | safe }};
 </script>
@@ -770,6 +772,8 @@
 <!-- 설비 3D 모델 + 줌 단계 레이어(three 뒤). 못 돌면 기존 DOM 점이 그대로 보인다. -->
 <script src="{{ asset('equip-models') }}"></script>
 <script src="{{ asset('equip-map-layer') }}"></script>
+<!-- 노지 구획 작물 3D(레이어 패널에서 켤 때만 동작, three 뒤). -->
+<script src="{{ asset('plant-map-layer') }}"></script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -864,7 +868,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">{{ _('Import Site by Address') }}</h5>
-        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+        <button type="button" class="close" data-dismiss="modal" aria-label="{{ _('Close') }}"><span>&times;</span></button>
       </div>
       <div class="modal-body">
         {#- 위치 시트(.aot-here-sheet)와 같은 규약: 구획 제목(.aot-ov-card-title) + 카드(.aot-ov-block), 밑줄 입력,

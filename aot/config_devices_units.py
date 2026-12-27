@@ -202,6 +202,10 @@ MEASUREMENTS = {
         'name': lazy_gettext('Ion Concentration'),
         'meas': 'ion_concentration',
         'units': ['pH']},
+    'latitude': {
+        'name': lazy_gettext('Latitude'),
+        'meas': 'latitude',
+        'units': ['degree']},
     'length': {
         'name': lazy_gettext('Length'),
         'meas': 'length',
@@ -210,6 +214,10 @@ MEASUREMENTS = {
         'name': lazy_gettext('Light'),
         'meas': 'light',
         'units': ['full', 'ir', 'lux', 'klux']},
+    'longitude': {
+        'name': lazy_gettext('Longitude'),
+        'meas': 'longitude',
+        'units': ['degree']},
     'magnetic_flux_density': {
         'name': lazy_gettext('Magnetic Flux Density'),
         'meas': 'magnetic_flux_density',

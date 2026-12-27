@@ -54,8 +54,10 @@
 ------------------------------------------------------------ */
 .btn:not(.input-group-btn > .btn):not(.input-group-append > .btn):not(.input-group-prepend > .btn):not(.btn-group > .btn):not(.dropdown-toggle) {
     border-radius: var(--aot-btn-pill-radius) !important;
-    padding-left: 1.2em;
-    padding-right: 1.2em;
+    /* 이 선택자는 :not 다섯 개로 무게가 커서 클래스로는 못 이긴다. 좁은
+       자리에서 여백을 바꿀 때는 감싸는 요소에서 이 변수를 준다. */
+    padding-left: var(--aot-btn-inset-x, 1.2em);
+    padding-right: var(--aot-btn-inset-x, 1.2em);
 }
 
 /* ------------------------------------------------------------
@@ -1720,6 +1722,17 @@ html.aot-drag-scrolling * {
 .nav-tabs .nav-link:focus-visible {
   outline: 2px solid var(--aot-color-brand-primary);
   outline-offset: -2px;
+}
+
+/* 폰에서 탭 몇 개를 한 줄에 다 보여야 하는 탭 줄(`.aot-tabs-fit`). 글자 크기는
+   그대로 두고 좌우 간격만 줄이며, 남는 폭은 탭끼리 고르게 나눈다. 그래도
+   넘치는 언어는 위의 가로 넘김이 그대로 받는다. */
+@media (max-width: 575.98px) {
+  .nav-tabs.aot-tabs-fit .nav-item { flex: 1 0 auto; }
+  .nav-tabs.aot-tabs-fit .nav-link {
+    justify-content: center;
+    padding: 0 var(--aot-space-1);
+  }
 }
 
 /* 약관·개인정보처럼 **읽기만 하는 문서** 화면. 글줄이 길어지지 않게 폭을

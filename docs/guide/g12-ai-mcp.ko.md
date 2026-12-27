@@ -9,6 +9,9 @@ kind: 실습
 
 # AI·MCP 연결
 
+!!! note "이전 가이드입니다"
+    처음 배우신다면 새 가이드를 먼저 보세요: [3장 AI 연결하기](g03-connect-ai.md). 이 문서는 더 자세한 내용을 찾을 때 쓰도록 남겨 두었습니다.
+
 AoT 에 AI 를 연결하는 방법은 두 가지입니다. 주로 쓰는 방법은 **MCP** 입니다. 이미 쓰고 있는 AI 앱
 (Claude Desktop, Claude Code 등)을 AoT 에 연결해, 그 AI 가 현장의 센서 값·일정·지도를 읽고 장치 조작을
 제안하게 합니다. MCP(Model Context Protocol)는 AI 앱이 외부 시스템의 도구를 쓸 수 있게 연결해 주는 공개 규격입니다.

@@ -14,7 +14,7 @@ from sqlalchemy.orm.attributes import flag_modified
 from aot.databases.models import GeoShape, GeoFacility
 from aot.databases.models.geo import _flatten_coords
 from aot.databases.sqla import db
-from aot.utils.timekit import naive_utc, utc_now
+from aot.utils.timekit import naive_utc, utc_now, iso_utc
 
 
 def _shift_coords(coords, dlng, dlat):
@@ -1153,8 +1153,8 @@ class FacilityManager:
             'notes': f.notes,
             'weather_bindings': f.weather_bindings or [],
             'layout': f.layout or None,
-            'created_at': f.created_at.isoformat() if f.created_at else None,
-            'updated_at': f.updated_at.isoformat() if f.updated_at else None,
+            'created_at': iso_utc(f.created_at) if f.created_at else None,
+            'updated_at': iso_utc(f.updated_at) if f.updated_at else None,
         }
         # [Phase B] 장치 참조(fittings.actuator_id/input_id,
         # actuators.device_uuid)를 geo_binding 기준으로 맞춘다. 이 한 곳이

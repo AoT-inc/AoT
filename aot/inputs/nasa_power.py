@@ -278,6 +278,14 @@ class InputModule(AbstractInput):
                 return date_str, row
         return None, None
 
+    def _store_valid_series(self, block):
+        """Keep every valid day of the response, keyed by its date (`fc_cal.valid`). Channels are not affected."""
+        try:
+            from aot.utils.fc_cal import valid
+            valid.store(valid.nasa_points(getattr(self, 'unique_id', None), block))
+        except Exception as exc:                                # noqa: BLE001
+            self.logger.warning('valid-time series not stored: %s', exc)
+
     def get_measurement(self):
         """POWER 에서 가장 최근의 완전한 하루를 읽어 채널을 채운다."""
         if self.latitude is None or self.longitude is None:
@@ -320,6 +328,8 @@ class InputModule(AbstractInput):
         if not block:
             self.logger.error('응답에 parameter 블록이 없다')
             return
+
+        self._store_valid_series(block)
 
         date_str, row = self._pick_latest_day(block, wanted)
         if not row:

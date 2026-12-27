@@ -282,6 +282,24 @@ class TabService:
         return names
 
     @staticmethod
+    def _first_denied_member(tab_id: str) -> Optional[str]:
+        """탭 안 장치 중 **이 사람이 조작할 수 없는** 것의 uuid 하나, 없으면 None.
+
+        탭을 조작할 수 있어도 안의 장치가 자기 부여(`device`)로 따로 좁혀져 있을 수 있다 —
+        탭 삭제·복제는 안의 장치를 지우거나 베끼므로 **모든 구성원**을 통과해야 한다.
+        부작용(삭제·복제) 전에 부르고, 하나라도 막히면 전체를 거부한다.
+        """
+        from aot.aot_flask.access import scope
+        models = [Input, Output, Function, Trigger, Conditional, PID, CustomController]
+        for model in models:
+            for row in model.query.filter_by(tab_id=tab_id).with_entities(
+                    model.unique_id).all():
+                uid = row[0]
+                if uid and not scope.can_operate_device(uid):
+                    return uid
+        return None
+
+    @staticmethod
     def duplicate_tab(source_tab_id: str) -> Optional[Tab]:
         """Duplicate a tab and all its entries with deactivated state."""
         # 그룹 스코프(A1b) — **원본**으로 판정한다. 복제본은 부여가 없는 새 탭
@@ -290,6 +308,11 @@ class TabService:
         from aot.aot_flask.access import scope
         if not scope.can_operate('tab', source_tab_id):
             logger.warning("[scope] 탭 복제 거부: %s", source_tab_id)
+            return None
+        denied_member = TabService._first_denied_member(source_tab_id)
+        if denied_member:
+            logger.warning("[scope] 탭 복제 거부 — 구성원 %s 를 조작할 수 없다: %s",
+                           denied_member, source_tab_id)
             return None
 
         try:
@@ -397,6 +420,16 @@ class TabService:
         # 장치를 미지정(=전원 공개)으로 만들 수 있다. 삭제가 곧 부여 해제다.
         from aot.aot_flask.access import scope
         if not scope.can_operate('tab', tab_id):
+            return {
+                'success': False,
+                'message': scope.deny_message(),
+                'redirect_tab_id': tab_id
+            }
+        # 안의 장치 하나라도 조작할 수 없으면 아무것도 지우지 않는다.
+        denied_member = TabService._first_denied_member(tab_id)
+        if denied_member:
+            logger.warning("[scope] 탭 삭제 거부 — 구성원 %s 를 조작할 수 없다: %s",
+                           denied_member, tab_id)
             return {
                 'success': False,
                 'message': scope.deny_message(),

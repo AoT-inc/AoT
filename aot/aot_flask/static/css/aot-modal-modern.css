@@ -309,6 +309,43 @@ a.aot-modal-section-title-collapsible + .collapse + .aot-modal-container:not(:ha
     align-items: center;
 }
 
+/* 접히는 채널 블록(common/aot-option-tabs.js) — 제목 줄 전체가 누르는 자리다.
+   카렛은 접이식 제목(.aot-collapse-caret-btn)과 같은 것을 쓴다. */
+.aot-fold-title {
+    cursor: pointer;
+    gap: var(--aot-space-2);
+    min-height: var(--aot-btn-height-touch);
+    margin-top: 0;
+}
+.aot-fold-title + .aot-modal-container[hidden] { display: none; }
+.aot-fold-note {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 400;
+    color: var(--aot-color-text-secondary);
+}
+.aot-fold-btn {
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+}
+.aot-fold-title .ml-auto + .aot-fold-btn { margin-left: 0; }
+.aot-fold-btn[aria-expanded="true"] .aot-collapse-caret { transform: rotate(90deg); }
+
+/* 설정 모달의 구획 탭 줄 — 모양은 공용 `.nav-tabs`, 여기는 붙는 자리만.
+   탭 이름과 같은 뜻의 첫 제목은 두 번 읽히므로 감춘다(링크가 있거나, 한 탭에 제목이
+   둘 이상이면 남긴다). */
+.aot-option-tabs {
+    position: sticky;
+    /* 본문의 위 여백(16)만큼 끌어올려 붙인다 — 0 이면 탭 줄 위 틈으로 내용이 비친다. */
+    top: calc(-1 * var(--aot-space-4));
+    z-index: var(--aot-z-sticky);
+    background: var(--aot-surface-body);
+}
+.aot-tabbed [data-aot-tab] > .aot-modal-group-title:first-child:not(:has(a)):not(:has(~ .aot-modal-group-title)) { display: none; }
+
 .aot-modal-channel-separator {
     margin: 0 0.6rem;
     color: var(--gray);
@@ -796,6 +833,9 @@ textarea.aot-modern-input.aot-input-prose {
     justify-content: flex-start;
     flex-wrap: wrap;
 }
+
+/* 지도 채널 줄(GIS 입력) — 이름이 늘어나고 켜기가 같은 줄 오른쪽 끝에 선다. */
+.aot-gis-channels .aot-modal-option-control { flex-wrap: nowrap; }
 
 /* 그 안에서 자리를 나눠 갖는 입력(새 비밀번호 / 확인) — 160px 아래로는
    줄이지 않고, 남는 자리는 함께 나눈다. */
@@ -2089,6 +2129,18 @@ body.modal-open {
     min-height: var(--aot-btn-height-touch);
     padding: 0 0.75rem;
     line-height: calc(var(--aot-btn-height-touch) - 2px);
+}
+
+/* 폰에서 단추 네 개를 한 줄에 다 보여야 하는 푸터(`.aot-footer-fit`, 탭 줄의
+   `.aot-tabs-fit` 과 짝). 단추 안쪽 여백만 줄인다 — 단추 사이 간격(삭제 옆
+   12px)과 푸터 좌우 여백(본문과의 정렬선)은 건드리지 않는다. 영어 네 단추가
+   360px 폰에서 30px 넘치던 것이 들어간다. 더 긴 언어는 가로 넘김이 받는다. */
+@media (max-width: 575.98px) {
+    .modal-footer.aot-footer-fit { --aot-btn-inset-x: 0.5rem; }
+    .aot-option-modal .modal-footer.aot-footer-fit .btn.aot-pill-btn,
+    .aot-center-modal .modal-footer.aot-footer-fit .btn.aot-pill-btn {
+        min-width: 48px;
+    }
 }
 
 /* --- 모바일 (≤767.98px): 전체 화면 + 바텀시트 슬라이드 애니메이션 ---

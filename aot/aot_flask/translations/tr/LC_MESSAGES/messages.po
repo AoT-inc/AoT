@@ -16618,7 +16618,7 @@ msgstr "ODT"
 
 #: aot_flask/templates/pages/geo/journal_view.html:317
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
 #: aot_flask/templates/pages/geo/journal_view.html:318
 msgid "JSON"
@@ -18755,7 +18755,7 @@ msgid ""
 "The sampling rate of the AoT daemon controller can be changed below. A "
 "daemon restart is required to apply new settings. Restart the daemon by "
 "selecting Manage -> Restart Backend."
-msgstr ""
+msgstr "AoT daemon kontrolörünün örnekleme hızı aşağıdan değiştirilebilir. Yeni ayarların uygulanması için daemon'un yeniden başlatılması gerekir. Daemon'u Yönet -> Arka Ucu Yeniden Başlat ile yeniden başlatın."
 
 #: aot_flask/templates/settings/group_detail.html:24
 msgid ""
@@ -21708,7 +21708,6 @@ msgstr ""
 "başlangıç ofseti eklenebilir."
 
 #: config/__init__.py:634
-#, fuzzy
 msgid ""
 "A Sequence Trigger runs an ordered list of Actions one step at a time "
 "when activated. Actions can run individually or as groups that fire "
@@ -21718,10 +21717,12 @@ msgid ""
 "vent, wait, then turn on a fan."
 msgstr ""
 "Bir Sıra Tetikleyicisi, etkinleştirildiğinde sıralı bir Eylem listesini "
-"adım adım çalıştırır. Sıraya Eylemler ekleyin; bunlar yukarıdan aşağıya "
-"doğru, adımlar arasında isteğe bağlı bir gecikmeyle çalıştırılır. Çok "
-"adımlı rutinleri otomatikleştirmek için kullanın — örneğin bir "
-"havalandırmayı açın, bekleyin, ardından bir fanı çalıştırın."
+"adım adım çalıştırır. Eylemler tek tek veya birlikte tetiklenen gruplar "
+"halinde çalışabilir; her adımın süresi sabit bir gecikme olabilir ya da "
+"bir Giriş ölçümüyle canlı olarak belirlenebilir; adımlar çakışabilir ve "
+"haftanın günlerine göre bir zamanlamayı izleyebilir. Çok adımlı rutinleri"
+" otomatikleştirmek için kullanın — örneğin bir havalandırmayı açın, "
+"bekleyin, ardından bir fanı çalıştırın."
 
 #: functions/AoT_VPD.py:50
 msgid "AoT VPD"
@@ -23650,6 +23651,10 @@ msgstr "Yaprak Islaklığı"
 #: inputs/ecowitt_mqtt.py:55
 msgid "Lightning Distance"
 msgstr "Yıldırım Mesafesi"
+
+#: inputs/ecowitt_mqtt.py:60
+msgid "Lightning Count"
+msgstr "Yıldırım sayısı"
 
 #: inputs/ecowitt_mqtt.py:56
 msgid "Lightning Time"
@@ -30761,65 +30766,65 @@ msgid "AI tools changed. A connected AI app may need to reconnect to see the new
 msgstr "AI araçları değişti. Yeni araç listesini görmek için bağlı bir AI uygulamasının yeniden bağlanması gerekebilir."
 
 msgid "Send Email"
-msgstr ""
+msgstr "E-posta Gönder"
 
 msgid "Send Email with Photo"
-msgstr ""
+msgstr "Fotoğraflı E-posta Gönder"
 
 msgid "Environment Control"
-msgstr ""
+msgstr "Ortam Kontrolü"
 
 msgid "Execute Python 3 Code"
-msgstr ""
+msgstr "Python 3 Kodu Çalıştır"
 
 msgid "E-Mail Address"
-msgstr ""
+msgstr "E-posta Adresi"
 
 msgid "Python 3 Code"
-msgstr ""
+msgstr "Python 3 Kodu"
 
 msgid "The code to execute"
-msgstr ""
+msgstr "Çalıştırılacak kod"
 
 msgid "Select the Camera to take a photo with"
-msgstr ""
+msgstr "Fotoğraf çekecek kamerayı seçin"
 
 msgid "Daily Time Point"
-msgstr ""
+msgstr "Günlük Zaman Noktası"
 
 msgid "Daily Time Span"
-msgstr ""
+msgstr "Günlük Zaman Aralığı"
 
 msgid "Run PWM Method"
-msgstr ""
+msgstr "PWM Yöntemini Çalıştır"
 
 msgid "Sunrise/Sunset"
-msgstr ""
+msgstr "Gündoğumu/Günbatımı"
 
 msgid "Time-Based"
-msgstr ""
+msgstr "Zamana Dayalı"
 
 msgid "Sine Wave"
-msgstr ""
+msgstr "Sinüs Dalgası"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "Bézier Eğrisi"
 
 msgid "Multi-Point"
-msgstr ""
+msgstr "Çok Noktalı"
 
 msgid "PWM Slider"
-msgstr ""
+msgstr "PWM Kaydırıcısı"
 
 msgid "E-mail recipient(s) (separate multiple addresses with commas)"
-msgstr ""
+msgstr "E-posta alıcıları (birden çok adresi virgülle ayırın)"
 
 msgid "E-mail recipient(s). Separate multiple with commas."
-msgstr ""
+msgstr "E-posta alıcıları. Birden çok alıcıyı virgülle ayırın."
 
 #, python-format
 msgid "%(day)s: period (%(period)ss) > window length (%(win_sec)ss) — cycle will be cut short"
-msgstr ""
+msgstr "%(day)s: periyot (%(period)ss) > pencere uzunluğu (%(win_sec)ss) — döngü kısa kesilecek"
 
 msgid "%(name)s Copy"
 msgstr "%(name)s kopyası"
@@ -30858,442 +30863,447 @@ msgstr "Kiosk"
 
 #: outputs/on_off_chirpstack.py:225
 msgid "Always send command regardless of current state"
-msgstr ""
+msgstr "Mevcut duruma bakmadan komutu her zaman gönder"
 
 #: outputs/on_off_python.py:200 outputs/pwm_python.py:216
 msgid "Analyze your Python code with pylint when saving"
-msgstr ""
+msgstr "Kaydederken Python kodunuzu pylint ile analiz et"
 
 #: outputs/motor_stepper_bipolar_generic.py:119
 msgid "Choose when to pull the enable pin high to energize the motor."
-msgstr ""
+msgstr "Motoru beslemek için etkinleştirme pininin ne zaman yüksek yapılacağını seçin."
 
 #: outputs/motor_stepper_bipolar_generic.py:130
 msgid "Choose whether the enable pin in pulled high (Enable) or low (Disable) when AoT shuts down."
-msgstr ""
+msgstr "AoT kapandığında etkinleştirme pininin yüksek (Etkinleştir) mi düşük (Devre Dışı) mi olacağını seçin."
 
 #: outputs/pump_atlas_ezo_pmp.py:94 outputs/pump_gpio.py:131
 #: outputs/pump_grove_motor_driver_v1_0.py:140
 #: outputs/pump_grove_motor_driver_v1_3.py:141 outputs/pump_mcp23017.py:142
 #: outputs/pump_pcf8574.py:133
 msgid "Desired flow rate in ml/minute when Specify Flow Rate set"
-msgstr ""
+msgstr "Akış Hızı Belirt ayarlandığında istenen akış hızı (ml/dakika)"
 
 #: outputs/pump_l298n.py:113 outputs/pump_l298n_pi5.py:109
 msgid "Enable the use of the Enable Pin"
-msgstr ""
+msgstr "Etkinleştirme Pini kullanımını etkinleştir"
 
 #: outputs/on_off_mqtt.py:186 outputs/on_off_mqtt_multi.py:158
 #: outputs/pwm_mqtt.py:144 outputs/value_mqtt.py:131
 msgid "Encrypt the connection with TLS (broker port is usually 8883). Required when the broker is reachable over the internet."
 msgstr ""
+"Bağlantıyı TLS ile şifrele (broker portu genellikle 8883'tür). Broker'a "
+"internetten erişilebiliyorsa gereklidir."
 
 #: outputs/on_off_neopixel_rgb.py:86
 msgid "Enter the GPIO Pin connected to your device data wire (BCM numbering)."
-msgstr ""
+msgstr "Cihazınızın veri teline bağlı GPIO pinini girin (BCM numaralandırması)."
 
 #: outputs/on_off_chirpstack.py:126
 msgid "Enter the JWT token value (without Bearer prefix)"
-msgstr ""
+msgstr "JWT token değerini girin (Bearer öneki olmadan)"
 
 #: outputs/on_off_chirpstack.py:232
 msgid "Execute trigger function when output switches at startup"
-msgstr ""
+msgstr "Çıkış başlangıçta değiştiğinde tetikleyici fonksiyonunu çalıştır"
 
 #: outputs/remote_output_on_off.py:115
 msgid "HTTP read timeout for ON/OFF commands. Must be longer than the slowest command on the remote host (e.g. if the remote command has time.sleep(15), set this to at least 20)."
-msgstr ""
+msgstr "AÇ/KAPAT komutları için HTTP okuma zaman aşımı. Uzak ana makinedeki en yavaş komuttan uzun olmalıdır (örneğin uzak komutta time.sleep(15) varsa en az 20 yapın)."
 
 #: outputs/on_off_chirpstack.py:118
 msgid "Host:port format (e.g., 127.0.0.1:8080) or http(s)://host:port"
-msgstr ""
+msgstr "Ana makine:port biçimi (örn. 127.0.0.1:8080) veya http(s)://ana makine:port"
 
 #: outputs/on_off_neopixel_rgb.py:93 outputs/on_off_neopixel_rgb_spi.py:85
 msgid "How many LEDs in the string?"
-msgstr ""
+msgstr "Şeritte kaç LED var?"
 
 #: outputs/on_off_ecowitt.py:99 outputs/remote_output_on_off.py:108
 #: outputs/remote_output_pwm.py:131
 msgid "How often to query the state of the output"
-msgstr ""
+msgstr "Çıkışın durumunun ne sıklıkla sorgulanacağı"
 
 #: outputs/on_off_neopixel_rgb.py:136 outputs/on_off_neopixel_rgb_spi.py:128
 msgid "How the rainbow is displayed"
-msgstr ""
+msgstr "Gökkuşağının nasıl gösterileceği"
 
 #: outputs/on_off_ecowitt.py:73
 msgid "ID of WFC01/WFC02/AC1100 (e.g., 11044)"
-msgstr ""
+msgstr "WFC01/WFC02/AC1100 kimliği (örn. 11044)"
 
 #: outputs/value_dac_mcp4728.py:164 outputs/value_gp8xxx_iic_dual_dac.py:123
 msgid "If Specified Value is selected, set the shutdown state value"
-msgstr ""
+msgstr "Belirtilen Değer seçiliyse kapanma durumu değerini ayarlayın"
 
 #: outputs/value_dac_mcp4728.py:145 outputs/value_gp8xxx_iic_dual_dac.py:104
 msgid "If Specified Value is selected, set the start state value"
-msgstr ""
+msgstr "Belirtilen Değer seçiliyse başlangıç durumu değerini ayarlayın"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:131
 msgid "If Specified Value to apply when turned off"
-msgstr ""
+msgstr "Kapatıldığında uygulanacak belirtilen değer"
 
 #: outputs/pump_l298n.py:149 outputs/pump_l298n_pi5.py:137
 msgid "If a pump, the measured flow rate (ml/min) at the set Duty Cycle"
-msgstr ""
+msgstr "Pompaysa, ayarlanan Görev Döngüsünde ölçülen akış hızı (ml/dk)"
 
 #: outputs/pwm_gpio.py:157 outputs/pwm_mqtt.py:231 outputs/pwm_pca9685.py:169
 #: outputs/pwm_python.py:294 outputs/pwm_rpi_gpio.py:144
 #: outputs/pwm_shell.py:124 outputs/remote_output_pwm.py:194
 msgid "Invert the value that is saved to the measurement database"
-msgstr ""
+msgstr "Ölçüm veritabanına kaydedilen değeri ters çevir"
 
 #: outputs/pwm_gpio.py:92 outputs/pwm_mqtt.py:186 outputs/pwm_pca9685.py:122
 #: outputs/pwm_python.py:249 outputs/pwm_rpi_gpio.py:90 outputs/pwm_shell.py:79
 #: outputs/remote_output_pwm.py:151
 msgid "Last Known Value"
-msgstr ""
+msgstr "Bilinen Son Değer"
 
 #: outputs/on_off_ecowitt.py:65
 msgid "Local IP address of the Ecowitt hub (e.g., 192.168.1.100)"
-msgstr ""
+msgstr "Ecowitt hub'ının yerel IP adresi (örn. 192.168.1.100)"
 
 #: outputs/on_off_chirpstack.py:190
 msgid "Log connection/enqueue/confirmation notices (INFO/WARNING) for this device. Errors are always logged. Leave off in production."
-msgstr ""
+msgstr "Bu cihaz için bağlantı/kuyruğa alma/onay bildirimlerini (INFO/WARNING) günlüğe kaydet. Hatalar her zaman kaydedilir. Üretimde kapalı bırakın."
 
 #: outputs/on_off_mqtt_multi.py:77
 msgid "Number of channels. Save to add or remove channel rows."
-msgstr ""
+msgstr "Kanal sayısı. Kanal satırlarını eklemek veya kaldırmak için kaydedin."
 
 #: outputs/pwm_mqtt.py:136 outputs/value_mqtt.py:123
 msgid "Password for connecting to the server."
-msgstr ""
+msgstr "Sunucuya bağlanmak için parola."
 
 #: outputs/on_off_mqtt.py:178 outputs/on_off_mqtt_multi.py:150
 #: inputs/ecowitt_mqtt.py:190 inputs/mqtt_paho.py:133 inputs/mqtt_paho_json.py:149
 msgid "Password for connecting to the server. Leave blank to disable."
-msgstr ""
+msgstr "Sunucuya bağlanmak için parola. Devre dışı bırakmak için boş bırakın."
 
 #: outputs/on_off_mqtt.py:195 outputs/on_off_mqtt_multi.py:167
 #: outputs/pwm_mqtt.py:153 outputs/value_mqtt.py:140
 #: inputs/mqtt_paho.py:114 inputs/mqtt_paho_json.py:130
 msgid "Path to the CA certificate file that signed the broker certificate. Leave blank to use the system CA store (for brokers with a publicly-trusted certificate, e.g. Let's Encrypt)."
 msgstr ""
+"Broker sertifikasını imzalayan CA sertifika dosyasının yolu. Sistem CA "
+"deposunu kullanmak için boş bırakın (herkese açık güvenilen sertifikalı "
+"broker'lar için, örn. Let's Encrypt)."
 
 #: outputs/pwm_python.py:232
 msgid "Python code to execute to set the PWM duty cycle (%)"
-msgstr ""
+msgstr "PWM görev döngüsünü (%) ayarlamak için çalıştırılacak Python kodu"
 
 #: outputs/potentiometer_ds3502.py:68
 msgid "Round direction to the nearest step value"
-msgstr ""
+msgstr "Yönü en yakın adım değerine yuvarla"
 
 #: outputs/pwm_mqtt.py:176
 msgid "Round the payload value to an integer."
-msgstr ""
+msgstr "Veri yükü değerini tamsayıya yuvarla."
 
 #: outputs/on_off_sequent_8_relay_hat.py:78
 msgid "Select the board stack number when multiple boards are used"
-msgstr ""
+msgstr "Birden çok kart kullanılıyorsa kart yığını numarasını seçin"
 
 #: outputs/value_dac_mcp4728.py:126
 msgid "Select the channel Gain"
-msgstr ""
+msgstr "Kanal kazancını seçin"
 
 #: outputs/value_dac_mcp4728.py:115
 msgid "Select the channel VREF"
-msgstr ""
+msgstr "Kanal VREF değerini seçin"
 
 #: outputs/value_dac_mcp4728.py:156 outputs/value_gp8xxx_iic_dual_dac.py:115
 msgid "Select the channel shutdown state"
-msgstr ""
+msgstr "Kanal kapanma durumunu seçin"
 
 #: outputs/value_dac_mcp4728.py:137 outputs/value_gp8xxx_iic_dual_dac.py:96
 msgid "Select the channel start state"
-msgstr ""
+msgstr "Kanal başlangıç durumunu seçin"
 
 #: outputs/on_off_chirpstack.py:161
 msgid "Select the payload encoding format"
-msgstr ""
+msgstr "Veri yükü kodlama biçimini seçin"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:82
 msgid "Select your GP8XXX device"
-msgstr ""
+msgstr "GP8XXX cihazınızı seçin"
 
 #: outputs/on_off_chirpstack.py:150
 msgid "Send command as confirmed (await acknowledgment)"
-msgstr ""
+msgstr "Komutu onaylı gönder (onay bekle)"
 
 #: outputs/on_off_mqtt.py:162 outputs/on_off_mqtt_multi.py:134
 #: outputs/pwm_mqtt.py:120 outputs/value_mqtt.py:107
 #: inputs/ecowitt_mqtt.py:165 inputs/mqtt_paho.py:97 inputs/mqtt_paho_json.py:112
 msgid "Send login credentials"
-msgstr ""
+msgstr "Giriş bilgilerini gönder"
 
 #: outputs/value_dac_mcp4728.py:93
 msgid "Set the VREF voltage"
-msgstr ""
+msgstr "VREF voltajını ayarlayın"
 
 #: outputs/on_off_mqtt_multi.py:235
 msgid "Set the channel state when AoT starts"
-msgstr ""
+msgstr "AoT başladığında kanal durumunu ayarlayın"
 
 #: outputs/on_off_mcp23017.py:92 outputs/on_off_pcf8574.py:89
 #: outputs/on_off_pcf8575.py:89 outputs/on_off_sequent_8_relay_hat.py:111
 #: outputs/on_off_sparkfun_board_4_relays.py:92 outputs/on_off_xl9535.py:89
 msgid "Set the state of the GPIO when AoT shuts down"
-msgstr ""
+msgstr "AoT kapandığında GPIO durumunu ayarlayın"
 
 #: outputs/on_off_mcp23017.py:81 outputs/on_off_pcf8574.py:78
 #: outputs/on_off_pcf8575.py:78 outputs/on_off_sequent_8_relay_hat.py:100
 #: outputs/on_off_sparkfun_board_4_relays.py:81 outputs/on_off_xl9535.py:78
 msgid "Set the state of the GPIO when AoT starts"
-msgstr ""
+msgstr "AoT başladığında GPIO durumunu ayarlayın"
 
 #: outputs/on_off_grove_multichannel_relay.py:153
 msgid "Set the state of the relay when AoT shuts down"
-msgstr ""
+msgstr "AoT kapandığında rölenin durumunu ayarlayın"
 
 #: outputs/on_off_grove_multichannel_relay.py:142
 msgid "Set the state of the relay when AoT starts"
-msgstr ""
+msgstr "AoT başladığında rölenin durumunu ayarlayın"
 
 #: outputs/on_off_52pi_4ch.py:114
 msgid "Set the state of the relay when aot shuts down"
-msgstr ""
+msgstr "AoT kapandığında rölenin durumunu ayarlayın"
 
 #: outputs/on_off_52pi_4ch.py:103
 msgid "Set the state of the relay when aot starts"
-msgstr ""
+msgstr "AoT başladığında rölenin durumunu ayarlayın"
 
 #: outputs/on_off_chirpstack.py:218
 msgid "State to apply when AoT shuts down"
-msgstr ""
+msgstr "AoT kapandığında uygulanacak durum"
 
 #: outputs/on_off_chirpstack.py:206
 msgid "State to apply when AoT starts"
-msgstr ""
+msgstr "AoT başladığında uygulanacak durum"
 
 #: outputs/on_off_neopixel_rgb.py:111 outputs/on_off_neopixel_rgb_spi.py:103
 msgid "The Color when turning on in Single Color Mode, RGB format (red, green, blue), 0 - 255 each."
-msgstr ""
+msgstr "Tek Renk Modunda açılırken kullanılacak renk, RGB biçiminde (kırmızı, yeşil, mavi), her biri 0 - 255."
 
 #: outputs/pump_l298n.py:122 outputs/pump_l298n_pi5.py:118
 msgid "The Enable pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "Kontrolörün etkinleştirme pini (BCM numaralandırması)"
 
 #: outputs/motor_stepper_bipolar_generic.py:87
 msgid "The Full Step Delay of the controller"
-msgstr ""
+msgstr "Kontrolörün Tam Adım Gecikmesi"
 
 #: outputs/pwm_gpio.py:143
 msgid "The Herts to output the PWM signal (0 - 70,000)"
-msgstr ""
+msgstr "PWM sinyalinin çıkış Hertz değeri (0 - 70.000)"
 
 #: outputs/pwm_pca9685.py:102
 msgid "The Herts to output the PWM signal (40 - 1600)"
-msgstr ""
+msgstr "PWM sinyalinin çıkış Hertz değeri (40 - 1600)"
 
 #: outputs/pwm_rpi_gpio.py:130
 msgid "The Hertz to output the PWM signal"
-msgstr ""
+msgstr "PWM sinyalinin çıkış Hertz değeri"
 
 #: outputs/pump_l298n.py:97 outputs/pump_l298n_pi5.py:93
 msgid "The Input Pin 1 of the controller (BCM numbering)"
-msgstr ""
+msgstr "Kontrolörün Giriş Pini 1 (BCM numaralandırması)"
 
 #: outputs/pump_l298n.py:106 outputs/pump_l298n_pi5.py:102
 msgid "The Input Pin 2 of the controller (BCM numbering)"
-msgstr ""
+msgstr "Kontrolörün Giriş Pini 2 (BCM numaralandırması)"
 
 #: outputs/on_off_mqtt_multi.py:109
 msgid "The MQTT topic to subscribe to for confirming each channel's operating state. Leave blank to disable status feedback."
-msgstr ""
+msgstr "Her kanalın çalışma durumunu doğrulamak için abone olunacak MQTT konusu. Durum geri bildirimini devre dışı bırakmak için boş bırakın."
 
 #: outputs/on_off_mqtt_multi.py:101
 msgid "The MQTT topic used to publish on/off commands (control direction)."
-msgstr ""
+msgstr "Aç/kapat komutlarını yayımlamak için kullanılan MQTT konusu (kontrol yönü)."
 
 #: outputs/remote_output_on_off.py:125 outputs/remote_output_pwm.py:141
 msgid "The Remote AoT Output to control"
-msgstr ""
+msgstr "Kontrol edilecek uzak AoT Çıkışı"
 
 #: outputs/motor_stepper_uln2003.py:109
 msgid "The Step Delay of the controller"
-msgstr ""
+msgstr "Kontrolörün Adım Gecikmesi"
 
 #: outputs/motor_stepper_bipolar_generic.py:150
 #: outputs/motor_stepper_uln2003.py:126
 msgid "The Step Resolution of the controller"
-msgstr ""
+msgstr "Kontrolörün Adım Çözünürlüğü"
 
 #: outputs/motor_stepper_bipolar_generic.py:79
 msgid "The Step pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "Kontrolörün adım pini (BCM numaralandırması)"
 
 #: outputs/pump_atlas_ezo_pmp.py:139
 msgid "The actual volume (ml) that was dispensed"
-msgstr ""
+msgstr "Gerçekte dağıtılan hacim (ml)"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:98
 msgid "The brightness to set, in percent (0 - 100)"
-msgstr ""
+msgstr "Ayarlanacak parlaklık, yüzde olarak (0 - 100)"
 
 #: outputs/on_off_neopixel_rgb_spi.py:69
 msgid "The color (e.g 10, 0 0)"
-msgstr ""
+msgstr "Renk (örn. 10, 0 0)"
 
 #: outputs/on_off_neopixel_rgb.py:69
 msgid "The color (e.g 10, 0, 0)"
-msgstr ""
+msgstr "Renk (örn. 10, 0, 0)"
 
 #: outputs/on_off_neopixel_rgb.py:104 outputs/on_off_neopixel_rgb_spi.py:96
 msgid "The color mode when turned on"
-msgstr ""
+msgstr "Açıldığında renk modu"
 
 #: outputs/output_spacer.py:27
 msgid "The color of the name text"
-msgstr ""
+msgstr "Ad metninin rengi"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:167
 msgid "The color temperature to set, in degrees Kelvin"
-msgstr ""
+msgstr "Ayarlanacak renk sıcaklığı, Kelvin cinsinden"
 
 #: outputs/on_off_virtual_multi.py:65 outputs/on_off_virtual_single.py:66
 msgid "The current draw of the virtual device"
-msgstr ""
+msgstr "Sanal cihazın çektiği akım"
 
 #: outputs/pump_l298n.py:141 outputs/pump_l298n_pi5.py:129
 msgid "The direction to turn the motor"
-msgstr ""
+msgstr "Motorun dönüş yönü"
 
 #: outputs/pump_l298n.py:130
 msgid "The duty cycle to apply to the Enable Pin (percent, 1 - 100)"
-msgstr ""
+msgstr "Etkinleştirme Pinine uygulanacak görev döngüsü (yüzde, 1 - 100)"
 
 #: outputs/pwm_gpio.py:64 outputs/pwm_mqtt.py:63 outputs/pwm_python.py:200
 #: outputs/pwm_rpi_gpio.py:62 outputs/remote_output_pwm.py:62
 msgid "The duty cycle to set"
-msgstr ""
+msgstr "Ayarlanacak görev döngüsü"
 
 #: outputs/remote_output_pwm.py:180
 msgid "The duty cycle to set at shutdown, if enabled"
-msgstr ""
+msgstr "Etkinse kapanışta ayarlanacak görev döngüsü"
 
 #: outputs/remote_output_pwm.py:161
 msgid "The duty cycle to set at startup, if enabled"
-msgstr ""
+msgstr "Etkinse başlangıçta ayarlanacak görev döngüsü"
 
 #: outputs/pump_gpio.py:104 outputs/pump_grove_motor_driver_v1_0.py:148
 #: outputs/pump_grove_motor_driver_v1_3.py:149 outputs/pump_mcp23017.py:115
 #: outputs/pump_pcf8574.py:106
 msgid "The fastest rate that the pump can dispense (ml/min)"
-msgstr ""
+msgstr "Pompanın dağıtabileceği en hızlı hız (ml/dk)"
 
 #: outputs/on_off_mqtt.py:60 outputs/on_off_mqtt_multi.py:85
 #: outputs/pwm_mqtt.py:80 outputs/value_mqtt.py:59
 msgid "The hostname of the MQTT server"
-msgstr ""
+msgstr "MQTT sunucusunun ana makine adı"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:91 outputs/on_off_kasa_rgb_bulbs.py:114
 #: outputs/on_off_kasa_rgb_bulbs.py:137 outputs/on_off_kasa_rgb_bulbs.py:160
 #: outputs/on_off_kasa_rgb_bulbs.py:183
 msgid "The hsv transition period"
-msgstr ""
+msgstr "HSV geçiş süresi"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:121
 msgid "The hue to set, in degrees (0 - 360)"
-msgstr ""
+msgstr "Ayarlanacak ton, derece olarak (0 - 360)"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:190
 msgid "The hue, saturation, brightness to set, e.g. \"200, 20, 50\""
-msgstr ""
+msgstr "Ayarlanacak ton, doygunluk, parlaklık, örn. \"200, 20, 50\""
 
 #: outputs/on_off_mqtt.py:85 outputs/on_off_mqtt_multi.py:119
 #: outputs/pwm_mqtt.py:105 outputs/value_mqtt.py:84
 msgid "The keepalive timeout value for the client. Set to 0 to disable."
-msgstr ""
+msgstr "İstemci için keepalive zaman aşımı değeri. Devre dışı bırakmak için 0 yapın."
 
 #: outputs/on_off_neopixel_rgb.py:125 outputs/on_off_neopixel_rgb_spi.py:117
 msgid "The maximum brightness of LEDs in Rainbow Mode (1 - 255)"
-msgstr ""
+msgstr "Gökkuşağı Modunda LED'lerin en yüksek parlaklığı (1 - 255)"
 
 #: outputs/pump_gpio.py:112 outputs/pump_mcp23017.py:123
 #: outputs/pump_pcf8574.py:114
 msgid "The minimum duration the pump should be turned on for every 60 second period"
-msgstr ""
+msgstr "Pompanın her 60 saniyelik dönemde açık kalması gereken en kısa süre"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:156
 msgid "The minimum duration the pump turns on for every 60 second period (only used for Specify Flow Rate mode)."
-msgstr ""
+msgstr "Pompanın her 60 saniyelik dönemde açık kaldığı en kısa süre (yalnızca Akış Hızı Belirt modunda kullanılır)."
 
 #: outputs/pump_grove_motor_driver_v1_0.py:121
 #: outputs/pump_grove_motor_driver_v1_3.py:122
 msgid "The motor output that determines the speed"
-msgstr ""
+msgstr "Hızı belirleyen motor çıkışı"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:171
 msgid "The new I2C to set the sensor to"
-msgstr ""
+msgstr "Sensöre ayarlanacak yeni I2C adresi"
 
 #: outputs/on_off_mqtt_multi.py:205
 msgid "The payload published to the Control Topic to turn this channel OFF."
-msgstr ""
+msgstr "Bu kanalı KAPATMAK için Kontrol Konusuna yayımlanan veri yükü."
 
 #: outputs/on_off_mqtt_multi.py:197
 msgid "The payload published to the Control Topic to turn this channel ON."
-msgstr ""
+msgstr "Bu kanalı AÇMAK için Kontrol Konusuna yayımlanan veri yükü."
 
 #: outputs/on_off_mqtt.py:109
 msgid "The payload to send when turned off"
-msgstr ""
+msgstr "Kapatıldığında gönderilecek veri yükü"
 
 #: outputs/on_off_mqtt.py:101
 msgid "The payload to send when turned on"
-msgstr ""
+msgstr "Açıldığında gönderilecek veri yükü"
 
 #: outputs/on_off_kasa_hs300.py:79 outputs/on_off_kasa_kp303.py:79
 msgid "The period between checking if connected and output states."
-msgstr ""
+msgstr "Bağlantı ve çıkış durumlarının kontrolleri arasındaki süre."
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:83 outputs/on_off_kasa_kp303_0_4_2.py:83
 #: outputs/on_off_kasa_plugs.py:84 outputs/on_off_kasa_rgb_bulbs.py:249
 msgid "The period between checking if connected and output states. 0 disables."
-msgstr ""
+msgstr "Bağlantı ve çıkış durumlarının kontrolleri arasındaki süre. 0 devre dışı bırakır."
 
 #: outputs/motor_stepper_uln2003.py:74
 msgid "The pin (BCM numbering) connected to IN1 of the ULN2003"
-msgstr ""
+msgstr "ULN2003'ün IN1 girişine bağlı pin (BCM numaralandırması)"
 
 #: outputs/motor_stepper_uln2003.py:83
 msgid "The pin (BCM numbering) connected to IN2 of the ULN2003"
-msgstr ""
+msgstr "ULN2003'ün IN2 girişine bağlı pin (BCM numaralandırması)"
 
 #: outputs/motor_stepper_uln2003.py:92
 msgid "The pin (BCM numbering) connected to IN3 of the ULN2003"
-msgstr ""
+msgstr "ULN2003'ün IN3 girişine bağlı pin (BCM numaralandırması)"
 
 #: outputs/motor_stepper_uln2003.py:101
 msgid "The pin (BCM numbering) connected to IN4 of the ULN2003"
-msgstr ""
+msgstr "ULN2003'ün IN4 girişine bağlı pin (BCM numaralandırması)"
 
 #: outputs/on_off_mqtt.py:68 outputs/on_off_mqtt_multi.py:93
 #: outputs/pwm_mqtt.py:88 outputs/value_mqtt.py:67
 msgid "The port of the MQTT server"
-msgstr ""
+msgstr "MQTT sunucusunun portu"
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:92 outputs/on_off_kasa_kp303_0_4_2.py:92
 #: outputs/on_off_kasa_plugs.py:93 outputs/on_off_kasa_rgb_bulbs.py:258
 msgid "The port to start the asyncio RPC server. Must be unique from other Kasa Outputs."
-msgstr ""
+msgstr "asyncio RPC sunucusunu başlatacak port. Diğer Kasa Çıkışlarından farklı olmalıdır."
 
 #: outputs/on_off_kasa_rgb_bulbs.py:144
 msgid "The saturation to set, in percent (0 - 100)"
-msgstr ""
+msgstr "Ayarlanacak doygunluk, yüzde olarak (0 - 100)"
 
 #: outputs/on_off_neopixel_rgb.py:118 outputs/on_off_neopixel_rgb_spi.py:110
 msgid "The speed to change colors in Rainbow Mode"
-msgstr ""
+msgstr "Gökkuşağı Modunda renk değiştirme hızı"
 
 #: outputs/on_off_52pi_4ch.py:125 outputs/on_off_gpio.py:92
 #: outputs/on_off_grove_multichannel_relay.py:164
@@ -31303,48 +31313,48 @@ msgstr ""
 #: outputs/on_off_sparkfun_board_4_relays.py:103 outputs/on_off_xl9535.py:100
 #: outputs/pump_gpio.py:96
 msgid "The state of the GPIO that corresponds to an On state"
-msgstr ""
+msgstr "Açık durumuna karşılık gelen GPIO durumu"
 
 #: outputs/pump_mcp23017.py:107 outputs/pump_pcf8574.py:98
 msgid "The state of the output channel that corresponds to the pump being on"
-msgstr ""
+msgstr "Pompanın açık olmasına karşılık gelen çıkış kanalı durumu"
 
 #: outputs/on_off_mqtt.py:76 outputs/pwm_mqtt.py:96 outputs/value_mqtt.py:75
 msgid "The topic to publish with"
-msgstr ""
+msgstr "Yayımlanacak konu"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:206 outputs/on_off_kasa_rgb_bulbs.py:222
 msgid "The transition period"
-msgstr ""
+msgstr "Geçiş süresi"
 
 #: outputs/value_mqtt.py:100
 msgid "The value to send when an Off command is given"
-msgstr ""
+msgstr "Kapat komutu verildiğinde gönderilecek değer"
 
 #: outputs/pump_atlas_ezo_pmp.py:124
 msgid "The volume (ml) that is instructed to be dispensed"
-msgstr ""
+msgstr "Dağıtılması istenen hacim (ml)"
 
 #: outputs/pump_gpio.py:71 outputs/pump_mcp23017.py:83
 #: outputs/pump_pcf8574.py:82
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately."
-msgstr ""
+msgstr "Belirli hacimleri doğru dağıtmak için aşağıdaki seçeneklerin doğru ayarlanması gerekir. Pompanızın akış hızını belirlemek için önce havayı gidermek üzere sıvı hattını boşaltın. Ardından pompayı 60 saniye çalıştırın ve dağıtılan sıvıyı toplayın. Son olarak dağıtılan sıvı miktarını ölçüp ml cinsinden En Hızlı Hız (ml/dk) alanına girin. Pompanız artık hacimleri doğru dağıtacak şekilde kalibre edilmiş olmalıdır."
 
 #: outputs/pump_grove_motor_driver_v1_0.py:95
 #: outputs/pump_grove_motor_driver_v1_3.py:96
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately. Since Peristaltic Pump Output controllers are capable of accepting multiple different dispersal value types, Default Dispersal Method must be set in order to specify whether the peristaltic pump should output for a duration or a specific volume when other controllers (such as PID controllers) send a value instructing it to dispense."
-msgstr ""
+msgstr "Belirli hacimleri doğru dağıtmak için aşağıdaki seçeneklerin doğru ayarlanması gerekir. Pompanızın akış hızını belirlemek için önce havayı gidermek üzere sıvı hattını boşaltın. Ardından pompayı 60 saniye çalıştırın ve dağıtılan sıvıyı toplayın. Son olarak dağıtılan sıvı miktarını ölçüp ml cinsinden En Hızlı Hız (ml/dk) alanına girin. Pompanız artık hacimleri doğru dağıtacak şekilde kalibre edilmiş olmalıdır. Peristaltik Pompa Çıkış kontrolörleri birden çok farklı dağıtım değeri türünü kabul edebildiğinden, diğer kontrolörler (PID kontrolörleri gibi) dağıtım talimatı veren bir değer gönderdiğinde peristaltik pompanın belirli bir süre mi yoksa belirli bir hacim mi çıkaracağını belirtmek için Varsayılan Dağıtım Yöntemi ayarlanmalıdır."
 
 #: outputs/on_off_mqtt.py:93 outputs/on_off_mqtt_multi.py:127
 #: outputs/pwm_mqtt.py:113 outputs/value_mqtt.py:92
 msgid "Unique client ID for connecting to the MQTT server"
-msgstr ""
+msgstr "MQTT sunucusuna bağlanmak için benzersiz istemci kimliği"
 
 #: outputs/on_off_mqtt.py:205 outputs/on_off_mqtt_multi.py:177
 #: outputs/pwm_mqtt.py:163 outputs/value_mqtt.py:150
 #: inputs/ecowitt_mqtt.py:198 inputs/mqtt_paho.py:141 inputs/mqtt_paho_json.py:157
 msgid "Use websockets to connect to the server."
-msgstr ""
+msgstr "Sunucuya bağlanmak için websockets kullan."
 
 #: outputs/pwm_gpio.py:91 outputs/pwm_gpio.py:112 outputs/pwm_mqtt.py:185
 #: outputs/pwm_mqtt.py:206 outputs/pwm_pca9685.py:121
@@ -31353,112 +31363,112 @@ msgstr ""
 #: outputs/pwm_rpi_gpio.py:110 outputs/pwm_shell.py:78 outputs/pwm_shell.py:99
 #: outputs/remote_output_pwm.py:150 outputs/remote_output_pwm.py:170
 msgid "User Set Value"
-msgstr ""
+msgstr "Kullanıcı Tanımlı Değer"
 
 #: outputs/on_off_mqtt_multi.py:222
 msgid "When this exact value is received on the Status Topic, the channel is marked OFF. Leave blank to disable OFF detection for this channel."
-msgstr ""
+msgstr "Durum Konusunda tam olarak bu değer alındığında kanal KAPALI olarak işaretlenir. Bu kanal için KAPALI algılamayı devre dışı bırakmak için boş bırakın."
 
 #: outputs/on_off_mqtt_multi.py:213
 msgid "When this exact value is received on the Status Topic, the channel is marked ON. Leave blank to disable ON detection for this channel."
-msgstr ""
+msgstr "Durum Konusunda tam olarak bu değer alındığında kanal AÇIK olarak işaretlenir. Bu kanal için AÇIK algılamayı devre dışı bırakmak için boş bırakın."
 
 #: outputs/on_off_ecowitt.py:92
 msgid "When turning on, open valve to this percent (0-100)"
-msgstr ""
+msgstr "Açılırken vanayı bu yüzdeye kadar aç (0-100)"
 
 #: outputs/on_off_neopixel_rgb.py:62 outputs/on_off_neopixel_rgb_spi.py:62
 msgid "Which LED in the strip to change"
-msgstr ""
+msgstr "Şeritte hangi LED'in değiştirileceği"
 
 #: outputs/on_off_chirpstack.py:169
 msgid "e.g., 010110 (Hex) or JSON string"
-msgstr ""
+msgstr "örn. 010110 (Hex) veya JSON dizesi"
 
 #: outputs/on_off_chirpstack.py:177
 msgid "e.g., 010210 (Hex) or JSON string"
-msgstr ""
+msgstr "örn. 010210 (Hex) veya JSON dizesi"
 
 
 #: aot_flask/templates/modals/geo_settings_modal.html:171
 msgid "Max Site Polygons"
-msgstr ""
+msgstr "En Fazla Site Poligonu"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:172
 msgid "Max Zone Polygons"
-msgstr ""
+msgstr "En Fazla Bölge Poligonu"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:173
 msgid "Max Device Polygons"
-msgstr ""
+msgstr "En Fazla Cihaz Poligonu"
 
 #: inputs/ecowitt_mqtt.py:140 inputs/mqtt_paho_json.py:87
 msgid "Topic"
-msgstr ""
+msgstr "Konu"
 
 #: inputs/ecowitt_mqtt.py:141 inputs/mqtt_paho_json.py:88
 msgid "The topic to subscribe to"
-msgstr ""
+msgstr "Abone olunacak konu"
 
 #: inputs/ecowitt_mqtt.py:158 inputs/mqtt_paho.py:90 inputs/mqtt_paho_json.py:105
 msgid "Unique client ID for connecting to the server"
-msgstr ""
+msgstr "Sunucuya bağlanmak için benzersiz istemci kimliği"
 
 #: inputs/ecowitt_mqtt.py:164 inputs/mqtt_paho.py:96 inputs/mqtt_paho_json.py:111
 msgid "Use Login"
-msgstr ""
+msgstr "Oturum Açmayı Kullan"
 
 #: inputs/ecowitt_mqtt.py:171 inputs/mqtt_paho.py:103 inputs/mqtt_paho_json.py:118
 msgid "Use TLS"
-msgstr ""
+msgstr "TLS Kullan"
 
 #: inputs/ecowitt_mqtt.py:174 inputs/mqtt_paho.py:106 inputs/mqtt_paho_json.py:122
 msgid "Encrypt the connection to the broker with TLS"
-msgstr ""
+msgstr "Broker'a bağlantıyı TLS ile şifrele"
 
 #: inputs/ecowitt_mqtt.py:197 inputs/mqtt_paho.py:140 inputs/mqtt_paho_json.py:156
 msgid "Use Websockets"
-msgstr ""
+msgstr "Websockets Kullan"
 
 #: inputs/ecowitt_mqtt.py:216 inputs/mqtt_paho_json.py:175
 msgid "JMESPATH Expression"
-msgstr ""
+msgstr "JMESPATH İfadesi"
 
 #: inputs/ecowitt_mqtt.py:217 inputs/mqtt_paho_json.py:176
 msgid "JMESPATH expression to find value in JSON response"
-msgstr ""
+msgstr "JSON yanıtında değeri bulmak için JMESPATH ifadesi"
 
 #: inputs/mqtt_paho.py:159
 msgid "Subscription Topic"
-msgstr ""
+msgstr "Abonelik Konusu"
 
 #: inputs/mqtt_paho.py:160
 msgid "The MQTT topic to subscribe to"
-msgstr ""
+msgstr "Abone olunacak MQTT konusu"
 
 #: outputs/on_off_gpio.py:88
 msgid "HIGH"
-msgstr ""
+msgstr "YÜKSEK"
 
 #: outputs/on_off_gpio.py:89
 msgid "LOW"
-msgstr ""
+msgstr "DÜŞÜK"
 
 #: aot_flask/utils/utils_input.py
 msgid "All measurements must have a name and unit/measurement set"
-msgstr ""
+msgstr "Tüm ölçümlerin bir adı ve birimi/ölçümü ayarlanmış olmalıdır"
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller and is running in the background."
-msgstr ""
+msgstr "Komut {controller} Kontrolörüne gönderildi ve arka planda çalışıyor."
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller."
-msgstr ""
+msgstr "Komut {controller} Kontrolörüne gönderildi."
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller. Returned: {returned}"
-msgstr ""
+msgstr "Komut {controller} Kontrolörüne gönderildi. Dönen: {returned}"
 
 msgid "Current position"
 msgstr "Mevcut konum"
@@ -31471,339 +31481,339 @@ msgstr "Çok açıklıklı"
 
 #: aot/ai/services/intent_resolver.py
 msgid "valves"
-msgstr ""
+msgstr "vanalar"
 
 #: aot/ai/services/intent_resolver.py
 msgid "pumps"
-msgstr ""
+msgstr "pompalar"
 
 #: aot/ai/services/intent_resolver.py
 msgid "motors"
-msgstr ""
+msgstr "motorlar"
 
 #: aot/ai/services/intent_resolver.py
 msgid "lights"
-msgstr ""
+msgstr "ışıklar"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "New Camera"
-msgstr ""
+msgstr "Yeni Kamera"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error adding camera"
-msgstr ""
+msgstr "Kamera eklenirken hata"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error updating camera"
-msgstr ""
+msgstr "Kamera güncellenirken hata"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error deleting camera"
-msgstr ""
+msgstr "Kamera silinirken hata"
 
 #: aot/aot_flask/utils/utils_function.py
 msgid "Execute All"
-msgstr ""
+msgstr "Tümünü Çalıştır"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Humidify"
-msgstr ""
+msgstr "Nemlendir"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Dehumidify"
-msgstr ""
+msgstr "Nem Al"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Enrichment"
-msgstr ""
+msgstr "CO2 Zenginleştirme"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Conservation"
-msgstr ""
+msgstr "Sabit Tutma"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Emergency"
-msgstr ""
+msgstr "Acil Durum"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Partial Control"
-msgstr ""
+msgstr "Kısmi Kontrol"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Natural Ventilation"
-msgstr ""
+msgstr "Doğal Havalandırma"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Target Unattainable"
-msgstr ""
+msgstr "Hedefe Ulaşılamıyor"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Fogger"
-msgstr ""
+msgstr "Sisleyici"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Injector"
-msgstr ""
+msgstr "CO2 Enjektörü"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Water (VPD)"
-msgstr ""
+msgstr "Su (VPD)"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Light Level"
-msgstr ""
+msgstr "Işık Seviyesi"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Required"
-msgstr ""
+msgstr "Zorunlu"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start date/time, end date/time, start setpoint"
-msgstr ""
+msgstr "Başlangıç tarihi/saati, bitiş tarihi/saati, başlangıç ayar noktası"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Invalid Date/Time format"
-msgstr ""
+msgstr "Geçersiz Tarih/Saat biçimi"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "YYYY/MM/DD HH:MM:SS"
-msgstr ""
+msgstr "YYYY/AA/GG SS:DD:SS"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start time, end time, start setpoint"
-msgstr ""
+msgstr "Başlangıç saati, bitiş saati, başlangıç ayar noktası"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Duration must be positive"
-msgstr ""
+msgstr "Süre pozitif olmalıdır"
 
 #: aot/inputs_gis/gis_sentinelhub.py
 msgid "index"
-msgstr ""
+msgstr "endeks"
 
 #: aot/utils/calendar_event_format.py
 msgid "Setting"
-msgstr ""
+msgstr "Ayar"
 
 #: aot/utils/log_reader.py
 msgid "Daemon"
-msgstr ""
+msgstr "Daemon"
 
 #: aot/utils/log_reader.py
 msgid "Daemon (PID settings)"
-msgstr ""
+msgstr "Daemon (PID ayarları)"
 
 #: aot/utils/log_reader.py
 msgid "Daemon keepup"
-msgstr ""
+msgstr "Daemon keepup"
 
 #: aot/utils/log_reader.py
 msgid "Web app"
-msgstr ""
+msgstr "Web uygulaması"
 
 #: aot/utils/log_reader.py
 msgid "Web login"
-msgstr ""
+msgstr "Web girişi"
 
 #: aot/utils/log_reader.py
 msgid "Web access"
-msgstr ""
+msgstr "Web erişimi"
 
 #: aot/utils/log_reader.py
 msgid "Web error"
-msgstr ""
+msgstr "Web hatası"
 
 #: aot/utils/log_reader.py
 msgid "Web"
-msgstr ""
+msgstr "Web"
 
 #: aot/utils/log_reader.py
 msgid "Nginx"
-msgstr ""
+msgstr "Nginx"
 
 #: aot/utils/log_reader.py
 msgid "Import settings"
-msgstr ""
+msgstr "Ayarları içe aktar"
 
 #: aot/utils/log_reader.py
 msgid "AoT restore"
-msgstr ""
+msgstr "AoT geri yükleme"
 
 #: aot/utils/log_reader.py
 msgid "AoT upgrade"
-msgstr ""
+msgstr "AoT yükseltme"
 
 #: aot/utils/log_reader.py
 msgid "Unknown log source"
-msgstr ""
+msgstr "Bilinmeyen günlük kaynağı"
 
 #: aot/utils/log_reader.py
 msgid "Timed out reading this log source"
-msgstr ""
+msgstr "Bu günlük kaynağı okunurken zaman aşımına uğradı"
 
 #: aot/services/device_references.py
 msgid "%(kind)s '%(name)s'"
-msgstr ""
+msgstr "%(kind)s '%(name)s'"
 
 #: aot/services/device_references.py
 msgid "%(kind)s of '%(parent)s'"
-msgstr ""
+msgstr "%(kind)s, '%(parent)s' öğesinin"
 
 #: aot/services/device_references.py
 msgid "%(list)s and %(count)d more"
-msgstr ""
+msgstr "%(list)s ve %(count)d tane daha"
 
 #: aot/services/device_references.py
 msgid "Cannot delete '%(device)s' — it is still used by: %(referrers)s. Remove or repoint those references first."
-msgstr ""
+msgstr "'%(device)s' silinemez — hâlâ şu öğeler tarafından kullanılıyor: %(referrers)s. Önce bu başvuruları kaldırın veya başka yere yönlendirin."
 
 #: aot/services/resolvers/device_resolver.py
 msgid "no tab"
-msgstr ""
+msgstr "sekme yok"
 
 #: aot/services/resolvers/device_resolver.py
 msgid "More than one %(kind)s is named '%(name)s' (tabs: %(tabs)s). Say which one you mean, or use its exact id."
-msgstr ""
+msgstr "Birden fazla %(kind)s '%(name)s' adını taşıyor (sekmeler: %(tabs)s). Hangisini kastettiğinizi söyleyin veya tam kimliğini kullanın."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No device was given."
-msgstr ""
+msgstr "Cihaz belirtilmedi."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "That device no longer exists."
-msgstr ""
+msgstr "Bu cihaz artık yok."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(kind)s entries have no connection settings to change."
-msgstr ""
+msgstr "%(kind)s kayıtlarında değiştirilecek bağlantı ayarı yok."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s must be a number."
-msgstr ""
+msgstr "%(field)s bir sayı olmalıdır."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No changes were submitted."
-msgstr ""
+msgstr "Hiçbir değişiklik gönderilmedi."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "'%(field)s' is not a connection setting of this device."
-msgstr ""
+msgstr "'%(field)s' bu cihazın bir bağlantı ayarı değildir."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is fixed by this device's driver and cannot be changed."
-msgstr ""
+msgstr "%(field)s bu cihazın sürücüsü tarafından sabitlenmiştir ve değiştirilemez."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is not a connection setting."
-msgstr ""
+msgstr "%(field)s bir bağlantı ayarı değildir."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "The device is saved but stayed off. Turn it back on from its settings page."
-msgstr ""
+msgstr "Cihaz kaydedildi ancak kapalı kaldı. Ayarlar sayfasından tekrar açın."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Connection settings changed (hardware swap)."
-msgstr ""
+msgstr "Bağlantı ayarları değiştirildi (donanım değişimi)."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Replaced: %(name)s"
-msgstr ""
+msgstr "Değiştirildi: %(name)s"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Browsed the tool list"
-msgstr ""
+msgstr "Araç listesine göz atıldı"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Checked pending approvals"
-msgstr ""
+msgstr "Bekleyen onaylar kontrol edildi"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Answered an approval request"
-msgstr ""
+msgstr "Bir onay isteği yanıtlandı"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up devices"
-msgstr ""
+msgstr "Cihazlar arandı"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Read sensor values"
-msgstr ""
+msgstr "Sensör değerleri okundu"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up functions and controllers"
-msgstr ""
+msgstr "Fonksiyonlar ve kontrolörler arandı"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the schedule"
-msgstr ""
+msgstr "Zamanlama arandı"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up notes and knowledge"
-msgstr ""
+msgstr "Notlar ve bilgi arandı"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the map and zones"
-msgstr ""
+msgstr "Harita ve bölgeler arandı"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up device definitions"
-msgstr ""
+msgstr "Cihaz tanımları arandı"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up AI settings and system status"
-msgstr ""
+msgstr "AI ayarları ve sistem durumu arandı"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked something up"
-msgstr ""
+msgstr "Bir şey arandı"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Made a change"
-msgstr ""
+msgstr "Bir değişiklik yapıldı"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a recurring operation. Should I set it up as a repeating automation (a Function), or reserve it just this once?"
-msgstr ""
+msgstr "Bu, yinelenen bir işlem gibi görünüyor. Tekrarlayan bir otomasyon (Fonksiyon) olarak mı kurayım, yoksa yalnızca bu seferlik mi planlayayım?"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Repeating automation (Function)"
-msgstr ""
+msgstr "Tekrarlayan otomasyon (Fonksiyon)"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Just this once"
-msgstr ""
+msgstr "Yalnızca bu seferlik"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a condition-based operation. Should I set it up as a conditional automation (a Function), or reserve it at a fixed time?"
-msgstr ""
+msgstr "Bu, koşula dayalı bir işlem gibi görünüyor. Koşullu bir otomasyon (Fonksiyon) olarak mı kurayım, yoksa sabit bir saate mi planlayayım?"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Conditional automation (Function)"
-msgstr ""
+msgstr "Koşullu otomasyon (Fonksiyon)"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Fixed-time reservation"
-msgstr ""
+msgstr "Sabit saatli rezervasyon"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "GDD (accumulated)"
-msgstr ""
+msgstr "GDD (birikimli)"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "D%(n)s"
-msgstr ""
+msgstr "D%(n)s"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "h"
-msgstr ""
+msgstr "sa"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "s"
-msgstr ""
+msgstr "sn"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "Weather station %(name)s"
-msgstr ""
+msgstr "Hava istasyonu %(name)s"
 
 #: aot_flask/utils/utils_action.py
 msgid "Action added"
@@ -31907,15 +31917,15 @@ msgstr "Düzenle Tetikleyici"
 
 #: aot_flask/utils/utils_function.py
 msgid "All actions executed"
-msgstr ""
+msgstr "Tüm eylemler yürütüldü"
 
 #: config/__init__.py
 msgid "with Timestamp"
-msgstr ""
+msgstr "Zaman Damgasıyla"
 
 #: actions/create_log_line.py
 msgid "Daemon Log Line"
-msgstr ""
+msgstr "Daemon Günlük Satırı"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Env Coordinator"
@@ -31923,417 +31933,419 @@ msgstr "Entegre Ortam Kontrolü"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Coordinates the actuators of the linked facility to optimise photosynthesis. VPD is the primary control target; temperature and humidity act as safety constraints. Actuators and sensors come from the linked facility. External environment data (outdoor temperature, humidity, wind, rain, solar, CO₂) comes from the facility's outdoor sensors, or optionally from the External Environment Context Collector function."
-msgstr ""
+msgstr "Fotosentezi en iyi duruma getirmek için bağlı tesisin aktüatörlerini koordine eder. VPD birincil kontrol hedefidir; sıcaklık ve nem güvenlik kısıtlaması olarak işlev görür. Aktüatörler ve sensörler bağlı tesisten gelir. Dış ortam verileri (dış sıcaklık, nem, rüzgâr, yağmur, güneş ışınımı, CO₂) tesisin dış mekân sensörlerinden veya isteğe bağlı olarak Dış Ortam Bağlamı Toplayıcı fonksiyonundan gelir."
 
 #: aot_flask/static/js/common/aot-scale-input.js
 msgid "These values do not match any step — see them under [Advanced]."
-msgstr ""
+msgstr "Bu değerler hiçbir adımla eşleşmiyor — bunları [Gelişmiş] altında görün."
 
 #: aot_flask/routes_mcp_auth.py:64
 #: aot_flask/routes_mcp_auth.py:128
 msgid "Your permissions do not allow this action"
-msgstr ""
+msgstr "İzinleriniz bu eyleme izin vermiyor"
 
 #: aot_flask/routes_mcp_auth.py:86
 msgid "The authorization server address must start with https:// (http only for localhost)."
-msgstr ""
+msgstr "Yetkilendirme sunucusu adresi https:// ile başlamalıdır (http yalnızca localhost için)."
 
 #: aot_flask/routes_mcp_auth.py:88
 msgid "The public MCP address must be a full address with a path, such as https://farm.example.com/mcp."
-msgstr ""
+msgstr "Genel MCP adresi, https://farm.example.com/mcp gibi yol içeren tam bir adres olmalıdır."
 
 #: aot_flask/routes_mcp_auth.py:90
 msgid "The public web address must be a full address such as https://farm.example.com."
-msgstr ""
+msgstr "Genel web adresi, https://farm.example.com gibi tam bir adres olmalıdır."
 
 #: aot_flask/routes_mcp_auth.py:93
 msgid "To turn on central authentication, enter both the authorization server address and the public MCP address."
-msgstr ""
+msgstr "Merkezî kimlik doğrulamayı açmak için hem yetkilendirme sunucusu adresini hem de genel MCP adresini girin."
 
 #: aot_flask/routes_mcp_auth.py:118
 msgid "MCP authentication settings saved."
-msgstr ""
+msgstr "MCP kimlik doğrulama ayarları kaydedildi."
 
 #: aot_flask/routes_mcp_auth.py:137
 msgid "Authorization server"
-msgstr ""
+msgstr "Yetkilendirme sunucusu"
 
 #: aot_flask/routes_mcp_auth.py:138
 msgid "Public MCP address"
-msgstr ""
+msgstr "Genel MCP adresi"
 
 #: aot_flask/routes_mcp_auth.py:139
 msgid "Authorization server metadata"
-msgstr ""
+msgstr "Yetkilendirme sunucusu meta verileri"
 
 #: aot_flask/routes_mcp_auth.py:140
 msgid "Signing keys"
-msgstr ""
+msgstr "İmza anahtarları"
 
 #: aot_flask/routes_mcp_auth.py:141
 msgid "Account linking"
-msgstr ""
+msgstr "Hesap bağlama"
 
 #: aot_flask/routes_mcp_auth.py:153
 msgid "Account linking is not set up yet. Ask an administrator to finish the MCP authentication settings."
-msgstr ""
+msgstr "Hesap bağlama henüz kurulmadı. Bir yöneticiden MCP kimlik doğrulama ayarlarını tamamlamasını isteyin."
 
 #: aot_flask/routes_mcp_auth.py:170
 msgid "The account link request expired or does not match. Try linking again."
-msgstr ""
+msgstr "Hesap bağlama isteğinin süresi doldu veya eşleşmiyor. Tekrar bağlamayı deneyin."
 
 #: aot_flask/routes_mcp_auth.py:173
 msgid "The authorization server did not approve the account link."
-msgstr ""
+msgstr "Yetkilendirme sunucusu hesap bağlamayı onaylamadı."
 
 #: aot_flask/routes_mcp_auth.py:182
 #, python-format
 msgid "Could not link the account: %(err)s"
-msgstr ""
+msgstr "Hesap bağlanamadı: %(err)s"
 
 #: aot_flask/routes_mcp_auth.py:186
 msgid "Your account is linked. AI connections signed in with this account now act as you."
-msgstr ""
+msgstr "Hesabınız bağlandı. Bu hesapla oturum açan AI bağlantıları artık sizin adınıza işlem yapar."
 
 #: aot_flask/routes_mcp_auth.py:202
 msgid "Your account is unlinked. AI connections signed in with it can no longer act here."
-msgstr ""
+msgstr "Hesabınızın bağlantısı kaldırıldı. Onunla oturum açan AI bağlantıları artık burada işlem yapamaz."
 
 #: tools/mcp_central.py:320
 msgid "The authorization server address is empty or not https."
-msgstr ""
+msgstr "Yetkilendirme sunucusu adresi boş veya https değil."
 
 #: tools/mcp_central.py:323
 msgid "The public MCP address is empty or malformed (it needs a path such as /mcp)."
-msgstr ""
+msgstr "Genel MCP adresi boş veya hatalı (/mcp gibi bir yol gerekir)."
 
 #: tools/mcp_central.py:330
 #, python-format
 msgid "Cannot reach %(address)s (%(error)s)."
-msgstr ""
+msgstr "%(address)s adresine ulaşılamıyor (%(error)s)."
 
 #: tools/mcp_central.py:340
 msgid "The server did not publish authorization server metadata."
-msgstr ""
+msgstr "Sunucu yetkilendirme sunucusu meta verilerini yayımlamadı."
 
 #: tools/mcp_central.py:343
 #, python-format
 msgid "The server says its issuer is \"%(issuer)s\", not the address entered."
-msgstr ""
+msgstr "Sunucu, vericisinin girilen adres değil \"%(issuer)s\" olduğunu söylüyor."
 
 #: tools/mcp_central.py:346
 msgid "Authorization server metadata found."
-msgstr ""
+msgstr "Yetkilendirme sunucusu meta verileri bulundu."
 
 #: tools/mcp_central.py:353
 #, python-format
 msgid "%(count)s signing key(s) published."
-msgstr ""
+msgstr "%(count)s imza anahtarı yayımlandı."
 
 #: tools/mcp_central.py:354
 msgid "No ES256 signing keys at /.well-known/jwks.json."
-msgstr ""
+msgstr "/.well-known/jwks.json adresinde ES256 imza anahtarı yok."
 
 #: tools/mcp_central.py:357
 msgid "client ID"
-msgstr ""
+msgstr "istemci kimliği"
 
 #: tools/mcp_central.py:358
 msgid "client secret"
-msgstr ""
+msgstr "istemci gizli anahtarı"
 
 #: tools/mcp_central.py:359
 msgid "public web address"
-msgstr ""
+msgstr "genel web adresi"
 
 #: tools/mcp_central.py:360
 msgid "Account linking is ready."
-msgstr ""
+msgstr "Hesap bağlama hazır."
 
 #: tools/mcp_central.py:361
 #, python-format
 msgid "Account linking needs: %(missing)s."
-msgstr ""
+msgstr "Hesap bağlama için gerekenler: %(missing)s."
 
 #: aot_flask/templates/settings/general.html:192
 msgid "MCP Authentication"
-msgstr ""
+msgstr "MCP Kimlik Doğrulaması"
 
 #: aot_flask/templates/settings/general.html:194
 msgid "Configure"
-msgstr ""
+msgstr "Yapılandır"
 
 #: aot_flask/templates/settings/general.html:196
 #, python-format
 msgid "API keys, and access tokens from %(issuer)s"
-msgstr ""
+msgstr "API anahtarları ve %(issuer)s tarafından verilen erişim token'ları"
 
 #: aot_flask/templates/settings/general.html:196
 msgid "API keys only"
-msgstr ""
+msgstr "Yalnızca API anahtarları"
 
 #: aot_flask/templates/settings/general.html:478
 msgid "MCP Authentication Settings"
-msgstr ""
+msgstr "MCP Kimlik Doğrulama Ayarları"
 
 #: aot_flask/templates/settings/general.html:487
 msgid "Connection Methods"
-msgstr ""
+msgstr "Bağlantı Yöntemleri"
 
 #: aot_flask/templates/settings/general.html:491
 msgid "Always accepted"
-msgstr ""
+msgstr "Her zaman kabul edilir"
 
 #: aot_flask/templates/settings/general.html:493
 msgid "An AI client sends a user's API key in the X-API-KEY header. Keys are issued under Settings > Users. This works on any network, including closed VPNs."
-msgstr ""
+msgstr "Bir AI istemcisi, kullanıcının API anahtarını X-API-KEY başlığında gönderir. Anahtarlar Ayarlar > Kullanıcılar altında verilir. Kapalı VPN'ler dahil her ağda çalışır."
 
 #: aot_flask/templates/settings/general.html:496
 msgid "Central Authentication"
-msgstr ""
+msgstr "Merkezî Kimlik Doğrulama"
 
 #: aot_flask/templates/settings/general.html:505
 msgid "Also accept access tokens issued by an OAuth authorization server, such as AoT Central Authentication. Sign-in and consent happen there; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
-msgstr ""
+msgstr "AoT Merkezî Kimlik Doğrulama gibi bir OAuth yetkilendirme sunucusunun verdiği erişim token'larını da kabul et. Oturum açma ve onay orada yapılır; bu AoT yalnızca her token'ı denetler. Aşağıdaki adresler, bu sunucuya ve yetkilendirme sunucusuna erişilen adreslerdir — her alan adı veya ağ çalışır."
 
 #: aot_flask/templates/settings/general.html:508
 msgid "Addresses"
-msgstr ""
+msgstr "Adresler"
 
 #: aot_flask/templates/settings/general.html:511
 msgid "Authorization Server"
-msgstr ""
+msgstr "Yetkilendirme Sunucusu"
 
 #: aot_flask/templates/settings/general.html:517
 msgid "The issuer address of the authorization server (https). Its signing keys are fetched from here, so this server must be able to reach it."
-msgstr ""
+msgstr "Yetkilendirme sunucusunun verici adresi (https). İmza anahtarları buradan alınır, bu nedenle bu sunucunun ona ulaşabilmesi gerekir."
 
 #: aot_flask/templates/settings/general.html:520
 msgid "Public MCP Address"
-msgstr ""
+msgstr "Genel MCP Adresi"
 
 #: aot_flask/templates/settings/general.html:526
 msgid "The address AI clients connect to. Access tokens must name exactly this address. Route /mcp and /.well-known/oauth-protected-resource at this address to the MCP server (port 5700)."
-msgstr ""
+msgstr "AI istemcilerinin bağlandığı adres. Erişim token'ları tam olarak bu adresi belirtmelidir. Bu adresteki /mcp ve /.well-known/oauth-protected-resource yollarını MCP sunucusuna (port 5700) yönlendirin."
 
 #: aot_flask/templates/settings/general.html:529
 msgid "Public Web Address"
-msgstr ""
+msgstr "Genel Web Adresi"
 
 #: aot_flask/templates/settings/general.html:535
 msgid "The address people open this AoT at. Account linking returns here. Shared with the Google integration setting."
-msgstr ""
+msgstr "İnsanların bu AoT'yi açtığı adres. Hesap bağlama buraya döner. Google entegrasyonu ayarıyla paylaşılır."
 
 #: aot_flask/templates/settings/general.html:538
 msgid "Account Linking Client"
-msgstr ""
+msgstr "Hesap Bağlama İstemcisi"
 
 #: aot_flask/templates/settings/general.html:548
 msgid "Client Secret"
-msgstr ""
+msgstr "İstemci Gizli Anahtarı"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Set by environment"
-msgstr ""
+msgstr "Ortam tarafından ayarlanmış"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Saved — leave blank to keep"
-msgstr ""
+msgstr "Kaydedildi — korumak için boş bırakın"
 
 #: aot_flask/templates/settings/general.html:555
 msgid "Issued by the authorization server when this site is registered. Used only to link a person's account there to their user here."
-msgstr ""
+msgstr "Bu site kaydedildiğinde yetkilendirme sunucusu tarafından verilir. Yalnızca bir kişinin oradaki hesabını buradaki kullanıcısına bağlamak için kullanılır."
 
 #: aot_flask/templates/settings/general.html:557
 msgid "Fields that are greyed out are set by environment variables on this server and cannot be changed here."
-msgstr ""
+msgstr "Soluk görünen alanlar bu sunucudaki ortam değişkenleriyle ayarlanır ve burada değiştirilemez."
 
 #: aot_flask/templates/settings/general.html:561
 msgid "Register at the Authorization Server"
-msgstr ""
+msgstr "Yetkilendirme Sunucusuna Kaydol"
 
 #: aot_flask/templates/settings/general.html:564
 msgid "Resource"
-msgstr ""
+msgstr "Kaynak"
 
 #: aot_flask/templates/settings/general.html:568
 msgid "Redirect URI"
-msgstr ""
+msgstr "Yönlendirme URI'si"
 
 #: aot_flask/templates/settings/general.html:572
 msgid "Scopes"
-msgstr ""
+msgstr "Kapsamlar"
 
 #: aot_flask/templates/settings/general.html:573
 msgid "required"
-msgstr ""
+msgstr "zorunlu"
 
 #: aot_flask/templates/settings/general.html:575
 msgid "aot.read lets the AI read; aot.control lets it operate devices; aot.config lets it change settings. The user's own role still applies on top."
-msgstr ""
+msgstr "aot.read AI'nın okumasına, aot.control cihazları işletmesine, aot.config ayarları değiştirmesine izin verir. Kullanıcının kendi rolü bunların üzerinde yine geçerlidir."
 
 #: aot_flask/templates/settings/general.html:577
 msgid "Check Connection"
-msgstr ""
+msgstr "Bağlantıyı Denetle"
 
 #: aot_flask/templates/settings/general.html:579
 msgid "Check"
-msgstr ""
+msgstr "Denetle"
 
 #: aot_flask/templates/settings/general.html:586
 msgid "My Account"
-msgstr ""
+msgstr "Hesabım"
 
 #: aot_flask/templates/settings/general.html:589
 #, python-format
 msgid "Linked: %(who)s"
-msgstr ""
+msgstr "Bağlı: %(who)s"
 
 #: aot_flask/templates/settings/general.html:589
 msgid "Not linked"
-msgstr ""
+msgstr "Bağlı değil"
 
 #: aot_flask/templates/settings/general.html:592
 msgid "Unlink My Account"
-msgstr ""
+msgstr "Hesabımın Bağlantısını Kaldır"
 
 #: aot_flask/templates/settings/general.html:594
 msgid "Link My Account"
-msgstr ""
+msgstr "Hesabımı Bağla"
 
 #: aot_flask/templates/settings/general.html:598
 msgid "AI connections signed in at the authorization server act as the AoT user their account is linked to. Link your own account while signed in here as yourself."
-msgstr ""
+msgstr "Yetkilendirme sunucusunda oturum açan AI bağlantıları, hesabının bağlı olduğu AoT kullanıcısı olarak işlem yapar. Burada kendiniz olarak oturum açmışken kendi hesabınızı bağlayın."
 
 #: aot_flask/templates/settings/general.html:598
 msgid "Account linking needs the client ID, client secret and public web address to be saved first."
 msgstr ""
+"Hesap bağlama için önce istemci kimliği, istemci gizli anahtarı ve genel "
+"web adresi kaydedilmelidir."
 
 #: aot_flask/templates/settings/general.html:631
 msgid "Checking…"
-msgstr ""
+msgstr "Denetleniyor…"
 
 #: aot_flask/templates/settings/general.html:648
 msgid "The check could not be run. Reload the page and try again."
-msgstr ""
+msgstr "Denetim çalıştırılamadı. Sayfayı yenileyip tekrar deneyin."
 
 #: aot_flask/templates/settings/general.html:658
 msgid "Pass"
-msgstr ""
+msgstr "Geçti"
 
 msgid "Look at sensors, devices, schedules and notes."
-msgstr ""
+msgstr "Sensörlere, cihazlara, zamanlamalara ve notlara bak."
 
 msgid "Turn devices and functions on and off."
-msgstr ""
+msgstr "Cihazları ve fonksiyonları aç ve kapat."
 
 msgid "Change settings, plots and records."
-msgstr ""
+msgstr "Ayarları, parselleri ve kayıtları değiştir."
 
 msgid "Read"
-msgstr ""
+msgstr "Oku"
 
 msgid "This AI app's request is not valid (%(reason)s). Go back to the app and try again."
-msgstr ""
+msgstr "Bu AI uygulamasının isteği geçerli değil (%(reason)s). Uygulamaya dönüp tekrar deneyin."
 
 msgid "This AoT can act as the authorization server only at an https address (http only for localhost)."
-msgstr ""
+msgstr "Bu AoT yalnızca https adresinde yetkilendirme sunucusu olarak çalışabilir (http yalnızca localhost için)."
 
 msgid "To turn on authentication, enter the public MCP address."
-msgstr ""
+msgstr "Kimlik doğrulamayı açmak için genel MCP adresini girin."
 
 msgid "Settings were saved, but the signing key could not be created. Check that the data folder is writable."
-msgstr ""
+msgstr "Ayarlar kaydedildi ancak imza anahtarı oluşturulamadı. Veri klasörünün yazılabilir olduğunu kontrol edin."
 
 msgid "That connection was not found."
-msgstr ""
+msgstr "Bu bağlantı bulunamadı."
 
 msgid "The connection was closed. That AI app has to be authorized again to use this AoT."
-msgstr ""
+msgstr "Bağlantı kapatıldı. Bu AoT'yi kullanmak için o AI uygulamasının yeniden yetkilendirilmesi gerekir."
 
 msgid "The public MCP address must be https (http only for localhost)."
-msgstr ""
+msgstr "Genel MCP adresi https olmalıdır (http yalnızca localhost için)."
 
 msgid "Issuer (this server): %(issuer)s"
-msgstr ""
+msgstr "Verici (bu sunucu): %(issuer)s"
 
 msgid "Cannot create or read the signing key (%(error)s)."
-msgstr ""
+msgstr "İmza anahtarı oluşturulamıyor veya okunamıyor (%(error)s)."
 
 msgid "Allow AI access"
-msgstr ""
+msgstr "AI erişimine izin ver"
 
 msgid "An AI app that calls itself \"%(client)s\" wants to use your account on this AoT."
-msgstr ""
+msgstr "Kendine \"%(client)s\" diyen bir AI uygulaması bu AoT'deki hesabınızı kullanmak istiyor."
 
 msgid "Signed in as %(user)s."
-msgstr ""
+msgstr "%(user)s olarak oturum açıldı."
 
 msgid "What it may do"
-msgstr ""
+msgstr "Neler yapabilir"
 
 msgid "What it can actually do is limited by your role on this AoT. You can cut the connection off by changing your password or from Settings."
-msgstr ""
+msgstr "Gerçekte yapabilecekleri, bu AoT'deki rolünüzle sınırlıdır. Bağlantıyı parolanızı değiştirerek veya Ayarlar'dan kesebilirsiniz."
 
 msgid "Deny"
-msgstr ""
+msgstr "Reddet"
 
 msgid "API keys, and access tokens issued by this AoT"
-msgstr ""
+msgstr "API anahtarları ve bu AoT tarafından verilen erişim token'ları"
 
 msgid "OAuth Authentication"
-msgstr ""
+msgstr "OAuth Kimlik Doğrulaması"
 
 msgid "Also accept OAuth access tokens, which is how claude.ai connectors sign in. Choose below who issues them. API keys keep working either way."
-msgstr ""
+msgstr "claude.ai bağlayıcılarının oturum açma yöntemi olan OAuth erişim token'larını da kabul et. Bunları kimin verdiğini aşağıdan seçin. API anahtarları her iki durumda da çalışmaya devam eder."
 
 msgid "Token Issuer"
-msgstr ""
+msgstr "Token Vericisi"
 
 msgid "Central (AoT Central Authentication)"
-msgstr ""
+msgstr "Merkezî (AoT Merkezî Kimlik Doğrulama)"
 
 msgid "This AoT (built in)"
-msgstr ""
+msgstr "Bu AoT (yerleşik)"
 
 msgid "Sign-in and consent happen at a separate authorization server; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
-msgstr ""
+msgstr "Oturum açma ve onay ayrı bir yetkilendirme sunucusunda yapılır; bu AoT yalnızca her token'ı denetler. Aşağıdaki adresler, bu sunucuya ve yetkilendirme sunucusuna erişilen adreslerdir — her alan adı veya ağ çalışır."
 
 msgid "This AoT signs people in and issues the tokens itself, so no other server is needed. The AI service (for example claude.ai) reaches it over the internet, so it needs a public https address. Only one of the two can be on at a time."
-msgstr ""
+msgstr "Bu AoT kişilerin oturumunu kendisi açar ve token'ları kendisi verir, bu yüzden başka bir sunucu gerekmez. AI hizmeti (örneğin claude.ai) ona internet üzerinden ulaşır, bu nedenle genel bir https adresi gerekir. İkisinden yalnızca biri açık olabilir."
 
 msgid "Before You Turn This On"
-msgstr ""
+msgstr "Açmadan Önce"
 
 msgid "Opening this AoT to the internet exposes its sign-in page and the /mcp address to everyone. Use strong passwords and turn on two-factor authentication (TOTP) for every account that can control devices."
-msgstr ""
+msgstr "Bu AoT'yi internete açmak oturum açma sayfasını ve /mcp adresini herkese açar. Güçlü parolalar kullanın ve cihazları kontrol edebilen her hesap için iki adımlı doğrulamayı (TOTP) açın."
 
 msgid "On a private network or VPN the AI service cannot reach this AoT. Use an API key there instead."
-msgstr ""
+msgstr "Özel ağda veya VPN'de AI hizmeti bu AoT'ye ulaşamaz. Orada bunun yerine bir API anahtarı kullanın."
 
 msgid "Route the public address to this AoT like this: /mcp and /.well-known/oauth-protected-resource go to the MCP server (port 5700); everything else, including /authorize, /token, /register, /revoke and /.well-known/oauth-authorization-server, goes to the web server (port 8084)."
-msgstr ""
+msgstr "Genel adresi bu AoT'ye şöyle yönlendirin: /mcp ve /.well-known/oauth-protected-resource MCP sunucusuna (port 5700) gider; /authorize, /token, /register, /revoke ve /.well-known/oauth-authorization-server dahil geri kalan her şey web sunucusuna (port 8084) gider."
 
 msgid "Accepted Redirect Addresses"
-msgstr ""
+msgstr "Kabul Edilen Yönlendirme Adresleri"
 
 msgid "Only AI apps that register one of these addresses can connect. http://localhost and http://127.0.0.1 are for tools that run on a person's own computer, such as Claude Code."
-msgstr ""
+msgstr "Yalnızca bu adreslerden birini kaydeden AI uygulamaları bağlanabilir. http://localhost ve http://127.0.0.1, Claude Code gibi kişinin kendi bilgisayarında çalışan araçlar içindir."
 
 msgid "This AoT is its own authorization server at the same web address, so its issuer is this address without the path."
-msgstr ""
+msgstr "Bu AoT aynı web adresinde kendi yetkilendirme sunucusudur, bu yüzden vericisi bu adresin yol olmayan hâlidir."
 
 msgid "My Connected AI Apps"
-msgstr ""
+msgstr "Bağlı AI Uygulamalarım"
 
 msgid "last used"
-msgstr ""
+msgstr "son kullanım"
 
 msgid "No AI app is connected with your account yet."
-msgstr ""
+msgstr "Hesabınıza henüz hiçbir AI uygulaması bağlı değil."
 
 msgid "The map cannot be displayed. Browser graphics acceleration (WebGL) may be off, or all available map views are in use. Close other map windows or reload the page."
-msgstr ""
+msgstr "Harita görüntülenemiyor. Tarayıcı grafik hızlandırması (WebGL) kapalı olabilir veya mevcut tüm harita görünümleri kullanımda. Diğer harita pencerelerini kapatın veya sayfayı yenileyin."
 
 #: aot/aot_flask/static/js/geo/design/aot-geo-water-pressure.js
 msgid "Horizontal / slant"
@@ -33104,3 +33116,56 @@ msgstr "Bu ekipman silinsin mi?"
 #: aot/aot_flask/utils/utils_settings.py
 msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
 msgstr "Dijital İkiz hizmeti yanıt vermiyor. AoT onu kendisi başlatır; bu birkaç dakika sürebilir. Bu sayfa kendiliğinden güncellenir."
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Show on dashboard"
+msgstr "Panoda göster"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Set direction"
+msgstr "Yönü ayarla"
+
+#: aot/aot_flask/templates/pages/geo/geo_design.html
+msgid "Address and directions"
+msgstr "Adres ve yol tarifi"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute"
+msgstr "Onayla ve çalıştır"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute All"
+msgstr "Tümünü onayla ve çalıştır"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "Sign in again to approve this action."
+msgstr "Bu işlemi onaylamak için yeniden oturum açın."
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "You do not have permission to run this action."
+msgstr "Bu işlemi çalıştırma izniniz yok."
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "The permission check failed, so this action was not run."
+msgstr "İzin denetimi başarısız oldu, bu nedenle işlem çalıştırılmadı."
+
+#: aot/ai/services/chat_approval_messages.py
+#, python-format
+msgid "%(name)s has %(count)d channels (%(channels)s). Ask again and name the channel to use. Nothing was sent."
+msgstr "%(name)s %(count)d kanala sahip (%(channels)s). Kanalı belirterek yeniden isteyin. Hiçbir şey gönderilmedi."
+
+#: aot/aot_flask/app.py
+msgid "This API key is read-only. It can read data but cannot make changes, including GET routes that change something."
+msgstr "Bu API anahtarı salt okunur. Veri okuyabilir ancak değişiklik yapamaz; bir şeyi değiştiren GET yolları da buna dahildir."
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Approved before"
+msgstr "Daha önce onaylanan"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Until approved again"
+msgstr "Yeniden onaylanana kadar"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Does not run"
+msgstr "Çalışmaz"

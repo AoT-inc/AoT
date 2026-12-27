@@ -18,8 +18,8 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from config_translations import TRANSLATIONS as T
 
 MYCODO_VERSION = '8.16.0'
-ALEMBIC_VERSION = 'p7_20_plot_chosen_zone_20261204'
-AOT_VERSION = '26.12.3'
+ALEMBIC_VERSION = 'p7_25_api_key_approval_channel_20261225'
+AOT_VERSION = '26.12.4'
 
 # FORCE UPGRADE MASTER
 # Set True to enable upgrading to the master branch of the AoT repository.

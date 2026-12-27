@@ -22247,6 +22247,10 @@ msgstr ""
 msgid "Lightning Distance"
 msgstr ""
 
+#: inputs/ecowitt_mqtt.py:60
+msgid "Lightning Count"
+msgstr ""
+
 #: inputs/ecowitt_mqtt.py:56
 msgid "Lightning Time"
 msgstr ""
@@ -27267,6 +27271,7 @@ msgstr ""
 
 #: aot/functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "How many hours ahead to check for incoming adverse weather (1–6 h) when using the system-wide KMA fallback above. Longer lookahead gives earlier warning but may over-correct. Ignored when this facility has its own forecast source linked — that source already applies its own lookahead."
+msgstr ""
 
 #: aot/widgets/widget_notice.py:1
 msgid "Space"
@@ -27737,6 +27742,7 @@ msgstr ""
 #: aot_flask/utils/utils_dashboard.py:168
 #, python-format
 msgid "%(name)s Copy"
+msgstr ""
 
 #: aot_flask/utils/credential_rules.py:14
 msgid "Usernames must be %(min)d to %(max)d characters and contain only letters and numbers. Passwords must be at least %(pw_min)d characters and must not be a commonly used password."
@@ -28432,6 +28438,7 @@ msgstr ""
 #: aot_flask/routes_general.py
 #, python-format
 msgid "Output %(name)s (%(id)s) channel %(channel)s command sent (%(time)s)"
+msgstr ""
 
 #: aot_flask/utils/utils_input.py
 msgid "All measurements must have a name and unit/measurement set"
@@ -31128,6 +31135,7 @@ msgid "This subnet was searched just now. Try again in %(n)s seconds."
 msgstr ""
 
 msgid "This address is no longer suggested. Search again."
+msgstr ""
 
 #: aot/aot_flask/templates/macros/aot_ptz.html
 msgid "Pan and tilt"
@@ -31486,4 +31494,216 @@ msgstr ""
 
 #: aot/aot_flask/utils/utils_settings.py
 msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
+msgstr ""
+
+msgid "Work path"
+msgstr ""
+
+msgid "This plot has no outline of its own, so a path cannot be planned. Draw the plot on the map first."
+msgstr ""
+
+msgid "Working width (m)"
+msgstr ""
+
+msgid "Overlap (m)"
+msgstr ""
+
+msgid "Distance kept from edges (m)"
+msgstr ""
+
+msgid "Direction (degrees, empty = automatic)"
+msgstr ""
+
+msgid "Flight height above takeoff point (m)"
+msgstr ""
+
+msgid "Speed (m/s)"
+msgstr ""
+
+msgid "Draw no-fly area"
+msgstr ""
+
+msgid "Finish area"
+msgstr ""
+
+msgid "Remove no-fly areas"
+msgstr ""
+
+msgid "Calculate path"
+msgstr ""
+
+msgid "Passes"
+msgstr ""
+
+msgid "Waypoints"
+msgstr ""
+
+msgid "Distance"
+msgstr ""
+
+msgid "Approximate time"
+msgstr ""
+
+msgid "Area covered"
+msgstr ""
+
+msgid "Download for Mission Planner"
+msgstr ""
+
+msgid "Download for QGroundControl"
+msgstr ""
+
+msgid "Check the value in this field:"
+msgstr ""
+
+msgid "Enter the flight height to download a file."
+msgstr ""
+
+msgid "Tap the corners of the area to avoid, then press Finish area."
+msgstr ""
+
+msgid "A no-fly area needs at least three corners."
+msgstr ""
+
+msgid "The request failed. Try again."
+msgstr ""
+
+msgid "The plot outline has changed. Calculate the path again."
+msgstr ""
+
+msgid "This plot no longer exists."
+msgstr ""
+
+msgid "The plot outline crosses itself or is incomplete. Redraw the plot."
+msgstr ""
+
+msgid "The plot is made of separate pieces. Split it into one plot per piece."
+msgstr ""
+
+msgid "A no-fly area crosses itself. Remove it and draw it again."
+msgstr ""
+
+msgid "The outline has too many corners to plan a path."
+msgstr ""
+
+msgid "Too many passes. Increase the working width."
+msgstr ""
+
+msgid "No connection between passes stays inside the plot."
+msgstr ""
+
+msgid "The calculated path came too close to an edge, so it was discarded."
+msgstr ""
+
+msgid "This path cannot be downloaded."
+msgstr ""
+
+msgid "Some very short passes were left out."
+msgstr ""
+
+msgid "A large part of the plot is not covered with these settings."
+msgstr ""
+
+msgid "This path has more waypoints than some flight controllers can store."
+msgstr ""
+
+msgid "Before flying, check the path on site:"
+msgstr ""
+
+msgid "The plot outline was drawn on a map and has not been surveyed; it can be off by several metres."
+msgstr ""
+
+msgid "Ground height is not checked. The flight height is measured from the takeoff point, so on a slope the drone can hit the ground."
+msgstr ""
+
+msgid "The geofence in the file is the plot outline. Take off inside the plot, or the drone may refuse to arm or trigger the fence."
+msgstr ""
+
+msgid "Return to home flies a straight line and does not avoid no-fly areas."
+msgstr ""
+
+msgid "The path starts and ends at the same point. Take off there, and add takeoff, landing and spraying in your ground station. The Mission Planner file does not carry no-fly areas as a geofence."
+msgstr ""
+
+msgid "There is no room to fly in this plot while keeping a safe distance from the edges and no-fly areas."
+msgstr ""
+
+msgid "The edges or no-fly areas cut the plot into separate parts. Split the plot and plan each part separately."
+msgstr ""
+
+msgid "This plot crosses the 180th meridian, which is not supported."
+msgstr ""
+
+msgid "The path took too long to calculate. Increase the working width or split the plot."
+msgstr ""
+
+msgid "The working width reaches into a no-fly area. Turn spraying off there or use a narrower width."
+msgstr ""
+
+msgid "The working width reaches outside the plot. Check the neighbouring land before spraying."
+msgstr ""
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Playback speed"
+msgstr ""
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Start over"
+msgstr ""
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Simulate flight"
+msgstr ""
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Show on dashboard"
+msgstr ""
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Set direction"
+msgstr ""
+
+#: aot/aot_flask/templates/pages/geo/geo_design.html
+msgid "Address and directions"
+msgstr ""
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute"
+msgstr ""
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute All"
+msgstr ""
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "Sign in again to approve this action."
+msgstr ""
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "You do not have permission to run this action."
+msgstr ""
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "The permission check failed, so this action was not run."
+msgstr ""
+
+#: aot/ai/services/chat_approval_messages.py
+#, python-format
+msgid "%(name)s has %(count)d channels (%(channels)s). Ask again and name the channel to use. Nothing was sent."
+msgstr ""
+
+#: aot/aot_flask/app.py
+msgid "This API key is read-only. It can read data but cannot make changes, including GET routes that change something."
+msgstr ""
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Approved before"
+msgstr ""
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Until approved again"
+msgstr ""
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Does not run"
 msgstr ""

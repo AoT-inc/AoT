@@ -16595,7 +16595,7 @@ msgstr "ODT"
 
 #: aot_flask/templates/pages/geo/journal_view.html:317
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
 #: aot_flask/templates/pages/geo/journal_view.html:318
 msgid "JSON"
@@ -18724,7 +18724,7 @@ msgid ""
 "The sampling rate of the AoT daemon controller can be changed below. A "
 "daemon restart is required to apply new settings. Restart the daemon by "
 "selecting Manage -> Restart Backend."
-msgstr ""
+msgstr "Учесталост узорковања контролера AoT демона може се променити испод. За примену нових подешавања потребно је поново покренути демон. Поново покрените демон избором Управљање -> Поново покрени позадински сервис."
 
 #: aot_flask/templates/settings/group_detail.html:24
 msgid ""
@@ -21672,7 +21672,6 @@ msgstr ""
 "активације. Може се додати почетни померај за одлагање првог извршења."
 
 #: config/__init__.py:634
-#, fuzzy
 msgid ""
 "A Sequence Trigger runs an ordered list of Actions one step at a time "
 "when activated. Actions can run individually or as groups that fire "
@@ -21682,8 +21681,10 @@ msgid ""
 "vent, wait, then turn on a fan."
 msgstr ""
 "Секвенцијални окидач покреће уређену листу радњи корак по корак када се "
-"активира. Додајте радње у секвенцу и оне ће се извршавати од врха ка дну,"
-" са опционим кашњењем између корака. Користите га за аутоматизацију "
+"активира. Радње се могу извршавати појединачно или у групама које се "
+"покрећу заједно, трајање сваког корака може бити фиксно кашњење или се у "
+"реалном времену одређивати мерењем са улаза, а кораци се могу преклапати "
+"и пратити распоред по данима у недељи. Користите га за аутоматизацију "
 "вишекорачних рутина — на пример, отворите отвор за вентилацију, "
 "сачекајте, а затим укључите вентилатор."
 
@@ -23608,6 +23609,10 @@ msgstr "Влажност листа"
 #: inputs/ecowitt_mqtt.py:55
 msgid "Lightning Distance"
 msgstr "Удаљеност муње"
+
+#: inputs/ecowitt_mqtt.py:60
+msgid "Lightning Count"
+msgstr "Broj munja"
 
 #: inputs/ecowitt_mqtt.py:56
 msgid "Lightning Time"
@@ -30707,65 +30712,65 @@ msgid "AI tools changed. A connected AI app may need to reconnect to see the new
 msgstr "AI алати су промењени. Повезаној AI апликацији можда је потребно поновно повезивање да би видела нови списак алата."
 
 msgid "Send Email"
-msgstr ""
+msgstr "Пошаљи е-пошту"
 
 msgid "Send Email with Photo"
-msgstr ""
+msgstr "Пошаљи е-пошту са фотографијом"
 
 msgid "Environment Control"
-msgstr ""
+msgstr "Контрола окружења"
 
 msgid "Execute Python 3 Code"
-msgstr ""
+msgstr "Изврши Python 3 код"
 
 msgid "E-Mail Address"
-msgstr ""
+msgstr "Адреса е-поште"
 
 msgid "Python 3 Code"
-msgstr ""
+msgstr "Python 3 код"
 
 msgid "The code to execute"
-msgstr ""
+msgstr "Код за извршавање"
 
 msgid "Select the Camera to take a photo with"
-msgstr ""
+msgstr "Изаберите камеру за прављење фотографије"
 
 msgid "Daily Time Point"
-msgstr ""
+msgstr "Дневна временска тачка"
 
 msgid "Daily Time Span"
-msgstr ""
+msgstr "Дневни временски распон"
 
 msgid "Run PWM Method"
-msgstr ""
+msgstr "Покрени PWM метод"
 
 msgid "Sunrise/Sunset"
-msgstr ""
+msgstr "Излазак/залазак сунца"
 
 msgid "Time-Based"
-msgstr ""
+msgstr "Према времену"
 
 msgid "Sine Wave"
-msgstr ""
+msgstr "Синусни талас"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "Безијеова крива"
 
 msgid "Multi-Point"
-msgstr ""
+msgstr "Више тачака"
 
 msgid "PWM Slider"
-msgstr ""
+msgstr "PWM клизач"
 
 msgid "E-mail recipient(s) (separate multiple addresses with commas)"
-msgstr ""
+msgstr "Прималац(и) е-поште (више адреса раздвојите зарезима)"
 
 msgid "E-mail recipient(s). Separate multiple with commas."
-msgstr ""
+msgstr "Прималац(и) е-поште. Више раздвојите зарезима."
 
 #, python-format
 msgid "%(day)s: period (%(period)ss) > window length (%(win_sec)ss) — cycle will be cut short"
-msgstr ""
+msgstr "%(day)s: период (%(period)ss) > дужина прозора (%(win_sec)ss) — циклус ће бити прекинут"
 
 msgid "%(name)s Copy"
 msgstr "%(name)s копија"
@@ -30804,442 +30809,446 @@ msgstr "Kiosk"
 
 #: outputs/on_off_chirpstack.py:225
 msgid "Always send command regardless of current state"
-msgstr ""
+msgstr "Увек пошаљи команду без обзира на тренутно стање"
 
 #: outputs/on_off_python.py:200 outputs/pwm_python.py:216
 msgid "Analyze your Python code with pylint when saving"
-msgstr ""
+msgstr "Анализирај Python код помоћу pylint при чувању"
 
 #: outputs/motor_stepper_bipolar_generic.py:119
 msgid "Choose when to pull the enable pin high to energize the motor."
-msgstr ""
+msgstr "Изаберите када ће пин за омогућавање бити постављен на високо да би се мотор напајао."
 
 #: outputs/motor_stepper_bipolar_generic.py:130
 msgid "Choose whether the enable pin in pulled high (Enable) or low (Disable) when AoT shuts down."
-msgstr ""
+msgstr "Изаберите да ли је пин за омогућавање високо (Омогући) или ниско (Онемогући) када се AoT искључује."
 
 #: outputs/pump_atlas_ezo_pmp.py:94 outputs/pump_gpio.py:131
 #: outputs/pump_grove_motor_driver_v1_0.py:140
 #: outputs/pump_grove_motor_driver_v1_3.py:141 outputs/pump_mcp23017.py:142
 #: outputs/pump_pcf8574.py:133
 msgid "Desired flow rate in ml/minute when Specify Flow Rate set"
-msgstr ""
+msgstr "Жељени проток у ml/минути када је постављено Задај проток"
 
 #: outputs/pump_l298n.py:113 outputs/pump_l298n_pi5.py:109
 msgid "Enable the use of the Enable Pin"
-msgstr ""
+msgstr "Омогући употребу пина за омогућавање"
 
 #: outputs/on_off_mqtt.py:186 outputs/on_off_mqtt_multi.py:158
 #: outputs/pwm_mqtt.py:144 outputs/value_mqtt.py:131
 msgid "Encrypt the connection with TLS (broker port is usually 8883). Required when the broker is reachable over the internet."
-msgstr ""
+msgstr "Шифруј везу помоћу TLS (порт брокера је обично 8883). Потребно када је брокер доступан преко интернета."
 
 #: outputs/on_off_neopixel_rgb.py:86
 msgid "Enter the GPIO Pin connected to your device data wire (BCM numbering)."
-msgstr ""
+msgstr "Унесите GPIO пин повезан на жицу за податке уређаја (BCM нумерација)."
 
 #: outputs/on_off_chirpstack.py:126
 msgid "Enter the JWT token value (without Bearer prefix)"
-msgstr ""
+msgstr "Унесите вредност JWT токена (без Bearer префикса)"
 
 #: outputs/on_off_chirpstack.py:232
 msgid "Execute trigger function when output switches at startup"
-msgstr ""
+msgstr "Изврши функцију окидача када се излаз пребаци при покретању"
 
 #: outputs/remote_output_on_off.py:115
 msgid "HTTP read timeout for ON/OFF commands. Must be longer than the slowest command on the remote host (e.g. if the remote command has time.sleep(15), set this to at least 20)."
-msgstr ""
+msgstr "HTTP време чекања за читање команди УКЉ/ИСКЉ. Мора бити дуже од најспорије команде на удаљеном хосту (нпр. ако удаљена команда има time.sleep(15), поставите бар 20)."
 
 #: outputs/on_off_chirpstack.py:118
 msgid "Host:port format (e.g., 127.0.0.1:8080) or http(s)://host:port"
-msgstr ""
+msgstr "Формат хост:порт (нпр. 127.0.0.1:8080) или http(s)://хост:порт"
 
 #: outputs/on_off_neopixel_rgb.py:93 outputs/on_off_neopixel_rgb_spi.py:85
 msgid "How many LEDs in the string?"
-msgstr ""
+msgstr "Колико има LED диода у траци?"
 
 #: outputs/on_off_ecowitt.py:99 outputs/remote_output_on_off.py:108
 #: outputs/remote_output_pwm.py:131
 msgid "How often to query the state of the output"
-msgstr ""
+msgstr "Колико често проверавати стање излаза"
 
 #: outputs/on_off_neopixel_rgb.py:136 outputs/on_off_neopixel_rgb_spi.py:128
 msgid "How the rainbow is displayed"
-msgstr ""
+msgstr "Како се приказује дуга"
 
 #: outputs/on_off_ecowitt.py:73
 msgid "ID of WFC01/WFC02/AC1100 (e.g., 11044)"
-msgstr ""
+msgstr "ID за WFC01/WFC02/AC1100 (нпр. 11044)"
 
 #: outputs/value_dac_mcp4728.py:164 outputs/value_gp8xxx_iic_dual_dac.py:123
 msgid "If Specified Value is selected, set the shutdown state value"
-msgstr ""
+msgstr "Ако је изабрана Задата вредност, поставите вредност стања при гашењу"
 
 #: outputs/value_dac_mcp4728.py:145 outputs/value_gp8xxx_iic_dual_dac.py:104
 msgid "If Specified Value is selected, set the start state value"
-msgstr ""
+msgstr "Ако је изабрана Задата вредност, поставите вредност стања при покретању"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:131
 msgid "If Specified Value to apply when turned off"
-msgstr ""
+msgstr "Задата вредност која се примењује при искључивању"
 
 #: outputs/pump_l298n.py:149 outputs/pump_l298n_pi5.py:137
 msgid "If a pump, the measured flow rate (ml/min) at the set Duty Cycle"
-msgstr ""
+msgstr "Ако је пумпа, измерени проток (ml/min) при постављеном радном циклусу"
 
 #: outputs/pwm_gpio.py:157 outputs/pwm_mqtt.py:231 outputs/pwm_pca9685.py:169
 #: outputs/pwm_python.py:294 outputs/pwm_rpi_gpio.py:144
 #: outputs/pwm_shell.py:124 outputs/remote_output_pwm.py:194
 msgid "Invert the value that is saved to the measurement database"
-msgstr ""
+msgstr "Инвертуј вредност која се чува у бази мерења"
 
 #: outputs/pwm_gpio.py:92 outputs/pwm_mqtt.py:186 outputs/pwm_pca9685.py:122
 #: outputs/pwm_python.py:249 outputs/pwm_rpi_gpio.py:90 outputs/pwm_shell.py:79
 #: outputs/remote_output_pwm.py:151
 msgid "Last Known Value"
-msgstr ""
+msgstr "Последња позната вредност"
 
 #: outputs/on_off_ecowitt.py:65
 msgid "Local IP address of the Ecowitt hub (e.g., 192.168.1.100)"
-msgstr ""
+msgstr "Локална IP адреса Ecowitt чворишта (нпр. 192.168.1.100)"
 
 #: outputs/on_off_chirpstack.py:190
 msgid "Log connection/enqueue/confirmation notices (INFO/WARNING) for this device. Errors are always logged. Leave off in production."
-msgstr ""
+msgstr "Бележи обавештења о повезивању/стављању у ред/потврди (INFO/WARNING) за овај уређај. Грешке се увек бележе. У продукцији оставите искључено."
 
 #: outputs/on_off_mqtt_multi.py:77
 msgid "Number of channels. Save to add or remove channel rows."
-msgstr ""
+msgstr "Број канала. Сачувајте да бисте додали или уклонили редове канала."
 
 #: outputs/pwm_mqtt.py:136 outputs/value_mqtt.py:123
 msgid "Password for connecting to the server."
-msgstr ""
+msgstr "Лозинка за повезивање на сервер."
 
 #: outputs/on_off_mqtt.py:178 outputs/on_off_mqtt_multi.py:150
 #: inputs/ecowitt_mqtt.py:190 inputs/mqtt_paho.py:133 inputs/mqtt_paho_json.py:149
 msgid "Password for connecting to the server. Leave blank to disable."
-msgstr ""
+msgstr "Лозинка за повезивање на сервер. Оставите празно да бисте онемогућили."
 
 #: outputs/on_off_mqtt.py:195 outputs/on_off_mqtt_multi.py:167
 #: outputs/pwm_mqtt.py:153 outputs/value_mqtt.py:140
 #: inputs/mqtt_paho.py:114 inputs/mqtt_paho_json.py:130
 msgid "Path to the CA certificate file that signed the broker certificate. Leave blank to use the system CA store (for brokers with a publicly-trusted certificate, e.g. Let's Encrypt)."
-msgstr ""
+msgstr "Путања до датотеке CA сертификата којим је потписан сертификат брокера. Оставите празно да користите системско складиште CA (за брокере са јавно поузданим сертификатом, нпр. Let's Encrypt)."
 
 #: outputs/pwm_python.py:232
 msgid "Python code to execute to set the PWM duty cycle (%)"
-msgstr ""
+msgstr "Python код који се извршава за постављање PWM радног циклуса (%)"
 
 #: outputs/potentiometer_ds3502.py:68
 msgid "Round direction to the nearest step value"
-msgstr ""
+msgstr "Заокружи смер на најближу вредност корака"
 
 #: outputs/pwm_mqtt.py:176
 msgid "Round the payload value to an integer."
-msgstr ""
+msgstr "Заокружи вредност садржаја поруке на цео број."
 
 #: outputs/on_off_sequent_8_relay_hat.py:78
 msgid "Select the board stack number when multiple boards are used"
-msgstr ""
+msgstr "Изаберите број стека плоча када се користи више плоча"
 
 #: outputs/value_dac_mcp4728.py:126
 msgid "Select the channel Gain"
-msgstr ""
+msgstr "Изаберите појачање канала"
 
 #: outputs/value_dac_mcp4728.py:115
 msgid "Select the channel VREF"
-msgstr ""
+msgstr "Изаберите VREF канала"
 
 #: outputs/value_dac_mcp4728.py:156 outputs/value_gp8xxx_iic_dual_dac.py:115
 msgid "Select the channel shutdown state"
-msgstr ""
+msgstr "Изаберите стање канала при гашењу"
 
 #: outputs/value_dac_mcp4728.py:137 outputs/value_gp8xxx_iic_dual_dac.py:96
 msgid "Select the channel start state"
-msgstr ""
+msgstr "Изаберите стање канала при покретању"
 
 #: outputs/on_off_chirpstack.py:161
 msgid "Select the payload encoding format"
-msgstr ""
+msgstr "Изаберите формат кодирања садржаја поруке"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:82
 msgid "Select your GP8XXX device"
-msgstr ""
+msgstr "Изаберите свој GP8XXX уређај"
 
 #: outputs/on_off_chirpstack.py:150
 msgid "Send command as confirmed (await acknowledgment)"
-msgstr ""
+msgstr "Пошаљи команду као потврђену (чекај потврду)"
 
 #: outputs/on_off_mqtt.py:162 outputs/on_off_mqtt_multi.py:134
 #: outputs/pwm_mqtt.py:120 outputs/value_mqtt.py:107
 #: inputs/ecowitt_mqtt.py:165 inputs/mqtt_paho.py:97 inputs/mqtt_paho_json.py:112
 msgid "Send login credentials"
-msgstr ""
+msgstr "Пошаљи податке за пријаву"
 
 #: outputs/value_dac_mcp4728.py:93
 msgid "Set the VREF voltage"
-msgstr ""
+msgstr "Поставите VREF напон"
 
 #: outputs/on_off_mqtt_multi.py:235
 msgid "Set the channel state when AoT starts"
-msgstr ""
+msgstr "Поставите стање канала када се AoT покрене"
 
 #: outputs/on_off_mcp23017.py:92 outputs/on_off_pcf8574.py:89
 #: outputs/on_off_pcf8575.py:89 outputs/on_off_sequent_8_relay_hat.py:111
 #: outputs/on_off_sparkfun_board_4_relays.py:92 outputs/on_off_xl9535.py:89
 msgid "Set the state of the GPIO when AoT shuts down"
-msgstr ""
+msgstr "Поставите стање GPIO-а када се AoT искључи"
 
 #: outputs/on_off_mcp23017.py:81 outputs/on_off_pcf8574.py:78
 #: outputs/on_off_pcf8575.py:78 outputs/on_off_sequent_8_relay_hat.py:100
 #: outputs/on_off_sparkfun_board_4_relays.py:81 outputs/on_off_xl9535.py:78
 msgid "Set the state of the GPIO when AoT starts"
-msgstr ""
+msgstr "Поставите стање GPIO-а када се AoT покрене"
 
 #: outputs/on_off_grove_multichannel_relay.py:153
 msgid "Set the state of the relay when AoT shuts down"
-msgstr ""
+msgstr "Поставите стање релеа када се AoT искључи"
 
 #: outputs/on_off_grove_multichannel_relay.py:142
 msgid "Set the state of the relay when AoT starts"
-msgstr ""
+msgstr "Поставите стање релеа када се AoT покрене"
 
 #: outputs/on_off_52pi_4ch.py:114
 msgid "Set the state of the relay when aot shuts down"
-msgstr ""
+msgstr "Поставите стање релеа када се AoT искључи"
 
 #: outputs/on_off_52pi_4ch.py:103
 msgid "Set the state of the relay when aot starts"
-msgstr ""
+msgstr "Поставите стање релеа када се AoT покрене"
 
 #: outputs/on_off_chirpstack.py:218
 msgid "State to apply when AoT shuts down"
-msgstr ""
+msgstr "Стање које се примењује када се AoT искључи"
 
 #: outputs/on_off_chirpstack.py:206
 msgid "State to apply when AoT starts"
-msgstr ""
+msgstr "Стање које се примењује када се AoT покрене"
 
 #: outputs/on_off_neopixel_rgb.py:111 outputs/on_off_neopixel_rgb_spi.py:103
 msgid "The Color when turning on in Single Color Mode, RGB format (red, green, blue), 0 - 255 each."
-msgstr ""
+msgstr "Боја при укључивању у једнобојном режиму, RGB формат (црвена, зелена, плава), свака 0 - 255."
 
 #: outputs/pump_l298n.py:122 outputs/pump_l298n_pi5.py:118
 msgid "The Enable pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "Пин за омогућавање контролера (BCM нумерација)"
 
 #: outputs/motor_stepper_bipolar_generic.py:87
 msgid "The Full Step Delay of the controller"
-msgstr ""
+msgstr "Кашњење пуног корака контролера"
 
 #: outputs/pwm_gpio.py:143
 msgid "The Herts to output the PWM signal (0 - 70,000)"
-msgstr ""
+msgstr "Херци за излазни PWM сигнал (0 - 70.000)"
 
 #: outputs/pwm_pca9685.py:102
 msgid "The Herts to output the PWM signal (40 - 1600)"
-msgstr ""
+msgstr "Херци за излазни PWM сигнал (40 - 1600)"
 
 #: outputs/pwm_rpi_gpio.py:130
 msgid "The Hertz to output the PWM signal"
-msgstr ""
+msgstr "Херци за излазни PWM сигнал"
 
 #: outputs/pump_l298n.py:97 outputs/pump_l298n_pi5.py:93
 msgid "The Input Pin 1 of the controller (BCM numbering)"
-msgstr ""
+msgstr "Улазни пин 1 контролера (BCM нумерација)"
 
 #: outputs/pump_l298n.py:106 outputs/pump_l298n_pi5.py:102
 msgid "The Input Pin 2 of the controller (BCM numbering)"
-msgstr ""
+msgstr "Улазни пин 2 контролера (BCM нумерација)"
 
 #: outputs/on_off_mqtt_multi.py:109
 msgid "The MQTT topic to subscribe to for confirming each channel's operating state. Leave blank to disable status feedback."
-msgstr ""
+msgstr "MQTT тема на коју се претплаћујете ради потврде радног стања сваког канала. Оставите празно да онемогућите повратну информацију о стању."
 
 #: outputs/on_off_mqtt_multi.py:101
 msgid "The MQTT topic used to publish on/off commands (control direction)."
-msgstr ""
+msgstr "MQTT тема која се користи за објављивање команди укључи/искључи (смер управљања)."
 
 #: outputs/remote_output_on_off.py:125 outputs/remote_output_pwm.py:141
 msgid "The Remote AoT Output to control"
-msgstr ""
+msgstr "Удаљени AoT излаз којим се управља"
 
 #: outputs/motor_stepper_uln2003.py:109
 msgid "The Step Delay of the controller"
-msgstr ""
+msgstr "Кашњење корака контролера"
 
 #: outputs/motor_stepper_bipolar_generic.py:150
 #: outputs/motor_stepper_uln2003.py:126
 msgid "The Step Resolution of the controller"
-msgstr ""
+msgstr "Резолуција корака контролера"
 
 #: outputs/motor_stepper_bipolar_generic.py:79
 msgid "The Step pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "Пин корака контролера (BCM нумерација)"
 
 #: outputs/pump_atlas_ezo_pmp.py:139
 msgid "The actual volume (ml) that was dispensed"
-msgstr ""
+msgstr "Стварна запремина (ml) која је испоручена"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:98
 msgid "The brightness to set, in percent (0 - 100)"
-msgstr ""
+msgstr "Осветљеност која се поставља, у процентима (0 - 100)"
 
 #: outputs/on_off_neopixel_rgb_spi.py:69
 msgid "The color (e.g 10, 0 0)"
-msgstr ""
+msgstr "Боја (нпр. 10, 0 0)"
 
 #: outputs/on_off_neopixel_rgb.py:69
 msgid "The color (e.g 10, 0, 0)"
-msgstr ""
+msgstr "Боја (нпр. 10, 0, 0)"
 
 #: outputs/on_off_neopixel_rgb.py:104 outputs/on_off_neopixel_rgb_spi.py:96
 msgid "The color mode when turned on"
-msgstr ""
+msgstr "Режим боје при укључивању"
 
 #: outputs/output_spacer.py:27
 msgid "The color of the name text"
-msgstr ""
+msgstr "Боја текста назива"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:167
 msgid "The color temperature to set, in degrees Kelvin"
-msgstr ""
+msgstr "Температура боје која се поставља, у келвинима"
 
 #: outputs/on_off_virtual_multi.py:65 outputs/on_off_virtual_single.py:66
 msgid "The current draw of the virtual device"
-msgstr ""
+msgstr "Струја коју троши виртуелни уређај"
 
 #: outputs/pump_l298n.py:141 outputs/pump_l298n_pi5.py:129
 msgid "The direction to turn the motor"
-msgstr ""
+msgstr "Смер окретања мотора"
 
 #: outputs/pump_l298n.py:130
 msgid "The duty cycle to apply to the Enable Pin (percent, 1 - 100)"
-msgstr ""
+msgstr "Радни циклус који се примењује на пин за омогућавање (проценат, 1 - 100)"
 
 #: outputs/pwm_gpio.py:64 outputs/pwm_mqtt.py:63 outputs/pwm_python.py:200
 #: outputs/pwm_rpi_gpio.py:62 outputs/remote_output_pwm.py:62
 msgid "The duty cycle to set"
-msgstr ""
+msgstr "Радни циклус који се поставља"
 
 #: outputs/remote_output_pwm.py:180
 msgid "The duty cycle to set at shutdown, if enabled"
-msgstr ""
+msgstr "Радни циклус који се поставља при гашењу, ако је омогућено"
 
 #: outputs/remote_output_pwm.py:161
 msgid "The duty cycle to set at startup, if enabled"
-msgstr ""
+msgstr "Радни циклус који се поставља при покретању, ако је омогућено"
 
 #: outputs/pump_gpio.py:104 outputs/pump_grove_motor_driver_v1_0.py:148
 #: outputs/pump_grove_motor_driver_v1_3.py:149 outputs/pump_mcp23017.py:115
 #: outputs/pump_pcf8574.py:106
 msgid "The fastest rate that the pump can dispense (ml/min)"
-msgstr ""
+msgstr "Највећи проток који пумпа може да испоручи (ml/min)"
 
 #: outputs/on_off_mqtt.py:60 outputs/on_off_mqtt_multi.py:85
 #: outputs/pwm_mqtt.py:80 outputs/value_mqtt.py:59
 msgid "The hostname of the MQTT server"
-msgstr ""
+msgstr "Назив хоста MQTT сервера"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:91 outputs/on_off_kasa_rgb_bulbs.py:114
 #: outputs/on_off_kasa_rgb_bulbs.py:137 outputs/on_off_kasa_rgb_bulbs.py:160
 #: outputs/on_off_kasa_rgb_bulbs.py:183
 msgid "The hsv transition period"
-msgstr ""
+msgstr "Период HSV прелаза"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:121
 msgid "The hue to set, in degrees (0 - 360)"
-msgstr ""
+msgstr "Нијанса која се поставља, у степенима (0 - 360)"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:190
 msgid "The hue, saturation, brightness to set, e.g. \"200, 20, 50\""
-msgstr ""
+msgstr "Нијанса, засићеност и осветљеност који се постављају, нпр. \"200, 20, 50\""
 
 #: outputs/on_off_mqtt.py:85 outputs/on_off_mqtt_multi.py:119
 #: outputs/pwm_mqtt.py:105 outputs/value_mqtt.py:84
 msgid "The keepalive timeout value for the client. Set to 0 to disable."
-msgstr ""
+msgstr "Вредност keepalive тајмаута клијента. Поставите 0 да онемогућите."
 
 #: outputs/on_off_neopixel_rgb.py:125 outputs/on_off_neopixel_rgb_spi.py:117
 msgid "The maximum brightness of LEDs in Rainbow Mode (1 - 255)"
-msgstr ""
+msgstr "Максимална осветљеност LED диода у режиму дуге (1 - 255)"
 
 #: outputs/pump_gpio.py:112 outputs/pump_mcp23017.py:123
 #: outputs/pump_pcf8574.py:114
 msgid "The minimum duration the pump should be turned on for every 60 second period"
-msgstr ""
+msgstr "Минимално трајање током којег пумпа треба да буде укључена у сваком периоду од 60 секунди"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:156
 msgid "The minimum duration the pump turns on for every 60 second period (only used for Specify Flow Rate mode)."
-msgstr ""
+msgstr "Минимално трајање током којег је пумпа укључена у сваком периоду од 60 секунди (користи се само у режиму Задај проток)."
 
 #: outputs/pump_grove_motor_driver_v1_0.py:121
 #: outputs/pump_grove_motor_driver_v1_3.py:122
 msgid "The motor output that determines the speed"
-msgstr ""
+msgstr "Излаз мотора који одређује брзину"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:171
 msgid "The new I2C to set the sensor to"
-msgstr ""
+msgstr "Нова I2C адреса која се поставља сензору"
 
 #: outputs/on_off_mqtt_multi.py:205
 msgid "The payload published to the Control Topic to turn this channel OFF."
 msgstr ""
+"Садржај поруке који се објављује на контролну тему за ИСКЉУЧИВАЊЕ овог "
+"канала."
 
 #: outputs/on_off_mqtt_multi.py:197
 msgid "The payload published to the Control Topic to turn this channel ON."
 msgstr ""
+"Садржај поруке који се објављује на контролну тему за УКЉУЧИВАЊЕ овог "
+"канала."
 
 #: outputs/on_off_mqtt.py:109
 msgid "The payload to send when turned off"
-msgstr ""
+msgstr "Садржај поруке који се шаље при искључивању"
 
 #: outputs/on_off_mqtt.py:101
 msgid "The payload to send when turned on"
-msgstr ""
+msgstr "Садржај поруке који се шаље при укључивању"
 
 #: outputs/on_off_kasa_hs300.py:79 outputs/on_off_kasa_kp303.py:79
 msgid "The period between checking if connected and output states."
-msgstr ""
+msgstr "Период између провера повезаности и стања излаза."
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:83 outputs/on_off_kasa_kp303_0_4_2.py:83
 #: outputs/on_off_kasa_plugs.py:84 outputs/on_off_kasa_rgb_bulbs.py:249
 msgid "The period between checking if connected and output states. 0 disables."
-msgstr ""
+msgstr "Период између провера повезаности и стања излаза. 0 онемогућава."
 
 #: outputs/motor_stepper_uln2003.py:74
 msgid "The pin (BCM numbering) connected to IN1 of the ULN2003"
-msgstr ""
+msgstr "Пин (BCM нумерација) повезан на IN1 чипа ULN2003"
 
 #: outputs/motor_stepper_uln2003.py:83
 msgid "The pin (BCM numbering) connected to IN2 of the ULN2003"
-msgstr ""
+msgstr "Пин (BCM нумерација) повезан на IN2 чипа ULN2003"
 
 #: outputs/motor_stepper_uln2003.py:92
 msgid "The pin (BCM numbering) connected to IN3 of the ULN2003"
-msgstr ""
+msgstr "Пин (BCM нумерација) повезан на IN3 чипа ULN2003"
 
 #: outputs/motor_stepper_uln2003.py:101
 msgid "The pin (BCM numbering) connected to IN4 of the ULN2003"
-msgstr ""
+msgstr "Пин (BCM нумерација) повезан на IN4 чипа ULN2003"
 
 #: outputs/on_off_mqtt.py:68 outputs/on_off_mqtt_multi.py:93
 #: outputs/pwm_mqtt.py:88 outputs/value_mqtt.py:67
 msgid "The port of the MQTT server"
-msgstr ""
+msgstr "Порт MQTT сервера"
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:92 outputs/on_off_kasa_kp303_0_4_2.py:92
 #: outputs/on_off_kasa_plugs.py:93 outputs/on_off_kasa_rgb_bulbs.py:258
 msgid "The port to start the asyncio RPC server. Must be unique from other Kasa Outputs."
-msgstr ""
+msgstr "Порт на коме се покреће asyncio RPC сервер. Мора бити јединствен међу осталим Kasa излазима."
 
 #: outputs/on_off_kasa_rgb_bulbs.py:144
 msgid "The saturation to set, in percent (0 - 100)"
-msgstr ""
+msgstr "Засићеност која се поставља, у процентима (0 - 100)"
 
 #: outputs/on_off_neopixel_rgb.py:118 outputs/on_off_neopixel_rgb_spi.py:110
 msgid "The speed to change colors in Rainbow Mode"
-msgstr ""
+msgstr "Брзина промене боја у режиму дуге"
 
 #: outputs/on_off_52pi_4ch.py:125 outputs/on_off_gpio.py:92
 #: outputs/on_off_grove_multichannel_relay.py:164
@@ -31249,48 +31258,48 @@ msgstr ""
 #: outputs/on_off_sparkfun_board_4_relays.py:103 outputs/on_off_xl9535.py:100
 #: outputs/pump_gpio.py:96
 msgid "The state of the GPIO that corresponds to an On state"
-msgstr ""
+msgstr "Стање GPIO-а које одговара стању укључено"
 
 #: outputs/pump_mcp23017.py:107 outputs/pump_pcf8574.py:98
 msgid "The state of the output channel that corresponds to the pump being on"
-msgstr ""
+msgstr "Стање излазног канала које одговара укљученој пумпи"
 
 #: outputs/on_off_mqtt.py:76 outputs/pwm_mqtt.py:96 outputs/value_mqtt.py:75
 msgid "The topic to publish with"
-msgstr ""
+msgstr "Тема на коју се објављује"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:206 outputs/on_off_kasa_rgb_bulbs.py:222
 msgid "The transition period"
-msgstr ""
+msgstr "Период прелаза"
 
 #: outputs/value_mqtt.py:100
 msgid "The value to send when an Off command is given"
-msgstr ""
+msgstr "Вредност која се шаље када се да команда за искључивање"
 
 #: outputs/pump_atlas_ezo_pmp.py:124
 msgid "The volume (ml) that is instructed to be dispensed"
-msgstr ""
+msgstr "Запремина (ml) која се налаже да се испоручи"
 
 #: outputs/pump_gpio.py:71 outputs/pump_mcp23017.py:83
 #: outputs/pump_pcf8574.py:82
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately."
-msgstr ""
+msgstr "Да би се тачно испоручиле одређене запремине, следеће опције морају бити исправно постављене. Да бисте одредили проток пумпе, прво испразните цев да уклоните ваздух. Затим укључите пумпу на 60 секунди и сакупите испоручену течност. На крају измерите и унесите количину испоручене течности, у ml, у поље Највећи проток (ml/min). Пумпа би сада требало да буде калибрисана за тачну испоруку запремина."
 
 #: outputs/pump_grove_motor_driver_v1_0.py:95
 #: outputs/pump_grove_motor_driver_v1_3.py:96
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately. Since Peristaltic Pump Output controllers are capable of accepting multiple different dispersal value types, Default Dispersal Method must be set in order to specify whether the peristaltic pump should output for a duration or a specific volume when other controllers (such as PID controllers) send a value instructing it to dispense."
-msgstr ""
+msgstr "Да би се тачно испоручиле одређене запремине, следеће опције морају бити исправно постављене. Да бисте одредили проток пумпе, прво испразните цев да уклоните ваздух. Затим укључите пумпу на 60 секунди и сакупите испоручену течност. На крају измерите и унесите количину испоручене течности, у ml, у поље Највећи проток (ml/min). Пумпа би сада требало да буде калибрисана за тачну испоруку запремина. Пошто контролери излаза перисталтичке пумпе могу да приме више различитих типова вредности за испоруку, мора се поставити Подразумевани метод испоруке да би се одредило да ли перисталтичка пумпа треба да ради одређено време или да испоручи одређену запремину када други контролери (као што су PID контролери) пошаљу вредност којом је упућују да испоручује."
 
 #: outputs/on_off_mqtt.py:93 outputs/on_off_mqtt_multi.py:127
 #: outputs/pwm_mqtt.py:113 outputs/value_mqtt.py:92
 msgid "Unique client ID for connecting to the MQTT server"
-msgstr ""
+msgstr "Јединствени ID клијента за повезивање на MQTT сервер"
 
 #: outputs/on_off_mqtt.py:205 outputs/on_off_mqtt_multi.py:177
 #: outputs/pwm_mqtt.py:163 outputs/value_mqtt.py:150
 #: inputs/ecowitt_mqtt.py:198 inputs/mqtt_paho.py:141 inputs/mqtt_paho_json.py:157
 msgid "Use websockets to connect to the server."
-msgstr ""
+msgstr "Користи websockets за повезивање на сервер."
 
 #: outputs/pwm_gpio.py:91 outputs/pwm_gpio.py:112 outputs/pwm_mqtt.py:185
 #: outputs/pwm_mqtt.py:206 outputs/pwm_pca9685.py:121
@@ -31299,112 +31308,112 @@ msgstr ""
 #: outputs/pwm_rpi_gpio.py:110 outputs/pwm_shell.py:78 outputs/pwm_shell.py:99
 #: outputs/remote_output_pwm.py:150 outputs/remote_output_pwm.py:170
 msgid "User Set Value"
-msgstr ""
+msgstr "Вредност коју задаје корисник"
 
 #: outputs/on_off_mqtt_multi.py:222
 msgid "When this exact value is received on the Status Topic, the channel is marked OFF. Leave blank to disable OFF detection for this channel."
-msgstr ""
+msgstr "Када се тачно ова вредност прими на теми статуса, канал се означава као ИСКЉ. Оставите празно да онемогућите откривање ИСКЉ за овај канал."
 
 #: outputs/on_off_mqtt_multi.py:213
 msgid "When this exact value is received on the Status Topic, the channel is marked ON. Leave blank to disable ON detection for this channel."
-msgstr ""
+msgstr "Када се тачно ова вредност прими на теми статуса, канал се означава као УКЉ. Оставите празно да онемогућите откривање УКЉ за овај канал."
 
 #: outputs/on_off_ecowitt.py:92
 msgid "When turning on, open valve to this percent (0-100)"
-msgstr ""
+msgstr "При укључивању отвори вентил на овај проценат (0-100)"
 
 #: outputs/on_off_neopixel_rgb.py:62 outputs/on_off_neopixel_rgb_spi.py:62
 msgid "Which LED in the strip to change"
-msgstr ""
+msgstr "Која LED диода у траци се мења"
 
 #: outputs/on_off_chirpstack.py:169
 msgid "e.g., 010110 (Hex) or JSON string"
-msgstr ""
+msgstr "нпр. 010110 (Hex) или JSON стринг"
 
 #: outputs/on_off_chirpstack.py:177
 msgid "e.g., 010210 (Hex) or JSON string"
-msgstr ""
+msgstr "нпр. 010210 (Hex) или JSON стринг"
 
 
 #: aot_flask/templates/modals/geo_settings_modal.html:171
 msgid "Max Site Polygons"
-msgstr ""
+msgstr "Макс. полигона локација"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:172
 msgid "Max Zone Polygons"
-msgstr ""
+msgstr "Макс. полигона зона"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:173
 msgid "Max Device Polygons"
-msgstr ""
+msgstr "Макс. полигона уређаја"
 
 #: inputs/ecowitt_mqtt.py:140 inputs/mqtt_paho_json.py:87
 msgid "Topic"
-msgstr ""
+msgstr "Тема"
 
 #: inputs/ecowitt_mqtt.py:141 inputs/mqtt_paho_json.py:88
 msgid "The topic to subscribe to"
-msgstr ""
+msgstr "Тема на коју се претплаћујете"
 
 #: inputs/ecowitt_mqtt.py:158 inputs/mqtt_paho.py:90 inputs/mqtt_paho_json.py:105
 msgid "Unique client ID for connecting to the server"
-msgstr ""
+msgstr "Јединствени ID клијента за повезивање на сервер"
 
 #: inputs/ecowitt_mqtt.py:164 inputs/mqtt_paho.py:96 inputs/mqtt_paho_json.py:111
 msgid "Use Login"
-msgstr ""
+msgstr "Користи пријаву"
 
 #: inputs/ecowitt_mqtt.py:171 inputs/mqtt_paho.py:103 inputs/mqtt_paho_json.py:118
 msgid "Use TLS"
-msgstr ""
+msgstr "Користи TLS"
 
 #: inputs/ecowitt_mqtt.py:174 inputs/mqtt_paho.py:106 inputs/mqtt_paho_json.py:122
 msgid "Encrypt the connection to the broker with TLS"
-msgstr ""
+msgstr "Шифруј везу са брокером помоћу TLS"
 
 #: inputs/ecowitt_mqtt.py:197 inputs/mqtt_paho.py:140 inputs/mqtt_paho_json.py:156
 msgid "Use Websockets"
-msgstr ""
+msgstr "Користи Websockets"
 
 #: inputs/ecowitt_mqtt.py:216 inputs/mqtt_paho_json.py:175
 msgid "JMESPATH Expression"
-msgstr ""
+msgstr "JMESPATH израз"
 
 #: inputs/ecowitt_mqtt.py:217 inputs/mqtt_paho_json.py:176
 msgid "JMESPATH expression to find value in JSON response"
-msgstr ""
+msgstr "JMESPATH израз за проналажење вредности у JSON одговору"
 
 #: inputs/mqtt_paho.py:159
 msgid "Subscription Topic"
-msgstr ""
+msgstr "Тема претплате"
 
 #: inputs/mqtt_paho.py:160
 msgid "The MQTT topic to subscribe to"
-msgstr ""
+msgstr "MQTT тема на коју се претплаћујете"
 
 #: outputs/on_off_gpio.py:88
 msgid "HIGH"
-msgstr ""
+msgstr "ВИСОКО"
 
 #: outputs/on_off_gpio.py:89
 msgid "LOW"
-msgstr ""
+msgstr "НИСКО"
 
 #: aot_flask/utils/utils_input.py
 msgid "All measurements must have a name and unit/measurement set"
-msgstr ""
+msgstr "Сва мерења морају имати постављен назив и јединицу/мерење"
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller and is running in the background."
-msgstr ""
+msgstr "Команда је послата контролеру {controller} и извршава се у позадини."
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller."
-msgstr ""
+msgstr "Команда је послата контролеру {controller}."
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller. Returned: {returned}"
-msgstr ""
+msgstr "Команда је послата контролеру {controller}. Враћено: {returned}"
 
 msgid "Current position"
 msgstr "Тренутни положај"
@@ -31417,339 +31426,339 @@ msgstr "Вишебродна"
 
 #: aot/ai/services/intent_resolver.py
 msgid "valves"
-msgstr ""
+msgstr "вентили"
 
 #: aot/ai/services/intent_resolver.py
 msgid "pumps"
-msgstr ""
+msgstr "пумпе"
 
 #: aot/ai/services/intent_resolver.py
 msgid "motors"
-msgstr ""
+msgstr "мотори"
 
 #: aot/ai/services/intent_resolver.py
 msgid "lights"
-msgstr ""
+msgstr "светла"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "New Camera"
-msgstr ""
+msgstr "Нова камера"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error adding camera"
-msgstr ""
+msgstr "Грешка при додавању камере"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error updating camera"
-msgstr ""
+msgstr "Грешка при ажурирању камере"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error deleting camera"
-msgstr ""
+msgstr "Грешка при брисању камере"
 
 #: aot/aot_flask/utils/utils_function.py
 msgid "Execute All"
-msgstr ""
+msgstr "Изврши све"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Humidify"
-msgstr ""
+msgstr "Овлажи"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Dehumidify"
-msgstr ""
+msgstr "Одвлажи"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Enrichment"
-msgstr ""
+msgstr "Обогаћивање CO2"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Conservation"
-msgstr ""
+msgstr "Одржавање"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Emergency"
-msgstr ""
+msgstr "Хитан режим"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Partial Control"
-msgstr ""
+msgstr "Делимична контрола"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Natural Ventilation"
-msgstr ""
+msgstr "Природна вентилација"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Target Unattainable"
-msgstr ""
+msgstr "Циљ недостижан"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Fogger"
-msgstr ""
+msgstr "Распршивач магле"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Injector"
-msgstr ""
+msgstr "CO2 инјектор"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Water (VPD)"
-msgstr ""
+msgstr "Вода (VPD)"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Light Level"
-msgstr ""
+msgstr "Ниво светлости"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Required"
-msgstr ""
+msgstr "Обавезно"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start date/time, end date/time, start setpoint"
-msgstr ""
+msgstr "Датум/време почетка, датум/време краја, почетна задата вредност"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Invalid Date/Time format"
-msgstr ""
+msgstr "Неисправан формат датума/времена"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "YYYY/MM/DD HH:MM:SS"
-msgstr ""
+msgstr "ГГГГ/ММ/ДД ЧЧ:ММ:СС"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start time, end time, start setpoint"
-msgstr ""
+msgstr "Време почетка, време краја, почетна задата вредност"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Duration must be positive"
-msgstr ""
+msgstr "Трајање мора бити позитивно"
 
 #: aot/inputs_gis/gis_sentinelhub.py
 msgid "index"
-msgstr ""
+msgstr "индекс"
 
 #: aot/utils/calendar_event_format.py
 msgid "Setting"
-msgstr ""
+msgstr "Подешавање"
 
 #: aot/utils/log_reader.py
 msgid "Daemon"
-msgstr ""
+msgstr "Демон"
 
 #: aot/utils/log_reader.py
 msgid "Daemon (PID settings)"
-msgstr ""
+msgstr "Демон (PID подешавања)"
 
 #: aot/utils/log_reader.py
 msgid "Daemon keepup"
-msgstr ""
+msgstr "Одржавање демона"
 
 #: aot/utils/log_reader.py
 msgid "Web app"
-msgstr ""
+msgstr "Веб апликација"
 
 #: aot/utils/log_reader.py
 msgid "Web login"
-msgstr ""
+msgstr "Веб пријава"
 
 #: aot/utils/log_reader.py
 msgid "Web access"
-msgstr ""
+msgstr "Веб приступ"
 
 #: aot/utils/log_reader.py
 msgid "Web error"
-msgstr ""
+msgstr "Веб грешка"
 
 #: aot/utils/log_reader.py
 msgid "Web"
-msgstr ""
+msgstr "Веб"
 
 #: aot/utils/log_reader.py
 msgid "Nginx"
-msgstr ""
+msgstr "Nginx"
 
 #: aot/utils/log_reader.py
 msgid "Import settings"
-msgstr ""
+msgstr "Увоз подешавања"
 
 #: aot/utils/log_reader.py
 msgid "AoT restore"
-msgstr ""
+msgstr "AoT враћање"
 
 #: aot/utils/log_reader.py
 msgid "AoT upgrade"
-msgstr ""
+msgstr "AoT надоградња"
 
 #: aot/utils/log_reader.py
 msgid "Unknown log source"
-msgstr ""
+msgstr "Непознат извор дневника"
 
 #: aot/utils/log_reader.py
 msgid "Timed out reading this log source"
-msgstr ""
+msgstr "Истекло је време читања овог извора дневника"
 
 #: aot/services/device_references.py
 msgid "%(kind)s '%(name)s'"
-msgstr ""
+msgstr "%(kind)s „%(name)s“"
 
 #: aot/services/device_references.py
 msgid "%(kind)s of '%(parent)s'"
-msgstr ""
+msgstr "%(kind)s од „%(parent)s“"
 
 #: aot/services/device_references.py
 msgid "%(list)s and %(count)d more"
-msgstr ""
+msgstr "%(list)s и још %(count)d"
 
 #: aot/services/device_references.py
 msgid "Cannot delete '%(device)s' — it is still used by: %(referrers)s. Remove or repoint those references first."
-msgstr ""
+msgstr "Није могуће обрисати „%(device)s“ — још га користе: %(referrers)s. Прво уклоните или преусмерите те референце."
 
 #: aot/services/resolvers/device_resolver.py
 msgid "no tab"
-msgstr ""
+msgstr "нема картице"
 
 #: aot/services/resolvers/device_resolver.py
 msgid "More than one %(kind)s is named '%(name)s' (tabs: %(tabs)s). Say which one you mean, or use its exact id."
-msgstr ""
+msgstr "Више ставки типа %(kind)s се зове „%(name)s“ (картице: %(tabs)s). Реците на коју мислите или користите тачан id."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No device was given."
-msgstr ""
+msgstr "Није наведен уређај."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "That device no longer exists."
-msgstr ""
+msgstr "Тај уређај више не постоји."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(kind)s entries have no connection settings to change."
-msgstr ""
+msgstr "Ставке типа %(kind)s немају подешавања везе која се могу мењати."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s must be a number."
-msgstr ""
+msgstr "%(field)s мора бити број."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No changes were submitted."
-msgstr ""
+msgstr "Нису послате никакве измене."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "'%(field)s' is not a connection setting of this device."
-msgstr ""
+msgstr "„%(field)s“ није подешавање везе овог уређаја."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is fixed by this device's driver and cannot be changed."
-msgstr ""
+msgstr "%(field)s је одређено драјвером овог уређаја и не може се мењати."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is not a connection setting."
-msgstr ""
+msgstr "%(field)s није подешавање везе."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "The device is saved but stayed off. Turn it back on from its settings page."
-msgstr ""
+msgstr "Уређај је сачуван, али је остао искључен. Поново га укључите на страници његових подешавања."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Connection settings changed (hardware swap)."
-msgstr ""
+msgstr "Подешавања везе су промењена (замена хардвера)."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Replaced: %(name)s"
-msgstr ""
+msgstr "Замењено: %(name)s"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Browsed the tool list"
-msgstr ""
+msgstr "Прегледана листа алата"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Checked pending approvals"
-msgstr ""
+msgstr "Проверена одобрења на чекању"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Answered an approval request"
-msgstr ""
+msgstr "Одговорено на захтев за одобрење"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up devices"
-msgstr ""
+msgstr "Претражени уређаји"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Read sensor values"
-msgstr ""
+msgstr "Прочитане вредности сензора"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up functions and controllers"
-msgstr ""
+msgstr "Претражене функције и контролери"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the schedule"
-msgstr ""
+msgstr "Претражен распоред"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up notes and knowledge"
-msgstr ""
+msgstr "Претражене белешке и знање"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the map and zones"
-msgstr ""
+msgstr "Претражени мапа и зоне"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up device definitions"
-msgstr ""
+msgstr "Претражене дефиниције уређаја"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up AI settings and system status"
-msgstr ""
+msgstr "Претражена AI подешавања и стање система"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked something up"
-msgstr ""
+msgstr "Нешто је претражено"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Made a change"
-msgstr ""
+msgstr "Направљена је измена"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a recurring operation. Should I set it up as a repeating automation (a Function), or reserve it just this once?"
-msgstr ""
+msgstr "Ово изгледа као понављајућа операција. Да ли да је поставим као понављајућу аутоматизацију (Функцију) или да је закажем само овог пута?"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Repeating automation (Function)"
-msgstr ""
+msgstr "Понављајућа аутоматизација (Функција)"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Just this once"
-msgstr ""
+msgstr "Само овог пута"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a condition-based operation. Should I set it up as a conditional automation (a Function), or reserve it at a fixed time?"
-msgstr ""
+msgstr "Ово изгледа као операција заснована на услову. Да ли да је поставим као условну аутоматизацију (Функцију) или да је закажем у фиксно време?"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Conditional automation (Function)"
-msgstr ""
+msgstr "Условна аутоматизација (Функција)"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Fixed-time reservation"
-msgstr ""
+msgstr "Резервација у фиксно време"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "GDD (accumulated)"
-msgstr ""
+msgstr "GDD (кумулативно)"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "D%(n)s"
-msgstr ""
+msgstr "D%(n)s"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "h"
-msgstr ""
+msgstr "h"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "s"
-msgstr ""
+msgstr "s"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "Weather station %(name)s"
-msgstr ""
+msgstr "Метеоролошка станица %(name)s"
 
 #: aot_flask/utils/utils_action.py
 msgid "Action added"
@@ -31853,15 +31862,15 @@ msgstr "Измени Окидач"
 
 #: aot_flask/utils/utils_function.py
 msgid "All actions executed"
-msgstr ""
+msgstr "Све радње су извршене"
 
 #: config/__init__.py
 msgid "with Timestamp"
-msgstr ""
+msgstr "са временском ознаком"
 
 #: actions/create_log_line.py
 msgid "Daemon Log Line"
-msgstr ""
+msgstr "Ред дневника демона"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Env Coordinator"
@@ -31869,417 +31878,417 @@ msgstr "Интегрисана контрола околине"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Coordinates the actuators of the linked facility to optimise photosynthesis. VPD is the primary control target; temperature and humidity act as safety constraints. Actuators and sensors come from the linked facility. External environment data (outdoor temperature, humidity, wind, rain, solar, CO₂) comes from the facility's outdoor sensors, or optionally from the External Environment Context Collector function."
-msgstr ""
+msgstr "Усклађује актуаторе повезаног објекта ради оптимизације фотосинтезе. VPD је главни циљ управљања; температура и влажност делују као безбедносна ограничења. Актуатори и сензори долазе из повезаног објекта. Подаци о спољном окружењу (спољна температура, влажност, ветар, киша, сунчево зрачење, CO₂) долазе са спољних сензора објекта или, опционо, из функције Сакупљач контекста спољног окружења."
 
 #: aot_flask/static/js/common/aot-scale-input.js
 msgid "These values do not match any step — see them under [Advanced]."
-msgstr ""
+msgstr "Ове вредности не одговарају ниједном кораку — погледајте их у одељку [Напредно]."
 
 #: aot_flask/routes_mcp_auth.py:64
 #: aot_flask/routes_mcp_auth.py:128
 msgid "Your permissions do not allow this action"
-msgstr ""
+msgstr "Ваше дозволе не допуштају ову радњу"
 
 #: aot_flask/routes_mcp_auth.py:86
 msgid "The authorization server address must start with https:// (http only for localhost)."
-msgstr ""
+msgstr "Адреса сервера за ауторизацију мора почињати са https:// (http само за localhost)."
 
 #: aot_flask/routes_mcp_auth.py:88
 msgid "The public MCP address must be a full address with a path, such as https://farm.example.com/mcp."
-msgstr ""
+msgstr "Јавна MCP адреса мора бити потпуна адреса са путањом, као што је https://farm.example.com/mcp."
 
 #: aot_flask/routes_mcp_auth.py:90
 msgid "The public web address must be a full address such as https://farm.example.com."
-msgstr ""
+msgstr "Јавна веб адреса мора бити потпуна адреса, као што је https://farm.example.com."
 
 #: aot_flask/routes_mcp_auth.py:93
 msgid "To turn on central authentication, enter both the authorization server address and the public MCP address."
-msgstr ""
+msgstr "Да бисте укључили централну аутентикацију, унесите и адресу сервера за ауторизацију и јавну MCP адресу."
 
 #: aot_flask/routes_mcp_auth.py:118
 msgid "MCP authentication settings saved."
-msgstr ""
+msgstr "Подешавања MCP аутентикације су сачувана."
 
 #: aot_flask/routes_mcp_auth.py:137
 msgid "Authorization server"
-msgstr ""
+msgstr "Сервер за ауторизацију"
 
 #: aot_flask/routes_mcp_auth.py:138
 msgid "Public MCP address"
-msgstr ""
+msgstr "Јавна MCP адреса"
 
 #: aot_flask/routes_mcp_auth.py:139
 msgid "Authorization server metadata"
-msgstr ""
+msgstr "Метаподаци сервера за ауторизацију"
 
 #: aot_flask/routes_mcp_auth.py:140
 msgid "Signing keys"
-msgstr ""
+msgstr "Кључеви за потписивање"
 
 #: aot_flask/routes_mcp_auth.py:141
 msgid "Account linking"
-msgstr ""
+msgstr "Повезивање налога"
 
 #: aot_flask/routes_mcp_auth.py:153
 msgid "Account linking is not set up yet. Ask an administrator to finish the MCP authentication settings."
-msgstr ""
+msgstr "Повезивање налога још није подешено. Замолите администратора да заврши подешавања MCP аутентикације."
 
 #: aot_flask/routes_mcp_auth.py:170
 msgid "The account link request expired or does not match. Try linking again."
-msgstr ""
+msgstr "Захтев за повезивање налога је истекао или се не поклапа. Покушајте поново да повежете."
 
 #: aot_flask/routes_mcp_auth.py:173
 msgid "The authorization server did not approve the account link."
-msgstr ""
+msgstr "Сервер за ауторизацију није одобрио повезивање налога."
 
 #: aot_flask/routes_mcp_auth.py:182
 #, python-format
 msgid "Could not link the account: %(err)s"
-msgstr ""
+msgstr "Није могуће повезати налог: %(err)s"
 
 #: aot_flask/routes_mcp_auth.py:186
 msgid "Your account is linked. AI connections signed in with this account now act as you."
-msgstr ""
+msgstr "Ваш налог је повезан. AI везе пријављене овим налогом сада делују као ви."
 
 #: aot_flask/routes_mcp_auth.py:202
 msgid "Your account is unlinked. AI connections signed in with it can no longer act here."
-msgstr ""
+msgstr "Ваш налог је развезан. AI везе пријављене њиме више не могу овде да делују."
 
 #: tools/mcp_central.py:320
 msgid "The authorization server address is empty or not https."
-msgstr ""
+msgstr "Адреса сервера за ауторизацију је празна или није https."
 
 #: tools/mcp_central.py:323
 msgid "The public MCP address is empty or malformed (it needs a path such as /mcp)."
-msgstr ""
+msgstr "Јавна MCP адреса је празна или је неисправна (потребна је путања као што је /mcp)."
 
 #: tools/mcp_central.py:330
 #, python-format
 msgid "Cannot reach %(address)s (%(error)s)."
-msgstr ""
+msgstr "Није могуће доћи до %(address)s (%(error)s)."
 
 #: tools/mcp_central.py:340
 msgid "The server did not publish authorization server metadata."
-msgstr ""
+msgstr "Сервер није објавио метаподатке сервера за ауторизацију."
 
 #: tools/mcp_central.py:343
 #, python-format
 msgid "The server says its issuer is \"%(issuer)s\", not the address entered."
-msgstr ""
+msgstr "Сервер каже да је његов издавалац „%(issuer)s“, а не унета адреса."
 
 #: tools/mcp_central.py:346
 msgid "Authorization server metadata found."
-msgstr ""
+msgstr "Метаподаци сервера за ауторизацију су пронађени."
 
 #: tools/mcp_central.py:353
 #, python-format
 msgid "%(count)s signing key(s) published."
-msgstr ""
+msgstr "Објављено кључева за потписивање: %(count)s."
 
 #: tools/mcp_central.py:354
 msgid "No ES256 signing keys at /.well-known/jwks.json."
-msgstr ""
+msgstr "Нема ES256 кључева за потписивање на /.well-known/jwks.json."
 
 #: tools/mcp_central.py:357
 msgid "client ID"
-msgstr ""
+msgstr "ID клијента"
 
 #: tools/mcp_central.py:358
 msgid "client secret"
-msgstr ""
+msgstr "тајна клијента"
 
 #: tools/mcp_central.py:359
 msgid "public web address"
-msgstr ""
+msgstr "јавна веб адреса"
 
 #: tools/mcp_central.py:360
 msgid "Account linking is ready."
-msgstr ""
+msgstr "Повезивање налога је спремно."
 
 #: tools/mcp_central.py:361
 #, python-format
 msgid "Account linking needs: %(missing)s."
-msgstr ""
+msgstr "За повезивање налога је потребно: %(missing)s."
 
 #: aot_flask/templates/settings/general.html:192
 msgid "MCP Authentication"
-msgstr ""
+msgstr "MCP аутентикација"
 
 #: aot_flask/templates/settings/general.html:194
 msgid "Configure"
-msgstr ""
+msgstr "Подеси"
 
 #: aot_flask/templates/settings/general.html:196
 #, python-format
 msgid "API keys, and access tokens from %(issuer)s"
-msgstr ""
+msgstr "API кључеви и приступни токени од %(issuer)s"
 
 #: aot_flask/templates/settings/general.html:196
 msgid "API keys only"
-msgstr ""
+msgstr "Само API кључеви"
 
 #: aot_flask/templates/settings/general.html:478
 msgid "MCP Authentication Settings"
-msgstr ""
+msgstr "Подешавања MCP аутентикације"
 
 #: aot_flask/templates/settings/general.html:487
 msgid "Connection Methods"
-msgstr ""
+msgstr "Начини повезивања"
 
 #: aot_flask/templates/settings/general.html:491
 msgid "Always accepted"
-msgstr ""
+msgstr "Увек прихваћено"
 
 #: aot_flask/templates/settings/general.html:493
 msgid "An AI client sends a user's API key in the X-API-KEY header. Keys are issued under Settings > Users. This works on any network, including closed VPNs."
-msgstr ""
+msgstr "AI клијент шаље API кључ корисника у заглављу X-API-KEY. Кључеви се издају у Подешавања > Корисници. Ради у било којој мрежи, укључујући затворене VPN-ове."
 
 #: aot_flask/templates/settings/general.html:496
 msgid "Central Authentication"
-msgstr ""
+msgstr "Централна аутентикација"
 
 #: aot_flask/templates/settings/general.html:505
 msgid "Also accept access tokens issued by an OAuth authorization server, such as AoT Central Authentication. Sign-in and consent happen there; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
-msgstr ""
+msgstr "Прихвата и приступне токене које издаје OAuth сервер за ауторизацију, као што је AoT централна аутентикација. Пријава и сагласност се дешавају тамо; овај AoT само проверава сваки токен. Адресе испод су оне на којима су доступни овај сервер и сервер за ауторизацију — ради било који домен или мрежа."
 
 #: aot_flask/templates/settings/general.html:508
 msgid "Addresses"
-msgstr ""
+msgstr "Адресе"
 
 #: aot_flask/templates/settings/general.html:511
 msgid "Authorization Server"
-msgstr ""
+msgstr "Сервер за ауторизацију"
 
 #: aot_flask/templates/settings/general.html:517
 msgid "The issuer address of the authorization server (https). Its signing keys are fetched from here, so this server must be able to reach it."
-msgstr ""
+msgstr "Адреса издаваоца сервера за ауторизацију (https). Кључеви за потписивање се преузимају одатле, па овај сервер мора моћи да му приступи."
 
 #: aot_flask/templates/settings/general.html:520
 msgid "Public MCP Address"
-msgstr ""
+msgstr "Јавна MCP адреса"
 
 #: aot_flask/templates/settings/general.html:526
 msgid "The address AI clients connect to. Access tokens must name exactly this address. Route /mcp and /.well-known/oauth-protected-resource at this address to the MCP server (port 5700)."
-msgstr ""
+msgstr "Адреса на коју се повезују AI клијенти. Приступни токени морају наводити тачно ову адресу. Преусмерите /mcp и /.well-known/oauth-protected-resource на овој адреси на MCP сервер (порт 5700)."
 
 #: aot_flask/templates/settings/general.html:529
 msgid "Public Web Address"
-msgstr ""
+msgstr "Јавна веб адреса"
 
 #: aot_flask/templates/settings/general.html:535
 msgid "The address people open this AoT at. Account linking returns here. Shared with the Google integration setting."
-msgstr ""
+msgstr "Адреса на којој људи отварају овај AoT. Повезивање налога се враћа овде. Дели се са подешавањем Google интеграције."
 
 #: aot_flask/templates/settings/general.html:538
 msgid "Account Linking Client"
-msgstr ""
+msgstr "Клијент за повезивање налога"
 
 #: aot_flask/templates/settings/general.html:548
 msgid "Client Secret"
-msgstr ""
+msgstr "Тајна клијента"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Set by environment"
-msgstr ""
+msgstr "Постављено окружењем"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Saved — leave blank to keep"
-msgstr ""
+msgstr "Сачувано — оставите празно да задржите"
 
 #: aot_flask/templates/settings/general.html:555
 msgid "Issued by the authorization server when this site is registered. Used only to link a person's account there to their user here."
-msgstr ""
+msgstr "Издаје га сервер за ауторизацију када се овај сајт региструје. Користи се само за повезивање налога особе тамо са њеним корисником овде."
 
 #: aot_flask/templates/settings/general.html:557
 msgid "Fields that are greyed out are set by environment variables on this server and cannot be changed here."
-msgstr ""
+msgstr "Затамњена поља постављају променљиве окружења на овом серверу и не могу се мењати овде."
 
 #: aot_flask/templates/settings/general.html:561
 msgid "Register at the Authorization Server"
-msgstr ""
+msgstr "Регистрација на серверу за ауторизацију"
 
 #: aot_flask/templates/settings/general.html:564
 msgid "Resource"
-msgstr ""
+msgstr "Ресурс"
 
 #: aot_flask/templates/settings/general.html:568
 msgid "Redirect URI"
-msgstr ""
+msgstr "URI преусмеравања"
 
 #: aot_flask/templates/settings/general.html:572
 msgid "Scopes"
-msgstr ""
+msgstr "Опсези"
 
 #: aot_flask/templates/settings/general.html:573
 msgid "required"
-msgstr ""
+msgstr "обавезно"
 
 #: aot_flask/templates/settings/general.html:575
 msgid "aot.read lets the AI read; aot.control lets it operate devices; aot.config lets it change settings. The user's own role still applies on top."
-msgstr ""
+msgstr "aot.read омогућава AI-ју да чита; aot.control омогућава да управља уређајима; aot.config омогућава да мења подешавања. Улога самог корисника и даље важи одозго."
 
 #: aot_flask/templates/settings/general.html:577
 msgid "Check Connection"
-msgstr ""
+msgstr "Провери везу"
 
 #: aot_flask/templates/settings/general.html:579
 msgid "Check"
-msgstr ""
+msgstr "Провери"
 
 #: aot_flask/templates/settings/general.html:586
 msgid "My Account"
-msgstr ""
+msgstr "Мој налог"
 
 #: aot_flask/templates/settings/general.html:589
 #, python-format
 msgid "Linked: %(who)s"
-msgstr ""
+msgstr "Повезан: %(who)s"
 
 #: aot_flask/templates/settings/general.html:589
 msgid "Not linked"
-msgstr ""
+msgstr "Није повезан"
 
 #: aot_flask/templates/settings/general.html:592
 msgid "Unlink My Account"
-msgstr ""
+msgstr "Развежи мој налог"
 
 #: aot_flask/templates/settings/general.html:594
 msgid "Link My Account"
-msgstr ""
+msgstr "Повежи мој налог"
 
 #: aot_flask/templates/settings/general.html:598
 msgid "AI connections signed in at the authorization server act as the AoT user their account is linked to. Link your own account while signed in here as yourself."
-msgstr ""
+msgstr "AI везе пријављене на серверу за ауторизацију делују као AoT корисник са којим је њихов налог повезан. Повежите сопствени налог док сте овде пријављени као ви."
 
 #: aot_flask/templates/settings/general.html:598
 msgid "Account linking needs the client ID, client secret and public web address to be saved first."
-msgstr ""
+msgstr "За повезивање налога прво морају бити сачувани ID клијента, тајна клијента и јавна веб адреса."
 
 #: aot_flask/templates/settings/general.html:631
 msgid "Checking…"
-msgstr ""
+msgstr "Провера…"
 
 #: aot_flask/templates/settings/general.html:648
 msgid "The check could not be run. Reload the page and try again."
-msgstr ""
+msgstr "Провера није могла бити извршена. Поново учитајте страницу и покушајте поново."
 
 #: aot_flask/templates/settings/general.html:658
 msgid "Pass"
-msgstr ""
+msgstr "Успешно"
 
 msgid "Look at sensors, devices, schedules and notes."
-msgstr ""
+msgstr "Преглед сензора, уређаја, распореда и белешки."
 
 msgid "Turn devices and functions on and off."
-msgstr ""
+msgstr "Укључивање и искључивање уређаја и функција."
 
 msgid "Change settings, plots and records."
-msgstr ""
+msgstr "Измена подешавања, парцела и записа."
 
 msgid "Read"
-msgstr ""
+msgstr "Читање"
 
 msgid "This AI app's request is not valid (%(reason)s). Go back to the app and try again."
-msgstr ""
+msgstr "Захтев ове AI апликације није исправан (%(reason)s). Вратите се у апликацију и покушајте поново."
 
 msgid "This AoT can act as the authorization server only at an https address (http only for localhost)."
-msgstr ""
+msgstr "Овај AoT може деловати као сервер за ауторизацију само на https адреси (http само за localhost)."
 
 msgid "To turn on authentication, enter the public MCP address."
-msgstr ""
+msgstr "Да бисте укључили аутентикацију, унесите јавну MCP адресу."
 
 msgid "Settings were saved, but the signing key could not be created. Check that the data folder is writable."
-msgstr ""
+msgstr "Подешавања су сачувана, али кључ за потписивање није могао бити креиран. Проверите да ли је фасцикла са подацима уписива."
 
 msgid "That connection was not found."
-msgstr ""
+msgstr "Та веза није пронађена."
 
 msgid "The connection was closed. That AI app has to be authorized again to use this AoT."
-msgstr ""
+msgstr "Веза је затворена. Та AI апликација мора поново бити ауторизована да би користила овај AoT."
 
 msgid "The public MCP address must be https (http only for localhost)."
-msgstr ""
+msgstr "Јавна MCP адреса мора бити https (http само за localhost)."
 
 msgid "Issuer (this server): %(issuer)s"
-msgstr ""
+msgstr "Издавалац (овај сервер): %(issuer)s"
 
 msgid "Cannot create or read the signing key (%(error)s)."
-msgstr ""
+msgstr "Није могуће креирати или прочитати кључ за потписивање (%(error)s)."
 
 msgid "Allow AI access"
-msgstr ""
+msgstr "Дозволи AI приступ"
 
 msgid "An AI app that calls itself \"%(client)s\" wants to use your account on this AoT."
-msgstr ""
+msgstr "AI апликација која себе назива „%(client)s“ жели да користи ваш налог на овом AoT-у."
 
 msgid "Signed in as %(user)s."
-msgstr ""
+msgstr "Пријављени сте као %(user)s."
 
 msgid "What it may do"
-msgstr ""
+msgstr "Шта сме да ради"
 
 msgid "What it can actually do is limited by your role on this AoT. You can cut the connection off by changing your password or from Settings."
-msgstr ""
+msgstr "Шта заиста може да уради ограничено је вашом улогом на овом AoT-у. Везу можете прекинути променом лозинке или из Подешавања."
 
 msgid "Deny"
-msgstr ""
+msgstr "Одбиј"
 
 msgid "API keys, and access tokens issued by this AoT"
-msgstr ""
+msgstr "API кључеви и приступни токени које издаје овај AoT"
 
 msgid "OAuth Authentication"
-msgstr ""
+msgstr "OAuth аутентикација"
 
 msgid "Also accept OAuth access tokens, which is how claude.ai connectors sign in. Choose below who issues them. API keys keep working either way."
-msgstr ""
+msgstr "Прихвата и OAuth приступне токене, на тај начин се пријављују claude.ai конектори. Испод изаберите ко их издаје. API кључеви раде у сваком случају."
 
 msgid "Token Issuer"
-msgstr ""
+msgstr "Издавалац токена"
 
 msgid "Central (AoT Central Authentication)"
-msgstr ""
+msgstr "Централни (AoT централна аутентикација)"
 
 msgid "This AoT (built in)"
-msgstr ""
+msgstr "Овај AoT (уграђен)"
 
 msgid "Sign-in and consent happen at a separate authorization server; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
-msgstr ""
+msgstr "Пријава и сагласност се дешавају на засебном серверу за ауторизацију; овај AoT само проверава сваки токен. Адресе испод су оне на којима су доступни овај сервер и сервер за ауторизацију — ради било који домен или мрежа."
 
 msgid "This AoT signs people in and issues the tokens itself, so no other server is needed. The AI service (for example claude.ai) reaches it over the internet, so it needs a public https address. Only one of the two can be on at a time."
-msgstr ""
+msgstr "Овај AoT сам пријављује људе и издаје токене, па други сервер није потребан. AI сервис (на пример claude.ai) му приступа преко интернета, па је потребна јавна https адреса. Истовремено може бити укључена само једна од две опције."
 
 msgid "Before You Turn This On"
-msgstr ""
+msgstr "Пре укључивања"
 
 msgid "Opening this AoT to the internet exposes its sign-in page and the /mcp address to everyone. Use strong passwords and turn on two-factor authentication (TOTP) for every account that can control devices."
-msgstr ""
+msgstr "Отварање овог AoT-а ка интернету излаже страницу за пријаву и адресу /mcp свима. Користите јаке лозинке и укључите двофакторску аутентикацију (TOTP) за сваки налог који може да управља уређајима."
 
 msgid "On a private network or VPN the AI service cannot reach this AoT. Use an API key there instead."
-msgstr ""
+msgstr "У приватној мрежи или VPN-у AI сервис не може да допре до овог AoT-а. Тамо користите API кључ."
 
 msgid "Route the public address to this AoT like this: /mcp and /.well-known/oauth-protected-resource go to the MCP server (port 5700); everything else, including /authorize, /token, /register, /revoke and /.well-known/oauth-authorization-server, goes to the web server (port 8084)."
-msgstr ""
+msgstr "Усмерите јавну адресу на овај AoT овако: /mcp и /.well-known/oauth-protected-resource иду на MCP сервер (порт 5700); све остало, укључујући /authorize, /token, /register, /revoke и /.well-known/oauth-authorization-server, иде на веб сервер (порт 8084)."
 
 msgid "Accepted Redirect Addresses"
-msgstr ""
+msgstr "Прихваћене адресе за преусмеравање"
 
 msgid "Only AI apps that register one of these addresses can connect. http://localhost and http://127.0.0.1 are for tools that run on a person's own computer, such as Claude Code."
-msgstr ""
+msgstr "Могу се повезати само AI апликације које региструју једну од ових адреса. http://localhost и http://127.0.0.1 су за алате који раде на рачунару саме особе, као што је Claude Code."
 
 msgid "This AoT is its own authorization server at the same web address, so its issuer is this address without the path."
-msgstr ""
+msgstr "Овај AoT је сопствени сервер за ауторизацију на истој веб адреси, па је његов издавалац ова адреса без путање."
 
 msgid "My Connected AI Apps"
-msgstr ""
+msgstr "Моје повезане AI апликације"
 
 msgid "last used"
-msgstr ""
+msgstr "последња употреба"
 
 msgid "No AI app is connected with your account yet."
-msgstr ""
+msgstr "Ниједна AI апликација још није повезана са вашим налогом."
 
 msgid "The map cannot be displayed. Browser graphics acceleration (WebGL) may be off, or all available map views are in use. Close other map windows or reload the page."
-msgstr ""
+msgstr "Мапа не може да се прикаже. Хардверско убрзање графике прегледача (WebGL) можда је искључено или су сви доступни прикази мапе у употреби. Затворите друге прозоре мапе или поново учитајте страницу."
 
 #: aot/aot_flask/static/js/geo/design/aot-geo-water-pressure.js
 msgid "Horizontal / slant"
@@ -33050,3 +33059,56 @@ msgstr "Обрисати ову опрему?"
 #: aot/aot_flask/utils/utils_settings.py
 msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
 msgstr "Услуга Дигитални близанац не одговара. AoT је сам покреће, што може потрајати неколико минута. Ова страница се сама освежава."
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Show on dashboard"
+msgstr "Прикажи на контролној табли"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Set direction"
+msgstr "Подеси смер"
+
+#: aot/aot_flask/templates/pages/geo/geo_design.html
+msgid "Address and directions"
+msgstr "Адреса и путања"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute"
+msgstr "Одобри и изврши"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute All"
+msgstr "Одобри и изврши све"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "Sign in again to approve this action."
+msgstr "Пријавите се поново да бисте одобрили ову радњу."
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "You do not have permission to run this action."
+msgstr "Немате дозволу да извршите ову радњу."
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "The permission check failed, so this action was not run."
+msgstr "Провера дозвола није успела, па радња није извршена."
+
+#: aot/ai/services/chat_approval_messages.py
+#, python-format
+msgid "%(name)s has %(count)d channels (%(channels)s). Ask again and name the channel to use. Nothing was sent."
+msgstr "%(name)s има %(count)d канала (%(channels)s). Затражите поново и наведите канал. Ништа није послато."
+
+#: aot/aot_flask/app.py
+msgid "This API key is read-only. It can read data but cannot make changes, including GET routes that change something."
+msgstr "Овај API кључ је само за читање. Може да чита податке, али не може ништа да мења, ни преко GET рута које нешто мењају."
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Approved before"
+msgstr "Раније одобрено"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Until approved again"
+msgstr "До поновног одобрења"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Does not run"
+msgstr "Не извршава се"

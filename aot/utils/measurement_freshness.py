@@ -222,3 +222,30 @@ def widen_window(requested: Optional[float],
     if cap:
         floor = min(floor, float(cap))
     return floor
+
+
+def expected_interval(period: Optional[float],
+                      observed: Optional[float]) -> Optional[float]:
+    """How often values should arrive (s): the measured cadence, else the setting.
+
+    `observed` comes from `arrival_interval.observe` — the median gap between
+    the values that actually arrived. `period` is `Input.period`.
+
+    The larger of the two wins. A listener input whose hidden period is 15 s but
+    whose device sends every 10 min must be judged by 10 min (observed wins).
+    A polling input set to 1 h that happens to log more often is still allowed
+    its hour (the setting wins) — being lenient here only delays a dimmed label;
+    being strict greys out a healthy sensor, which is the complaint this fixes.
+
+    Display paths only. Control (env_coordinator) always passes its own
+    `requested` to `effective_max_age`, so the period is not consulted there.
+    """
+    known = []
+    for v in (period, observed):
+        try:
+            f = float(v)
+        except (TypeError, ValueError):
+            continue
+        if f > 0:
+            known.append(f)
+    return max(known) if known else None

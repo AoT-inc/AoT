@@ -39,7 +39,7 @@ import logging
 import re
 from typing import Dict, Iterable, Optional, Tuple
 
-from aot.databases import clone_model, set_uuid
+from aot.databases import clone_model, db, set_uuid
 from aot.databases.models import (
     Actions,
     ConditionalConditions,
@@ -167,7 +167,8 @@ def blank_paired_channel_refs(channel) -> bool:
         return False
 
     changed = False
-    for key in ('output_open_id', 'output_close_id', 'selector_output_id'):
+    from aot.outputs.paired_actuator_common import PAIRED_LEG_KEYS
+    for key in PAIRED_LEG_KEYS:
         if key in opts and opts[key]:
             opts[key] = ''
             changed = True
@@ -287,6 +288,17 @@ def clone_output_entry(entry, **kwargs):
     return clone_device_entry(entry, OutputChannel, 'output_id', **kwargs)
 
 
+def _copy_device_grants(old_id, new_id):
+    """부여 행을 세션에 더한다(커밋은 호출자가 사본 행과 함께 한다)."""
+    from aot.databases.models import GroupGrant
+    rows = GroupGrant.query.filter(GroupGrant.resource_type == 'device',
+                                   GroupGrant.resource_uuid == old_id).all()
+    for row in rows:
+        db.session.add(GroupGrant(group_uuid=row.group_uuid,
+                                  resource_type='device',
+                                  resource_uuid=new_id, level=row.level))
+
+
 def clone_function_entry(entry,
                          tab_id: Optional[str] = None,
                          name: Optional[str] = None,
@@ -301,8 +313,18 @@ def clone_function_entry(entry,
 
     돌려주는 것: (사본, {'actions': old→new, 'conditions': old→new})
     """
-    clone = clone_model(entry, **_clone_overrides(
-        tab_id=tab_id, name=name, position_y=position_y))
+    # 사본 행과 장치 부여(그룹)를 **같은 커밋**에 쓴다 — 사본이 원본보다 넓게 열려 있는
+    # 순간도, 부여 복사가 실패해 사본만 열린 채 남는 일도 없다(실패하면 둘 다 롤백).
+    # (탭 부여는 사본이 같은 탭에 있으면 그대로 적용된다.)
+    try:
+        clone = clone_model(entry, _commit=False, **_clone_overrides(
+            tab_id=tab_id, name=name, position_y=position_y))
+        if clone is not None:
+            _copy_device_grants(entry.unique_id, clone.unique_id)
+            db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
     if clone is None:
         logger.error("복제 실패: %s", getattr(entry, 'unique_id', '?'))
         return None, {'actions': {}, 'conditions': {}}

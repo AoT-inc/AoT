@@ -24,7 +24,7 @@ import logging
 import threading
 from datetime import datetime
 from typing import Any, Dict, List, Optional
-from aot.utils.timekit import naive_utc, utc_now
+from aot.utils.timekit import naive_utc, utc_now, iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -182,8 +182,8 @@ class AIMemoryManager:
                     'value': r.value,
                     'confidence': r.confidence,
                     'source': r.source,
-                    'created_at': r.created_at.isoformat(),
-                    'last_used_at': r.last_used_at.isoformat(),
+                    'created_at': iso_utc(r.created_at),
+                    'last_used_at': iso_utc(r.last_used_at),
                 }
                 for r in rows
             ]

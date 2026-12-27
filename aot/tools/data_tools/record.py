@@ -8,7 +8,7 @@ from aot.databases.models import GeoShape
 from aot.databases.models import Input
 from aot.databases.models import Notes
 from aot.databases.models import Output
-from aot.utils.timekit import iso_at, FARM, to_tz
+from aot.utils.timekit import iso_at, FARM, to_tz, today_at
 from datetime import datetime
 from datetime import timedelta
 from sqlalchemy import or_
@@ -1735,7 +1735,8 @@ class RecordToolsMixin:
             }
 
         if not attribution:
-            attribution = f"AI 대화 비치 ({naive_utc(utc_now()).date()})"
+            # 그 지식이 가리키는 장소(없으면 농장)의 오늘 — UTC 날짜가 아니다
+            attribution = f"AI 대화 비치 ({today_at(entity_ref or FARM)})"
 
         ttl = None
         try:

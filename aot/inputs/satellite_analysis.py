@@ -476,7 +476,21 @@ class InputModule(AbstractInput):
                     'timestamp_utc': naive_utc(utc_now())
                 }
 
+        self._store_valid_series(data)
+
         return measurements
+
+    def _store_valid_series(self, data):
+        """Also keep soil values at the time the provider says they are valid for (`fc_cal.valid`). A source that does
+        not report a valid time stores nothing. Channels are not affected."""
+        try:
+            valid_time = getattr(self.gis_instance, 'valid_time', None)
+            if valid_time is None:
+                return
+            from aot.utils.fc_cal import valid
+            valid.store(valid.satellite_points(self.unique_id, self.get_custom_option('gis_module'), data, valid_time))
+        except Exception as exc:                                # noqa: BLE001
+            self.logger.warning(f"valid-time series not stored: {exc}")
 
     def _fetch_with_adjust(self):
         """Fetches data, optionally performing a spiral search for valid data."""

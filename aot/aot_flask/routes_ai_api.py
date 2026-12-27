@@ -21,7 +21,7 @@ import json
 import logging
 import time
 from datetime import datetime
-from aot.utils.timekit import utc_now
+from aot.utils.timekit import utc_now, iso_utc
 from aot.utils.timekit import iso_at, FARM
 from aot.utils.timekit import naive_utc
 from aot.utils.timekit import parse_utc
@@ -341,6 +341,10 @@ def ai_manifest():
 @login_required
 def ai_reason():
     """Triggers an AI reasoning cycle based on a goal and optional agent_id."""
+    # 채팅(`ai_portal_chat`)과 같은 문턱 — 같은 추론 루프로 들어간다.
+    from aot.aot_flask.utils.utils_general import user_has_permission
+    if not user_has_permission('use_ai_chat', silent=True):
+        return jsonify({'error': 'Insufficient permission: use_ai_chat'}), 403
     data = request.json or {}
     goal = data.get('goal', 'Optimize system for energy efficiency and resource health')
     agent_id = data.get('agent_id')
@@ -715,12 +719,16 @@ def ai_portal_chat_action():
 
     # Batch approval: action_index == 'all' executes every proposed action of this
     # history in one request (so many devices don't need one click each).
+    # 실패 문구는 승인 버튼을 누른 사람의 말로(채널 여럿 등) — 기록·도구 결과는
+    # AI 가 읽는 원문 그대로 둔다(chat_approval_messages).
+    from aot.ai.services.chat_approval_messages import for_approver
     if str(action_index).lower() == 'all':
-        return jsonify(AIAgentService.execute_all_logged_actions(history_id))
+        return jsonify(for_approver(
+            AIAgentService.execute_all_logged_actions(history_id), history_id, 'all'))
 
     # Execute the action using AIAgentService
     result = AIAgentService.execute_logged_action(history_id, action_index)
-    return jsonify(result)
+    return jsonify(for_approver(result, history_id, action_index))
 
 @blueprint.route('/api/v1/ai/knowledge/glossary', methods=['GET'])
 @login_required
@@ -755,7 +763,7 @@ def ai_knowledge_glossary():
                 'term': t.term,
                 'definition': t.definition,
                 'status': t.status,
-                'created_at': t.created_at.isoformat() if t.created_at else None
+                'created_at': iso_utc(t.created_at) if t.created_at else None
             }
             for t in terms
         ],
@@ -766,6 +774,9 @@ def ai_knowledge_glossary():
 @login_required
 def ai_knowledge_approve():
     """ Handles user approval/rejection/editing of auto-learned domain terms. """
+    denied = _require_edit_settings()
+    if denied:
+        return denied
     data = request.json or {}
     term_id = data.get('term_id')
     status = data.get('status') # 'approved', 'rejected'
@@ -1239,62 +1250,76 @@ def get_device_timeline():
             }
         }
         
-        for device in devices:
-            try:
-                # 그룹 추가
-                timeline_data['groups'].append({
-                    'id': device.unique_id,
-                    # 이름만 싣는다 — 장치 종류별 이모지 아이콘을 붙이던 것을 뺐다(아이콘 금지 규칙).
-                    'content': device.name,
-                    # 예전에는 'className': f'device-{device.type}' 이었는데 Output 에는
-                    # type 속성이 없어 **모든 장치가** 예외로 건너뛰어졌다 — 장치 106대에
-                    # 그룹 0개(2026-09-10 실측, 그전에는 403 에 가려 드러나지 않았다).
-                    # 종류별 색 띠도 걷었으므로 클래스를 싣지 않는다.
-                })
-                
-                # 스케줄 아이템 추가
-                schedules = SchedulerJobMeta.query.filter_by(
-                    target_id=device.unique_id,
-                    state='PENDING'
-                ).all()
-                
-                for schedule in schedules:
-                    timeline_data['items'].append({
-                        'id': f'schedule_{schedule.id}',
-                        'group': device.unique_id,
-                        'start': iso_at(schedule.schedule_time, FARM),
-                        'end': iso_at(schedule.end_time, FARM) if schedule.end_time else None,
-                        'content': _('Scheduled'),  # 화면에 그대로 나가는 글자라 번역한다
-                        'className': 'status-scheduled',
-                        'type': 'range'
-                    })
-                
-                # 실행 기록 추가 (InfluxDB)
-                runtime_data = get_device_runtime(device.unique_id, hours)
-                for runtime in runtime_data:
-                    timeline_data['items'].append({
-                        'id': f'runtime_{runtime["timestamp"]}',
-                        'group': device.unique_id,
-                        'start': runtime['start'],
-                        'end': runtime['end'],
-                        'content': f"{runtime['duration']:.0f}s",
-                        'className': 'status-completed',
-                        'type': 'range'
-                    })
-                    
-            except Exception as e:
-                logger.error(f"Error processing device {device.unique_id}: {e}")
-                # 개별 장치 에러는 무시하고 계속 진행
-                continue
-        
+        # PENDING jobs of all devices in one query (was one per device), in the
+        # order the per-device filter returned them.
+        _pending = {}
+        _ids = [d.unique_id for d in devices]
+        if _ids:
+            for _job in SchedulerJobMeta.query.filter(
+                    SchedulerJobMeta.target_id.in_(_ids),
+                    SchedulerJobMeta.state == 'PENDING').all():
+                _pending.setdefault(_job.target_id, []).append(_job)
+
+        from aot.utils.influx import influx_scope
+        with influx_scope():  # measurement DB settings read once, not once per device
+            _device_timeline_rows(devices, hours, timeline_data, _pending)
+
         return jsonify(timeline_data)
-        
+
     except Exception as e:
         logger.exception(f"Failed to generate device timeline: {e}")
         return jsonify({
             'error': 'Internal server error',
             'message': 'Failed to generate timeline data'
         }), 500
+
+
+def _device_timeline_rows(devices, hours, timeline_data, pending):
+    """Groups and items per device for get_device_timeline (rows appended in place)."""
+    for device in devices:
+        try:
+            # 그룹 추가
+            timeline_data['groups'].append({
+                'id': device.unique_id,
+                # 이름만 싣는다 — 장치 종류별 이모지 아이콘을 붙이던 것을 뺐다(아이콘 금지 규칙).
+                'content': device.name,
+                # 예전에는 'className': f'device-{device.type}' 이었는데 Output 에는
+                # type 속성이 없어 **모든 장치가** 예외로 건너뛰어졌다 — 장치 106대에
+                # 그룹 0개(2026-09-10 실측, 그전에는 403 에 가려 드러나지 않았다).
+                # 종류별 색 띠도 걷었으므로 클래스를 싣지 않는다.
+            })
+            
+            # 스케줄 아이템 추가
+            schedules = pending.get(device.unique_id, [])
+            
+            for schedule in schedules:
+                timeline_data['items'].append({
+                    'id': f'schedule_{schedule.id}',
+                    'group': device.unique_id,
+                    'start': iso_at(schedule.schedule_time, FARM),
+                    'end': iso_at(schedule.end_time, FARM) if schedule.end_time else None,
+                    'content': _('Scheduled'),  # 화면에 그대로 나가는 글자라 번역한다
+                    'className': 'status-scheduled',
+                    'type': 'range'
+                })
+            
+            # 실행 기록 추가 (InfluxDB)
+            runtime_data = get_device_runtime(device.unique_id, hours)
+            for runtime in runtime_data:
+                timeline_data['items'].append({
+                    'id': f'runtime_{runtime["timestamp"]}',
+                    'group': device.unique_id,
+                    'start': runtime['start'],
+                    'end': runtime['end'],
+                    'content': f"{runtime['duration']:.0f}s",
+                    'className': 'status-completed',
+                    'type': 'range'
+                })
+                
+        except Exception as e:
+            logger.error(f"Error processing device {device.unique_id}: {e}")
+            # 개별 장치 에러는 무시하고 계속 진행
+            continue
 
 
 @blueprint.route('/api/scheduler/jobs/proposed')
@@ -1565,6 +1590,17 @@ def batch_process_scheduler_jobs():
 # Term alias CRUD — maps user shorthand terms to canonical English device names.
 # canonical definition MUST be in English to match DB device names.
 
+def _require_edit_settings():
+    """AI 어휘(별칭·학습 용어) 쓰기 — 지식·라이브러리 쓰기와 같은 `edit_settings`.
+
+    별칭은 장치 이름 풀이를 넓히고(MCP `add_target_alias` 도 edit_settings),
+    학습 용어는 AI 맥락에 실린다. 막으면 403 응답, 통과면 None."""
+    from aot.aot_flask.utils.utils_general import user_has_permission
+    if not user_has_permission('edit_settings', silent=True):
+        return jsonify({'error': 'Insufficient permission: edit_settings'}), 403
+    return None
+
+
 @blueprint.route('/api/v1/ai/glossary/aliases', methods=['GET'])
 @login_required
 def list_glossary_aliases():
@@ -1593,6 +1629,9 @@ def list_glossary_aliases():
 @login_required
 def create_glossary_alias():
     """Create a new term alias. definition must be the English canonical name."""
+    denied = _require_edit_settings()
+    if denied:
+        return denied
     from aot.databases.models.ai_domain_glossary import AIDomainGlossary
     data = request.json or {}
     term = (data.get('term') or '').strip()
@@ -1622,6 +1661,9 @@ def create_glossary_alias():
 @login_required
 def update_glossary_alias(alias_id):
     """Update term or definition of an existing alias."""
+    denied = _require_edit_settings()
+    if denied:
+        return denied
     from aot.databases.models.ai_domain_glossary import AIDomainGlossary
     entry = AIDomainGlossary.query.get(alias_id)
     if not entry or entry.category != 'term_alias':
@@ -1669,6 +1711,9 @@ def semantic_cache_stats():
 @login_required
 def delete_glossary_alias(alias_id):
     """Delete a term alias."""
+    denied = _require_edit_settings()
+    if denied:
+        return denied
     from aot.databases.models.ai_domain_glossary import AIDomainGlossary
     entry = AIDomainGlossary.query.get(alias_id)
     if not entry or entry.category != 'term_alias':
@@ -1849,6 +1894,10 @@ def add_mcp_server():
     """Dedicated MCP server registration (separate from AI agent add flow).
     Body JSON: {name, url, description (optional), is_active (default true)}
     """
+    # 실행 명령 저장은 관리자만 — `/api/v1/mcp/servers` 와 같은 경계(I-1·I-2).
+    from aot.aot_flask.utils import utils_general
+    if not utils_general.user_has_permission('edit_users', silent=True):
+        return jsonify({'error': 'Permission Denied'}), 403
     data = request.json or {}
     name = data.get('name', '').strip()
     command = data.get('command', '').strip()
@@ -1858,13 +1907,16 @@ def add_mcp_server():
     if not name or not command:
         return jsonify({'error': 'name and command are required'}), 400
 
+    # 모델에는 description 열이 없다 — 넘기면 생성자가 TypeError 로 죽었다. 설명은
+    # 모델이 정한 자리(`custom_options_json`, 용도 설명용)에 둔다.
     new_mcp = MCPServer(
         name=name,
         command=command,
-        description=description,
         is_activated=is_active,
         scope='general'
     )
+    if isinstance(description, str) and description.strip():
+        new_mcp.custom_options = {'description': description.strip()}
     new_mcp.save()
     return jsonify({'status': 'success', 'unique_id': new_mcp.unique_id})
 

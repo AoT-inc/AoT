@@ -51,6 +51,7 @@ RESOURCE_TABLES = {
     'dashboard': ('dashboard', 'unique_id'),
     'geo_map': ('geo_map', 'unique_id'),
     'geo_facility': ('geo_facility', 'unique_id'),
+    'device': ('custom_controller', 'unique_id'),
 }
 
 #: 탭을 가질 수 있는 장치 테이블. 장치의 스코프 정본은 자기 탭 하나다(§4-3).

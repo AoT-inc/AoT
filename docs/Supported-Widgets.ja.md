@@ -1,15 +1,10 @@
 ## Built-In Widgets
 
-### AI Periodic Advice
+### AI定期アドバイス
 
 - Libraries: ai
 
 Displays pre-generated periodic AI analysis. Content depth adapts to widget size automatically.
-
-### AoT Actuator Position
-
-
-Displays and controls a positional (open/close) actuator: close/stop/open buttons plus a fine-adjust slider.
 
 ### AoT PID
 
@@ -17,10 +12,10 @@ Displays and controls a positional (open/close) actuator: close/stop/open button
 
 PIDコントローラーを表示し、制御できます。
 
-### AoT PWM Output
+### AoT PWM出力
 
 
-Displays and controls a PWM output with a single slider.
+1つのスライダーでPWM出力を表示・制御します。
 
 ### AoT グラフ
 
@@ -43,13 +38,18 @@ Displays and controls a PWM output with a single slider.
 ### AoT 区画
 
 
-区画ひとつを一目で — ステージ期間バー、目標と実測、推移、積算温度。日程・指針・目標をここで編集できます。
+いま進行中の区画をすべてカードの一覧で表示します。ひとつを開くと、ステージ期間バー、目標と実測、推移、積算温度を確認でき、日程・指針・目標を編集できます。
 
 ### AoT 施設
 
 - Libraries: Three.js 3D + IEC control
 
 施設の3Dビュー、環境サマリー、設定値エディター、アクチュエーター制御グリッド、AIアドバイスを提供します。
+
+### AoTアクチュエーター位置
+
+
+位置制御（開閉）のアクチュエーターを表示・制御します。閉じる／停止／開くボタンと微調整スライダーを備えています。
 
 ### AoTコントローラスイッチ
 
@@ -60,7 +60,7 @@ Displays and controls a PWM output with a single slider.
 
 - Libraries: timer
 
-Use the toggle switch to turn the device on and off. Turn on "Timer" to operate on a timer: in Simple mode the device runs once for the set time (0 = run until stopped), and in Cycle mode it repeats a Run / Rest sequence for the set number of cycles. "Scheduled Start" begins operation at a set wall-clock time in the device timezone. When "Timer" is off, the toggle simply switches the device on or off regardless of the time settings. If the web app restarts while a timer is running (an update, for example), the timer carries on from where it should be by then: phases that would have ended during the restart are skipped, and a timer that finished in the meantime is shown as completed.
+トグルスイッチでデバイスのオン／オフを切り替えます。「タイマー」をオンにするとタイマー運転になります。シンプルモードでは設定した時間だけ1回稼働し（0 = 停止するまで稼働）、サイクルモードでは設定したサイクル数だけ「稼働 / 停止」を繰り返します。「スケジュール開始時刻」は、デバイスのタイムゾーンの指定した時刻に運転を開始します。「タイマー」がオフのときは、時間設定に関係なくトグルでデバイスをオン／オフするだけです。
 
 ### AoT天気予報
 
@@ -73,10 +73,20 @@ Use the toggle switch to turn the device on and off. Turn on "Timer" to operate 
 
 円形リング上に風向（0-360°）と中央に風速を表示します。8つの基本方位線を含みます。
 
+### MCP承認リクエスト
+
+
+外部AIの書き込みリクエストが承認待ちの件数を表示します。[表示]を押すと画面下部の承認ウィンドウが開き、承認・拒否、または編集して承認できます。承認すると表示された値のまま即時に実行されます。
+
 ### Pythonコード
 
 
 Pythonコードを実行し、結果をウィジェット内に表示します。
+
+### お知らせ＆ノート掲示板
+
+
+最新のお知らせ掲示板の投稿タイトル、および選択したサイト・ゾーン・区画・施設(とその配下すべて)に書かれたノートを表示します。お知らせをクリックするとポップアップで全文(本文、投票、返信、既読確認)が開き、ノートをクリックすると共有ノートパネルで開きます。書き込み権限を持つユーザーは、ウィジェットから直接投稿の作成・編集・削除も行えます。
 
 ### インジケータ
 
@@ -91,7 +101,7 @@ Pythonコードを実行し、結果をウィジェット内に表示します�
 ### カレンダー
 
 
-Shows scheduled events (from the Scheduler) on a calendar, split by category (AI / User / Device), and any Google calendars you connect. Click an event for details or to edit; open the full Scheduler for more.
+スケジューラーの予定イベントを、カテゴリ（AI / ユーザー / デバイス）別に分けて、連携した Google カレンダーとともにカレンダーに表示します。イベントをクリックすると詳細の確認や編集ができ、スケジューラーを開くとさらに詳しく操作できます。
 
 ### ゲージ (ソリッド)
 
@@ -109,17 +119,17 @@ Shows scheduled events (from the Scheduler) on a calendar, split by category (AI
 
 内容にテキストを設定できる、スペーサー用のシンプルなウィジェットです。
 
+### デバイス画面
+
+
+デバイスページに保存したデバイス画面のリアルタイム値と操作を表示します。オプションでデバイスと画面を選んでください。小さいウィジェットでは、小さい表示用に指定された部分だけを表示します。
+
 ### モダンカメラ
 
 - Libraries: aot.camera_drivers
-- Dependencies: [opencv-python>=4.8.0](https://pypi.org/project/opencv-python>=4.8.0), [onvif-zeep>=0.2.12](https://pypi.org/project/onvif-zeep>=0.2.12)
+- Dependencies: [opencv-python-headless](https://pypi.org/project/opencv-python-headless)
 
 依存関係の自動インストールとプロファイルに対応した高度なカメラウィジェットです。
-
-### 掲示板
-
-
-最新の掲示板投稿タイトルを表示します。タイトルをクリックすると、投稿全体(本文、投票、返信、既読確認)がポップアップで表示され、そこで行った操作はすべて実際の投稿に反映されます。書き込み権限のあるユーザーは、ウィジェットから直接投稿の作成・編集・削除も行えます。
 
 ### 測定値 (1個)
 

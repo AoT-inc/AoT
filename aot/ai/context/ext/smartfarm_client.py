@@ -25,7 +25,7 @@ import requests
 
 from aot.ai.services.domain_context_loader import get_geo_setting_key
 from aot.ai.context.ext_translation_table import translate_kr
-from aot.utils.timekit import utc_now
+from aot.utils.timekit import utc_now, iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -362,7 +362,7 @@ class ExtSmartfarmClient:
                         'opt_co2_max':      r.opt_co2_max,
                         'opt_light_min':    r.opt_light_min,
                         'opt_light_max':    r.opt_light_max,
-                        'fetched_at':       r.fetched_at.isoformat() if r.fetched_at else None,
+                        'fetched_at':       iso_utc(r.fetched_at) if r.fetched_at else None,
                     }
                     for r in rows
                 ]

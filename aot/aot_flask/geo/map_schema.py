@@ -60,7 +60,7 @@ class MapSchemaMigration:
         node_ids = {
             f['properties']['node_id']
             for f in features
-            if f.get('properties', {}).get('node_id')
+            if (f.get('properties') or {}).get('node_id')
         }
 
         result = []

@@ -1,0 +1,5 @@
+{# One action card, returned after "Add Action" in the input settings modal.
+   Must stay the same call as the list in input_options.html: the grid only picks
+   up `.grid-stack-item` nodes. #}
+{% from 'pages/function_options/gridstack_action_base.html' import gridstack_action_item with context %}
+{% call gridstack_action_item(each_action, each_input, is_sequence=False) %}{% endcall %}

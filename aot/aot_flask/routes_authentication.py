@@ -648,43 +648,77 @@ def newremote():
     """
     username = request.form.get('user')
     pass_word = request.form.get('passw')
+    totp_code = request.form.get('totp', '')
+    user_ip = utils_general.get_ip_address()
+
+    def _refuse(message):
+        return jsonify(status=1, error_msg=message, token=None,
+                       certificate=None)
+
+    # 일반 로그인(/login_password + /login_totp)과 같은 검사를 거친다 — 계정
+    # 잠금·실패 기록·승인·사용 여부·2단계 인증. 예전에는 비밀번호만 맞으면
+    # 토큰을 냈고 그 토큰이 /remote_login 에서 곧바로 세션이 되어, TOTP 를 켠
+    # 계정도 비밀번호 하나로 로그인됐다(2026-12-19 권한 감사 H-3).
+    locked_seconds = account_locked_seconds(username)
+    if locked_seconds:
+        return _refuse(gettext(
+            "Too many failed login attempts. Please wait %(min)s "
+            "minutes before attempting to log in again",
+            min=int(locked_seconds / 60) + 1))
 
     user = User.query.filter(User.name == username).first()
-
+    password_ok = False
     if user and pass_word and user.password_hash:
         candidate = User().check_password(pass_word, user.password_hash)
         stored = user.password_hash
         if isinstance(stored, str):
             stored = stored.encode('utf-8')
-        if hmac.compare_digest(candidate, stored):
-            try:
-                with open('/opt/AoT/aot/aot_flask/ssl_certs/cert.pem', 'r') as cert:
-                    certificate_data = cert.read()
-            except Exception:
-                certificate_data = None
+        password_ok = hmac.compare_digest(candidate, stored)
 
-            raw_token = RemoteAccessToken.generate_raw_token()
-            token_row = RemoteAccessToken()
-            token_row.user_id = user.id
-            token_row.token_hash = RemoteAccessToken.hash_token(raw_token)
-            token_row.label = request.remote_addr or ''
-            token_row.created_at = utc_now()
-            db.session.add(token_row)
-            db.session.commit()
+    if not password_ok:
+        failed_login(username, user_ip)
+        return _refuse("Unable to authenticate with user and password.")
 
-            audit_log(audit.REMOTE_TOKEN_ISSUE, user_id=user.id,
-                      username=user.name, target_type='RemoteAccessToken',
-                      target_id=token_row.unique_id,
-                      detail='remote admin enrollment')
+    if not user.is_approved or not user.is_enabled:
+        return _refuse("Unable to authenticate with user and password.")
 
-            return jsonify(status=0,
-                           error_msg=None,
-                           token=raw_token,
-                           certificate=certificate_data)
-    return jsonify(status=1,
-                   error_msg="Unable to authenticate with user and password.",
-                   token=None,
-                   certificate=None)
+    if user.totp_enabled:
+        if not totp_code:
+            # 틀린 시도로 세지 않는다 — 코드 칸을 비운 첫 시도는 "2단계가 필요하다" 를
+            # 알려 주는 것뿐이고, 비밀번호는 이미 맞았다.
+            return _refuse(gettext(
+                "This account uses two-factor authentication. Enter the "
+                "current code from the authenticator app."))
+        if not verify_totp(user.totp_secret, totp_code):
+            failed_login(user.name, user_ip)
+            return _refuse(gettext("Invalid two-factor code."))
+
+    clear_failed_logins(user)
+    try:
+        with open('/opt/AoT/aot/aot_flask/ssl_certs/cert.pem', 'r') as cert:
+            certificate_data = cert.read()
+    except Exception:
+        certificate_data = None
+
+    raw_token = RemoteAccessToken.generate_raw_token()
+    token_row = RemoteAccessToken()
+    token_row.user_id = user.id
+    token_row.token_hash = RemoteAccessToken.hash_token(raw_token)
+    token_row.label = request.remote_addr or ''
+    token_row.created_at = utc_now()
+    db.session.add(token_row)
+    db.session.commit()
+
+    audit_log(audit.REMOTE_TOKEN_ISSUE, user_id=user.id,
+              username=user.name, target_type='RemoteAccessToken',
+              target_id=token_row.unique_id,
+              detail='remote admin enrollment'
+                     + (' (two-factor)' if user.totp_enabled else ''))
+
+    return jsonify(status=0,
+                   error_msg=None,
+                   token=raw_token,
+                   certificate=certificate_data)
 
 
 @blueprint.route('/remote_login', methods=('POST',))
@@ -701,6 +735,13 @@ def remote_admin_login():
         user = None
 
     token_row = RemoteAccessToken.find_valid(user.id, token) if user else None
+
+    # 일반 로그인과 같이 승인 대기·사용 중지 계정은 들이지 않는다. 계정 잠금은
+    # 여기서 보지 않는다 — 잠금은 비밀번호·2단계 실패로 걸리는데, 그것으로 이미
+    # 발급된 허브 토큰까지 막으면 남이 틀린 비밀번호를 넣는 것만으로 원격 관리를
+    # 끊을 수 있다. 토큰 자체가 별도의 자격이다(폐기는 RemoteAccessToken.revoked).
+    if token_row and not (user.is_approved and user.is_enabled):
+        token_row = None
 
     if token_row:
         token_row.last_used_at = utc_now()

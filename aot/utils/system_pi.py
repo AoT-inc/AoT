@@ -223,6 +223,17 @@ def parse_custom_option_values_output_channels_json(
     else:
         iter_controller = controllers  # iterable
 
+    # Output type per output id, read in one query instead of one per channel
+    # (dashboard: 98 reads of the output table for 98 channels).
+    output_type_by_id = {}
+    if dict_controller:
+        iter_controller = list(iter_controller)
+        _ids = list(dict.fromkeys(c.output_id for c in iter_controller if c.output_id))
+        if _ids:
+            output_type_by_id = {
+                o.unique_id: o.output_type
+                for o in Output.query.filter(Output.unique_id.in_(_ids)).all()}
+
     custom_options_values = {}
     for each_controller in iter_controller:
         if each_controller.output_id not in custom_options_values:
@@ -233,10 +244,9 @@ def parse_custom_option_values_output_channels_json(
 
         if dict_controller:
             # Set default values if option not saved in database entry
-            output = db_retrieve_table(Output, unique_id=each_controller.output_id)
-            if not output:
+            if each_controller.output_id not in output_type_by_id:
                 continue
-            dev_name = output.output_type
+            dev_name = output_type_by_id[each_controller.output_id]
 
             if dev_name in dict_controller and key_name in dict_controller[dev_name]:
                 dict_custom_options = dict_controller[dev_name][key_name]
@@ -270,6 +280,17 @@ def parse_custom_option_values_function_channels_json(
     else:
         iter_controller = controllers  # iterable
 
+    # Device type per id in one query instead of one per channel
+    # (inputs page: 114 reads of the input table).
+    type_by_id = {}
+    if dict_controller:
+        iter_controller = list(iter_controller)
+        _ids = list(dict.fromkeys(c.function_id for c in iter_controller if c.function_id))
+        if _ids:
+            type_by_id = {
+                d.unique_id: d.device
+                for d in CustomController.query.filter(CustomController.unique_id.in_(_ids)).all()}
+
     custom_options_values = {}
     for each_controller in iter_controller:
         if each_controller.function_id not in custom_options_values:
@@ -280,14 +301,9 @@ def parse_custom_option_values_function_channels_json(
 
         if dict_controller:
             # Set default values if option not saved in database entry
-            function = db_retrieve_table(CustomController, unique_id=each_controller.function_id)
-            if not function:
+            if each_controller.function_id not in type_by_id:
                 continue
-            try:
-                function.unique_id
-            except Exception:
-                continue
-            dev_name = function.device
+            dev_name = type_by_id[each_controller.function_id]
 
             if dev_name in dict_controller and key_name in dict_controller[dev_name]:
                 dict_custom_options = dict_controller[dev_name][key_name]
@@ -321,6 +337,17 @@ def parse_custom_option_values_input_channels_json(
     else:
         iter_controller = controllers  # iterable
 
+    # Device type per id in one query instead of one per channel
+    # (inputs page: 114 reads of the input table).
+    type_by_id = {}
+    if dict_controller:
+        iter_controller = list(iter_controller)
+        _ids = list(dict.fromkeys(c.input_id for c in iter_controller if c.input_id))
+        if _ids:
+            type_by_id = {
+                d.unique_id: d.device
+                for d in Input.query.filter(Input.unique_id.in_(_ids)).all()}
+
     custom_options_values = {}
     for each_controller in iter_controller:
         if each_controller.input_id not in custom_options_values:
@@ -331,14 +358,9 @@ def parse_custom_option_values_input_channels_json(
 
         if dict_controller:
             # Set default values if option not saved in database entry
-            input_dev = db_retrieve_table(Input, unique_id=each_controller.input_id)
-            if not input_dev:
+            if each_controller.input_id not in type_by_id:
                 continue
-            try:
-                input_dev.unique_id
-            except Exception:
-                continue
-            dev_name = input_dev.device
+            dev_name = type_by_id[each_controller.input_id]
 
             if dev_name in dict_controller and key_name in dict_controller[dev_name]:
                 dict_custom_options = dict_controller[dev_name][key_name]

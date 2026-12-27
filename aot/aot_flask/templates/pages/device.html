@@ -17,6 +17,34 @@
   .grid-stack-item-content {
     transition: none !important;
   }
+  /* 장치 행 가운데 칸(상태·개수): 다른 항목 카드처럼 한 줄을 지키고
+     넘치는 개수 글자는 말줄임한다. 줄바꿈되면 좁은 화면에서 옆 단추와 겹친다. */
+  .aot-col-uuid {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .aot-col-uuid > .badge {
+    flex: 0 0 auto;
+  }
+  .aot-col-uuid > .aot-form-hint {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* 좁은 화면: 가운데 칸을 내용 너비로 두어 상태가 잘리지 않게 한다.
+     폰 너비에서는 자리가 없어 개수 글자를 뺀다. */
+  @media (max-width: 768px) {
+    .aot-col-uuid {
+      flex: 0 0 auto;
+      width: auto;
+    }
+  }
+  @media (max-width: 576px) {
+    .aot-col-uuid > .aot-form-hint {
+      display: none;
+    }
+  }
   /* 측정/제어 채널 행의 값·상태 표시 — aot-output-state.js가 붙이는
      active/inactive/pause/hold-background는 원래 카드 배경 전체를 칠하는
      용도라(aot-base.css), 좁은 span에 그대로 쓰면 배경색만 있고 글자색·
@@ -43,6 +71,7 @@
 </style>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/gridstack-custom.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/aot-entry-ui.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/device-panel.css') }}" />
 <script src="{{ url_for('static', filename='js/vendor/gridstack-all.js') }}"></script>
 <script src="{{ asset('app-output-state') }}"></script>
 {% endblock %}
@@ -50,10 +79,11 @@
 {%- block body %}
 <main role="main" class="container">
   {% include 'flash_messages.html' %}
+  {% include 'admin/dependencies_install.html' %}
 
   <div class="aot-settings-title">
     <h3>{{ _('Device') }}
-      <a href="{{ help_page[0] }}" target="_blank"><span class="fas fa-question-circle aot-help-icon"></span></a>
+      <a href="{{ help_page[0] }}" target="_blank" aria-label="{{ _('Help') }}"><span class="fas fa-question-circle aot-help-icon"></span></a>
     </h3>
   </div>
 
@@ -97,9 +127,11 @@
           <i class="fa fa-grip-lines"></i>
         </div>
 
-        <div class="aot-entry-content-item aot-col-name aot-col-name-copy" onclick="setClipboard('{{ dev.unique_id }}')">
+        <div class="aot-entry-content-item aot-col-name aot-col-name-copy device-open"
+          data-device-id="{{ dev.unique_id }}" data-device-name="{{ dev.name }}"
+          data-device-panel="{{ '1' if dev.device in panel_device_modules else '' }}">
           <div class="form-control aot-entry-name-input" data-toggle="tooltip"
-            title="{{ dev.name }} · UUID: {{ dev.unique_id }}, {{ dict_translation['copy_to_clipboard']['phrase'] }}">{{ dev.name }}</div>
+            title="{{ dev.name }} · UUID: {{ dev.unique_id }}"><span class="text-truncate">{{ dev.name }}</span></div>
         </div>
 
         <div class="aot-entry-content-item aot-col-uuid">
@@ -119,7 +151,9 @@
         </div>
 
         <div class="aot-entry-settings">
-          <a class="btn p-0 device-settings-btn" data-device-id="{{ dev.unique_id }}" href="javascript:void(0);">
+          <a class="btn p-0 device-open" data-device-id="{{ dev.unique_id }}" data-device-name="{{ dev.name }}"
+            data-device-panel="{{ '1' if dev.device in panel_device_modules else '' }}"
+            href="javascript:void(0);" aria-label="{{ _('Settings') }}">
             <i class="fas fa-cog"></i>
           </a>
         </div>
@@ -128,52 +162,135 @@
     {% endfor %}
   </div>
 
-  <!-- 설정 모달 — 카드는 6.1의 4역할(접속정보 입력점/생명주기/합성상태/탐색허브)만
-       남기고, 세부(구성 트리·연결 관리·노트)는 전부 이 모달로 옮긴다(설계 6.2).
-       접속정보 폼은 /function?function_type=options 로 가져온 fragment 를 그대로
-       삽입한다(저장/삭제/복제 버튼은 그 fragment에 없음 — 별도 확인됨). 저장은
-       device.html 자체 버튼으로 처리한다. 삭제·복제는 이번 범위에서도 뺐다
-       (Phase 3 결정 유지 — 안전한 재사용 경로가 아직 없음). -->
+  <!-- 장치 창 — 화면·측정/제어·연결·설정을 탭으로 한 창에 둔다. 카드는 접속정보 입력점/
+       생명주기/합성상태/탐색허브 역할만 남긴다(설계 6.2). 설정 탭의 옵션 폼은
+       /function?function_type=options 조각을 그대로 삽입하고, 저장·삭제·복제 버튼은
+       이 창의 것을 쓴다. 장치 화면 탭은 page-device-panel 번들이 그린다.
+       푸터는 탭마다 따로이고 켜진 탭의 것만 보인다. -->
   <div class="modal fade aot-option-modal aot-widget-drawer aot-drawer-fullcover" data-backdrop="false"
     id="device_settings_modal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-xl aot-modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">{{ _('Device Settings') }}</h5>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <h5 class="modal-title" id="device_modal_title">{{ _('Device Settings') }}</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="{{ _('Close') }}">
             <span aria-hidden="true">&times;</span>
           </button>
         </div>
         <div class="modal-body">
-          <div id="device_settings_modal_options">
-            <span class="text-muted">{{ _('Loading...') }}</span>
-          </div>
+          <ul class="nav nav-tabs aot-tabs-fit" id="device_tabs" role="tablist">
+            <li class="nav-item" id="device_tab_item_panel" hidden>
+              <a class="nav-link" data-toggle="tab" data-device-tab="panel" href="#device_tab_panel" role="tab">{{ _('Device screen') }}</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link active" data-toggle="tab" data-device-tab="channels" href="#device_tab_channels" role="tab">{{ _('Measurements') }} · {{ _('Control') }}</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-toggle="tab" data-device-tab="links" href="#device_tab_links" role="tab">{{ _('Connection') }}</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-toggle="tab" data-device-tab="settings" href="#device_tab_settings" role="tab">{{ _('Settings') }}</a>
+            </li>
+          </ul>
 
-          <!-- 아래 3개 블록은 전부 JS(buildTree/renderLinkSection/
-               renderSubdevicesSection)가 그린다 — 위 옵션 fragment와 동일한
-               aot-modal-group-title/aot-modal-container 골격을 그대로 써서
-               "여기서부터 스타일이 안 먹는다"는 경계가 없게 한다. -->
-          <div id="device_settings_modal_tree">
-            <span class="text-muted">{{ _('Loading...') }}</span>
-          </div>
+          <div class="tab-content">
+            <div class="tab-pane" id="device_tab_panel" role="tabpanel" data-dp-body></div>
 
-          <div id="device_settings_modal_link">
-            <span class="text-muted">{{ _('Loading...') }}</span>
-          </div>
+            <!-- 아래 블록들은 전부 JS(buildTree/renderLinkSection/
+                 renderSubdevicesSection)가 그린다 — 옵션 fragment와 동일한
+                 aot-modal-group-title/aot-modal-container 골격을 그대로 쓴다. -->
+            <div class="tab-pane active" id="device_tab_channels" role="tabpanel">
+              <div id="device_settings_modal_tree">
+                <span class="text-muted">{{ _('Loading...') }}</span>
+              </div>
+            </div>
 
-          <div id="device_settings_modal_subdevices">
-            <span class="text-muted">{{ _('Loading...') }}</span>
+            <div class="tab-pane" id="device_tab_links" role="tabpanel">
+              <div id="device_settings_modal_link">
+                <span class="text-muted">{{ _('Loading...') }}</span>
+              </div>
+              <div id="device_settings_modal_subdevices">
+                <span class="text-muted">{{ _('Loading...') }}</span>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="device_tab_settings" role="tabpanel">
+              <div id="device_settings_modal_options">
+                <span class="text-muted">{{ _('Loading...') }}</span>
+              </div>
+
+              {# 그룹 부여 — 관리자에게만 보인다(부여 API 가 403 이면 그리지 않는다). 아무
+                 그룹도 고르지 않으면 이 장치는 탭 판정 그대로다(전원). #}
+              <div id="device_settings_modal_scope" style="display: none;">
+                <div class="aot-modal-group-title">{{ _('Groups that can operate this device') }}</div>
+                <div class="aot-modal-container" id="deviceScopeGroups"></div>
+                <div class="aot-modal-container">
+                  <div class="aot-modal-body-text" id="deviceScopeImpact"></div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="modal-footer">
+        {# 탭마다 푸터 하나 — 켜진 탭의 것만 보인다(syncTab). #}
+        <div class="modal-footer aot-footer-fit" data-footer-tabs="channels links">
+          <button type="button" class="btn aot-pill-btn" data-dismiss="modal">{{ _('Close') }}</button>
+        </div>
+        <div class="modal-footer aot-footer-fit" data-footer-tabs="settings" hidden>
           <button type="button" class="btn aot-pill-btn" data-dismiss="modal">{{ _('Close') }}</button>
           <button type="button" class="btn aot-pill-btn aot-pill-btn-danger" id="device_settings_delete_btn">{{ _('Delete') }}</button>
           <button type="button" class="btn aot-pill-btn" id="device_settings_duplicate_btn">{{ _('Duplicate') }}</button>
           <button type="button" class="btn aot-pill-btn aot-pill-btn-primary" id="device_settings_save_btn">{{ _('Save') }}</button>
         </div>
+        <div class="modal-footer aot-footer-fit" data-footer-tabs="panel" hidden>
+          <button type="button" class="btn aot-pill-btn" data-dismiss="modal">{{ _('Close') }}</button>
+          <button type="button" class="btn aot-pill-btn" data-dp-edit hidden>{{ _('Edit') }}</button>
+          <button type="button" class="btn aot-pill-btn" data-dp-save hidden>{{ _('Save draft') }}</button>
+          <button type="button" class="btn aot-pill-btn aot-pill-btn-primary" data-dp-approve hidden>{{ _('Approve') }}</button>
+        </div>
       </div>
     </div>
   </div>
+
+  <script type="application/json" id="device-panel-data">{{ {
+    'text': {
+      'failed': _('The request failed. Try again.'),
+      'seconds': _('s ago'),
+      'minutes': _('min ago'),
+      'no_value': _('No value'),
+      'no_signal': _('No signal'),
+      'receiving': _('Receiving'),
+      'yes': _('Yes'),
+      'no': _('No'),
+      'draft_band': _('This screen is a draft. Actions only show what they would do; approve it to run them.'),
+      'draft_dry_run': _('Draft: the action only shows what it would do.'),
+      'capability_changed': _('The device changed since this screen was approved. Check this screen.'),
+      'source_unreadable': _('The device could not be read. Showing what is stored.'),
+      'missing_values': _('Some values on this screen are no longer offered by the device.'),
+      'pick_path': _('Choose a saved path'),
+      'stale': _('outdated'),
+      'duration': _('Seconds (empty: until turned off)'),
+      'duty': _('Duty (percent)'),
+      'cancel': _('Cancel'),
+      'run': _('Run'),
+      'done': _('Done.'),
+      'not_available': _('Not available now.'),
+      'active': _('active'),
+      'draft': _('draft'),
+      'archived': _('older'),
+      'screen': _('Device screen'),
+      'back': _('Back'),
+      'edit': _('Edit'),
+      'none': _('No screen has been set up for this device.'),
+      'none_edit': _('No screen has been set up for this device. Press Edit to create one from what the device offers.'),
+      'loading': _('Loading...'),
+      'fill': _('Fill from device'),
+      'editor_hint': _('The screen is JSON. Save it as a draft, look at it, then approve it. Only values and actions the device offers can be used.'),
+      'bad_json': _('This is not valid JSON.'),
+      'leave_unsaved': _('The device screen has unsaved changes that will be lost. Continue?'),
+      'approve_unsaved': _('The editor has unsaved changes. Approving uses the last saved version and these changes will be lost. Continue?')
+    }
+  } | tojson }}</script>
+  <script src="{{ asset('page-device-panel') }}"></script>
 
 <script>
 (function () {
@@ -222,6 +339,18 @@
       // 경고(예: Matter 장치에서 AoT 를 빼지 못함)도 사용자에게 알린다.
       var warns = msgs.warning || [];
       warns.forEach(function (w) { window.showToast(plainText(w), 'warning'); });
+      var dd = (data && data.data) || {};
+      if (dd.dep_unmet && dd.dep_unmet.length > 0 && window.jQuery) {
+        // 하위 Input/Output 의존성 미설치 — Input/Function 페이지와 같은 설치 모달.
+        jQuery('.dependencies_device_name').text(dd.dep_name);
+        jQuery('.dependencies_device').text(dd.dep_unmet);
+        jQuery('.dependencies_unmet').text((dd.dep_list || []).join(', '));
+        document.getElementById('dependency_unmet').value = dd.dep_unmet;
+        if (dd.dep_message && dd.dep_message.length > 0) {
+          document.getElementById('dependencies_message').innerHTML = '<p>' + dd.dep_message + '</p>';
+        }
+        jQuery('#modal_config_dependency_install').modal('show');
+      }
       if (errs.length) {
         window.showToast(plainText(errs.join(', ')), 'error');
       } else {
@@ -295,6 +424,8 @@
   // ---- 설정 모달 ----
   var $settingsModal = window.jQuery && jQuery('#device_settings_modal');
   var currentSettingsDeviceId = null;
+  // 창을 열 때마다 올린다. 늦은 응답은 장치 id 가 아니라 이 값으로 거른다(A→B→A).
+  var openSeq = 0;
 
   // ---- 구성 트리: 이미 로드된 deviceSummaries 캐시를 모달 컨테이너에 그린다
   // (카드 로드시 이미 한 번 받아 온 것을 재사용 — 모달을 열 때마다 다시
@@ -312,6 +443,136 @@
   // 맞는 표시가 되므로, 실제 조작·설정 진입은 "연결된 Input/Output" 목록의
   // 이름 링크(정본 페이지로 이동, renderLinkSection 참조) 하나로 모은다 —
   // 채널마다 "설정 →"를 박아 두던 것도 같은 이유로 없앴다.
+  function escHtml(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  // 값 · 단위 · 신선도(정상/오래됨/값 없음). 신선도 판정은 서버(measurement_freshness)가 한다.
+  function ownValueText(v) {
+    var stateText = { fresh: {{ _("Fresh")|tojson }}, stale: {{ _("Stale")|tojson }},
+                      none: {{ _("No data")|tojson }} }[v.state] || '';
+    var val = (v.value === null || v.value === undefined) ? '—' :
+      (typeof v.value === 'number' ? v.value.toFixed(2) : escHtml(v.value));
+    var unit = v.unit ? ' ' + escHtml(v.unit) : '';
+    var ageText = (v.age_s === null || v.age_s === undefined) ? '' :
+      ' · ' + (v.age_s < 120 ? v.age_s + ' s' : Math.round(v.age_s / 60) + ' min');
+    return val + unit + ' <span class="text-muted aot-form-hint">(' + stateText + ageText + ')</span>';
+  }
+
+  function refreshOwnValues(deviceId) {
+    var s = deviceSummaries[deviceId];
+    if (!s || !(s.own_values || []).length) return Promise.resolve();
+    return fetch('/device/' + deviceId + '/values').then(function (r) { return r.json(); }).then(function (data) {
+      (data.values || []).forEach(function (v) {
+        var el = document.getElementById('own_val_' + v.measurement_id);
+        if (el) el.innerHTML = ownValueText(v);
+      });
+    });
+  }
+
+  // 내놓기 / 거두기 (P6)
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('.device-expose-btn') : null;
+    if (!btn) return;
+    var box = document.getElementById('device_expose_list');
+    var deviceId = box && box.getAttribute('data-device-id');
+    if (!deviceId || btn.disabled) return;
+    var exposed = btn.getAttribute('data-exposed') === '1';
+    btn.disabled = true;
+    fetch('/device/' + deviceId + (exposed ? '/unexpose' : '/expose'), {
+      method: 'POST',
+      headers: { 'X-CSRFToken': csrfToken(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action_id: btn.getAttribute('data-action-id') })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (data.ok) {
+        window.showToast(exposed ? {{ _('Removed from automation')|tojson }} : {{ _('Added to automation')|tojson }}, 'success');
+        refreshDeviceSettingsModal(deviceId);
+      } else {
+        window.showToast(plainText(data.message || ''), 'error');
+        btn.disabled = false;
+      }
+    }).catch(function () { btn.disabled = false; });
+  });
+
+  // 새 방식으로 바꾸기 (P8) — 미리 보기 → 확인 → 적용. 수집 Input 삭제는 체크했을 때만.
+  function convertPost(deviceId, path, body) {
+    return fetch('/device/' + deviceId + '/convert/' + path, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': csrfToken(), 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) { return r.json(); });
+  }
+
+  // 바뀌었지만 일부 단계(장치 재시작·Input 삭제)가 실패했으면 성공으로만 알리지 않는다.
+  function convertDone(data, okText) {
+    if (data.partial) {
+      window.showToast({{ _("Changed, but a step failed. Check the device.")|tojson }} + ' ' +
+        plainText((data.warnings || []).join('; ')), 'error');
+    } else {
+      window.showToast(okText, 'success');
+    }
+  }
+
+  function renderConvertPlan(box, deviceId, plan) {
+    var h = '<div class="aot-form-hint">' + escHtml({{ _("Connection outputs stay as they are and keep working. Nothing is deleted unless you check it.")|tojson }}) + '</div>';
+    (plan.outputs || []).forEach(function (o) {
+      h += '<div class="aot-modal-option-row"><label class="aot-modal-option-label">' + escHtml(o.name) + '</label>' +
+        '<div class="aot-modal-option-control"><span class="text-muted aot-form-hint">' +
+        escHtml({{ _("Kept for the connection, works as before")|tojson }}) +
+        ((o.referrers || []).length ? ' · ' + escHtml(o.referrers.join(', ')) : '') + '</span></div></div>';
+    });
+    var inp = plan.input;
+    if (inp) {
+      h += '<div class="aot-modal-option-row"><label class="aot-modal-option-label">' + escHtml(inp.name) + '</label>' +
+        '<div class="aot-modal-option-control"><span class="text-muted aot-form-hint">' +
+        escHtml({{ _("Collection Input: keeps collecting %(n)s values", n="%(n)s")|tojson }}.replace('%(n)s', inp.keys.length)) +
+        ((inp.referrers || []).length ? ' · ' + escHtml(inp.referrers.join(', ')) : '') + '</span></div></div>';
+      if (inp.deletable) {
+        h += '<div class="aot-modal-option-row"><label class="aot-modal-option-label" for="convert_delete_input">' +
+          escHtml({{ _("Also delete this unused collection Input")|tojson }}) + '</label>' +
+          '<div class="aot-modal-option-control"><input type="checkbox" id="convert_delete_input"></div></div>';
+      }
+    }
+    h += '<div class="aot-modal-option-row"><div class="aot-modal-option-control">' +
+      '<button type="button" class="btn aot-pill-btn aot-pill-btn-sm aot-pill-btn-primary" id="convert_apply_btn">' +
+      escHtml({{ _("Convert")|tojson }}) + '</button></div></div>';
+    box.innerHTML = h;
+    document.getElementById('convert_apply_btn').addEventListener('click', function (ev) {
+      var del = document.getElementById('convert_delete_input');
+      ev.target.disabled = true;
+      convertPost(deviceId, 'apply', { delete_input: !!(del && del.checked) }).then(function (data) {
+        if (data.ok) { convertDone(data, {{ _("Converted")|tojson }}); refreshDeviceSettingsModal(deviceId); }
+        else { window.showToast(plainText(data.message || ''), 'error'); ev.target.disabled = false; }
+      });
+    });
+  }
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('.device-convert-btn') : null;
+    if (!btn || btn.disabled) return;
+    var box = document.getElementById('device_convert_box');
+    var deviceId = box && box.getAttribute('data-device-id');
+    if (!deviceId) return;
+    var mode = btn.getAttribute('data-mode');
+    btn.disabled = true;
+    var seq = openSeq;
+    if (mode === 'rollback') {
+      if (!window.confirm({{ _("Go back to the previous method?")|tojson }})) { btn.disabled = false; return; }
+      convertPost(deviceId, 'rollback').then(function (data) {
+        if (data.ok) { convertDone(data, {{ _("Converted back")|tojson }}); refreshDeviceSettingsModal(deviceId); }
+        else { window.showToast(plainText(data.message || ''), 'error'); btn.disabled = false; }
+      });
+      return;
+    }
+    fetch('/device/' + deviceId + '/convert/plan').then(function (r) { return r.json(); }).then(function (data) {
+      if (seq !== openSeq) return;   // 그 사이 창을 다시 열었다
+      if (data.ok && data.plan && data.plan.can_convert) { btn.style.display = 'none'; renderConvertPlan(document.getElementById('device_convert_plan'), deviceId, data.plan); }
+      else { btn.disabled = false; }
+    }).catch(function () { btn.disabled = false; });
+  });
+
   function buildTree(summary) {
     var el = document.getElementById('device_settings_modal_tree');
     var html = '';
@@ -356,6 +617,51 @@
       }
     }
 
+    // P4: 장치가 직접 가진 값 — 값·단위·신선도. 값을 갖지 않는 장치는 이 묶음이 없다.
+    if ((summary.own_values || []).length) {
+      var ownRows = '';
+      summary.own_values.forEach(function (v) {
+        ownRows += '<div class="aot-modal-option-row">' +
+          '<label class="aot-modal-option-label">' + escHtml(v.name) + '</label>' +
+          '<div class="aot-modal-option-control">' +
+          '<span class="ch-value" id="own_val_' + escHtml(v.measurement_id) + '">' + ownValueText(v) + '</span>' +
+          '</div></div>';
+      });
+      html += '<div class="aot-modal-group-title">' + {{ _("Device values")|tojson }} + '</div>' +
+        '<div class="aot-modal-container" id="device_own_values">' + ownRows + '</div>';
+    }
+
+    // P6: 자동화에 내놓을 수 있는 동작. 행마다 버튼 하나.
+    var exp = (summary.expose && summary.expose.actions) || [];
+    if (exp.length) {
+      var expRows = '';
+      exp.forEach(function (a) {
+        var on = !!a.output_id;
+        expRows += '<div class="aot-modal-option-row">' +
+          '<label class="aot-modal-option-label">' + escHtml(a.label) + '</label>' +
+          '<div class="aot-modal-option-control">' +
+          '<button type="button" class="btn aot-pill-btn aot-pill-btn-sm ' +
+          (on ? 'aot-pill-btn-secondary' : 'aot-pill-btn-primary') + ' device-expose-btn"' +
+          ' data-action-id="' + escHtml(a.action_id) + '" data-exposed="' + (on ? '1' : '0') + '">' +
+          (on ? {{ _("Remove from automation")|tojson }} : {{ _("Use in automation")|tojson }}) +
+          '</button></div></div>';
+      });
+      html += '<div class="aot-modal-group-title">' + {{ _("Automation")|tojson }} + '</div>' +
+        '<div class="aot-modal-container" id="device_expose_list" data-device-id="' + escHtml(summary.device.unique_id) + '">' + expRows + '</div>';
+    }
+
+    // P8: 옛 방식 하위 AoT 장치를 새 방식(장치가 값을 직접 가짐)으로 바꾸기 / 되돌리기.
+    if (summary.convert) {
+      var isBack = summary.convert === 'rollback';
+      html += '<div class="aot-modal-group-title">' + {{ _("Value storage method")|tojson }} + '</div>' +
+        '<div class="aot-modal-container" id="device_convert_box" data-device-id="' + escHtml(summary.device.unique_id) + '">' +
+        '<div class="aot-modal-option-row"><div class="aot-modal-option-control">' +
+        '<button type="button" class="btn aot-pill-btn aot-pill-btn-sm ' + (isBack ? 'aot-pill-btn-secondary' : 'aot-pill-btn-primary') +
+        ' device-convert-btn" data-mode="' + (isBack ? 'rollback' : 'convert') + '">' +
+        (isBack ? {{ _("Go back to the previous method")|tojson }} : {{ _("Switch to the new method")|tojson }}) +
+        '</button></div></div><div id="device_convert_plan"></div></div>';
+    }
+
     if (!html) {
       html = '<span class="text-muted">' + {{ _("This device has no measurements or controls yet.")|tojson }} + '</span>';
     }
@@ -368,7 +674,9 @@
   // 소유물을 참조만 하는 것) 가 섞인다 — secondary에는 "(참조)" 표시를 붙여
   // 둘을 구분한다(설계 Phase 8/9, cascade는 여전히 primary만 본다).
   function buildLinkAndSubdeviceSections(deviceId, summary) {
+    var seq = openSeq;
     fetch('/device/' + deviceId + '/candidates').then(function (r) { return r.json(); }).then(function (cand) {
+      if (seq !== openSeq || deviceId !== currentSettingsDeviceId) return;   // 늦은 응답
       renderLinkSection(deviceId, summary, cand);
       renderSubdevicesSection(deviceId, summary, cand);
     });
@@ -493,11 +801,13 @@
   }
 
   function refreshDeviceSettingsModal(deviceId) {
+    var seq = openSeq;
     fetch('/device/' + deviceId + '/summary').then(function (r) { return r.json(); }).then(function (summary) {
       deviceSummaries[deviceId] = summary;
+      renderCount(deviceId, summary);
+      if (seq !== openSeq || deviceId !== currentSettingsDeviceId) return;   // 늦은 응답
       buildTree(summary);
       buildLinkAndSubdeviceSections(deviceId, summary);
-      renderCount(deviceId, summary);
     });
   }
 
@@ -555,36 +865,238 @@
     });
   }
 
-  document.querySelectorAll('.device-settings-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var id = btn.getAttribute('data-device-id');
-      currentSettingsDeviceId = id;
-      var optionsBody = document.getElementById('device_settings_modal_options');
-      optionsBody.innerHTML = "<span class='text-muted'>" + {{ _('Loading...')|tojson }} + "</span>";
-      fetch('/function?function_type=options&function_id=' + encodeURIComponent(id))
-        .then(function (r) { return r.text(); })
-        .then(function (html) {
-          optionsBody.innerHTML = html;
-          if (window.jQuery && jQuery.fn.selectpicker) {
-            jQuery(optionsBody).find('select').selectpicker();
-          }
-          // show 전에 실행해야 지도 매크로가 shown.bs.modal 을 놓치지 않는다.
-          runInlineScripts(optionsBody);
-          if ($settingsModal) $settingsModal.modal('show');
-        })
-        .catch(function () {
-          optionsBody.innerHTML = "<span class='text-danger'>" + {{ _('Failed to load settings')|tojson }} + "</span>";
-        });
+  // ---- 그룹 부여(관리자) — 섹션이 실제로 읽힌 경우에만 저장한다. 읽지 못했는데
+  // 빈 목록을 보내면 전량 교체라 기존 부여가 지워진다(ResourceScopeUIGuardTest). ----
+  var deviceScopeLoaded = false;
+  var deviceScopeDeviceId = null;   // 읽어 온 섹션이 어느 장치의 것인가
+  var deviceScopeTimer = null;
 
-      // 카드 로드시 캐시된 요약이 있으면 재사용, 없으면(폴링이 아직 안 끝났으면) 새로 조회
-      if (deviceSummaries[id]) {
-        buildTree(deviceSummaries[id]);
-        buildLinkAndSubdeviceSections(id, deviceSummaries[id]);
-      } else {
-        refreshDeviceSettingsModal(id);
-      }
+  function deviceScopeSelected() {
+    return Array.prototype.map.call(
+      document.querySelectorAll('#deviceScopeGroups input:checked'),
+      function (i) { return i.value; });
+  }
+
+  // 무해함은 첫 부여까지다 — 저장 전에 누가 잃는지 말한다(탭 설정과 같은 말투).
+  function refreshDeviceScopeImpact(deviceId) {
+    var out = document.getElementById('deviceScopeImpact');
+    var seq = openSeq;
+    var groups = deviceScopeSelected();
+    if (!groups.length) {
+      out.textContent = {{ _("Everyone can operate this device (no group assigned).")|tojson }};
+      return;
+    }
+    fetch('/api/scope/grant_impact/device/' + encodeURIComponent(deviceId), {
+      method: 'POST',
+      headers: { 'X-CSRFToken': csrfToken(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ groups: groups })
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (seq !== openSeq || deviceId !== currentSettingsDeviceId) return;   // 늦은 응답
+        if (!d || !d.success) return;
+        var i = d.impact || {};
+        if (i.locks_out_everyone) {
+          out.textContent = {{ _("Warning: nobody would be able to operate this device.")|tojson }};
+        } else if (i.losing) {
+          out.textContent = {{ _("Losing operation")|tojson }} + ': ' + (i.losing_names || []).join(', ');
+        } else {
+          out.textContent = {{ _("Nobody loses operation with this change.")|tojson }};
+        }
+      }).catch(function () {
+        if (seq !== openSeq) return;
+        // 조용히 "영향 없음" 으로 보이면 안 된다 — 모른다는 것을 말한다.
+        out.textContent = {{ _("Error: Unable to communicate with server.")|tojson }};
+      });
+  }
+
+  function loadDeviceScope(deviceId) {
+    var section = document.getElementById('device_settings_modal_scope');
+    var box = document.getElementById('deviceScopeGroups');
+    deviceScopeLoaded = false;
+    deviceScopeDeviceId = null;
+    section.style.display = 'none';
+    box.innerHTML = '';
+    document.getElementById('deviceScopeImpact').textContent = '';
+    var seq = openSeq;
+    fetch('/api/scope/grants/device/' + encodeURIComponent(deviceId))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        // 늦게 온 다른 장치의 응답은 버린다 — 그대로 그리면 A 의 그룹이 B 서랍에 떠서 저장된다.
+        if (deviceId !== currentSettingsDeviceId) return;
+        if (seq !== openSeq) return;   // 같은 장치를 다시 연 경우
+        // 403(관리자 아님)·404·통신 실패는 섹션을 그리지 않는다 — 저장도 하지 않는다.
+        if (!d || !d.success || !d.groups || !d.groups.length) return;
+        box.innerHTML = '';
+        d.groups.forEach(function (g) {
+          var row = document.createElement('div');
+          row.className = 'aot-modal-option-row';
+          var label = document.createElement('label');
+          label.className = 'aot-modal-option-label';
+          label.textContent = g.name;
+          var control = document.createElement('div');
+          control.className = 'aot-modal-option-control';
+          var toggle = document.createElement('label');
+          toggle.className = 'btn-toggle mb-0';
+          var input = document.createElement('input');
+          input.type = 'checkbox';
+          input.className = 'btn-toggle-input';
+          input.value = g.unique_id;
+          input.checked = !!g.granted;
+          input.addEventListener('change', function () {
+            clearTimeout(deviceScopeTimer);
+            deviceScopeTimer = setTimeout(function () { refreshDeviceScopeImpact(deviceId); }, 250);
+          });
+          var slider = document.createElement('div');
+          slider.className = 'btn-toggle-slider';
+          slider.innerHTML = '<div class="btn-toggle-thumb"></div>';
+          toggle.appendChild(input);
+          toggle.appendChild(slider);
+          control.appendChild(toggle);
+          row.appendChild(label);
+          row.appendChild(control);
+          box.appendChild(row);
+        });
+        section.style.display = '';
+        deviceScopeDeviceId = deviceId;
+        deviceScopeLoaded = true;
+        refreshDeviceScopeImpact(deviceId);
+      })
+      .catch(function () { /* 섹션을 숨긴 채 둔다 */ });
+  }
+
+  // 저장을 **누른 순간**의 상태(읽혔는가·고른 그룹)를 받아 보낸다 — 옵션 저장이 끝나기 전에
+  // 다른 장치 서랍을 열어도 A 의 그룹이 B 의 상태로 판정되거나 조용히 버려지지 않는다.
+  function saveDeviceScope(deviceId, snap) {
+    if (!snap || !snap.loaded) return Promise.resolve({ success: true });
+    return fetch('/api/scope/grants/device/' + encodeURIComponent(deviceId), {
+      method: 'POST',
+      headers: { 'X-CSRFToken': csrfToken(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ groups: snap.groups })
+    }).then(function (r) { return r.json().catch(function () { return { success: false }; }); })
+      .catch(function () { return { success: false }; });
+  }
+
+  // ---- 탭 — 푸터 버튼은 켜진 탭의 것만, 장치 화면 폴링은 그 탭이 보일 때만 ----
+  var modalEl = document.getElementById('device_settings_modal');
+  var panelTabItem = document.getElementById('device_tab_item_panel');
+  var modalOpen = false;
+  var closeAgreed = false;   // 저장·삭제·복제는 시작할 때 이미 물었다
+
+  function closeWithoutAsking() {
+    if (!$settingsModal) return;
+    closeAgreed = true;
+    $settingsModal.modal('hide');
+    closeAgreed = false;
+  }
+
+  function activeTab() {
+    var link = document.querySelector('#device_tabs .nav-link.active');
+    return link ? link.getAttribute('data-device-tab') : '';
+  }
+
+  function syncTab() {
+    var tab = activeTab();
+    modalEl.querySelectorAll('[data-footer-tabs]').forEach(function (f) {
+      f.hidden = f.getAttribute('data-footer-tabs').split(' ').indexOf(tab) === -1;
+    });
+    if (window.AoTDevicePanel) window.AoTDevicePanel.setVisible(modalOpen && tab === 'panel');
+  }
+
+  function selectTab(name) {
+    jQuery('#device_tabs a[data-device-tab="' + name + '"]').tab('show');
+    syncTab();
+  }
+
+  if ($settingsModal) {
+    jQuery('#device_tabs').on('shown.bs.tab', syncTab);
+    // 옵션 조각 안의 다른 모달 이벤트가 올라오므로 자기 것만 받는다.
+    $settingsModal.on('show.bs.modal hide.bs.modal', function (ev) {
+      if (ev.target !== modalEl) return;
+      // false 는 닫기를 막고 이벤트도 멈춘다 — 바깥의 닫힘 처리(본문 밀기·스크롤 잠금)가 돌지 않게.
+      if (ev.type === 'hide' && !closeAgreed && keepsUnsavedScreen(currentSettingsDeviceId)) return false;
+      modalOpen = ev.type === 'show';
+      syncTab();
+    });
+  }
+
+  // 새로 고침·다른 페이지로 갈 때. 문구는 브라우저가 정한다. 창이 닫혔으면 이미 물은 것이다.
+  window.addEventListener('beforeunload', function (ev) {
+    var dp = window.AoTDevicePanel;
+    if (!modalOpen || !dp || !dp.isDirty(currentSettingsDeviceId)) return;
+    ev.preventDefault();
+    ev.returnValue = '';
+  });
+
+  function openDevice(id, name, hasScreen) {
+    // 컴퓨터 화면에서는 창을 연 채 목록을 누를 수 있다 — 창의 내용이 통째로 바뀐다.
+    if (modalOpen && keepsUnsavedScreen(currentSettingsDeviceId)) return;
+    var seq = ++openSeq;
+    currentSettingsDeviceId = id;
+    document.getElementById('device_modal_title').textContent = name;
+    modalEl.querySelector('.modal-body').scrollTop = 0;
+
+    var screen = hasScreen && window.AoTDevicePanel;
+    panelTabItem.hidden = !screen;
+    if (screen) {
+      var loaded = window.AoTDevicePanel.open(id, name);
+      selectTab('panel');
+      loaded.then(function (r) {
+        if (r.stale || seq !== openSeq || r.has || r.failed) return;
+        // 화면이 아직 없는 장치는 측정·제어에서 시작한다. 만들 권한이 있으면 탭은 남긴다.
+        if (!r.canEdit) panelTabItem.hidden = true;
+        if (activeTab() === 'panel') selectTab('channels');
+      });
+    } else {
+      selectTab('channels');
+    }
+
+    loadDeviceScope(id);
+    var optionsBody = document.getElementById('device_settings_modal_options');
+    optionsBody.innerHTML = "<span class='text-muted'>" + {{ _('Loading...')|tojson }} + "</span>";
+    ['device_settings_modal_tree', 'device_settings_modal_link', 'device_settings_modal_subdevices'].forEach(function (elId) {
+      document.getElementById(elId).innerHTML = "<span class='text-muted'>" + {{ _('Loading...')|tojson }} + "</span>";
+    });
+    fetch('/function?function_type=options&function_id=' + encodeURIComponent(id))
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (html) {
+        if (seq !== openSeq) return;   // 늦은 응답
+        optionsBody.innerHTML = html;
+        if (window.jQuery && jQuery.fn.selectpicker) {
+          jQuery(optionsBody).find('select').selectpicker();
+        }
+        // show 전에 실행해야 지도 매크로가 shown.bs.modal 을 놓치지 않는다.
+        runInlineScripts(optionsBody);
+        if ($settingsModal) $settingsModal.modal('show');
+      })
+      .catch(function () {
+        if (seq !== openSeq) return;
+        optionsBody.innerHTML = "<span class='text-danger'>" + {{ _('Failed to load settings')|tojson }} + "</span>";
+        // 옵션을 못 읽어도 창은 연다 — 다른 탭은 쓸 수 있다.
+        if ($settingsModal) $settingsModal.modal('show');
+      });
+
+    // 카드 로드시 캐시된 요약이 있으면 재사용, 없으면(폴링이 아직 안 끝났으면) 새로 조회
+    if (deviceSummaries[id]) {
+      buildTree(deviceSummaries[id]);
+      buildLinkAndSubdeviceSections(id, deviceSummaries[id]);
+    } else {
+      refreshDeviceSettingsModal(id);
+    }
+  }
+
+  document.querySelectorAll('.device-open').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      openDevice(btn.getAttribute('data-device-id'), btn.getAttribute('data-device-name') || '',
+        btn.getAttribute('data-device-panel') === '1');
     });
   });
+
+  // 저장·삭제·복제는 페이지를 다시 읽는다 — 저장 안 한 화면 JSON 이 있으면 먼저 묻는다.
+  function keepsUnsavedScreen(deviceId) {
+    var dp = window.AoTDevicePanel;
+    return !!(dp && dp.isDirty(deviceId)) &&
+      !window.confirm({{ _('The device screen has unsaved changes that will be lost. Continue?')|tojson }});
+  }
 
   document.getElementById('device_settings_save_btn').addEventListener('click', function () {
     if (!currentSettingsDeviceId) return;
@@ -593,6 +1105,13 @@
       window.showToast({{ _('Form not found')|tojson }}, 'error');
       return;
     }
+    if (keepsUnsavedScreen(currentSettingsDeviceId)) return;
+    var savingDeviceId = currentSettingsDeviceId;
+    var savingSeq = openSeq;
+    var savingScope = {
+      loaded: deviceScopeLoaded && deviceScopeDeviceId === savingDeviceId,
+      groups: deviceScopeSelected()
+    };
     var params = new URLSearchParams(new FormData(form));
     params.set('function_mod', '1');
     // 이 모달(custom_function_options.html)의 탭 셀렉트는 page_type='function'
@@ -609,16 +1128,23 @@
       headers: { 'X-CSRFToken': csrfToken(), 'Content-Type': 'application/x-www-form-urlencoded' },
       body: params.toString()
     }).then(function (r) { return r.json(); }).then(function (data) {
-      var errs = (data && data.data && data.data.messages && data.data.messages.error) || [];
-      if (errs.length) {
-        window.showToast(errs.join(', '), 'error');
-      } else {
+      return (data && data.data && data.data.messages && data.data.messages.error) || [];
+    }, function (err) { return ['Save failed: ' + err]; }).then(function (errs) {
+      // 그룹 부여는 옵션 저장 결과와 따로 저장한다 — 켜져 있는 장치는 옵션 저장이 거부되는데
+      // 그것이 그룹 지정까지 막으면 실행 중인 장치를 좁힐 수 없다.
+      return saveDeviceScope(savingDeviceId, savingScope).then(function (res) {
+        var scopeFailed = !!(res && res.success === false);
+        if (errs.length) window.showToast(errs.join(', '), 'error');
+        if (scopeFailed) {
+          window.showToast((res && res.message) || {{ _('Failed to save')|tojson }}, 'error');
+        }
+        if (errs.length || scopeFailed) return;   // 하나라도 실패하면 '저장됨' 을 말하지 않는다
         window.showToast({{ _('Saved')|tojson }}, 'success');
-        if ($settingsModal) $settingsModal.modal('hide');
+        // 그 사이 다른 장치 서랍을 열었다면 그 서랍을 닫거나 페이지를 다시 읽지 않는다.
+        if (currentSettingsDeviceId !== savingDeviceId || savingSeq !== openSeq) return;
+        closeWithoutAsking();
         window.location.reload();
-      }
-    }).catch(function (err) {
-      window.showToast('Save failed: ' + err, 'error');
+      });
     });
   });
 
@@ -632,13 +1158,15 @@
   document.getElementById('device_settings_delete_btn').addEventListener('click', function () {
     if (!currentSettingsDeviceId) return;
     if (!window.confirm({{ _('Are you sure you want to delete?')|tojson }})) return;
+    if (keepsUnsavedScreen(currentSettingsDeviceId)) return;
+    var seq = openSeq;
     submitFunctionAction({
       function_id: currentSettingsDeviceId,
       csrf_token: csrfToken(),
       function_delete: '1'
     }, function (data, hasWarnings) {
       window.showToast({{ _('Deleted')|tojson }}, 'success');
-      if ($settingsModal) $settingsModal.modal('hide');
+      if (seq === openSeq) closeWithoutAsking();
       // 경고 토스트를 읽을 시간을 주고 새로고침한다.
       if (hasWarnings) { setTimeout(function () { window.location.reload(); }, 6000); }
       else { window.location.reload(); }
@@ -648,13 +1176,15 @@
   document.getElementById('device_settings_duplicate_btn').addEventListener('click', function () {
     if (!currentSettingsDeviceId) return;
     if (!window.confirm({{ _('Are you sure you want to duplicate?')|tojson }})) return;
+    if (keepsUnsavedScreen(currentSettingsDeviceId)) return;
+    var seq = openSeq;
     submitFunctionAction({
       function_id: currentSettingsDeviceId,
       csrf_token: csrfToken(),
       function_duplicate: '1'
     }, function () {
       window.showToast({{ _('Duplicated')|tojson }}, 'success');
-      if ($settingsModal) $settingsModal.modal('hide');
+      if (seq === openSeq) closeWithoutAsking();
       window.location.reload();
     });
   });
@@ -719,6 +1249,13 @@
           }
         });
       });
+    });
+
+    Object.keys(deviceSummaries).forEach(function (deviceId) {
+      if ((deviceSummaries[deviceId].own_values || []).length &&
+          document.getElementById('device_own_values')) {
+        pending.push(refreshOwnValues(deviceId).catch(function () {}));
+      }
     });
 
     if (batchItems.length) {

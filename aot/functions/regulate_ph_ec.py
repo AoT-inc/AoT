@@ -203,8 +203,8 @@ FUNCTION_INFORMATION = {
             'phrase': 'The duration (seconds) to update the Function status on the UI'
         },
         {
-            'type': 'message',
-            'default_value': "Measurement Options"
+            'type': 'header',
+            'name': "Measurement Options"
         },
         {
             'id': 'select_measurement_ph',
@@ -248,8 +248,8 @@ FUNCTION_INFORMATION = {
             'phrase': lazy_gettext('The maximum age of the measurement to use')
         },
         {
-            'type': 'message',
-            'default_value': "Output Options"
+            'type': 'header',
+            'name': "Output Options"
         },
         {
             'id': 'output_ph_raise',
@@ -435,8 +435,8 @@ FUNCTION_INFORMATION = {
             'phrase': 'The amount to send to the Nutrient D dosing pump (duration or volume)'
         },
         {
-            'type': 'message',
-            'default_value': "Setpoint Options"
+            'type': 'header',
+            'name': "Setpoint Options"
         },
         {
             'id': 'setpoint_ph',
@@ -499,8 +499,8 @@ FUNCTION_INFORMATION = {
             'phrase': 'This low pH value for the danger range'
         },
         {
-            'type': 'message',
-            'default_value': "Alert Notification Options"
+            'type': 'header',
+            'name': "Alert Notification Options"
         },
         {
             'id': 'email_notification',

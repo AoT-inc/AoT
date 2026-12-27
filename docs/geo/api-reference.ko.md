@@ -57,12 +57,19 @@
 | 메서드 | 경로 | 설명 |
 |---|---|---|
 | POST | `/api/geo/search` | 검색 제공자로 설정된 GIS 입력 모듈을 통한 지오코딩/주소 검색. 본문: `{query, type: 'address' (기본값), layer_id?}`. `layer_id`로 특정 `GeoLayer`를 고를 수 있고, 없으면 지도의 `search_provider` 설정을 쓰다가 최종적으로 `gis_osm`으로 폴백합니다. 응답: `{ok, results}` (형태는 제공자마다 다름). |
-| GET | `/api/geo/address?lat=&lng=` | 같은 GIS 입력 조회 문을 거친 역지오코딩(좌표 → 주소). 응답: `{ok: true, address, type, provider}`, 답할 공급자가 없으면 `{ok: false, code, message}`. 외부 지오코더의 첫 호출이 몇 초 걸릴 수 있어 성공한 답은 같은 자리(약 1m)마다 한 시간 담아 둡니다. 위치 시트가 고른 자리의 주소를 보일 때 부릅니다. |
+| GET | `/api/geo/address?lat=&lng=` | 같은 GIS 입력 조회 문을 거친 역지오코딩(좌표 → 주소). 응답: `{ok: true, address, name, type, provider}` (`name` 은 공급자가 장소 이름을 주지 않으면 빈 문자열), 답할 공급자가 없으면 `{ok: false, code, message}`. 외부 지오코더의 첫 호출이 몇 초 걸릴 수 있어 성공한 답은 같은 자리(약 1m)마다 한 시간 담아 둡니다. 위치 시트가 고른 자리의 주소를 보일 때 부릅니다. |
+| GET | `/api/geo/place-name?lat=&lng=` | 그 자리에 사용자가 붙인 이름 — 그 자리의 즐겨찾기 이름, 없으면 그 자리를 둘러싼 가장 작은 대지·구역의 이름, 둘 다 없으면 빈 문자열. 응답: `{ok, name}`. `lat`·`lng` 가 숫자가 아니면 `400`. |
 | GET | `/api/geo/favorites` | 위치 시트의 즐겨찾기 중 호출한 사람에게 보이는 것 — 공유된 것과 본인이 담은 것. 응답: `{ok, favorites}`. |
 | POST | `/api/geo/favorites` | `edit_settings` 필요. 본문: `{name, lat, lng, address, shared}` (`shared` 기본값 true). 같은 자리(약 1m)는 두 번 담기지 않습니다. 응답: `{ok, created, favorite}`. |
 | PATCH | `/api/geo/favorites/<id>` | `edit_settings` 필요. 본문: `{name?, shared?}`. `shared` 는 담은 사람만 바꿀 수 있습니다. |
 | DELETE | `/api/geo/favorites/<id>` | `edit_settings` 필요. 즐겨찾기를 뺍니다. |
 | POST | `/api/geo/favorites/<id>/move` | `edit_settings` 필요. 본문: `{direction}` (`up` or `down`). 목록에서 한 칸 옮기고 새 `favorites` 를 돌려줍니다. |
+| GET | `/api/geo/route` | [지도 설정](settings.ko.md#directions)에서 고른 길 찾기 서비스와 그 서비스의 키 저장 여부·이동 방식·최대 지점 수·교통 반영 여부. 고른 서비스를 쓸 수 없으면 `provider: null`. 키 자체는 싣지 않습니다. |
+| POST | `/api/geo/route` | 주어진 지점을 차례로 지나는 경로. 본문: `{points: [{lat, lng}, ...], mode: car\|walk, depart_at: ISO 8601 또는 null}`. 응답: `{ok: true, route}`. 키가 없거나, 출발 시각이 지났거나, 그날의 호출 한도에 이르면 `{ok: false, code, message}`. |
+| GET | `/api/geo/routes` | 경로 즐겨찾기 중 호출한 사람에게 보이는 것 — 공유된 것과 본인이 담은 것. 응답: `{ok, routes}`. |
+| POST | `/api/geo/routes` | `edit_settings` 필요. 본문: `{name, points: [{name, lat, lng}, ...], mode: car\|walk, shared}`. 경로선은 저장하지 않고 지점과 이동 방식만 저장합니다. 응답: `{ok, route}`. |
+| PATCH | `/api/geo/routes/<id>` | `edit_settings` 필요. 본문: `{name?, points?, mode?, shared?}`. `shared` 는 담은 사람만 바꿀 수 있습니다. |
+| DELETE | `/api/geo/routes/<id>` | `edit_settings` 필요. 경로 즐겨찾기를 뺍니다. |
 
 위치 시트(지도 위젯·디자인 화면)는 결과 목록에 `/api/geo/search`, 주소에 `/api/geo/address`, 즐겨찾기에 `/api/geo/favorites` 를 씁니다. 옛 지도 검색창 전용 엔드포인트는 따로 없습니다. 검색과 역조회는 하나의 조회 문을 거치므로, 해당 능력을 선언한 GIS 입력은 이 경로를 고치지 않고도 쓰입니다.
 
@@ -89,6 +96,9 @@
 - `role`: 슬롯의 용도(`marker`, `area`, `actuator`, `sensor` 등). 도형 슬롯의 경우 role은 그 도형 자체의 `type`에서 서버가 파생합니다 — 클라이언트가 보낸 값은 도형에 한해 신뢰하지 않습니다. 장치를 맬 자리가 아닌 종류의 도형은(구역 폴리곤과 위치 마커만 가능합니다) 그대로 거절됩니다.
 - `device_id`: `<device_uuid>::<channel>` 접미사를 받을 수 있으며, 분리되어 `channel_id`가 됩니다.
 - `device_kind`는 클라이언트가 보내도 서버에서 항상 다시 검증/해석됩니다.
+
+
+바인딩 응답의 시각(예: 바인딩이 끝난 시각)은 장치가 묶인 자리의 시간대 오프셋을 가진 ISO 8601 이므로, 표시되는 날짜는 그 자리의 날짜입니다.
 
 ---
 
@@ -150,13 +160,13 @@
 | GET | `/api/geo/facility/<facility_uuid>/wind?speed=&dir=&pct=` | 자연환기 풍압 시뮬레이션. `speed`=풍속 m/s(기본 3.0), `dir`=기상 풍향 0~359°(기본 0), `pct`=개구율 0~100(기본 100). 유효 환기횟수(ACH), 유입·유출량, 개구부별 유량, 액추에이터별 풍향 가중치를 반환합니다. |
 | POST | `/api/geo/facility/<facility_uuid>/apply` | 시설에 묶인 액추에이터에 명령을 보냅니다. 본문: `{horizon, commands: [{kind, action, pct?}, ...]}`, `action`은 `off`/`on`/`set` 중 하나. `horizon`(`now`/`1h`/`6h`)은 예약이 아닙니다 — 명령은 즉시 나가고, 이 값은 시뮬레이션 구간만 정합니다. `set`은 그 출력이 실제로 지원하는 방식(아날로그 값, PWM, 시간 지정 on/off)으로 바뀌며, 묶인 출력이 없는 `kind`는 요청 전체를 실패시키지 않고 `failed`에 담깁니다. VEE(가상 실행 엔진) 기능 플래그가 켜져 있으면 먼저 어드바이저리 사전 시뮬레이션을 돌리며, 실제 명령 전달은 어느 경우든 데몬을 통합니다. |
 
-생성·복제·삭제·계산·실행에는 `edit_settings`가 필요하고, 조회 엔드포인트는 로그인만 필요합니다. 실행은 그 시설에 대한 조작 권한도 함께 필요합니다. 명령과 점검은 시설에 아직 연결돼 있는 장치에만 닿습니다 — 끊긴 연결은 건너뜁니다.
+생성·복제·삭제·계산·실행에는 `edit_settings`가 필요하고, 조회 엔드포인트는 로그인만 필요합니다. 실행은 그 시설에 대한 조작 권한도 함께 필요합니다. 명령과 점검은 시설에 아직 연결돼 있는 장치에만 닿습니다 — 끊긴 연결은 건너뜁니다. 명령이 닿을 출력 중 하나라도 내가 속하지 않은 [사용자 그룹](../Configuration-Settings.md#groups)으로 제한된 장치의 것이면 요청 전체를 거절하며(`403`) 아무것도 보내지 않습니다.
 
 시설의 실시간 상태 조회/제어(실시간 액추에이터 상태, 안전 범위 설정값, 수동 제어, 비상정지)는 **다른 URL 접두사를 쓰는 별도 API 계열**입니다 — 아래 [시설 실시간 제어](#facility-runtime-control-apiaotfacility-apiaotcoordinator)를 참고하세요.
 
 ### 시설 3D 모델 에셋 { #facility-3d-model-assets }
 
-시설의 기본 파라메트릭 형상 대신 붙일 수 있는 재사용 3D 모델(기본 도형 또는 가져온 `.glb`/`.gltf` 파일)입니다. 로그인만 필요하며(추가 권한 검사 없음), 목록/생성은 `owner_user_id = current_user.id`로 범위가 좁혀집니다(조회/수정/삭제/부착은 id로 직접 접근 시 소유자 검사가 없습니다).
+시설의 기본 파라메트릭 형상 대신 붙일 수 있는 재사용 3D 모델(기본 도형 또는 가져온 `.glb`/`.gltf` 파일)입니다. 조회는 로그인만 필요합니다. 생성·수정·삭제·미리보기 다시 만들기와 모델 부착·해제에는 `edit_settings` 가 필요하고, 부착·해제는 그 시설이 호출자의 접근 그룹 안에 있어야 합니다(아니면 `403`). 목록/생성은 `owner_user_id = current_user.id`로 범위가 좁혀집니다(조회/수정/삭제/부착은 id로 직접 접근 시 소유자 검사가 없습니다).
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
@@ -190,7 +200,7 @@
 | GET | `/api/aot/facility/<facility_uuid>/status?function_uuid=` | 폴링용 경량 상태 배지(약 5초 주기): `{level: 'idle'\|'warn'\|'active'\|'emergency', reasons, active_count, total_count, function_active, function_stale, function_name}`. VPD 편차는 실내 온도·습도로 계산한 공기 VPD로 판정하며, 돌고 있는 코디네이터의 목표가 잎 기준이면 잎 VPD로 판정합니다. |
 | GET | `/api/aot/facility/<facility_uuid>/setpoints` | 저장된 **안전 범위** 한계값과 `effective`(제어 루프가 실제로 따르는 실시간 목표 — 이건 여기가 아니라 구획의 프로그램/단계에서 나옵니다). |
 | POST | `/api/aot/facility/<facility_uuid>/setpoints` | `edit_settings` 필요. 본문: `guide_t_min_c`/`guide_t_max_c`, `guide_rh_min_pct`/`guide_rh_max_pct`, `temp_min_c`/`temp_max_c`, `humid_min_pct`/`humid_max_pct` 중 아무거나(전부 범위 검증). `target_vpd_kpa`/`target_co2_ppm`을 여기로 보내면 거부됩니다 — 목표는 재배 프로그램을 통해서만 설정합니다. 바뀐 값을 연결된 모든 환경 코디네이터 함수에 반영하고 즉시 재적용을 트리거합니다. |
-| POST | `/api/aot/facility/<facility_uuid>/control` | 코디네이터를 건너뛴 단일 액추에이터 수동 제어이며, 안전 게이트 인터락이 함께 걸립니다(예: 풍속 안전 게이트가 강제로 닫아둔 창을 열라는 요청은 거부). `edit_settings` + 시설 스코프 필요. 본문: `{slot_key, action: 'on'\|'off'\|'set', percent?, reason?}`. on/off 장치에 `set` 으로 퍼센트를 주면 60초 주기 안의 비례 작동시간으로 바뀝니다(5% 미만은 끔). 게이트가 막으면 `400`, 명령이 장치에 닿지 못했으면 `502`. |
+| POST | `/api/aot/facility/<facility_uuid>/control` | 코디네이터를 건너뛴 단일 액추에이터 수동 제어이며, 안전 게이트 인터락이 함께 걸립니다(예: 풍속 안전 게이트가 강제로 닫아둔 창을 열라는 요청은 거부). `edit_settings` + 시설 스코프 필요. 본문: `{slot_key, action: 'on'\|'off'\|'set', percent?, reason?}`. on/off 장치에 `set` 으로 퍼센트를 주면 60초 주기 안의 비례 작동시간으로 바뀝니다(5% 미만은 끔). 게이트가 막으면 `400`, 명령이 장치에 닿지 못했으면 `502`. 내가 속하지 않은 사용자 그룹으로 제한된 장치의 출력이면 아무것도 보내기 전에 거절합니다(`403`). |
 | POST | `/api/aot/facility/<facility_uuid>/estop` | 비상정지 — **출력만이 아니라 환경 제어 자체를 멈춥니다.** 이 시설을 제어하며 돌아가고 있는 환경 코디네이터가 있으면 그 코디네이터의 긴급 정지 명령을 씁니다: 모든 액추에이터를 안전값으로(안전값이 없으면 끔) 보내고, 코디네이터의 다음 주기를 60초 붙잡아 곧바로 장비를 다시 움직이지 못하게 합니다. 붙은 코디네이터가 없거나 꺼져 있을 때 — 또는 그중 하나라도 정지를 확인해 주지 않을 때 — 만 출력을 직접 안전한 사전 설정 상태로 보내는 경로로 물러섭니다(난방/환기/팬/CO2/관수/조명 끔, 보온커튼 전개, 차광커튼 개방). 이 대체 경로에서는 지금 이 시설에 묶여 있는 장치만 명령을 받습니다. 본문: `{confirm: "STOP"}`(정확히 이 문자열이어야 함). `edit_settings` 필요. 응답은 어느 경로로 갔는지와 함께 적용/실패 대수, 코디네이터별·장치별 결과를 냅니다. 액추에이터나 코디네이터 중 하나라도 닿지 못하면 `ok` 가 **아닙니다**. |
 | GET | `/api/aot/facility/<facility_uuid>/runtime` | 무거운 실시간 스냅샷: 작동 이력을 포함한 액추에이터 상태, 저장된 표시 순서, 실내외 센서, 베이, 구획(예정된 것 포함), 베이별 용량. on/off 장치에는 평소치(최근 7일 일평균, 오늘 제외)도 함께 오며 작동 이력은 120초 캐시입니다. 센서값은 코디네이터가 돌고 있으면 그쪽 사이클 스냅샷에서, 아니면 배경에서 갱신되는 캐시(20초)에서 오므로 첫 호출은 센서가 아직 채워지는 중일 수 있습니다. `indoor`에는 `vpd_kpa`(센서가 자기 VPD를 내면 그 값, 아니면 계산값), `vpd_air_kpa`(온도·습도로 계산한 공기 VPD)가 실리고, 돌고 있는 코디네이터의 스냅숏일 때만 `leaf_temp_c`, `vpd_leaf_kpa`(엽온을 실제로 잰 때만), `vpd_target_basis`, `vpd_target_on`이 더해집니다. 조건부(304) 응답 지원. |
 | GET | `/api/aot/facility/<facility_uuid>/env_summary` | 코디네이터가 마지막 주기에 데몬에 저장해 둔 요약(시계열 조회 없이 단일 행만 읽는 저렴한 호출). 응답이 낡았는지 여부와, 그 판정에 실제로 쓴 기준(제어 주기의 3배, 최소 300초)도 함께 냅니다. |
@@ -221,7 +231,7 @@
 |---|---|---|
 | GET | `/api/geo/programs?subject=&kind=&tab_id=` | 구획이 쓸 수 있는 프로그램 목록. `subject`는 `crop`도 별칭으로 받습니다. 정렬은 대상(subject) → 품종 순입니다. |
 | GET | `/api/geo/program/<program_uuid>` | 단계 목록까지 포함한 프로그램 전체. |
-| POST | `/api/geo/program` | 생성. 본문: `name`, `subject`/`crop`, `kind`(기본값 `vegetation`), `stages`, `photosynthesis`, `target_defs`, `resource_defs`, `notes`, 또는 내장 템플릿에서 시작할 `template_key`. 템플릿의 단계·목표는 *복사*되므로, 나중에 템플릿이 바뀌어도 만든 프로그램에는 영향이 없습니다. 항상 `source: 'user'`로 저장됩니다. |
+| POST | `/api/geo/program` | 생성. 본문: `name`, `subject`/`crop`, `kind`(기본값 `vegetation`), `stages`, `photosynthesis`, `target_defs`, `resource_defs`, `notes`, 또는 내장 템플릿에서 시작할 `template_key`. 템플릿의 단계·목표는 *복사*되므로, 나중에 템플릿이 바뀌어도 만든 프로그램에는 영향이 없습니다. 항상 `source: 'user'`로 저장됩니다. 각 단계에 `size: {height_cm, width_cm}`(그 단계 끝의 식물 크기, 0 초과 10000 이하, 비우면 미설정)를 넣을 수 있습니다. `size` 없이 보낸 단계 목록은 이미 저장된 크기를 유지합니다. |
 | POST / PUT | `/api/geo/program/<program_uuid>` | 수정. 내장/외부 프로그램은 내용 수정을 거부합니다 — 먼저 복제하세요(아래). `tab_id`만 있는 요청은 내장 프로그램에도 허용됩니다(탭 이동은 내용 수정이 아니므로). AI 에이전트가 제어가 실제로 읽는 항목(단계, 목표 항목 정의, 목표 곡선, 광합성 상수)을 쓰면 `source`가 `ai`로 바뀌고 기존 검토 이력이 지워지며, 그 상태의 프로그램은 누군가 검토하기 전까지 제어에 쓰이지 않습니다. 이름·설명·탭만 고치는 수정은 여기에 걸리지 않습니다. |
 | DELETE | `/api/geo/program/<program_uuid>` | 아직 참조하는 구획이 있으면 거부됩니다. |
 | POST | `/api/geo/program/<program_uuid>/clone` | 내장/외부 프로그램을 수정하는 유일한 방법 — 편집 가능한 사본으로 복제합니다. 본문에서 `name`, `subject`/`crop`, `kind`, `variety`, `stages`, `target_defs`, `photosynthesis`, `targets_methods`, `notes`, `tab_id`를 덮어쓸 수 있고, 사본은 원본의 탭이 아니라 넘긴 탭(안 넘기면 기본 탭)에 놓입니다. 참고용으로 `derived_from`을 기록합니다(살아있는 연결은 아님). |
@@ -241,7 +251,7 @@
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
-| GET | `/api/geo/plots?map_uuid=&on=&include_ended=&include_planned=&facility_uuid=` | 구획 목록. 기본은 한 지도의 활성 구획만; `include_ended`/`include_planned`로 범위를 넓힙니다. `map_uuid`를 생략하면 지도 전체를 아우르는 "운영" 뷰가 됩니다. |
+| GET | `/api/geo/plots?map_uuid=&on=&include_ended=&include_planned=&facility_uuid=` | 구획 목록. 기본은 한 지도의 활성 구획만; `include_ended`/`include_planned`로 범위를 넓힙니다. `map_uuid`를 생략하면 지도 전체를 아우르는 "운영" 뷰가 됩니다. `visual=1` 을 붙이면 지도 작물 레이어용 구획별 3D 작물 데이터(식물 크기·심는 배치)도 함께 옵니다. 붙이지 않으면 목록은 그대로입니다. |
 | GET | `/api/geo/plot/<plot_uuid>` | 구획 하나의 상세(대기 중인 단계 전환이 있으면 먼저 자동 승인). `can_edit`, `can_design`, 그 구획 자체의 다가오는 장치 일정을 포함합니다. |
 | GET | `/api/geo/plot/<plot_uuid>/contents` | "[환경·제어]" 모달 인벤토리 — 장치를 구획 안(plot), 구획까지 닿는 관수(irrigation), 장치 종류별 최근접 대체(nearest)로 분류합니다. 자체 폴리곤이 없는 시설 기반 구획은 베이 스코프 변형을 쓰며, 구획이 위층 구역에 속하면(환경제어 대상이 아님) `control_upper_floor`도 함께 담깁니다. 30초 캐시. |
 | GET | `/api/geo/plot/<plot_uuid>/resource_usage?days=` | "[현황]" 카드용 관수 작동시간/용량. `days` 1~30. |
@@ -254,7 +264,13 @@
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
-| POST | `/api/geo/plot` | 생성(`unique_id` 없음) 또는 수정(있으면 — 부분 저장, 준 필드만 바뀜). `feature`(GeoJSON) 또는 `facility_uuid`(+`bay_id`) 중 하나가 필요하고, `map_uuid`/`geo_id`는 `facility_uuid`를 주지 않을 때만 필요합니다(시설이 자기가 어느 지도에 있는지 이미 알고 있습니다). |
+| POST | `/api/geo/plot` | 생성(`unique_id` 없음) 또는 수정(있으면 — 부분 저장, 준 필드만 바뀜). `feature`(GeoJSON) 또는 `facility_uuid`(+`bay_id`) 중 하나가 필요하고, `map_uuid`/`geo_id`는 `facility_uuid`를 주지 않을 때만 필요합니다(시설이 자기가 어느 지도에 있는지 이미 알고 있습니다). 본문에 `layout`(심는 배치: 두둑 간격, 두둑당 줄 수, 줄 간격, 포기 간격, 줄 방향, 가장자리 여백)을 넣을 수 있습니다. `null` 이면 지우며, 직접 그린 영역이 있는 구획에만 적용됩니다. 종료된 구획의 배치는 바꿀 수 없습니다. 저장으로 구획이 내 그룹 밖의 시설·지도에 놓이거나 그리로 옮겨지면 `403` 과 `reason_code: group_scope` 로 거부됩니다. |
+| GET | `/api/geo/plots/visual-timeline?map_uuid=` | 읽기 전용. 한 지도의 구획별 식물 크기 일정으로, 지도의 작물 3D 레이어 날짜 슬라이더에 쓰입니다. `map_uuid` 가 없으면 `400`. |
+| POST | `/api/geo/plot/<plot_uuid>/layout-preview` | `edit_plots` 필요. 본문: `{layout}`. 저장하지 않고, 그 심는 배치였을 때의 구획 3D 작물 데이터를 돌려줍니다. 배치가 올바르지 않으면 `400`, 구획이 없으면 `404`. |
+| GET | `/api/geo/plot/<plot_uuid>/work-paths` | `edit_plots` 필요. 그 구획에 저장된 작업 경로. **실험 기능.** |
+| POST | `/api/geo/plot/<plot_uuid>/work-paths` | `edit_plots` 필요. 구획의 작업 경로를 저장합니다(기존 경로 id 를 주면 덮어씀). 구획마다 최대 50개. **실험 기능.** |
+| DELETE | `/api/geo/work-path/<path_uuid>` | `edit_plots` 필요. 저장된 작업 경로 하나를 지웁니다. 구획을 지우면 그 경로도 함께 지워집니다. **실험 기능.** |
+| GET | `/api/geo/work-paths?map_uuid=` | 한 지도에서 진행 중인 구획들의 저장된 작업 경로로, 지도 위젯이 씁니다. 읽기 규칙은 구획 목록과 같습니다. **실험 기능.** |
 | DELETE | `/api/geo/plot/<plot_uuid>` | **완전** 삭제 — 잘못 입력한 것을 지울 때만. 정상적인 작기 종료는 아래 `/end`를 쓰세요. |
 | POST | `/api/geo/plot/<plot_uuid>/end` | 작기를 부드럽게 종료합니다(종료일만 설정, 삭제하지 않음). 본문: `{ended_on, reason: 기본값 'harvested'}`. |
 | POST | `/api/geo/plot/<plot_uuid>/succeed` | 현재 작기를 끝내면서 같은 자리에 바로 다시 심는 것을 한 번에 처리합니다. 본문: `{ended_on, reason, subject, started_on, program_uuid?, variety?}` — `program_uuid`를 생략하면 기존 프로그램을 물려받고, 명시적으로 `null`을 주면 비웁니다(휴경). |
@@ -303,7 +319,7 @@
 | 메서드 | 경로 | 설명 |
 |---|---|---|
 | POST | `/api/geo/output/<output_uuid>/state` | 데몬을 통해 출력을 켜고 끕니다. 본문: `{state, channel, duration}`. `edit_controllers` + 장치 스코프 필요. |
-| POST | `/api/geo/output_states` | 지도 위젯과 구역 팝업용 배치 raw on/off 상태 조회. 본문: `{ids: [...]}`. 읽기 전용 — 로그인만 필요, 추가 권한 없음. 이전 ETag를 `If-None-Match`로 보내면 상태가 그대로일 때 본문 없는 `304`를 돌려줍니다. |
+| POST | `/api/geo/output_states` | 지도 위젯과 구역 팝업용 배치 raw on/off 상태 조회. 본문: `{ids: [...]}`. 읽기 전용 — 로그인만 필요, 추가 권한 없음. 이전 ETag를 `If-None-Match`로 보내면 상태가 그대로일 때 본문 없는 `304`를 돌려줍니다. 한 번도 응답한 적 없는 장치는 채널마다 상태가 `null`로 오고, 지도는 이를 '알 수 없음'으로 그립니다. |
 | POST | `/api/geo/output_runtimes` | 더 무거운 배치 조회(경과시간, 마지막 작동시간, 다음 예약) — 폴링용이 아니라 모달을 열 때만 씁니다. 본문: `{items: [{id, channel}, ...]}` (최대 60개). |
 | GET | `/api/geo/output/<output_uuid>/history?hours=` | 듀티사이클/on-off 이력 시계열. `hours` 1~168, 기본 24. |
 | POST | `/api/geo/function/<kind>/<func_uuid>/activate` | `kind`는 `custom`\|`conditional`\|`pid`\|`trigger`\|`function`. 본문: `{active: bool}`. `edit_controllers` 필요. |
@@ -394,10 +410,10 @@
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
-| GET | `/api/geo/settings` | 전역 GIS 설정: `saved_state`, `geo_layers`(활성화된 레이어만), `search_inputs`, `search_provider`, `terrain_available`. 설정 편집 권한이 필요합니다 — `saved_state`에 지도 제공자 API 키가 평문으로 실리므로, 권한이 없으면 권한 오류가 납니다. |
-| POST | `/api/geo/settings` | 전역 설정 갱신 — 검색 제공자, 지도 라이브러리를 로컬에서 서빙할지 CDN에서 받을지, 기본 중심 좌표와 줌, 줌/컬링 임계값, 렌더링 스위치, `theme_*` 키(색상 + 라벨·표시 토글, 패널 배경). 설정 편집 권한이 필요합니다. 쓰기는 (한 번에 하나씩) 직렬화돼 갱신 유실 경쟁을 막습니다. 3D 지형은 더 이상 이 전역 설정에 속하지 않습니다 — 지도 자체의 컨트롤에서 지도별로 켜고 끄며, 그 상태는 브라우저에 저장됩니다. |
+| GET | `/api/geo/settings` | 전역 GIS 설정: `saved_state`, `geo_layers`(활성화된 레이어만), `search_inputs`, `search_provider`, `terrain_available`. 설정 편집 권한이 필요합니다 — `saved_state`에 지도 제공자 API 키가 평문으로 실리므로, 권한이 없으면 권한 오류가 납니다. 길 찾기 서비스의 키는 싣지 않고, 고른 서비스(`route_provider`)와 서비스 목록(`route_providers`)만 싣습니다. |
+| POST | `/api/geo/settings` | 전역 설정 갱신 — 검색 제공자, 지도 라이브러리를 로컬에서 서빙할지 CDN에서 받을지, 기본 중심 좌표와 줌, 줌/컬링 임계값, 렌더링 스위치, `theme_*` 키(색상 + 라벨·표시 토글, 패널 배경), 길 찾기 서비스(`route_provider`, `route_api_key`, `route_api_key_clear`). 키에 쓰이지 않는 글자가 든 `route_api_key` 는 아무것도 저장하기 전에 거절됩니다. 설정 편집 권한이 필요합니다. 쓰기는 (한 번에 하나씩) 직렬화돼 갱신 유실 경쟁을 막습니다. 3D 지형은 더 이상 이 전역 설정에 속하지 않습니다 — 지도 자체의 컨트롤에서 지도별로 켜고 끄며, 그 상태는 브라우저에 저장됩니다. |
 | GET | `/api/geo/settings/length_unit` | `{length_unit, supported: ["mm","cm","m","in","ft"]}`. |
-| PUT | `/api/geo/settings/length_unit` | 본문: `{length_unit}`. 캐시된 클라이언트 측 지도 설정을 TTL을 기다리지 않고 즉시 무효화합니다. |
+| PUT | `/api/geo/settings/length_unit` | 본문: `{length_unit}`. `edit_settings` 필요. 캐시된 클라이언트 측 지도 설정을 TTL을 기다리지 않고 즉시 무효화합니다. |
 
 ---
 

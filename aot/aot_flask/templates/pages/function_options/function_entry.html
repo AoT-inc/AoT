@@ -17,7 +17,7 @@
     </div>
     {% if each_function.function_type == 'function_actions' %}
     <div class="aot-entry-content-item aot-col-name">
-      <div id="function_name_{{each_function.unique_id}}" class="form-control aot-entry-name-input" title="{{each_function.name}}">{{each_function.name}}</div>
+      <div class="form-control aot-entry-name-input" title="{{each_function.name}}"><div id="function_name_{{each_function.unique_id}}" class="text-truncate">{{each_function.name}}</div></div>
     </div>
     <div class="aot-entry-content-item aot-col-uuid">
       <input class="form-control btn aot-entry-uuid-btn aot-pill-btn" type="button"
@@ -40,7 +40,7 @@
         value="{{_('Deactivate')}}" />
     </div>
     <div class="aot-entry-settings">
-      <a class="btn p-0 aot-function-settings-open" href="javascript:void(0)" data-function-id="{{each_function.unique_id}}">
+      <a class="btn p-0 aot-function-settings-open" href="javascript:void(0)" data-function-id="{{each_function.unique_id}}" aria-label="{{ _('Settings') }}">
         <i class="fas fa-cog"></i>
       </a>
     </div>
@@ -56,7 +56,7 @@
       <div class="modal-header">
         <h5 class="modal-title">{{_('Function Configuration')}}{% if each_function.function_type in dict_controllers %}:
           {{dict_controllers[each_function.function_type]['function_name']}}{% endif %}</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <button type="button" class="close" data-dismiss="modal" aria-label="{{ _('Close') }}">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>

@@ -16,7 +16,7 @@ from aot.utils.actions import run_input_actions
 from aot.utils.database import db_retrieve_table_daemon
 from aot.utils.influx import add_measurements_influxdb
 from aot.utils.inputs import parse_measurement
-from aot.utils.timekit import naive_utc as _tk_naive_utc, utc_now as _tk_utc_now
+from aot.utils.timekit import naive_utc as _tk_naive_utc, parse_utc as _tk_parse_utc, utc_now as _tk_utc_now
 
 
 def constraints_pass_positive_value(mod_input, value):
@@ -231,10 +231,16 @@ class InputModule(AbstractInput):
                 try:
                     datetime_utc = datetime.datetime.strptime(
                         resp_json['result']['received_at'][:-4], self.timestamp_format)
-                except Exception as e:
-                    self.logger.error("Could not parse timestamp '{}': {}".format(
-                        resp_json['result']['received_at'], e))
-                    continue  # Malformed timestamp encountered. Discard measurement.
+                except Exception:
+                    # RFC3339Nano trims trailing zeros, so received_at can carry 0-4
+                    # fraction digits ("...T03:04:05Z", "...05.5Z") and both fixed-length
+                    # slices above miss. Read it as an ISO instant instead of dropping it.
+                    try:
+                        datetime_utc = _tk_naive_utc(_tk_parse_utc(resp_json['result']['received_at']))
+                    except Exception as e:
+                        self.logger.error("Could not parse timestamp '{}': {}".format(
+                            resp_json['result']['received_at'], e))
+                        continue  # Malformed timestamp encountered. Discard measurement.
 
             if ('result' not in resp_json or
                     'uplink_message' not in resp_json['result'] or

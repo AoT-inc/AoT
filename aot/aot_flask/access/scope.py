@@ -27,6 +27,7 @@
    요청 **안**에서 사용자가 없으면 그것은 시스템이 아니라 미인증이므로
    거부한다. 이 둘을 뭉치면 로그인 안 한 요청이 데몬 권한을 얻는다.
 """
+import json
 import logging
 
 logger = logging.getLogger(__name__)
@@ -50,6 +51,7 @@ def _models():
         'UserGroupMember': UserGroupMember,
         'Role': Role,
         'User': User,
+        'Output': Output,
         'devices': (Input, Output, Function, Conditional, Trigger, PID,
                     CustomController, Camera),
     }
@@ -285,6 +287,15 @@ def denied_resource_uuids(resource_type, user=None):
 
 # ---------------------------------------------------------------- 장치 판정
 
+def _base_id(value):
+    """`<uuid>::<채널>` 꼴의 장치 참조에서 uuid 만. 판정은 **실제로 쓰일 id** 로 해야 한다 —
+    판정은 통째 문자열로 하고 처리기는 `::` 뒤를 떼어 쓰면, 접미사 하나로 검사를 건너뛴다
+    (check-then-strip 우회)."""
+    if isinstance(value, str) and '::' in value:
+        return value.split('::', 1)[0]
+    return value
+
+
 def tab_of_device(device_uuid):
     """장치가 속한 탭 uuid. 없으면 None.
 
@@ -292,33 +303,173 @@ def tab_of_device(device_uuid):
     미지정 = 전원 공개로 본다. 그것이 스코프의 구멍이므로
     `check_scope_grants.py` 의 `unscoped-device` 가 건수를 계속 보인다.
     """
+    return _device_info(device_uuid)[0]
+
+
+def _device_info(device_uuid):
+    """(탭 uuid, 소유 장치 uuid, Output 인가) — 한 번의 조회로 같이 읽고 요청 단위로 캐시한다.
+
+    소유 장치는 `parent_device_id`(primary 부모)뿐이다 — `DeviceMember` 로 이어진 참조(secondary)는
+    물려받지 않는다. 남의 출력을 내 장치에 연결했다고 그 출력의 주인이 조작을 잃으면 안 된다.
+    `Output 인가` 는 소유 장치의 그룹을 **물려받는 쪽**이 출력뿐이기 때문에 같이 돌려준다
+    (입력은 자기 탭 판정 그대로).
+    """
+    device_uuid = _base_id(device_uuid)
     if not device_uuid:
-        return None
+        return (None, None, False, None)
     cache = _cache()
-    key = ('tab_of', device_uuid)
+    key = ('dev_info', device_uuid)
     if key in cache:
         return cache[key]
-    result = None
-    for model in _models()['devices']:
+    models = _models()
+    result = (None, None, False, None)
+    for model in models['devices']:
         row = model.query.filter(model.unique_id == device_uuid).first()
         if row is not None:
-            result = row.tab_id
+            is_out = model is models['Output']
+            result = (row.tab_id, getattr(row, 'parent_device_id', None), is_out,
+                      getattr(row, 'output_type', None) if is_out else None)
             break
     cache[key] = result
     return result
 
 
-def can_operate_device(device_uuid, user=None):
-    """이 사람이 이 장치를 조작할 수 있는가. 판정 근거는 **그 장치의 탭**이다."""
+def can_operate_by_assignment(device_uuid, user=None):
+    """이 사람이 이 장치(출력)를 **장치 부여**(`device`)로 조작할 수 있는가 — 탭은 보지 않는다.
+
+    장치 자신의 부여와, 출력이면 그것을 소유한 장치(사슬)의 부여만 본다. 부여가 없거나(기본)
+    면제된 사람이면 늘 True. `can_operate_device` 가 탭 판정에 **더해** 이 함수를 부르고,
+    시설 단위 제어처럼 컨테이너(시설)로 판정하는 자리는 탭 규칙을 새로 적용하지 않으려고 이것만 부른다.
+    """
+    device_uuid = _base_id(device_uuid)
+    if not device_uuid:
+        return True
     if not scoping_active():
         return True
     if is_exempt(user):
         return True
-    from aot.databases.models.user_group import RESOURCE_TAB
+    from aot.databases.models.user_group import RESOURCE_DEVICE
+    if not can_operate(RESOURCE_DEVICE, device_uuid, user=user):
+        return False
+    if _inherited_device_denies(device_uuid, user=user):
+        return False
+    return not _paired_legs_deny(device_uuid, user=user)
+
+
+def paired_refs_deny(output_type, channel_option_dicts, user=None):
+    """저장하려는 **새 옵션**이 이 사람에게 거부되는 릴레이를 가리키는가.
+
+    짝 액추에이터가 아니거나, 스코프가 꺼져 있거나, 면제된 사람이면 False(추가 조회 없음).
+    없는 출력을 가리키는 참조는 부여가 없으므로 거부하지 않는다.
+    """
+    from aot.outputs.paired_actuator_common import (
+        is_paired_actuator, paired_leg_output_ids)
+    if not is_paired_actuator(output_type):
+        return False
+    if not scoping_active() or is_exempt(user):
+        return False
+    for opts in channel_option_dicts:
+        for leg in paired_leg_output_ids(opts):
+            if not can_operate_by_assignment(leg, user=user):
+                return True
+    return False
+
+
+def _paired_legs_deny(device_uuid, user=None, _seen=None):
+    """짝 액추에이터 출력이 구동하는 밑단 릴레이 중 하나라도 **장치 부여**로 거부되는가.
+
+    탭 규칙은 밑단에 적용하지 않는다(시설 제어와 같은 이유). 짝 타입이 아니면 추가 조회가 없다.
+    읽을 수 없는 참조·없는 릴레이는 거부하지 않는다. 합성이 합성을 가리켜도 순환 방지를 둔다.
+    """
+    from aot.outputs.paired_actuator_common import (
+        is_paired_actuator, paired_leg_output_ids)
+    otype = _device_info(device_uuid)[3]
+    if not is_paired_actuator(otype):
+        return False
+    cache = _cache()
+    key = ('paired_legs', device_uuid)
+    if key not in cache:
+        legs = []
+        try:
+            from aot.databases.models import OutputChannel
+            for ch in OutputChannel.query.filter(
+                    OutputChannel.output_id == device_uuid).all():
+                try:
+                    opts = json.loads(ch.custom_options) if ch.custom_options else {}
+                except Exception:
+                    opts = {}
+                for leg in paired_leg_output_ids(opts):
+                    leg = _base_id(leg)          # 'A::0' 도 A — 순환 방지·판정이 같은 id 로 본다
+                    if leg and leg not in legs:
+                        legs.append(leg)
+        except Exception:
+            legs = []
+        cache[key] = legs
+    seen = set(_seen or ()) | {device_uuid}
+    for leg in cache[key]:
+        leg = _base_id(leg)
+        if not leg or leg in seen:
+            continue
+        if not can_operate('device', leg, user=user):
+            return True
+        if _inherited_device_denies(leg, user=user):
+            return True
+        if _paired_legs_deny(leg, user=user, _seen=seen):
+            return True
+    return False
+
+
+def _inherited_device_denies(device_uuid, user=None):
+    """출력이 **소유 장치(와 그 소유 장치 사슬)** 의 장치 부여에서 거부되는가.
+
+    탭이 아니라 부모 자신의 `device` 부여를 따른다. 사슬은 순환 방지를 두고 끝까지 간다.
+    """
+    from aot.databases.models.user_group import RESOURCE_DEVICE
+    _tab, parent, is_output, _otype = _device_info(device_uuid)
+    if not is_output:
+        return False
+    seen = {device_uuid}
+    while parent and parent not in seen:
+        seen.add(parent)
+        if not can_operate(RESOURCE_DEVICE, parent, user=user):
+            return True
+        parent = _device_info(parent)[1]
+    return False
+
+
+def can_operate_device(device_uuid, user=None):
+    """이 사람이 이 장치를 조작할 수 있는가.
+
+    판정 근거는 **그 장치의 탭**이고, 장치에 **장치 부여**(`device`)가 붙어 있으면
+    그것을 **더해서** 좁힌다 — 둘 다 통과해야 한다. 장치 부여는 탭이 거부한 것을
+    열지 못한다. 장치 부여가 없으면(기본) 탭 판정 그대로다.
+    """
+    device_uuid = _base_id(device_uuid)
+    if not scoping_active():
+        return True
+    if is_exempt(user):
+        return True
+    from aot.databases.models.user_group import RESOURCE_DEVICE, RESOURCE_TAB
     tab_uuid = tab_of_device(device_uuid)
-    if not tab_uuid:
-        return True                      # 탭 없음 = 미지정 = 전원 공개
-    return can_operate(RESOURCE_TAB, tab_uuid, user=user)
+    if tab_uuid and not can_operate(RESOURCE_TAB, tab_uuid, user=user):
+        return False
+    # 탭 없음 = 미지정 = 전원 공개. 장치 부여(출력이면 소유 장치의 부여까지)를 더해 좁힌다.
+    return can_operate_by_assignment(device_uuid, user=user)
+
+
+def is_scoped_device(device_uuid):
+    """스코프 판정 대상인 장치인가 — 탭이 있거나 장치 부여가 붙어 있다.
+
+    `tab_of_device(...) is not None` 으로 "장치인가" 를 묻던 자리가 탭 없는 장치에
+    장치 부여가 붙은 경우를 놓치지 않게 이것을 쓴다.
+    """
+    device_uuid = _base_id(device_uuid)
+    if not device_uuid:
+        return False
+    tab, parent, is_output, _otype = _device_info(device_uuid)
+    if tab is not None or (is_output and parent):
+        return True
+    return bool(_grants_for('device', device_uuid))
 
 
 def resolve_device_token(token, allow_partial=True):
@@ -524,7 +675,7 @@ def _resource_of_uuid(record_uuid):
     from aot.databases.models import (Dashboard, GeoFacility, GeoMap, Tab,
                                       Widget)
     result = None
-    if tab_of_device(record_uuid) is not None:
+    if is_scoped_device(record_uuid):
         result = ('device', record_uuid)
     else:
         for model, kind in ((Widget, 'widget'), (Tab, 'tab'),
@@ -603,18 +754,43 @@ def resources_of_uuid(record_uuid):
     """uuid 하나 → 판정할 스코프 대상 목록. 스코프 대상이 아니면 [].
 
     장치·위젯·탭·대시보드·지도·시설은 자기 자신(`_resource_of_uuid`), 지도
-    도형은 `shape_resources()` 로 옮긴다. 그 밖(노트·측정·구획 id 등)은 [].
+    도형은 `shape_resources()`, 구획은 `plot_resources()` 로 옮긴다. 그 밖
+    (노트·측정 id 등)은 [].
     """
     if not isinstance(record_uuid, str) or not record_uuid:
         return []
+    record_uuid = _base_id(record_uuid)
     found = _resource_of_uuid(record_uuid)
     if found is not None:
         return [found]
     from aot.databases.models import GeoShape
     shape = GeoShape.query.filter(GeoShape.unique_id == record_uuid).first()
-    if shape is None:
+    if shape is not None:
+        return shape_resources(shape)
+    from aot.databases.models.geo_plot import GeoPlot
+    plot = GeoPlot.query.filter(GeoPlot.unique_id == record_uuid).first()
+    return plot_resources(plot)
+
+
+def plot_resources(plot):
+    """구획 하나가 걸리는 스코프 대상 — [(kind, uuid)] 한 줄.
+
+    구획은 그 자신이 grant 단위가 아니다. 지도 도형과 같은 규칙으로 담은
+    자원에서 판정한다: 시설 구획(`facility_uuid`)은 그 시설, 아니면 그 지도
+    (`geo_id`, NOT NULL). 구획 쓰기가 지도 스코프를 건너뛰던 구멍(권한 감사
+    MCP-A, 2026-12-20 결정 — 제어와 같은 방식으로 스코프를 건다).
+    앞 판정(`resources_of_uuid`)과 쓰기 시점(`write_scope._row_refs`)이 이
+    함수 하나를 쓴다.
+    """
+    if plot is None:
         return []
-    return shape_resources(shape)
+    facility_uuid = getattr(plot, 'facility_uuid', None)
+    if facility_uuid:
+        return [('geo_facility', facility_uuid)]
+    geo_id = getattr(plot, 'geo_id', None)
+    if geo_id:
+        return [('geo_map', geo_id)]
+    return []
 
 
 def _can_operate_kind(kind, resource_uuid, user=None):
@@ -724,6 +900,17 @@ def deny_message():
         return "This resource is assigned to another group."
 
 
+def refusal_response():
+    """웹 쓰기 라우트의 그룹 스코프 거부 응답 — (JSON, 403).
+
+    지도 쓰기 라우트가 같은 모양으로 거부하게 한 곳에 둔다
+    (`reason_code='group_scope'`, 구획 라우트 `_require_edit` 와 같다).
+    """
+    from flask import jsonify
+    return jsonify({'ok': False, 'reason_code': 'group_scope',
+                    'message': deny_message()}), 403
+
+
 # ---------------------------------------------------- 부여 영향 미리보기
 
 def grant_impact(resource_type, resource_uuid, group_uuids,
@@ -774,6 +961,20 @@ def grant_impact(resource_type, resource_uuid, group_uuids,
 
     exempt = {u.unique_id for u in candidates
               if getattr(roles.get(u.role_id), 'bypass_group_scope', False)}
+
+    # 장치 부여는 탭 판정을 **더해서** 좁힌다 — 탭이 이미 거부한 사람은 지금도, 부여 뒤에도
+    # 조작하지 못하므로 "잃는 사람" 에서 뺀다(탭 부여가 없으면 모두 통과).
+    if resource_type == 'device':
+        tab_uuid = tab_of_device(resource_uuid)
+        tab_grants = _grants_for('tab', tab_uuid) if tab_uuid else []
+        if tab_grants:
+            from aot.databases.models.user_group import LEVEL_OPERATE as _OP
+            tab_groups = {g for g, lv in tab_grants if lv == _OP}
+            tab_members = {m.user_uuid for m in Member.query.filter(
+                Member.group_uuid.in_(tab_groups)).all()} if tab_groups else set()
+            candidates = [u for u in candidates
+                          if u.unique_id in tab_members
+                          or getattr(roles.get(u.role_id), 'bypass_group_scope', False)]
 
     # 지금 조작 가능한 사람
     current_grants = _grants_for(resource_type, resource_uuid)

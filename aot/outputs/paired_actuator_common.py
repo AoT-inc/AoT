@@ -85,6 +85,30 @@ def is_paired_actuator(output_type):
 # 바뀔 때 한쪽만 따라가고 다른 쪽은 낡은 채로 남는다 — 이 파일 위쪽
 # `PAIRED_ACTUATOR_OUTPUT_TYPES` 를 만든 것과 같은 이유다.
 
+#: 채널 `custom_options` 안에서 밑단 릴레이(출력)를 가리키는 키 — 이 목록이 유일한 정의다.
+#: 복제(`services/duplication.py`)와 그룹 스코프(`access/scope.py`)가 같이 읽는다.
+PAIRED_LEG_KEYS = ('output_open_id', 'output_close_id', 'selector_output_id')
+
+
+def paired_leg_output_ids(opts):
+    """채널 옵션 dict 가 가리키는 밑단 출력 uuid 들(중복 제거, 순서 유지).
+
+    저장 형식 세 가지(`'id'`, `'id,channel'`, `{'device_id':..}`)를 `parse_leg_ref` 로 푼다.
+    dict 가 아니거나 비어 있거나 읽을 수 없으면 빈 목록 — 깨진 참조가 판정을 죽이면 안 된다.
+    """
+    if not isinstance(opts, dict):
+        return []
+    found = []
+    for key in PAIRED_LEG_KEYS:
+        try:
+            out_id, _ = parse_leg_ref(opts.get(key), {})
+        except Exception:
+            continue
+        if out_id and out_id not in found:
+            found.append(out_id)
+    return found
+
+
 def parse_leg_ref(ref, channel_uid_to_number):
     """`output_open_id`/`output_close_id`/`selector_output_id` 값을
     `(output_id, channel_number)` 로 해석한다.

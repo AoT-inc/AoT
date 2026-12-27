@@ -34,7 +34,7 @@ such as windows and curtains, into one. You also decide what state each output r
 
 ### 1. Add an output { #step-1 }
 
-In Settings → **Output**, choose a type from the list at the top and click **Add**. The type you choose depends on
+In Settings → **Output**, click **Add** to open the picker, choose a type, and click **Add** in the picker. The type you choose depends on
 what switches the device on and off.
 
 | What switches it on and off | Type to choose (end of the name in the list) | Values you must enter |

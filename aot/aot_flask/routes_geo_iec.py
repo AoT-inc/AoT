@@ -319,6 +319,10 @@ def api_facility_setpoints(facility_uuid):
     # POST — write
     if not utils_general.user_has_permission('edit_settings'):
         return jsonify({'ok': False, 'message': 'Insufficient permission'}), 403
+    # 그룹 스코프 — 이 파일의 시설 제어 경로와 같은 시설 판정. 안전 한계는
+    # 코디네이터 옵션으로 옮겨져 제어에 쓰인다.
+    if not scope.can_operate('geo_facility', facility_uuid):
+        return jsonify({'ok': False, 'message': scope.deny_message()}), 403
 
     body = request.get_json(silent=True) or {}
 
@@ -555,6 +559,11 @@ def api_facility_control(facility_uuid):
 
     if not output_uuid:
         return jsonify({'ok': False, 'message': 'slot_key not found: ' + slot_key}), 404
+
+    # 시설 제어는 **시설**로 판정하되(위), 그 출력을 소유한 장치가 그룹으로 좁혀져 있으면 그
+    # 부여는 따른다. 탭 규칙은 여기 적용하지 않는다(시설 제어의 설계). 아무것도 보내기 전에 거부.
+    if not scope.can_operate_by_assignment(output_uuid):
+        return jsonify({'ok': False, 'message': scope.deny_message()}), 403
 
     # ── #9: Sensor state via integration sensors (not legacy facility.sensors) ──
     outdoor = {}
@@ -1296,6 +1305,8 @@ def api_facility_info(facility_uuid):
     if request.method == 'POST':
         if not can_edit:
             return jsonify({'ok': False, 'message': 'Insufficient permission'}), 403
+        if not scope.can_operate('geo_facility', facility_uuid):
+            return scope.refusal_response()
         body = request.get_json(silent=True) or {}
         desc = body.get('description')
         if desc is None or not isinstance(desc, str):
@@ -1592,6 +1603,10 @@ def api_facility_rep_key(facility_uuid):
     row = GeoFacility.query.filter_by(unique_id=facility_uuid).first()
     if row is None:
         return jsonify({'ok': False, 'error': 'facility not found'}), 404
+
+    # 그룹 스코프 — 시설 쓰기는 그 시설로 판정한다.
+    if not scope.can_operate('geo_facility', facility_uuid):
+        return scope.refusal_response()
     if not row.shape_uuid:
         return jsonify({'ok': False, 'error': 'facility has no shape'}), 422
     shape = GeoShape.query.filter_by(unique_id=row.shape_uuid).first()
@@ -1636,6 +1651,10 @@ def api_facility_hidden_rows(facility_uuid):
     row = GeoFacility.query.filter_by(unique_id=facility_uuid).first()
     if row is None:
         return jsonify({'ok': False, 'error': 'facility not found'}), 404
+
+    # 그룹 스코프 — 시설 쓰기는 그 시설로 판정한다.
+    if not scope.can_operate('geo_facility', facility_uuid):
+        return scope.refusal_response()
     if not row.shape_uuid:
         return jsonify({'ok': False, 'error': 'facility has no shape'}), 422
     shape = GeoShape.query.filter_by(unique_id=row.shape_uuid).first()
@@ -1672,6 +1691,10 @@ def api_facility_photo(facility_uuid):
     facility = GeoFacility.query.filter_by(unique_id=facility_uuid).first()
     if not facility:
         return jsonify({'ok': False, 'message': 'Facility not found'}), 404
+
+    # 그룹 스코프 — 시설 쓰기는 그 시설로 판정한다.
+    if not scope.can_operate('geo_facility', facility_uuid):
+        return scope.refusal_response()
 
     file = request.files.get('photo')
     if not file or not file.filename:

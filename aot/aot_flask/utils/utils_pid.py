@@ -159,7 +159,7 @@ def pid_mod(form_mod_pid_base,
                 page_refresh = True
 
             # Output ID changed
-            if ('output_types' in dict_outputs[raise_output_type] and
+            if ('output_types' in dict_outputs.get(raise_output_type, {}) and
                     mod_pid.raise_output_id and
                     raise_output_id_changed):
 
@@ -171,7 +171,7 @@ def pid_mod(form_mod_pid_base,
                 mod_pid = default_raise_output_settings(mod_pid)
 
             # Output ID unchanged
-            elif ('output_types' in dict_outputs[raise_output_type] and
+            elif ('output_types' in dict_outputs.get(raise_output_type, {}) and
                   mod_pid.raise_output_id and
                   not raise_output_id_changed):
 
@@ -247,7 +247,7 @@ def pid_mod(form_mod_pid_base,
                 page_refresh = True
 
             # Output ID changed
-            if ('output_types' in dict_outputs[lower_output_type] and
+            if ('output_types' in dict_outputs.get(lower_output_type, {}) and
                     mod_pid.lower_output_id and
                     lower_output_id_changed):
 
@@ -259,7 +259,7 @@ def pid_mod(form_mod_pid_base,
                 mod_pid = default_lower_output_settings(mod_pid)
 
             # Output ID unchanged
-            elif ('output_types' in dict_outputs[lower_output_type] and
+            elif ('output_types' in dict_outputs.get(lower_output_type, {}) and
                     mod_pid.lower_output_id and
                     not lower_output_id_changed):
 

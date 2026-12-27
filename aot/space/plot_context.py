@@ -2682,7 +2682,7 @@ def to_dict(row, containers=None, with_sensors=False, markers=None,
         'ended_reason': row.ended_reason,
         'source_kind': row.source_kind,
         'source_ref': row.source_ref,
-        'color': row.color,
+        'color': row.color, **({'layout': row.layout} if own_geom and getattr(row, 'layout', None) else {}),
         'active': row.is_active(),
         # 시설 구획은 면적을 내지 않는다(위 docstring 참조).
         'area_m2': round(area_m2(row), 1) if own_geom else None,

@@ -1,4 +1,4 @@
-<div id="mod_output_{{each_output.unique_id}}">
+<div id="mod_output_{{each_output.unique_id}}" data-aot-tabs>
   <form id="mod_output_form_{{each_output.unique_id}}" method="post" action="/output"
         onsubmit="event.preventDefault(); var b = document.getElementById('mod_output_save_{{each_output.unique_id}}'); if (b) { b.click(); } return false;">
     {{form_mod_output.csrf_token}}
@@ -11,6 +11,7 @@
     {% set unique_id = each_output.unique_id %}
 
 
+    <div data-aot-tab="basic" data-aot-tab-label="{{_('Basic')}}">
     {% if each_output.output_type != 'output_spacer' %}
     {% from 'pages/map/map_option_macros.html' import render_device_map with context %}
     <div class="map-option-section">
@@ -91,7 +92,7 @@
 
     {% endif %}
 
-    <div class="aot-modal-group-title">{{_('Options')}}</div>
+    <div class="aot-modal-group-title">{{_('Basic Settings')}}</div>
     <div class="aot-modal-container">
         <div class="aot-modal-option-row">
             <label class="aot-modal-option-label">{{form_mod_output.name.label(class_='mb-0')}}</label>
@@ -181,11 +182,13 @@
         {% include 'pages/form_options/Period.html' %}
       </div>
       {% endif %}
+    </div>{# /basic #}
 
 
 
     {% set custom_options_values = custom_options_values_outputs %}
 
+    <div data-aot-tab="options" data-aot-tab-label="{{_('Options')}}">
     {% if ('custom_options' in dict_options and custom_options_values[unique_id]) or 'custom_options_message' in dict_options %}
     <div class="aot-modal-group-title">{{_('Custom Options')}}</div>
     <div class="aot-modal-container">
@@ -200,6 +203,8 @@
     </div>
     {% endif %}
 
+    </div>{# /options #}
+
     {% set output_channel = dict_output_channels_by_output.get(each_output.unique_id, []) %}
 
     {%- set output_channel_exists = [] -%}
@@ -207,6 +212,7 @@
     {%- do output_channel_exists.append(1) -%}
     {% endfor %}
 
+    <div data-aot-tab="channels" data-aot-tab-label="{{_('Channel')}}" data-aot-tab-fold>
     {% if output_channel_exists %}
     <div class="aot-modal-group-title">{{_('Channel Options')}}</div>
     {% endif %}
@@ -314,11 +320,10 @@
       {% endif %}
     {% endif %}
     </div>
-    {% if output_channel|length > 1 %}
-    {% endif %}
-
     {% endfor %}
+    </div>{# /channels #}
 
+    <div data-aot-tab="commands" data-aot-tab-label="{{_('Commands')}}">
     {% if each_output.output_type in custom_commands and custom_commands[each_output.output_type] %}
     {#- 모듈이 선언한 명령(`custom_commands`)을 입력·함수 설정과 같은 자리·같은
         부품으로 그린다. 라우트(`/output_submit` 의 custom_button_*)와 데몬
@@ -328,14 +333,14 @@
     {% include 'pages/form_options/Custom_Actions_Message.html' %}
     <div class="aot-modal-container">
       {% set force_default_value = true %}
-      {% set custom_options_values = none %}
+      {% set custom_options_values = none %}{# 위 채널 옵션 구역이 켜 둔 channel_options 를 끈다(입력 설정과 같다) — 켜진 채로 두면 Custom_Options 가 빈 값 표(none)를 채널로 찾다가 500 이 난다 #}{% set channel_options = false %}
       {% for each_option in dict_options['custom_commands'] %}
         {% include 'pages/form_options/Custom_Options.html' %}
       {% endfor %}
     </div>
     {% endif %}
 
-    {% if output_channel_exists %}{% endif %}
+    </div>{# /commands #}
 
   </form>
 

@@ -3,6 +3,7 @@ import logging
 import json
 from typing import Optional, Any, Dict
 from aot.aot_flask.extensions import cache
+from aot.utils.timekit import iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +32,7 @@ class CacheManager:
              summary_data = {
                  'unique_id': summary_data.unique_id,
                  'summary_text': summary_data.summary_text,
-                 'timestamp': summary_data.timestamp.isoformat(),
+                 'timestamp': iso_utc(summary_data.timestamp),
                  'scope_type': summary_data.scope_type,
                  'scope_id': summary_data.scope_id,
                  'version': summary_data.version,

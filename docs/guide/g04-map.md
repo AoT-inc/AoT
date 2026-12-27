@@ -68,7 +68,7 @@ You can also open the MapTiler key page through the **API key** link in the inpu
 ### 2. Add a MapTiler map to GIS Input { #step-2 }
 
 1. In AoT, open Settings → **GIS Input** (page title: GIS Input Manager). The list is empty at first.
-2. In the **Select GIS Service** list, choose `GL: MapTiler Vector` and click **Add**.
+2. Click **Add** to open the picker, choose `GL: MapTiler Vector`, and click **Add** in the picker.
 3. Click the gear icon on the new card to open the **Input Settings: GL: MapTiler Vector** window.
    - **MapTiler API Key**: the key you copied in step 1
    - **Map Channel Settings**: each channel (Streets, Outdoor, Satellite, Hybrid, Ocean, Topo) has a **Status** switch. Turn on
@@ -80,7 +80,7 @@ You can also open the MapTiler key page through the **API key** link in the inpu
 
 ### 3. Overlay other maps (optional) { #step-3 }
 
-If you add more maps from the same **Select GIS Service** list and **Activate** them, they appear under the **Layers** button on the map screen.
+If you add more maps the same way (**Add** → picker) and **Activate** them, they appear under the **Layers** button on the map screen.
 In the layers window, you choose only one **Base Map** at a time, and you can turn on several **Overlay** maps on top of the background.
 The background you chose last is remembered and appears again the next time you open the map.
 

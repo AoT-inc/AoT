@@ -249,7 +249,7 @@ class User(UserMixin, CRUDMixin, db.Model):
         return cls.resolve_api_key(raw_key)[0]
 
     def issue_api_key(self, name=None, scope=None, tool_profile=None,
-                      tool_modules=None):
+                      tool_modules=None, approval_channel=None):
         """이 사용자에게 새 API 키를 하나 **추가** 발급한다.
 
         기존 키는 건드리지 않는다 — 그것이 이 테이블이 생긴 이유다. 반환값은
@@ -265,10 +265,14 @@ class User(UserMixin, CRUDMixin, db.Model):
         운영에 더 켤 설정 모듈(화면 체크박스). 모르는 값·빈 값은 운영으로 좁힌다
         (scope 와 같은 원칙, user_api_key.tool_profile_columns).
 
+        approval_channel 은 이 키로 보낸 승인을 어디까지 받는가(APPROVAL_CHANNELS).
+        안 주면 채팅·음성 승인이다. 모르는 값은 화면 승인만으로 좁힌다.
+
         커밋은 하지 않는다. 호출자가 자기 트랜잭션 경계에서 커밋한다.
         """
         from aot.databases import set_api_key
-        from .user_api_key import (SCOPE_FULL, SCOPE_READONLY, SCOPES, UserAPIKey,
+        from .user_api_key import (APPROVAL_CHANNELS, APPROVAL_WEB,
+                                   SCOPE_FULL, SCOPE_READONLY, SCOPES, UserAPIKey,
                                    tool_profile_columns)
 
         raw_key = set_api_key(128)
@@ -282,6 +286,9 @@ class User(UserMixin, CRUDMixin, db.Model):
             row.scope = scope if scope in SCOPES else SCOPE_READONLY
         row.tool_profile, row.tool_modules = tool_profile_columns(
             tool_profile, tool_modules)
+        if approval_channel:
+            row.approval_channel = (approval_channel if approval_channel in APPROVAL_CHANNELS
+                                    else APPROVAL_WEB)
         db.session.add(row)
         return raw_key
 

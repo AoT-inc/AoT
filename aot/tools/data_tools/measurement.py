@@ -34,8 +34,10 @@ from aot.databases.models import GeoShape
 from aot.databases.models import Input
 from aot.databases.models import Misc
 from aot.databases.models import Output
+from aot.utils.device_values import value_owning_devices
 from aot.utils.influx import read_influxdb_list
 from ._shims import tz_scoped
+from .measurement_calibration import MeasurementCalibrationMixin
 from aot.utils.system_pi import return_measurement_info
 from aot.utils.tools import return_energy_usage
 from datetime import datetime
@@ -44,7 +46,7 @@ from datetime import timezone
 from sqlalchemy import or_
 
 
-class MeasurementToolsMixin:
+class MeasurementToolsMixin(MeasurementCalibrationMixin):
 
     @classmethod
     def _check_influxdb_available(cls):
@@ -660,6 +662,8 @@ class MeasurementToolsMixin:
                         # 통계는 전체 기준이다.
                         if window:
                             _row["period"] = window['period']
+                        elif not is_function and not is_output:
+                            cls._apply_valid_calibration(_row, dev, channel, unit)
                         if len(readings) > _keep and not brief:
                             _row["readings_shown"] = (
                                 "latest %d of %d; stats cover all %d. Pass limit "
@@ -2296,6 +2300,8 @@ class MeasurementToolsMixin:
                     out['other_weather_devices'] = others
                 if _pick_info:
                     out['weather_pick'] = _pick_info
+                if not _leads:
+                    cls._apply_now_calibration(out, target_shape, chosen, time_range)
                 _ended = brief and cls._period_ended(time_range, target_shape.unique_id)
                 if _ended:
                     out['period_ended'] = True
@@ -3088,16 +3094,7 @@ class MeasurementToolsMixin:
                 result["source_basis"] = site_fc["basis"]
                 result["source_basis_text"] = site_fc["basis_text"]
                 result["source_segments"] = site_fc["segments"]
-                cal = site_fc["calibration"]
-                if cal["applied"]:
-                    # 현장 관측으로 고친 값이다 — 원본(모델 값)이 아니라는 것과 무엇을 고쳤는지만 알린다.
-                    result["forecast_calibration"] = {"applied": True, "adjusted": cal["variables"],
-                                                      "revision": cal["rev"]}
-                    notes.append("Values marked by `forecast_calibration` are the model forecast adjusted to this "
-                                 "site's own weather-station history (adjusted: %s); other variables are unadjusted."
-                                 % ", ".join(cal["variables"]))
-                else:
-                    result["forecast_calibration"] = {"applied": False}
+                cls._mark_forecast_calibration(result, notes, site_fc["calibration"])
             else:
                 result["source_basis"] = "coordinate_query"
                 result["source_basis_text"] = ("this place is not inside a site with a forecast source or map weather "
@@ -3401,7 +3398,7 @@ class MeasurementToolsMixin:
         한 곳에 둔다(두 판정자가 갈라지면 느슨한 쪽이 실질 판정이 된다).
         """
         try:
-            period = float(device.period) if device.period else None
+            period = float(getattr(device, 'period', None) or 0) or None  # devices have no period
         except (TypeError, ValueError):
             period = None
         threshold = cls._FRESHNESS_MIN_AGE_S
@@ -3590,7 +3587,8 @@ class MeasurementToolsMixin:
             from aot.services.resolvers.device_resolver import ai_excluded
             from aot.services.resolvers.device_resolver import (
                 device_status_info, is_reliable_sensor)
-            devices = [d for d in Input.query.filter_by(is_activated=True).all()
+            devices = [d for d in (Input.query.filter_by(is_activated=True).all()
+                                   + [x for x in value_owning_devices() if x.is_activated])
                        if not ai_excluded(d)]
         except Exception:                                   # noqa: BLE001
             return None
@@ -3797,17 +3795,18 @@ class MeasurementToolsMixin:
                     row, kind, derr = cls._resolve_device_target(str(device_id))
                     if derr:
                         return derr
-                    if kind != 'input':
+                    if kind not in ('input', 'device'):
                         return {"status": "error", "error": (
                             "'%s' is not a sensor input, so it has no report "
                             "freshness." % device_id)}
                     device_id = row.unique_id
                 q = q.filter(Input.unique_id == device_id)
+            extra_devices = value_owning_devices(device_id)
             # 'AI 판단에 포함' 을 끈 센서는 보지 않는다 — 지목했으면 이유를 준다.
             from aot.services.resolvers.device_resolver import (
                 AI_EXCLUDED, ai_excluded, ai_excluded_error,
                 device_status_info)
-            devices = q.all()
+            devices = q.all() + extra_devices
             if device_id and devices and ai_excluded(devices[0]):
                 return {"status": "error", "reason_code": AI_EXCLUDED,
                         "message": ai_excluded_error(devices[0])}

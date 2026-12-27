@@ -24,7 +24,8 @@ from aot.databases.models import (Conversion, DeviceMeasurements,
                                      EnergyUsage, Misc, Output, OutputChannel)
 from aot.utils.database import db_retrieve_table_daemon
 from aot.utils.influx import (average_past_seconds,
-                                 average_start_end_seconds, output_sec_on)
+                                 average_start_end_seconds, output_sec_on,
+                                 output_sec_on_many)
 from aot.utils.outputs import parse_output_information
 from aot.utils.system_pi import (
     assure_path_exists, cmd_output,
@@ -138,7 +139,10 @@ def create_settings_export(save_path=None):
                 z.write(SQL_DATABASE_AOT,
                         os.path.basename(SQL_DATABASE_AOT))
             except Exception:
-                logger.error(f"Could not find database file {SQL_DATABASE_AOT}")
+                # DB 없는 백업을 성공으로 내주지 않는다(호출부는 status != 0 을 실패로 처리).
+                msg = f"Could not find database file {SQL_DATABASE_AOT}"
+                logger.error(msg)
+                return 1, msg
 
             export_directories = [
                 (PATH_FUNCTIONS_CUSTOM, "custom_functions"),
@@ -396,8 +400,16 @@ def return_output_usage(
     output_stats['total_kwh'] = dict.fromkeys(['1d', '1w', '1m', '1m_date', '1y'], 0)
     output_stats['total_cost'] = dict.fromkeys(['1d', '1w', '1m', '1m_date', '1y'], 0)
 
+    # One read of the channel table instead of one per output; grouping keeps
+    # each output's channels in the order the per-output filter returned them.
+    channels_by_output = {}
+    for each_channel in table_output_channels.query.all():
+        channels_by_output.setdefault(each_channel.output_id, []).append(each_channel)
+
+    windows = (86400, 604800, 2629743, int(past_month_seconds), 31556926)
+    eligible = []
     for each_output in outputs:
-        output_channels = table_output_channels.query.filter(table_output_channels.output_id == each_output.unique_id).all()
+        output_channels = channels_by_output.get(each_output.unique_id, [])
         for each_channel in output_channels:
             channel_options = custom_options_values_output_channels[each_output.unique_id][each_channel.channel]
             # Dynamic multi-channel outputs (e.g. mqtt_multi) declare
@@ -406,76 +418,85 @@ def return_output_usage(
             # which causes this aggregator to skip those channels entirely,
             # so the Energy Usage / runtime page only ever shows channel 0.
             # Fall back to the template at [0] for those outputs.
-            ch_def = (dict_outputs[each_output.output_type]['channels_dict'].get(each_channel.channel)
-                      or dict_outputs[each_output.output_type]['channels_dict'].get(0)
-                      or {})
+            ch_decl = dict_outputs.get(each_output.output_type, {}).get('channels_dict', {})
+            ch_def = ch_decl.get(each_channel.channel) or ch_decl.get(0) or {}
             if ('types' in ch_def and
                     'on_off' in ch_def['types'] and
                     'amps' in channel_options):
-                past_1d_hours = output_sec_on(
-                    each_output.unique_id, 86400, output_channel=each_channel.channel) / 3600
-                past_1w_hours = output_sec_on(
-                    each_output.unique_id, 604800, output_channel=each_channel.channel) / 3600
-                past_1m_hours = output_sec_on(
-                    each_output.unique_id, 2629743, output_channel=each_channel.channel) / 3600
-                past_1m_date_hours = output_sec_on(
-                    each_output.unique_id, int(past_month_seconds), output_channel=each_channel.channel) / 3600
-                past_1y_hours = output_sec_on(
-                    each_output.unique_id, 31556926, output_channel=each_channel.channel) / 3600
+                eligible.append((each_output, each_channel, channel_options))
 
-                past_1d_kwh = table_misc.output_usage_volts * channel_options['amps'] * past_1d_hours / 1000
-                past_1w_kwh = table_misc.output_usage_volts * channel_options['amps'] * past_1w_hours / 1000
-                past_1m_kwh = table_misc.output_usage_volts * channel_options['amps'] * past_1m_hours / 1000
-                past_1m_date_kwh = table_misc.output_usage_volts * channel_options['amps'] * past_1m_date_hours / 1000
-                past_1y_kwh = table_misc.output_usage_volts * channel_options['amps'] * past_1y_hours / 1000
+    # All windows for all channels in one query per window (was 5 queries and 5
+    # daemon state calls per channel). None → InfluxDB v1 or a failed query:
+    # the per-channel path below gives the answers it always gave.
+    secs_on = output_sec_on_many(
+        [(o.unique_id, c.channel) for o, c, _ in eligible], windows)
 
-                if each_output.unique_id not in output_stats:
-                    output_stats[each_output.unique_id] = {}
-                output_stats[each_output.unique_id][each_channel.unique_id] = {
-                    '1d': {
-                        'hours_on': past_1d_hours,
-                        'kwh': past_1d_kwh,
-                        'cost': table_misc.output_usage_cost * past_1d_kwh
-                    },
-                    '1w': {
-                        'hours_on': past_1w_hours,
-                        'kwh': past_1w_kwh,
-                        'cost': table_misc.output_usage_cost * past_1w_kwh
-                    },
-                    '1m': {
-                        'hours_on': past_1m_hours,
-                        'kwh': past_1m_kwh,
-                        'cost': table_misc.output_usage_cost * past_1m_kwh
-                    },
-                    '1m_date': {
-                        'hours_on': past_1m_date_hours,
-                        'kwh': past_1m_date_kwh,
-                        'cost': table_misc.output_usage_cost * past_1m_date_kwh
-                    },
-                    '1y': {
-                        'hours_on': past_1y_hours,
-                        'kwh': past_1y_kwh,
-                        'cost': table_misc.output_usage_cost * past_1y_kwh
-                    }
-                }
+    for each_output, each_channel, channel_options in eligible:
+        if secs_on is not None:
+            _sec = secs_on[(str(each_output.unique_id), int(each_channel.channel))]
+        else:
+            _sec = {w: output_sec_on(each_output.unique_id, w,
+                                     output_channel=each_channel.channel)
+                    for w in windows}
+        past_1d_hours = _sec[windows[0]] / 3600
+        past_1w_hours = _sec[windows[1]] / 3600
+        past_1m_hours = _sec[windows[2]] / 3600
+        past_1m_date_hours = _sec[windows[3]] / 3600
+        past_1y_hours = _sec[windows[4]] / 3600
 
-                output_stats['total_duration']['1d'] += past_1d_hours
-                output_stats['total_duration']['1w'] += past_1w_hours
-                output_stats['total_duration']['1m'] += past_1m_hours
-                output_stats['total_duration']['1m_date'] += past_1m_date_hours
-                output_stats['total_duration']['1y'] += past_1y_hours
+        past_1d_kwh = table_misc.output_usage_volts * channel_options['amps'] * past_1d_hours / 1000
+        past_1w_kwh = table_misc.output_usage_volts * channel_options['amps'] * past_1w_hours / 1000
+        past_1m_kwh = table_misc.output_usage_volts * channel_options['amps'] * past_1m_hours / 1000
+        past_1m_date_kwh = table_misc.output_usage_volts * channel_options['amps'] * past_1m_date_hours / 1000
+        past_1y_kwh = table_misc.output_usage_volts * channel_options['amps'] * past_1y_hours / 1000
 
-                output_stats['total_kwh']['1d'] += past_1d_kwh
-                output_stats['total_kwh']['1w'] += past_1w_kwh
-                output_stats['total_kwh']['1m'] += past_1m_kwh
-                output_stats['total_kwh']['1m_date'] += past_1m_date_kwh
-                output_stats['total_kwh']['1y'] += past_1y_kwh
+        if each_output.unique_id not in output_stats:
+            output_stats[each_output.unique_id] = {}
+        output_stats[each_output.unique_id][each_channel.unique_id] = {
+            '1d': {
+                'hours_on': past_1d_hours,
+                'kwh': past_1d_kwh,
+                'cost': table_misc.output_usage_cost * past_1d_kwh
+            },
+            '1w': {
+                'hours_on': past_1w_hours,
+                'kwh': past_1w_kwh,
+                'cost': table_misc.output_usage_cost * past_1w_kwh
+            },
+            '1m': {
+                'hours_on': past_1m_hours,
+                'kwh': past_1m_kwh,
+                'cost': table_misc.output_usage_cost * past_1m_kwh
+            },
+            '1m_date': {
+                'hours_on': past_1m_date_hours,
+                'kwh': past_1m_date_kwh,
+                'cost': table_misc.output_usage_cost * past_1m_date_kwh
+            },
+            '1y': {
+                'hours_on': past_1y_hours,
+                'kwh': past_1y_kwh,
+                'cost': table_misc.output_usage_cost * past_1y_kwh
+            }
+        }
 
-                output_stats['total_cost']['1d'] += table_misc.output_usage_cost * past_1d_kwh
-                output_stats['total_cost']['1w'] += table_misc.output_usage_cost * past_1w_kwh
-                output_stats['total_cost']['1m'] += table_misc.output_usage_cost * past_1m_kwh
-                output_stats['total_cost']['1m_date'] += table_misc.output_usage_cost * past_1m_date_kwh
-                output_stats['total_cost']['1y'] += table_misc.output_usage_cost * past_1y_kwh
+        output_stats['total_duration']['1d'] += past_1d_hours
+        output_stats['total_duration']['1w'] += past_1w_hours
+        output_stats['total_duration']['1m'] += past_1m_hours
+        output_stats['total_duration']['1m_date'] += past_1m_date_hours
+        output_stats['total_duration']['1y'] += past_1y_hours
+
+        output_stats['total_kwh']['1d'] += past_1d_kwh
+        output_stats['total_kwh']['1w'] += past_1w_kwh
+        output_stats['total_kwh']['1m'] += past_1m_kwh
+        output_stats['total_kwh']['1m_date'] += past_1m_date_kwh
+        output_stats['total_kwh']['1y'] += past_1y_kwh
+
+        output_stats['total_cost']['1d'] += table_misc.output_usage_cost * past_1d_kwh
+        output_stats['total_cost']['1w'] += table_misc.output_usage_cost * past_1w_kwh
+        output_stats['total_cost']['1m'] += table_misc.output_usage_cost * past_1m_kwh
+        output_stats['total_cost']['1m_date'] += table_misc.output_usage_cost * past_1m_date_kwh
+        output_stats['total_cost']['1y'] += table_misc.output_usage_cost * past_1y_kwh
 
     return output_stats
 

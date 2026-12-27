@@ -131,6 +131,24 @@ def invalidate_misc_cache():
     _bump_generation(_MISC_GEN_KEY)
 
 
+def invalidate_dashboards_cache():
+    """Expire the dashboards list cache right after a dashboard add/mod/del/copy/lock/sort.
+
+    Same pattern as invalidate_misc_cache(): clear this worker's slot and bump the
+    shared generation so other workers reload too. The cache keeps ALL dashboards;
+    scope filtering stays outside of it.
+    """
+    _dashboards_cache['objs'] = None
+    _dashboards_cache['ts'] = 0.0
+    # Apps without the flask_caching extension (minimal test apps) have no shared
+    # generation to bump; the local slot is already cleared, so just skip it.
+    # Only the missing-extension case is tolerated, other errors propagate.
+    from flask import current_app, has_app_context
+    if has_app_context() and 'cache' not in current_app.extensions:
+        return
+    _bump_generation(_DASHBOARDS_GEN_KEY)
+
+
 def _cached_dashboards():
     def _load():
         try:

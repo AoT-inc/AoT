@@ -371,6 +371,15 @@
       }
     }
 
+    // Delete must not depend on the settings form: when it never loaded (e.g. the
+    // input's driver is not installed here) post the card's own form, which
+    // carries the CSRF token and input_id — all input_delete reads.
+    if (!$form.length && action === 'input_delete') {
+      var delMatch = /^mod_input_form_(.+)$/.exec(formId || '');
+      var cardEl = delMatch ? document.getElementById('form_input_' + delMatch[1]) : null;
+      if (cardEl) $form = $(cardEl);
+    }
+
     if (!$form.length) {
       window.showToast('Error: form not found for action ' + action, 'error');
       return false;
@@ -494,15 +503,24 @@
             }
             if (action === 'delete_action' && 'action_id' in data.data) {
               document.getElementById("mod_action_" + data.data.action_id).remove();
-              popup_response(data);
             }
             if (action === 'add_action' && 'page_refresh' in data.data && data.data.page_refresh) {
               $.ajax({
                 type: "GET",
                 url: '/input?input_type=actions&input_id=' + data.data.input_id + '&action_id=' + data.data.action_id,
                 success: function (new_options) {
-                  document.getElementById('mod_input_actions_' + data.data.input_id).insertAdjacentHTML('beforeend', (new_options));
-                  popup_response(data);
+                  // The grid's MutationObserver (init_gridstack_actions) registers and
+                  // sizes the appended card.
+                  var gridEl = document.getElementById('mod_function_actions_' + data.data.input_id);
+                  var newItem = $('<div>').html((new_options || '').trim()).children('.grid-stack-item')[0];
+                  if (gridEl && newItem) {
+                    gridEl.appendChild(newItem);
+                    popup_response(data);
+                  } else {
+                    refreshModalOptions('input', data.data.input_id, function () {
+                      popup_response(data);
+                    });
+                  }
                 },
                 error: function () {
                   window.showToast('Error: Could not get Input Actions', 'error');

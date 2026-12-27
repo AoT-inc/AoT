@@ -122,22 +122,24 @@ def _load_input_module(filename):
 
 @pytest.mark.parametrize('filename', _PURE_LISTENER_MODULES)
 class TestPureListenerInputsExposeFreshnessOverride:
-    """폴링 주기가 없는 리스너 입력은 listener 플래그 + 유효 수명 필드만 노출한다."""
+    """리스너 입력은 listener 플래그 + 주기(기대 간격)·유효 수명 필드를 노출한다."""
 
     def test_listener_플래그가_켜져_있다(self, filename):
         info = _load_input_module(filename).INPUT_INFORMATION
         assert info.get('listener') is True
 
-    def test_측정_선택과_유효_수명_필드가_보인다(self, filename):
+    def test_측정_선택과_주기_필드가_보인다(self, filename):
+        """2026-12-18: 주기 칸을 모든 입력에서 같은 자리에 보인다.
+
+        리스너는 주기로 폴링하지 않지만(get_measurement 미재정의 → has_loop False),
+        값이 들어오는 **기대 간격**으로서 신선도 판정의 출발값이 된다. 숨겨 두면
+        사용자가 못 보는 기본값(15·60초)으로 판정돼 멀쩡한 값이 흐려졌다.
+        주기 칸이 켜지면 Period.html 이 유효 수명 칸도 함께 그린다.
+        """
         info = _load_input_module(filename).INPUT_INFORMATION
         enabled = info.get('options_enabled', [])
         assert 'measurements_select' in enabled
-        assert 'max_age_only' in enabled
-
-    def test_실제로_폴링에_쓰이는_period_필드는_없다(self, filename):
-        """get_measurement() 를 오버라이드하지 않으므로 표준 period 는 무의미하다."""
-        info = _load_input_module(filename).INPUT_INFORMATION
-        assert 'period' not in info.get('options_enabled', [])
+        assert 'period' in enabled
 
 
 @pytest.mark.parametrize('filename', _LISTENER_WITH_PERIOD_FIELD_MODULES)

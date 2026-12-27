@@ -1292,9 +1292,16 @@ class PostUrlTest(_NetBase):
         # 모든 응답에 실리는 `now`(현재 시각 `farm_local`) 는 숫자로만 이루어진 값이라 소수 초 등에
         # 우연히 '500' 이 들어갈 수 있다(2026-11-12 CI 오탐). 새어 나감을 보는 대상이 아니므로
         # 부분 문자열 검사에서 빼고, 대신 그 안에 시각·시간대 외의 것이 없음만 따로 확인한다.
-        rest = {k: v for k, v in out.items() if k != 'now'}
+        # `server_host`(이 서버의 컨테이너 호스트 이름) 도 같다 — 임의 문자열이라 '500' 이 들어갈 수 있다
+        # (2026-12-23 main CI 오탐). 같은 방식으로 부분 문자열 검사에서 빼고, 호스트 이름 한 토막일 뿐
+        # URL·경로·질의·주소가 아님을 따로 확인한다.
+        rest = {k: v for k, v in out.items() if k not in ('now', 'server_host')}
         if 'now' in out:
             self.assertEqual(set(out['now']), {'farm_local', 'tz'})
+        if 'server_host' in out:
+            self.assertRegex(out['server_host'], r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
+            for leak in ('SECRETBODY', 'HEADERVALUE', 'TOKEN', PUB, HOST):
+                self.assertNotIn(leak, out['server_host'])
         blob = json.dumps(rest)
         for leak in ('500', 'SECRETBODY', 'HEADERVALUE', 'TOKEN', PUB, HOST, '127.0.0.1'):
             self.assertNotIn(leak, blob)

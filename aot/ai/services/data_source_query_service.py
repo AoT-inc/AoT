@@ -52,6 +52,12 @@ _FAMILIES = {
     'smartfarmkorea_outdoor':   {'client': 'smartfarmkorea', 'key_param': 'serviceKey', 'key_required': True},
     'smartfarmkorea_livestock': {'client': 'smartfarmkorea', 'key_param': 'serviceKey', 'key_required': True},
     'ext_openmeteo':            {'client': 'openmeteo',      'key_param': 'apikey',     'key_required': False},
+    # pass_config: the client also receives the source config and the row limit
+    # (it pages on the provider side and honours per-source switches).
+    'ext_rda_pest_ref':         {'client': 'rda_pest_ref',   'key_param': 'serviceKey', 'key_required': True,
+                                 'pass_config': True},
+    'ext_ncpms_ref':            {'client': 'ncpms_ref',      'key_param': 'apiKey',     'key_required': True,
+                                 'pass_config': True},
 }
 
 _QUERYABLE_PRESETS = tuple(_FAMILIES)
@@ -65,6 +71,12 @@ _PRESET_ANSWERS = {
                  '토양 깊이별 온도·수분, 기준증발산량 ET0, 그리고 과거 기후의 월별 집계. '
                  'weather.now 는 설치된 기상 센서만 읽으므로 **센서가 없는 설치에서는 이것이 '
                  '직접 조회 근거다.** 토양값과 ET0 는 센서 유무와 무관하게 여기서만 나온다.',
+    'ext_rda_pest_ref': 'Expert-labelled crop disease/pest reference examples (about 30 crops): '
+                        'official names with English/scientific names, affected part, pest stage, '
+                        'and a short-lived photo link. Reference only — not a diagnosis.',
+    'ext_ncpms_ref': 'NCPMS reference text per disease/pest: symptoms, cause and conditions, '
+                     'prevention, biological and chemical control as the provider wrote it. '
+                     'Reference only — not a diagnosis or a spraying recommendation.',
 }
 
 
@@ -101,6 +113,10 @@ def _client_for(preset_key):
     fam = _FAMILIES.get(preset_key) or {}
     if fam.get('client') == 'openmeteo':
         from aot.ai.context.ext import openmeteo_client as mod
+    elif fam.get('client') == 'rda_pest_ref':
+        from aot.ai.context.ext import rda_pest_ref_client as mod
+    elif fam.get('client') == 'ncpms_ref':
+        from aot.ai.context.ext import ncpms_ref_client as mod
     else:
         from aot.ai.context.ext import smartfarmkorea_client as mod
     return mod.operations_for_preset, mod.fetch_operation
@@ -119,6 +135,14 @@ _PRESET_NOTES = {
                   'soil moisture is m³/m³ (0.27), NOT percent. The first row reports '
                   'which grid cell answered and its elevation; in hilly terrain check '
                   'it against the farm before trusting the temperatures.'),
+    'ext_rda_pest_ref': ('crop may be Korean or English. Start with disease_codes / pest_codes '
+                         'for the candidate names, then *_images for examples. These are reference '
+                         'examples, never a diagnosis of the user\'s plant. image_url expires at '
+                         'image_expires_at: show it now, never save it in notes or the library.'),
+    'ext_ncpms_ref': ('Names are Korean. Find with disease_search / pest_search, then pass the row\'s '
+                      'detail_key to *_detail. chemical_control is the provider\'s text as retrieved '
+                      '(retrieved_at): quote it with its source, do not turn it into a dose or a '
+                      'recommendation; product labels and local registration decide.'),
 }
 
 
@@ -149,6 +173,11 @@ def source_config(source_id):
         if src.source_id == source_id:
             return dict(cfg)
     return {}
+
+
+def _client_module(preset_key):
+    import sys
+    return sys.modules.get(_client_for(preset_key)[0].__module__)
 
 
 def _operations(preset_key):
@@ -188,7 +217,7 @@ def describe_all():
     return out
 
 
-def _trim(rows, columns, limit):
+def _trim(rows, columns, limit, max_cell=_MAX_CELL):
     keep = None
     if columns:
         keep = [c.strip() for c in columns] if not isinstance(columns, str) else \
@@ -206,7 +235,7 @@ def _trim(rows, columns, limit):
             if keep and k not in keep:
                 continue
             sv = str(v)
-            clean[k] = sv[:_MAX_CELL] + '…' if len(sv) > _MAX_CELL else v
+            clean[k] = sv[:max_cell] + '…' if len(sv) > max_cell else v
         if clean:
             out.append(clean)
     return out
@@ -271,12 +300,25 @@ def query(source_id, operation, params=None, limit=_DEFAULT_LIMIT, columns=None)
         limit = max(1, min(int(limit), _MAX_LIMIT))
     except (TypeError, ValueError):
         limit = _DEFAULT_LIMIT
+    # 사진처럼 한 행이 무거운 동작은 더 낮은 상한을 둔다(응답 크기).
+    limit = min(limit, op_def.get('max_limit') or _MAX_LIMIT)
 
     _, fetch_operation = _client_for(cfg['preset_key'])
-    records, err = fetch_operation(operation, call_params, operations=ops)
+    if fam.get('pass_config'):
+        records, err = fetch_operation(operation, call_params, operations=ops,
+                                       source_config=cfg, limit=limit)
+    else:
+        records, err = fetch_operation(operation, call_params, operations=ops)
     if err:
         return None, err
     records = list(records or [])
+    # 제공처가 쪽 단위로 돌려주는 계열은 첫 행에 전체 건수를 싣는다(데이터 행이 아니다).
+    provider_total = None
+    if records and isinstance(records[0], dict) and records[0].get('_meta'):
+        provider_total = records.pop(0).get('total_count')
+    if columns in (None, '') and fam.get('pass_config'):
+        # 기본은 이름·라벨만 — 원 코드는 columns='*' 나 이름을 댈 때만.
+        columns = list(getattr(_client_module(cfg['preset_key']), 'DEFAULT_COLUMNS', ()) or []) or None
     # Open-Meteo 는 첫 행에 "어느 격자가 답했는지" 를 싣는다(데이터 행이 아니다).
     # 그대로 두면 limit 을 한 칸 먹고 total_available 도 하나 부풀어, 25행을
     # 청하면 24행의 예보만 온다. 별도 `meta` 로 떼어 낸다.
@@ -284,7 +326,9 @@ def query(source_id, operation, params=None, limit=_DEFAULT_LIMIT, columns=None)
     if records and isinstance(records[0], dict) and 'grid_latitude' in records[0]:
         meta = {k: v for k, v in records.pop(0).items() if v not in (None, '')}
     total = len(records)
-    rows = _trim(records, columns, limit)
+    if isinstance(provider_total, int) and provider_total > total:
+        total = provider_total
+    rows = _trim(records, columns, limit, max_cell=op_def.get('max_cell') or _MAX_CELL)
     payload = {
         'rows': rows,
         'returned': len(rows),
@@ -302,7 +346,7 @@ def query(source_id, operation, params=None, limit=_DEFAULT_LIMIT, columns=None)
     if total > len(rows):
         payload['truncated'] = ("Showing %d of %d rows. Narrow the parameters (or raise "
                                 "limit, max %d) — do NOT treat this as the complete set."
-                                % (len(rows), total, _MAX_LIMIT))
+                                % (len(rows), total, op_def.get('max_limit') or _MAX_LIMIT))
     # 출처 표기 — CC BY 자료는 값을 보여 주는 자리 옆에 밝혀야 한다.
     # 답변을 쓰는 것은 모델이고 모델은 이 응답에 실린 것만 아므로 여기서 싣는다.
     source_attribution.apply(payload, cfg, cfg.get('preset_key'))

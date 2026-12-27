@@ -1,0 +1,23 @@
+{#- The add-widget form body for one widget type, served on demand by
+    GET /dashboard/<d>/add_widget_options/<type> when that type is picked.
+    The page used to ship this for EVERY widget type (~0.9 MB, measured
+    2026-11-24). `each_widget` is the widget TYPE name here, as in the loop in
+    dashboard.html that this replaces. -#}
+{%- set dict_options = dict_widgets[each_widget] -%}
+{%- set custom_options_values = [] -%}
+{%- set force_default_value = true -%}
+<div class="aot-modal-container">
+  {% include 'pages/dashboard_options/TEMPLATE_OPTIONS_WIDGET_ADD.html' %}
+</div>
+
+{% if 'custom_options' in dict_widgets[each_widget] %}
+<div class="aot-modal-section-title">{{_('User Options')}}</div>
+<div class="aot-modal-container">
+  {% if 'custom_options_message' in dict_options %}
+    {% include 'pages/form_options/Custom_Options_Message.html' %}
+  {% endif %}
+  {% for each_option in dict_widgets[each_widget]['custom_options'] %}
+    {% include 'pages/form_options/Custom_Options.html' %}
+  {% endfor %}
+</div>
+{% endif %}

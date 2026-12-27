@@ -16,7 +16,6 @@ import logging
 import flask_login
 from flask import Blueprint, jsonify, request
 
-from aot.aot_flask.routes_static import inject_variables
 from aot.aot_flask.utils import utils_general
 
 logger = logging.getLogger('aot.aot_flask.routes_access')
@@ -30,7 +29,9 @@ blueprint = Blueprint('routes_access',
 @blueprint.context_processor
 @flask_login.login_required
 def inject_dictionary():
-    return inject_variables()
+    # inject_variables 는 routes_static 의 app_context_processor 로 모든 렌더에
+    # 이미 실린다. 다시 부르면 같은 값을 렌더마다 한 번 더 계산한다. 로그인 확인만 남긴다.
+    return {}
 
 
 def _resource_name(resource_type, resource_uuid):
@@ -40,13 +41,20 @@ def _resource_name(resource_type, resource_uuid):
     (uuid 재사용). `check_scope_grants.py` 의 `orphan-grant` 가 사후에 보지만,
     만들지 않는 편이 낫다.
     """
-    from aot.databases.models import Dashboard, GeoFacility, GeoMap, Tab
+    from aot.databases.models import (CustomController, Dashboard, GeoFacility,
+                                      GeoMap, Tab)
     models = {'tab': Tab, 'dashboard': Dashboard,
-              'geo_map': GeoMap, 'geo_facility': GeoFacility}
+              'geo_map': GeoMap, 'geo_facility': GeoFacility,
+              'device': CustomController}
     model = models.get(resource_type)
     if model is None:
         return None
     row = model.query.filter(model.unique_id == resource_uuid).first()
+    if row is not None and resource_type == 'device':
+        # 장치 종류만 받는다 — 일반 Function·Input·Output 은 자기 탭으로 판정한다.
+        from aot.utils.functions import device_module_names
+        if row.device not in device_module_names():
+            return None
     return (getattr(row, 'name', None) or resource_uuid) if row else None
 
 

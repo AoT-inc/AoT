@@ -976,9 +976,17 @@ class ProfileLoaderMixin:
                         '출력 %d개 자동 등록에서 제외', len(_unrelated))
                     foreign_paired_ids |= _unrelated
             except Exception:
-                self.logger.debug(
-                    'actuator_paired 시설 범위 판정 실패 — 필터 없이 진행',
-                    exc_info=True)
+                # 시설을 정한 코디네이터가 범위를 판정하지 못했으면 **아무것도
+                # 데려오지 않는다.** 예전에는 "필터 없이 진행" 해 다른 시설 슬롯에
+                # 매인 출력까지 편입돼 매 사이클 명령이 나갔다(검토 E-1,
+                # 2026-12-19 — 2026-09-22 시설 간 오염과 같은 종류). 시설 경로
+                # (`by_id`)로 등록된 장치는 영향이 없고, 다음 다시 읽기에서 판정이
+                # 서면 돌아온다. 기본 로그 레벨(ERROR)에서도 보이게 남긴다.
+                skipped = {o.unique_id for o in paired_outputs} - set(by_id)
+                foreign_paired_ids |= skipped
+                self.logger.error(
+                    'actuator_paired 시설 범위 판정 실패 — 이번에는 자동 발견 출력 '
+                    '%d개를 편입하지 않습니다', len(skipped), exc_info=True)
 
         # 사용자가 자동 제어에서 뺀 장치 — 시설 경로(섹션 1)가 거르는 것과 **같은
         # 목록**을 자동 발견에도 건다. 안 걸면 화면에서 껐는데 발견 경로가 같은

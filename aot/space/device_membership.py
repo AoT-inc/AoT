@@ -369,13 +369,22 @@ def area_choices():
     rows = GeoShape.query.filter(
         GeoShape.type.in_(_CONTAINER_TYPES)).order_by(GeoShape.id).all()
 
+    # 판정은 구역마다지만 읽는 것은 지도마다 같다 — 마커·지도 도형 전량을
+    # 지도당 한 번만 읽어 넘긴다(2026-12-19 실측: 구역 64개에 2.6초, 대부분이
+    # 같은 지도를 구역 수만큼 다시 읽는 시간이었다).
+    markers_by_map, shapes_by_map = {}, {}
     out = []
     for shape in rows:
         props = (_feature(shape).get('properties') or {})
         name = (props.get('label_name') or props.get('name') or '').strip()
         if not name:
             continue
-        if not _area_has_anything(shape):
+        if shape.geo_id not in markers_by_map:
+            markers_by_map[shape.geo_id] = load_markers(shape.geo_id)
+            shapes_by_map[shape.geo_id] = GeoShape.query.filter(
+                GeoShape.geo_id == shape.geo_id).all()
+        if not _area_has_anything(shape, markers=markers_by_map[shape.geo_id],
+                                  map_shapes=shapes_by_map[shape.geo_id]):
             continue
         where = maps.get(shape.geo_id) or ''
         out.append({'value': shape.unique_id,
@@ -391,17 +400,20 @@ def area_choices():
     return out
 
 
-def _area_has_anything(shape):
+def _area_has_anything(shape, markers=None, map_shapes=None):
     """이 구역을 골랐을 때 화면에 뭐라도 남는가 — 싼 판정.
 
     장치가 없어도 노트가 있으면 고를 값이 있다("3-2 구역의 기록만 보기").
     둘 다 없으면 고르는 순간 모든 목록이 빈다.
+
+    `markers`·`map_shapes` 는 같은 지도의 `load_markers` 결과와 도형 전량 —
+    넘기면 다시 읽지 않는다(답은 같다).
     """
     from aot.databases.models import Notes
 
-    inside = {sh.unique_id for sh in _shapes_inside(shape)}
+    inside = {sh.unique_id for sh in _shapes_inside(shape, map_shapes=map_shapes)}
     inside.add(shape.unique_id)
-    if device_ids_in_shape(shape) or _bound_device_ids(inside):
+    if device_ids_in_shape(shape, markers=markers) or _bound_device_ids(inside):
         return True
 
     # 공간에 붙은 노트. 좌표로만 찍힌 노트는 여기서 보지 않는다 — 그것까지
@@ -411,17 +423,19 @@ def _area_has_anything(shape):
         Notes.target_id.in_(facility_identity_ids(inside))).first() is not None
 
 
-def _shapes_inside(area_shape):
+def _shapes_inside(area_shape, map_shapes=None):
     """읽기 도구 한 번 동안은 같은 구역을 한 번만 푼다 (`call_scope`) — 지도 도형 전체 적재가 호출마다 있다.
 
     돌려주는 목록은 호출부가 바꾸지 않는다(집합·순회만)."""
     from aot.utils import call_scope
     return call_scope.memo(('shapes_inside', area_shape.geo_id, area_shape.unique_id),
-                           lambda: _shapes_inside_rows(area_shape))
+                           lambda: _shapes_inside_rows(area_shape, map_shapes))
 
 
-def _shapes_inside_rows(area_shape):
+def _shapes_inside_rows(area_shape, map_shapes=None):
     """구역 폴리곤 안에 있는 같은 지도의 도형들(자기 자신 포함).
+
+    `map_shapes` 는 같은 지도의 도형 전량(아래 조회와 같은 것) — 넘기면 다시 읽지 않는다.
 
     판정은 대표점(representative point)으로 한다. 완전 포함을 요구하면 경계에
     걸친 시설이 빠지고, 교차를 허용하면 옆 구역이 딸려 온다.
@@ -438,9 +452,11 @@ def _shapes_inside_rows(area_shape):
     except Exception:
         return []
 
+    if map_shapes is None:
+        map_shapes = GeoShape.query.filter(
+            GeoShape.geo_id == area_shape.geo_id).all()
     out = []
-    for other in GeoShape.query.filter(
-            GeoShape.geo_id == area_shape.geo_id).all():
+    for other in map_shapes:
         if other.unique_id == area_shape.unique_id:
             out.append(other)
             continue
@@ -870,7 +886,12 @@ def maps_for_device(device_unique_id):
     (바인딩 우선, 이력 없을 때만 레거시) 게이트웨이에서 받는다.
     """
     from aot.space.device_binding import shapes_for_device
+    from aot.space.device_location import request_memo
 
+    # The option form's route and its template both ask (see request_memo).
+    memo = request_memo('_device_maps')
+    if memo is not None and device_unique_id in memo:
+        return list(memo[device_unique_id])
     out = []
     pl = _locate_device(device_unique_id)
     if pl is not None:
@@ -881,6 +902,8 @@ def maps_for_device(device_unique_id):
                       if x.type in _MARKER_TYPES), key=lambda x: x.id or 0):
         if sh.geo_id and sh.geo_id not in out:
             out.append(sh.geo_id)
+    if memo is not None:
+        memo[device_unique_id] = list(out)
     return out
 
 

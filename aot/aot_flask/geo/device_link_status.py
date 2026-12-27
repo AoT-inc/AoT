@@ -19,6 +19,8 @@
 
 import logging
 from typing import Dict, List, Optional, Set, Tuple
+from aot.utils.timekit import iso_utc
+from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
@@ -474,9 +476,52 @@ def _prefetch_channels(specs, max_age: int) -> Dict[tuple, tuple]:
 def _ts_text(ts) -> Optional[str]:
     if ts is None:
         return None
+    if isinstance(ts, datetime):
+        return iso_utc(ts)
     if hasattr(ts, 'isoformat'):
         return ts.isoformat()
     return str(ts)
+
+
+# ── "한 번도 응답한 적 없는" 장치 ──────────────────────────────────────────
+# LoRaWAN Output 은 명령에 확인(confirm)이 오지 않으면 'fault' 가 되지만, 그 표식은
+# 다음 명령이 오면 지워지고(begin_command) 데몬 재시작으로도 사라진다. 그래서 아직
+# join 도 못 한 장치가 'off' 로 돌아와 정상처럼 그려진다. 지속되는 근거는 짝 Input 의
+# RSSI/SNR 이력(Influx)이다 — 이력이 **하나도 없으면** 그 장치는 지금까지 한 번도 들린
+# 적이 없다. 오래돼서 stale 인 것(들린 적은 있음)과는 다르다.
+# 짝(같은 DevEUI 의 링크 채널)이 없는 유선·동기 출력은 근거가 없으므로 해당하지 않는다.
+NEVER_HEARD_TTL_S: int = 30
+_never_heard_cache: Dict[str, Tuple[float, bool]] = {}
+
+
+def never_heard(unique_id: str) -> bool:
+    """링크 채널(RSSI/SNR)이 있는데 값이 한 번도 기록되지 않았으면 True.
+
+    표시 폴링(5초 주기 × 위젯 수)마다 Influx 를 치지 않도록 TTL 로 캐시한다.
+    조회가 실패하면 False — 모르는 것을 "연결 안 됨"으로 단정하지 않는다.
+    """
+    import time
+    now = time.monotonic()
+    hit = _never_heard_cache.get(unique_id)
+    if hit is not None and now - hit[0] < NEVER_HEARD_TTL_S:
+        return hit[1]
+    result = False
+    try:
+        source_id, chans = resolve_link_source(unique_id)
+        keys = [k for k in ('rssi', 'snr') if source_id and k in chans]
+        if keys:
+            result = True
+            for key in keys:
+                ts, val, _stale = _read_channel(
+                    source_id, chans[key]['measurement_id'], LINK_MAX_AGE_S)
+                if val is not None:
+                    result = False
+                    break
+    except Exception as exc:
+        logger.debug('[LinkStatus] never_heard(%s) 실패: %s', unique_id, exc)
+        result = False
+    _never_heard_cache[unique_id] = (now, result)
+    return result
 
 
 def read_link_status(unique_id: str, max_age: int = LINK_MAX_AGE_S,

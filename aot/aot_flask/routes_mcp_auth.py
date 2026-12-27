@@ -30,6 +30,7 @@ _BACK = '/settings/general?mcp_auth=1'
 
 def modal_context(user):
     """설정 > 일반 화면의 모달이 보여 줄 값."""
+    from aot.aot_flask.forms.forms_settings import API_KEY_APPROVAL_CHOICES
     cfg = mcp_central.config()
     from aot.databases.models import AIGlobalSettings, Misc
     row = AIGlobalSettings.query.first()
@@ -55,6 +56,7 @@ def modal_context(user):
         'mode': cfg.mode,
         'saved_mode': (row.mcp_auth_mode if row is not None else '') or mcp_central.MODE_CENTRAL,
         'embedded': _embedded_context(cfg, user),
+        'approval_choices': API_KEY_APPROVAL_CHOICES,
     }
 
 
@@ -87,7 +89,8 @@ def _my_api_keys(user):
             .order_by(UserAPIKey.id).all())
     out = [{'kind': 'key', 'id': r.unique_id, 'name': r.name or '',
             'profile': r.effective_tool_profile,
-            'spec': r.tool_profile_spec} for r in rows]
+            'spec': r.tool_profile_spec,
+            'approval': r.effective_approval_channel} for r in rows]
     # 인가 서버(OAuth)로 연결된 계정 — claude.ai 원격 커넥터처럼 키를 못 넣는 앱은
     # 이 연결로 들어온다(p6_83). 비어 있으면 토큰 범위로 정해진다('configuration'
     # 또는 'operations') — 화면에는 그 사실을 '토큰 범위' 로 보인다.
@@ -311,7 +314,7 @@ def mcp_key_profile():
     권한이 있어야 한다(설정 > 사용자 와 같은 문턱). 바뀐 목록은 AI 앱이 다시
     연결하거나 새 대화를 열 때부터 보인다."""
     from aot.databases.models import UserAPIKey
-    from aot.databases.models.user_api_key import tool_profile_columns
+    from aot.databases.models.user_api_key import APPROVAL_CHANNELS, tool_profile_columns
     from aot.tools.tool_registry import parse_tool_profile
     user = flask_login.current_user
     new_value = parse_tool_profile(_form_value('tool_profile'))
@@ -328,13 +331,22 @@ def mcp_key_profile():
     if new_value is None:
         flash(gettext("Choose a tool set for this key."), "error")
         return redirect('/settings/general')
-    before = row.tool_profile_spec
+    new_approval = _form_value('approval_channel')
+    if new_approval and new_approval not in APPROVAL_CHANNELS:
+        flash(gettext("Choose where requests are approved for this key."), "error")
+        return redirect('/settings/general')
+    before, before_approval = {'tool_profile': row.tool_profile_spec}, row.effective_approval_channel
     row.tool_profile, row.tool_modules = tool_profile_columns(new_value)
+    if new_approval:                             # not sent = unchanged
+        row.approval_channel = new_approval
     db.session.commit()
+    after = {'tool_profile': row.tool_profile_spec}
+    if row.effective_approval_channel != before_approval:
+        before['approval_channel'] = before_approval
+        after['approval_channel'] = row.effective_approval_channel
     audit_log(audit.API_KEY_PROFILE_CHANGE, target_type='User',
               target_id=user.unique_id, target_name=user.name,
-              detail=row.name or None, before={'tool_profile': before},
-              after={'tool_profile': row.tool_profile_spec})
+              detail=row.name or None, before=before, after=after)
     flash(gettext("Tool list changed. Reconnect the AI app or start a new chat to see it."),
           "success")
     return redirect('/settings/general')

@@ -1,3 +1,4 @@
+{% from 'pages/map/next_step_links.html' import map_next_step with context %}
 <form id="form_camera_{{each_camera.unique_id}}" method="post" action="/camera">
   {{form_mod_camera.csrf_token}}
   <input type="hidden" name="camera_id" value="{{each_camera.unique_id}}">
@@ -53,7 +54,7 @@
 
     <!-- Settings icon -->
     <div class="aot-entry-settings">
-      <a class="btn p-0" data-toggle="modal" data-target="#modal_config_{{each_camera.unique_id}}">
+      <a class="btn p-0" data-toggle="modal" data-target="#modal_config_{{each_camera.unique_id}}" aria-label="{{ _('Settings') }}">
         <i class="fas fa-cog"></i>
       </a>
     </div>
@@ -74,7 +75,7 @@
           {{_('Camera Settings')}}{% if each_camera.camera_type in dict_cameras %}:
           {{dict_cameras[each_camera.camera_type]['camera_name']}}{% endif %}
         </h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <button type="button" class="close" data-dismiss="modal" aria-label="{{ _('Close') }}">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
@@ -82,6 +83,7 @@
         {% include 'pages/data_options/camera_options.html' %}
       </div>
       <div class="modal-footer">
+        {{ map_next_step(each_camera.unique_id, aim=True) }}
         <button type="button" class="btn aot-pill-btn" data-dismiss="modal">{{_('Close')}}</button>
         <button data-form-id="form_camera_options_{{each_camera.unique_id}}" onclick="return confirm({{ _('Are you sure you want to delete?')|tojson|forceescape }}) && $(this).processRequest(this, 'camera_delete');"
           class="btn aot-pill-btn aot-pill-btn-danger" type="button">{{_('Delete')}}</button>

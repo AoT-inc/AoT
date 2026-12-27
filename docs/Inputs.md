@@ -6,9 +6,11 @@ Inputs, such as sensors, ADC signals, or the responses of commands, measure cond
 
 ### Finding a device in the add list
 
-The dropdown at the top of the page groups the supported devices by what they measure
-(Soil & Nutrient, Air Quality, Power & Energy, Weather & Light, Temperature & Humidity,
-Motion & Position, System & Other), with AoT's own devices listed first. Type in the search
+Clicking **Add** on the page opens a picker (**Input: Select**) that groups the supported
+devices by **Purpose** (Temperature & Humidity, Air Quality, Light Level, Weather, Soil
+Moisture, Water Quality, Flow, Distance & Motion, Power & Energy, Signal & Analog Input,
+System Status, General Purpose (Configurable)), **Connections** and **Maker**. Choose a
+device and click **Add** in the picker. Type in the search
 box to filter the list: it matches the device and manufacturer name, the module name, the
 interface (I2C, UART, ...), and the measurement names **in your own language** - searching
 for the translated name of a measurement finds every sensor that reports it.

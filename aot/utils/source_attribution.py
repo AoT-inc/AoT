@@ -37,6 +37,22 @@ PRESET_ATTRIBUTION = {
         'attribution': 'Weather data by Open-Meteo.com (CC BY 4.0)',
         'source_url': 'https://open-meteo.com/',
     },
+    # 공공누리 제1유형: 출처 표시 의무. 기관명·저작물명·유형을 함께 밝힌다.
+    'ext_rda_pest_ref': {
+        'attribution': ('Rural Development Administration (농촌진흥청), '
+                        '「농작물 병해충 이미지 및 AI 학습데이터」, KOGL Type 1 (공공누리 제1유형)'),
+        'source_url': 'https://www.data.go.kr/data/15179310/openapi.do',
+        'caveat': 'Reference examples with expert labels, not a diagnosis of the plant in question.',
+    },
+    # 공공누리 제2유형: 출처 표시 + 상업적 이용 금지. 비상업 여부는 키를 넣는 운영자가 판단한다
+    # (사용자 결정 2026-12-20) — 조건을 표기에 함께 싣는다. 위 제1유형 문구와 섞지 말 것.
+    'ext_ncpms_ref': {
+        'attribution': ('Rural Development Administration (농촌진흥청), 국가농작물병해충관리시스템(NCPMS), '
+                        'KOGL Type 2 (공공누리 제2유형): attribution required, non-commercial use only'),
+        'source_url': 'https://ncpms.rda.go.kr/npms/OpenApiInfo.np',
+        'caveat': ("Provider's reference text as retrieved, not a diagnosis or a spraying "
+                   "recommendation; follow the product label and local registration."),
+    },
 }
 
 # 응답에 함께 싣는 한 줄. 출처는 화면(측정값 독·소스 카드)이 표시하므로

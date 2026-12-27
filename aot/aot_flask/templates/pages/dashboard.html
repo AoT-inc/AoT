@@ -99,7 +99,7 @@
         <!-- Setting Button -->
         {% for each_dash in dashboards if each_dash.unique_id == dashboard_id %}
         <!-- Settings button fixed size -->
-        <a href="#" data-toggle="modal" class="aot-nav-tab-add text-center btn-fixed-40" data-target="#modal_config_{{ each_dash.unique_id }}">
+        <a href="#" data-toggle="modal" class="aot-nav-tab-add text-center btn-fixed-40" data-target="#modal_config_{{ each_dash.unique_id }}" aria-label="{{ _('Settings') }}">
             <i class="fa fa-cog"></i>
         </a>
         {% endfor %}
@@ -148,39 +148,17 @@
 
     {% for each_widget in dict_widgets %}
 
-      {% set dict_options = dict_widgets[each_widget] %}
-      {% set custom_options_values = [] %}
-      {% set force_default_value = true %}
-
     <div class="add_dashboard_widget" style="display: none" id="{{each_widget}}">
       <form method="post" id="add_widget_form" action="/dashboard/{{dashboard_id}}">
       {{form_base.csrf_token}}
       <input type="hidden" name="dashboard_id" value="{{dashboard_id}}">
       <input type="hidden" name="widget_type" value="{{each_widget}}">
 
-      {# Option-heavy add-widget body shipped inert inside <template> so its hidden
-         <select>/<option> nodes stay out of the live DOM until this widget type is
-         selected. Cloned into the form on reveal by the #widget_type change handler
-         (dashboard.js). Same rationale as the widget-config modals — Chrome autofill
-         scans every live form field on each keystroke. No inline <script> in these
-         includes (verified); inline onchange/onclick attributes survive the clone. #}
-      <template class="aot-lazy-add-body">
-      <div class="aot-modal-container">
-        {% include 'pages/dashboard_options/TEMPLATE_OPTIONS_WIDGET_ADD.html' %}
-      </div>
-
-      {% if 'custom_options' in dict_widgets[each_widget] %}
-      <div class="aot-modal-section-title">{{_('User Options')}}</div>
-      <div class="aot-modal-container">
-        {% if 'custom_options_message' in dict_options %}
-          {% include 'pages/form_options/Custom_Options_Message.html' %}
-        {% endif %}
-        {% for each_option in dict_widgets[each_widget]['custom_options'] %}
-          {% include 'pages/form_options/Custom_Options.html' %}
-        {% endfor %}
-      </div>
-      {% endif %}
-      </template>
+      {# The form body for this widget type is fetched when the type is picked
+         (GET /dashboard/<d>/add_widget_options/<type>, dashboard.js
+         _wireWidgetAddHook). Shipping it for every type made ~0.9 MB of the
+         dashboard HTML (measured 2026-11-24). #}
+      <div class="aot-lazy-add-body" data-src="{{ url_for('routes_dashboard.add_widget_options_fragment', dashboard_id=dashboard_id, widget_type=each_widget) }}"></div>
 
       <div class="widget-add-bar d-flex justify-content-end">
         {{ form_base.widget_add(class_='btn aot-pill-btn aot-pill-btn-primary', value=_('Add Widget')) }}

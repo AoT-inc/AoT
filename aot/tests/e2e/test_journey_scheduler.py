@@ -49,6 +49,38 @@ def test_the_seeded_schedule_is_in_the_calendar_feed(admin_http, base_url):
     assert event.get('title'), '일정에 제목이 없습니다 — 달력에 빈 칸으로 뜹니다'
 
 
+def _show_week_of_seeded_event(page):
+    """달력을 시드 일정이 들어 있는 주로 옮긴다.
+
+    달력은 이번 주(dayGridWeek, 보는 사람의 현지 시각)만 처음에 보여 준다.
+    시드 일정은 스택을 올린 시각 + 3시간이라, 스위트가 도는 중(약 37분)에 주가
+    바뀌는 때 — 토요일 밤 — 에는 일정이 다음 주 칸으로 넘어가 있다. 그때 달력은
+    정상인데 일정이 안 보여 이 여정이 시간 초과로 깨졌다(2026-12-19 두 번).
+    일정이 있는 주로 달력을 넘기는 것은 사람이 하는 일 그대로다.
+    """
+    due = page.evaluate(
+        """async () => {
+            const from = new Date(Date.now() - 7 * 864e5).toISOString();
+            const to = new Date(Date.now() + 30 * 864e5).toISOString();
+            const resp = await fetch('/api/v1/scheduler/timeline?start='
+                + encodeURIComponent(from) + '&end=' + encodeURIComponent(to),
+                {headers: {Accept: 'application/json'}});
+            const mine = (await resp.json()).filter(
+                e => JSON.stringify(e).includes(%r));
+            return mine.length
+                ? new Date(mine[0].start).toLocaleDateString('sv-SE') : null;
+        }""" % F.SCHEDULE_TITLE)
+    assert due, '시드 일정이 달력 자료에 없습니다'
+    for _ in range(4):
+        shown = page.evaluate(
+            "() => Array.from(document.querySelectorAll("
+            "'.fc-col-header-cell[data-date]')).map(e => e.dataset.date)")
+        if due in shown:
+            return
+        page.click('.fc-next-button' if due > max(shown) else '.fc-prev-button')
+        page.wait_for_timeout(500)
+
+
 def test_the_schedule_page_draws_the_calendar(page, base_url):
     """화면에서도 달력이 그려지고, 그 일정이 보이는가.
 
@@ -57,6 +89,7 @@ def test_the_schedule_page_draws_the_calendar(page, base_url):
     """
     page.goto(f'{base_url}/scheduler', wait_until='domcontentloaded')
     page.wait_for_selector('.fc', timeout=25000)
+    _show_week_of_seeded_event(page)
     # 일정은 비동기로 실려 온다. 나타날 때까지 기다린 뒤에 본다.
     page.wait_for_function(
         "() => document.querySelectorAll('.fc-event').length > 0",

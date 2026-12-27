@@ -141,7 +141,7 @@ class InputModule(AbstractInput):
         if temperature == 85:
             self.logger.error("Measurement returned 85 C, indicating an issue communicating with the sensor.")
             return None
-        elif temperature is not None and not -55 < temperature < 125:
+        elif temperature is not None and not -55 <= temperature <= 125:  # datasheet range is -55..+125 inclusive
             self.logger.error(
                 "Measurement outside the expected range of -55 C to 125 C: {temp} C".format(temp=temperature))
             return None

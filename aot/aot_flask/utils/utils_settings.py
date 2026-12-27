@@ -420,7 +420,8 @@ def generate_api_key(form):
                               'data', None)
         api_key = mod_user.issue_api_key(key_name, key_scope,
                                          tool_profile=key_profile,
-                                         tool_modules=key_modules)
+                                         tool_modules=key_modules,
+                                         approval_channel=getattr(getattr(form, 'api_key_approval', None), 'data', None))
         # 감사에는 실제로 저장된 묶음 값('operations+plots' 등)을 적는다.
         key_profile = tool_profile_spec(key_profile, key_modules)
         db.session.commit()
@@ -465,8 +466,7 @@ def change_api_key_profile(form):
     도구 목록을 기억해 두면 다시 연결해야 새 목록을 받는다. 무엇이 언제 바뀌었는지
     감사 기록에 이전·이후 값(묶음 값과 켠 모듈)으로 남긴다(키 자체는 남기지 않는다).
     """
-    from aot.databases.models import UserAPIKey
-    from aot.databases.models.user_api_key import tool_profile_columns
+    from aot.databases.models.user_api_key import APPROVAL_CHANNELS, UserAPIKey
     from aot.tools.tool_registry import parse_tool_profile
 
     messages = {"success": [], "info": [], "warning": [], "error": []}
@@ -476,24 +476,24 @@ def change_api_key_profile(form):
         if new_value is None:
             messages["error"].append(gettext("Choose a tool set for this key."))
             return messages
+        new_approval = (getattr(getattr(form, 'api_key_approval_value', None), 'data', None) or '').strip()
+        if new_approval and new_approval not in APPROVAL_CHANNELS:
+            messages["error"].append(gettext("Choose where requests are approved for this key."))
+            return messages
         row = UserAPIKey.query.filter(
             UserAPIKey.unique_id == form.api_key_id.data).first()
         if row is None or row.revoked_at is not None:
             messages["error"].append(gettext("API key not found."))
             return messages
 
-        before = {'tool_profile': row.tool_profile_spec,
-                  'tool_modules': list(row.effective_tool_modules)}
         mod_user = User.query.filter(User.id == row.user_id).first()
-        row.tool_profile, row.tool_modules = tool_profile_columns(new_value)
+        before, after = row.change_settings(new_value, new_approval)
         db.session.commit()
         audit_log(audit.API_KEY_PROFILE_CHANGE, target_type='User',
                   target_id=mod_user.unique_id if mod_user else None,
                   target_name=mod_user.name if mod_user else None,
                   detail=row.name or None,
-                  before=before,
-                  after={'tool_profile': row.tool_profile_spec,
-                         'tool_modules': list(row.effective_tool_modules)})
+                  before=before, after=after)
         messages["success"].append(gettext(
             "AI tools changed. A connected AI app may need to reconnect to see "
             "the new tool list."))

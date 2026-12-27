@@ -1,5 +1,7 @@
 import logging
 from ._shims import tz_scoped
+from .measurement_calibration import MeasurementCalibrationMixin
+from .plot_plant_facts import PlotPlantFactsMixin
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +21,7 @@ from aot.utils.timekit import iso_at, naive_utc, utc_now
 from aot.databases.geo_marker_kinds import MARKER_TYPES
 
 
-class SpaceToolsMixin:
+class SpaceToolsMixin(PlotPlantFactsMixin):
 
     @classmethod
     def _prune_depth(cls, nodes, depth):
@@ -621,13 +623,7 @@ class SpaceToolsMixin:
                 out["source"][k] = pick[k]
         if (w or {}).get('control_outdoor'):
             out["source"]["control_outdoor"] = w['control_outdoor']
-        for d in data:
-            if d.get('device_name') != src:
-                continue
-            r = (d.get('readings') or [])[-1:] or []
-            if r:
-                out[d.get('measurement')] = r[0].get('v')
-                out.setdefault("at", r[0].get('t'))
+        MeasurementCalibrationMixin._fill_overview_weather(out, data, src, w)
         return out if len(out) > 1 else None
 
     @classmethod
@@ -2723,15 +2719,21 @@ class SpaceToolsMixin:
                         plant_spacing_cm=None, edge_margin_cm=None,
                         bed_pitch_cm=None, rows_per_bed=None,
                         containers=None, markers=None, with_valves=None,
-                        summary=False):
+                        summary=False, programs=None, stash=None):
         from aot.space import plot_context
+        if programs is None:
+            programs = {}
         # with_dims=False 로 못 박는다 — 아래에서 `dimensions` 키로 직접 싣기
         # 때문이다(그쪽은 with_sensors 와 무관하게 **항상** 나가야 한다).
         # 기본값에 맡기면 with_sensors=True 일 때 같은 값이 `dims` 로 한 번 더
         # 실려, LLM 컨텍스트에 같은 것을 가리키는 이름이 둘이 된다.
         d = plot_context.to_dict(row, with_sensors=with_sensors,
                                      containers=containers, markers=markers,
-                                     with_valves=with_valves, with_dims=False)
+                                     with_valves=with_valves, with_dims=False,
+                                     programs=programs)
+        if stash is not None:
+            # 목록이 쪽을 자른 뒤에 그 쪽의 구획만 포기 수를 센다(`_attach_plant_counts`).
+            stash[row.unique_id] = (row, dict(d))
         # feature 전체(좌표 수백 개)는 LLM 컨텍스트에 실을 이유가 없다.
         d.pop('feature', None)
         d.pop('derived_feature', None)
@@ -2779,57 +2781,13 @@ class SpaceToolsMixin:
         # 없다. 좌표를 되살리는 대신 **계산된 요약 두 숫자**를 얹는다.
         dims = plot_context.dimensions(row)
         d.update((k, v) for k, v in (('dimensions', dims), ('terrain', cls._plot_terrain_of(row, containers))) if v)
-        # 두둑 배치는 컬럼으로 저장하지 않는다 — 확정된 배치는 구획 노트에
-        # 남고(plot_context._FLAT_LAYOUT_ASK 참조), 그 노트가 다음 대화의
-        # 컨텍스트에 실려 온다. 여기로는 숫자만 파라미터로 들어온다.
-        cap = plot_context.capacity_estimate(
-            dims, row_spacing_cm, plant_spacing_cm, edge_margin_cm,
-            bed_pitch_cm, rows_per_bed)
+        from aot.space import plot_layout
+        cap = plot_layout.capacity(row, dims, (row_spacing_cm, plant_spacing_cm,
+                                   edge_margin_cm, bed_pitch_cm, rows_per_bed))
+        cap = cls._with_plant_facts(row, d, programs, cap)
         if cap:
             d['capacity_estimate'] = cap
         return d
-
-    @classmethod
-    def _thin_plot_detail(cls, brief):
-        """get_plot 응답에서 반복되는 큰 열 둘을 줄인다. 제자리에서 고친다.
-
-        벤치 실측(2026-09-29, get_plot 단건, 6단계 프로그램): `stage_schedule`
-        이 최대 4,946자 — 단계마다 `guidance` 문장(현재 단계 것은 이미
-        `stage.guidance` 에 있다)과 목표 4개짜리 `targets` 배열(현재 단계
-        것은 이미 `stage.targets` 에 있다)을 **6단계 전부** 실은 탓이다.
-        날짜·상태(`starts_on`/`ends_on`/`state`)는 그대로 둔다 — 프로그램
-        조회 도구(`get_program`/`list_programs`)는 운영 키의 도구 묶음
-        밖(설정 전용)이라, 여기서마저 빼면 그 키로는 전체 일정을 **어디서도
-        다시 볼 수 없다**(2026-09-29 리뷰: 처음엔 개수만 남기려 했다가,
-        `get_program` 을 가리키는 문구가 운영 도구 응답에 설정 전용 도구를
-        가리켜서는 안 된다는 검사에 걸려 되돌렸다 — 되찾을 데가 없는 값은
-        가볍게라도 남겨야 한다). `timeline.stages`(1,071자, 6단계의 시작일·
-        진행률)는 `stage_schedule` 의 날짜와 겹치므로 그대로 뺀다 —
-        get_control_state 의 구획 요약과 같은 규칙(`_plot_ctl_brief`).
-
-        뺀 것은 **뺐다는 사실**을 응답에 남긴다 — 없는 값처럼 보이면 안 된다.
-        """
-        if not isinstance(brief, dict):
-            return brief
-        sched = brief.get('stage_schedule')
-        if isinstance(sched, list) and sched:
-            brief['stage_schedule'] = [
-                {k: v for k, v in st.items() if k not in ('guidance', 'targets')}
-                for st in sched if isinstance(st, dict)]
-            brief['stage_schedule_note'] = (
-                "Per-stage guidance text and target values are not repeated "
-                "here (only dates/state) — 'stage.guidance'/'stage.targets' "
-                "already carry the CURRENT stage's in full.")
-        tl = brief.get('timeline')
-        if isinstance(tl, dict) and 'stages' in tl:
-            brief['timeline'] = {k: v for k, v in tl.items() if k != 'stages'}
-            brief['timeline_note'] = (
-                "'timeline' here is summary scalars only (today_pct, "
-                "elapsed_days, total_days...) — the full per-stage start "
-                "dates are in 'stage_schedule' and current position in "
-                "'stage.index'/'stage.total'; a stage-by-stage percentage "
-                "breakdown is not repeated a third time.")
-        return brief
 
     @classmethod
     def list_programs(cls, kind=None, subject=None, crop=None, tab_id=None, **extra):
@@ -3164,6 +3122,7 @@ class SpaceToolsMixin:
             # 빼고 2건만 냈다(2026-10-08).
             _places = _dm.PlaceIndex()
             items = []
+            _programs, _stash = {}, {}
             _in_facility = False
             from aot.tools.name_key import name_key
             _q = name_key(query) if query else None
@@ -3178,7 +3137,8 @@ class SpaceToolsMixin:
                     _in_facility = True
                 item = cls._plot_brief(
                     r, with_sensors=with_sensors, with_valves=False,
-                    containers=_c, markers=_mk, summary=True)
+                    containers=_c, markers=_mk, summary=True,
+                    programs=_programs, stash=_stash)
                 _path = _places.plot_path(r)
                 if _path and isinstance(item, dict):
                     item['place'] = _path
@@ -3198,6 +3158,9 @@ class SpaceToolsMixin:
                 _off = 0
             truncated = total_matched > _off + _lim
             items = items[_off:_off + _lim]
+            # 쪽을 자른 뒤에 센다(구획당 기하 계산). 과거 시점 조회에는 싣지 않는다 —
+            # 배치·프로그램 크기는 지금 값이다.
+            _est = (not as_of) and cls._attach_plant_counts(items, _stash, _programs)
             out = {"count": len(items), "plots": items,
                    "note": ("Only plots currently growing are listed. "
                             "Pass include_ended=true for history.")
@@ -3267,6 +3230,8 @@ class SpaceToolsMixin:
                     "Summaries only (crop, place, period, current stage). Stage "
                     "schedule, timeline, size and capacity: get_plot. A field "
                     "missing here does not mean the plot lacks it.")
+            if _est:
+                notes.append(cls._LIST_PLANTS_EST_NOTE)
             if with_sensors and any(
                     (p.get('sensors') or {}).get('source') == 'zone' for p in items):
                 notes.append(
@@ -4190,6 +4155,9 @@ class SpaceToolsMixin:
                     "stage. Saying so is the honest answer. Do not present "
                     "generic crop advice as if it came from the programme.")
 
+        if brief.get('plant_size'):
+            notes.append(cls._PLANT_SIZE_NOTE)
+
         cap = brief.get('capacity_estimate') or {}
         if cap:
             # basis·ask_user 는 이미 응답 안에 전문이 있다. 여기서는 그것을
@@ -4751,6 +4719,10 @@ class SpaceToolsMixin:
                         "advice": ("Try a shorter period, a single plot instead "
                                    "of a zone, or granularity='week'.")}
 
+            # 쓰기 시점 그룹 스코프 — 일지가 붙을 자리(구획·구역·부지)로
+            # 판정한다. 묶인 사람이 없으면(시스템 호출) 아무것도 하지 않는다.
+            from aot.aot_flask.access import write_scope
+            write_scope.enforce(target_id)
             row = GeoJournal(target_type=target_type, target_id=target_id,
                              period_start=s_date, period_end=e_date,
                              title='', status='pending')

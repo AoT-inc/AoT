@@ -176,6 +176,9 @@ class TestExtContextCollector:
         called = []
         monkeypatch.setattr(utils_function, 'function_add',
                             lambda *a, **k: called.append(1))
+        # 장치는 가짜(DB 없음)다 — 이름 풀이는 test_mcp_option_names 가 보고 여기는 제약만 본다.
+        monkeypatch.setattr('aot.tools.option_names.resolve_options',
+                            lambda spec, values, stored=None: (dict(values), {}))
         out = FunctionToolsMixin.create_function_tool(
             function_type='ext_context_collector',
             params={'sensor_rain': FC_IN + ',m'})

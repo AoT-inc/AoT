@@ -89,19 +89,17 @@
               <span class="aot-modal-title-widget-name">{{each_widget.name}}</span>
               <span class="aot-modal-title-widget-type">{{widget_meta['widget_name']}} {{_('Widget Settings')}}</span>
             </h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <button type="button" class="close" data-dismiss="modal" aria-label="{{ _('Close') }}">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>
           <div class="modal-body">
-            {# Option-heavy body shipped inert inside <template> so its hundreds of
-               hidden <select>/<option> nodes stay out of the live DOM (Chrome autofill
-               scans every live form field on each keystroke — thousands of hidden
-               options made typing elsewhere, e.g. the AI chat box, laggy). Cloned into
-               place on first modal open by UIFixes.hydrateLazyModalBodies (dashboard.js). #}
-            <template class="aot-lazy-modal-body">
-            {% include 'pages/dashboard_options.html' %}
-            </template>
+            {# Fetched on first open (GET /dashboard/<d>/widget/<w>/options) by
+               UIFixes.hydrateLazyModalBodies (dashboard.js); the modal is shown only
+               after the body is in place. These bodies were ~1 MB of an 18-widget
+               dashboard's HTML (measured 2026-11-24) and, inline, also handed every
+               viewer the option values. #}
+            <div class="aot-lazy-modal-body" data-src="{{ url_for('routes_dashboard.widget_options_fragment', dashboard_id=dashboard_id, widget_id=each_widget.unique_id) }}"></div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn aot-pill-btn" data-dismiss="modal">{{_('Close')}}</button>

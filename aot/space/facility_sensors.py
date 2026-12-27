@@ -33,7 +33,7 @@ from aot.utils import psychro
 from aot.utils import sensor_status as _ss
 from aot.utils import measurement_freshness as _freshness
 from aot.utils.influx import get_last_measurement  # module-level — patchable in tests
-from aot.utils.timekit import naive_utc, parse_utc
+from aot.utils.timekit import naive_utc, parse_utc, iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -283,6 +283,7 @@ _MEAS_GUST_NAMES    = {'gust', 'wind_gust', 'wind_gusts', 'wind_gusts_10m', 'gus
 # 강우 판정(이름·단위·제외 목록)의 정본은 `aot.utils.inputs.is_rain_channel` 하나다 — AI 날씨 도구도
 # 같은 것을 쓴다(2026-12-05). length/depth 는 ecowitt·MQTT 기상대 강수 채널의 raw measurement 이름.
 from aot.utils.inputs import RAIN_MEASUREMENT_NAMES as _MEAS_RAIN_NAMES  # noqa: E402
+from datetime import datetime
 
 # measurement_type → (이름 집합, 결과 소수점 자리수)
 _MTYPE_MAP: Dict[str, Tuple[set, int]] = {
@@ -622,6 +623,8 @@ def read_fitting_sensors(
         def _ts_iso(t):
             if t is None:
                 return None
+            if isinstance(t, datetime):
+                return iso_utc(t)
             if hasattr(t, 'isoformat'):
                 return t.isoformat()
             try:

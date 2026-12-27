@@ -4550,11 +4550,11 @@ msgstr "CO2"
 
 #: aot_flask/routes_geo_plot.py:184
 msgid "DLI"
-msgstr ""
+msgstr "DLI"
 
 #: aot_flask/routes_geo_plot.py:185
 msgid "GDD"
-msgstr ""
+msgstr "GDD"
 
 #: aot_flask/routes_integrations.py:135
 #, python-format
@@ -11873,11 +11873,11 @@ msgstr "沒有符合這些篩選條件的項目。"
 
 #: aot_flask/templates/pages/ai/ai_library.html:528
 msgid "Showing"
-msgstr ""
+msgstr "顯示"
 
 #: aot_flask/templates/pages/ai/ai_library.html:529
 msgid "of"
-msgstr ""
+msgstr "共"
 
 #: aot_flask/templates/pages/ai/ai_library.html:530
 msgid "Show more"
@@ -15927,7 +15927,7 @@ msgstr "ODT"
 
 #: aot_flask/templates/pages/geo/journal_view.html:317
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
 #: aot_flask/templates/pages/geo/journal_view.html:318
 msgid "JSON"
@@ -17865,7 +17865,7 @@ msgid ""
 "The sampling rate of the AoT daemon controller can be changed below. A "
 "daemon restart is required to apply new settings. Restart the daemon by "
 "selecting Manage -> Restart Backend."
-msgstr ""
+msgstr "可在下方更改 AoT 常駐程式控制器的取樣率。需要重新啟動常駐程式才能套用新設定。請透過 管理 -> 重新啟動後端 重新啟動常駐程式。"
 
 #: aot_flask/templates/settings/group_detail.html:24
 msgid ""
@@ -18151,11 +18151,11 @@ msgstr "這裡還沒有內容。請按「收集名稱」以收集使用中的名
 
 #: aot_flask/templates/settings/translations.html:81
 msgid "Original"
-msgstr ""
+msgstr "原文"
 
 #: aot_flask/templates/settings/translations.html:82
 msgid "Translation"
-msgstr ""
+msgstr "譯文"
 
 #: aot_flask/templates/settings/translations.html:103
 msgid "Edited"
@@ -20663,7 +20663,6 @@ msgid ""
 msgstr "持續時間觸發函式會自啟用時起,依照週期執行動作。可加入啟動偏移時間以延遲首次執行。"
 
 #: config/__init__.py:634
-#, fuzzy
 msgid ""
 "A Sequence Trigger runs an ordered list of Actions one step at a time "
 "when activated. Actions can run individually or as groups that fire "
@@ -20671,7 +20670,7 @@ msgid ""
 "an Input measurement, and steps can overlap and follow a per-weekday "
 "schedule. Use it to automate multi-step routines — for example, open a "
 "vent, wait, then turn on a fan."
-msgstr "序列觸發器在啟用時,會依序逐步執行一份動作清單。將動作加入序列後,會由上到下依序執行,各步驟之間可設定選擇性的延遲。可用於自動化多步驟流程,例如先開啟通風口、等待,再啟動風扇。"
+msgstr "序列觸發器在啟用時，會依序逐步執行一份動作清單。動作可以單獨執行，也可以成組同時觸發；每個步驟的持續時間可以是固定延遲，也可以由輸入的測量值即時驅動；步驟之間可以重疊，並可依每週各天的排程執行。可用於自動化多步驟流程——例如先開啟通風口、等待，再啟動風扇。"
 
 #: functions/AoT_VPD.py:50
 msgid "AoT VPD"
@@ -22390,6 +22389,10 @@ msgstr "葉片濕潤度"
 msgid "Lightning Distance"
 msgstr "閃電距離"
 
+#: inputs/ecowitt_mqtt.py:60
+msgid "Lightning Count"
+msgstr "閃電次數"
+
 #: inputs/ecowitt_mqtt.py:56
 msgid "Lightning Time"
 msgstr "閃電發生時間"
@@ -23043,11 +23046,11 @@ msgstr "土壤溫度 40cm"
 
 #: inputs/sensecap_weather.py:50
 msgid "PM2.5"
-msgstr ""
+msgstr "PM2.5"
 
 #: inputs/sensecap_weather.py:51
 msgid "PM10"
-msgstr ""
+msgstr "PM10"
 
 #: inputs/sensecap_weather.py:53
 msgid "Peak Wind Gust"
@@ -23150,7 +23153,7 @@ msgstr "選擇此節點所屬的 SenseCAP 感測器類型，以使用正確的�
 
 #: inputs/sensecap_weather.py:131
 msgid "Node EUI"
-msgstr ""
+msgstr "節點 EUI"
 
 #: inputs/sensecap_weather.py:132
 msgid "Enter the SenseCAP device Node EUI."
@@ -25372,7 +25375,7 @@ msgstr "要監看什麼"
 
 #: widgets/AoT_plot.py:383
 msgid "Progress"
-msgstr ""
+msgstr "進度"
 
 #: widgets/AoT_plot.py:385
 msgid "Stage timeline with today and past transitions marked."
@@ -25392,7 +25395,7 @@ msgstr "累積熱量"
 
 #: widgets/AoT_plot.py:422
 msgid "Soil moisture"
-msgstr ""
+msgstr "土壤濕度"
 
 #: widgets/AoT_plot.py:440
 msgid ""
@@ -27109,7 +27112,7 @@ msgstr "設施設定"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py:1380
 msgid "Working Hours"
-msgstr ""
+msgstr "工作時間"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py:1398
 msgid "Target and Temperament"
@@ -29690,65 +29693,65 @@ msgid "AI tools changed. A connected AI app may need to reconnect to see the new
 msgstr "AI 工具已變更。已連線的 AI 應用程式可能需要重新連線才能看到新的工具清單。"
 
 msgid "Send Email"
-msgstr ""
+msgstr "傳送電子郵件"
 
 msgid "Send Email with Photo"
-msgstr ""
+msgstr "傳送附照片的電子郵件"
 
 msgid "Environment Control"
-msgstr ""
+msgstr "環境控制"
 
 msgid "Execute Python 3 Code"
-msgstr ""
+msgstr "執行 Python 3 程式碼"
 
 msgid "E-Mail Address"
-msgstr ""
+msgstr "電子郵件地址"
 
 msgid "Python 3 Code"
-msgstr ""
+msgstr "Python 3 程式碼"
 
 msgid "The code to execute"
-msgstr ""
+msgstr "要執行的程式碼"
 
 msgid "Select the Camera to take a photo with"
-msgstr ""
+msgstr "選擇用於拍照的攝影機"
 
 msgid "Daily Time Point"
-msgstr ""
+msgstr "每日時間點"
 
 msgid "Daily Time Span"
-msgstr ""
+msgstr "每日時段"
 
 msgid "Run PWM Method"
-msgstr ""
+msgstr "執行 PWM 方法"
 
 msgid "Sunrise/Sunset"
-msgstr ""
+msgstr "日出/日落"
 
 msgid "Time-Based"
-msgstr ""
+msgstr "依時間"
 
 msgid "Sine Wave"
-msgstr ""
+msgstr "正弦波"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "貝茲曲線"
 
 msgid "Multi-Point"
-msgstr ""
+msgstr "多點"
 
 msgid "PWM Slider"
-msgstr ""
+msgstr "PWM 滑桿"
 
 msgid "E-mail recipient(s) (separate multiple addresses with commas)"
-msgstr ""
+msgstr "電子郵件收件人（多個地址用逗號分隔）"
 
 msgid "E-mail recipient(s). Separate multiple with commas."
-msgstr ""
+msgstr "電子郵件收件人。多個請用逗號分隔。"
 
 #, python-format
 msgid "%(day)s: period (%(period)ss) > window length (%(win_sec)ss) — cycle will be cut short"
-msgstr ""
+msgstr "%(day)s：週期（%(period)ss）> 視窗長度（%(win_sec)ss）— 循環將被截短"
 
 msgid "%(name)s Copy"
 msgstr "%(name)s 副本"
@@ -29787,442 +29790,442 @@ msgstr "展示螢幕"
 
 #: outputs/on_off_chirpstack.py:225
 msgid "Always send command regardless of current state"
-msgstr ""
+msgstr "無論目前狀態如何，一律傳送指令"
 
 #: outputs/on_off_python.py:200 outputs/pwm_python.py:216
 msgid "Analyze your Python code with pylint when saving"
-msgstr ""
+msgstr "儲存時用 pylint 分析 Python 程式碼"
 
 #: outputs/motor_stepper_bipolar_generic.py:119
 msgid "Choose when to pull the enable pin high to energize the motor."
-msgstr ""
+msgstr "選擇何時將致能腳位拉高以給馬達供電。"
 
 #: outputs/motor_stepper_bipolar_generic.py:130
 msgid "Choose whether the enable pin in pulled high (Enable) or low (Disable) when AoT shuts down."
-msgstr ""
+msgstr "選擇 AoT 關閉時致能腳位拉高（啟用）還是拉低（停用）。"
 
 #: outputs/pump_atlas_ezo_pmp.py:94 outputs/pump_gpio.py:131
 #: outputs/pump_grove_motor_driver_v1_0.py:140
 #: outputs/pump_grove_motor_driver_v1_3.py:141 outputs/pump_mcp23017.py:142
 #: outputs/pump_pcf8574.py:133
 msgid "Desired flow rate in ml/minute when Specify Flow Rate set"
-msgstr ""
+msgstr "設定「指定流量」時的期望流量，單位 ml/分鐘"
 
 #: outputs/pump_l298n.py:113 outputs/pump_l298n_pi5.py:109
 msgid "Enable the use of the Enable Pin"
-msgstr ""
+msgstr "啟用致能腳位"
 
 #: outputs/on_off_mqtt.py:186 outputs/on_off_mqtt_multi.py:158
 #: outputs/pwm_mqtt.py:144 outputs/value_mqtt.py:131
 msgid "Encrypt the connection with TLS (broker port is usually 8883). Required when the broker is reachable over the internet."
-msgstr ""
+msgstr "使用 TLS 加密連線（代理伺服器連接埠通常為 8883）。代理伺服器可透過網際網路存取時必須啟用。"
 
 #: outputs/on_off_neopixel_rgb.py:86
 msgid "Enter the GPIO Pin connected to your device data wire (BCM numbering)."
-msgstr ""
+msgstr "輸入連接到裝置資料線的 GPIO 腳位（BCM 編號）。"
 
 #: outputs/on_off_chirpstack.py:126
 msgid "Enter the JWT token value (without Bearer prefix)"
-msgstr ""
+msgstr "輸入 JWT 權杖值（不含 Bearer 字首）"
 
 #: outputs/on_off_chirpstack.py:232
 msgid "Execute trigger function when output switches at startup"
-msgstr ""
+msgstr "輸出在啟動時切換時執行觸發功能"
 
 #: outputs/remote_output_on_off.py:115
 msgid "HTTP read timeout for ON/OFF commands. Must be longer than the slowest command on the remote host (e.g. if the remote command has time.sleep(15), set this to at least 20)."
-msgstr ""
+msgstr "ON/OFF 指令的 HTTP 讀取逾時。必須長於遠端主機上最慢的指令（例如遠端指令含 time.sleep(15)，則至少設為 20）。"
 
 #: outputs/on_off_chirpstack.py:118
 msgid "Host:port format (e.g., 127.0.0.1:8080) or http(s)://host:port"
-msgstr ""
+msgstr "主機:連接埠格式（例如 127.0.0.1:8080）或 http(s)://主機:連接埠"
 
 #: outputs/on_off_neopixel_rgb.py:93 outputs/on_off_neopixel_rgb_spi.py:85
 msgid "How many LEDs in the string?"
-msgstr ""
+msgstr "燈條上有多少個 LED？"
 
 #: outputs/on_off_ecowitt.py:99 outputs/remote_output_on_off.py:108
 #: outputs/remote_output_pwm.py:131
 msgid "How often to query the state of the output"
-msgstr ""
+msgstr "查詢輸出狀態的頻率"
 
 #: outputs/on_off_neopixel_rgb.py:136 outputs/on_off_neopixel_rgb_spi.py:128
 msgid "How the rainbow is displayed"
-msgstr ""
+msgstr "彩虹的顯示方式"
 
 #: outputs/on_off_ecowitt.py:73
 msgid "ID of WFC01/WFC02/AC1100 (e.g., 11044)"
-msgstr ""
+msgstr "WFC01/WFC02/AC1100 的 ID（例如 11044）"
 
 #: outputs/value_dac_mcp4728.py:164 outputs/value_gp8xxx_iic_dual_dac.py:123
 msgid "If Specified Value is selected, set the shutdown state value"
-msgstr ""
+msgstr "如果選擇「指定值」，請設定關閉狀態值"
 
 #: outputs/value_dac_mcp4728.py:145 outputs/value_gp8xxx_iic_dual_dac.py:104
 msgid "If Specified Value is selected, set the start state value"
-msgstr ""
+msgstr "如果選擇「指定值」，請設定啟動狀態值"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:131
 msgid "If Specified Value to apply when turned off"
-msgstr ""
+msgstr "關閉時套用的指定值"
 
 #: outputs/pump_l298n.py:149 outputs/pump_l298n_pi5.py:137
 msgid "If a pump, the measured flow rate (ml/min) at the set Duty Cycle"
-msgstr ""
+msgstr "如果是幫浦，則為設定工作週期下的實測流量（ml/min）"
 
 #: outputs/pwm_gpio.py:157 outputs/pwm_mqtt.py:231 outputs/pwm_pca9685.py:169
 #: outputs/pwm_python.py:294 outputs/pwm_rpi_gpio.py:144
 #: outputs/pwm_shell.py:124 outputs/remote_output_pwm.py:194
 msgid "Invert the value that is saved to the measurement database"
-msgstr ""
+msgstr "反轉儲存到測量資料庫中的值"
 
 #: outputs/pwm_gpio.py:92 outputs/pwm_mqtt.py:186 outputs/pwm_pca9685.py:122
 #: outputs/pwm_python.py:249 outputs/pwm_rpi_gpio.py:90 outputs/pwm_shell.py:79
 #: outputs/remote_output_pwm.py:151
 msgid "Last Known Value"
-msgstr ""
+msgstr "最後已知值"
 
 #: outputs/on_off_ecowitt.py:65
 msgid "Local IP address of the Ecowitt hub (e.g., 192.168.1.100)"
-msgstr ""
+msgstr "Ecowitt 閘道器的本機 IP 位址（例如 192.168.1.100）"
 
 #: outputs/on_off_chirpstack.py:190
 msgid "Log connection/enqueue/confirmation notices (INFO/WARNING) for this device. Errors are always logged. Leave off in production."
-msgstr ""
+msgstr "記錄該裝置的連線/排入佇列/確認通知（INFO/WARNING）。錯誤一律會記錄。正式環境請保持關閉。"
 
 #: outputs/on_off_mqtt_multi.py:77
 msgid "Number of channels. Save to add or remove channel rows."
-msgstr ""
+msgstr "通道數。儲存後可新增或刪除通道列。"
 
 #: outputs/pwm_mqtt.py:136 outputs/value_mqtt.py:123
 msgid "Password for connecting to the server."
-msgstr ""
+msgstr "連線伺服器的密碼。"
 
 #: outputs/on_off_mqtt.py:178 outputs/on_off_mqtt_multi.py:150
 #: inputs/ecowitt_mqtt.py:190 inputs/mqtt_paho.py:133 inputs/mqtt_paho_json.py:149
 msgid "Password for connecting to the server. Leave blank to disable."
-msgstr ""
+msgstr "連線伺服器的密碼。留空則停用。"
 
 #: outputs/on_off_mqtt.py:195 outputs/on_off_mqtt_multi.py:167
 #: outputs/pwm_mqtt.py:153 outputs/value_mqtt.py:140
 #: inputs/mqtt_paho.py:114 inputs/mqtt_paho_json.py:130
 msgid "Path to the CA certificate file that signed the broker certificate. Leave blank to use the system CA store (for brokers with a publicly-trusted certificate, e.g. Let's Encrypt)."
-msgstr ""
+msgstr "簽署代理伺服器憑證的 CA 憑證檔案路徑。留空則使用系統 CA 庫（適用於使用公共信任憑證的代理伺服器，例如 Let's Encrypt）。"
 
 #: outputs/pwm_python.py:232
 msgid "Python code to execute to set the PWM duty cycle (%)"
-msgstr ""
+msgstr "用於設定 PWM 工作週期（%）而執行的 Python 程式碼"
 
 #: outputs/potentiometer_ds3502.py:68
 msgid "Round direction to the nearest step value"
-msgstr ""
+msgstr "將方向捨入到最接近的步進值"
 
 #: outputs/pwm_mqtt.py:176
 msgid "Round the payload value to an integer."
-msgstr ""
+msgstr "將 payload 值捨入為整數。"
 
 #: outputs/on_off_sequent_8_relay_hat.py:78
 msgid "Select the board stack number when multiple boards are used"
-msgstr ""
+msgstr "使用多塊板時，選擇板堆疊編號"
 
 #: outputs/value_dac_mcp4728.py:126
 msgid "Select the channel Gain"
-msgstr ""
+msgstr "選擇通道增益"
 
 #: outputs/value_dac_mcp4728.py:115
 msgid "Select the channel VREF"
-msgstr ""
+msgstr "選擇通道 VREF"
 
 #: outputs/value_dac_mcp4728.py:156 outputs/value_gp8xxx_iic_dual_dac.py:115
 msgid "Select the channel shutdown state"
-msgstr ""
+msgstr "選擇通道關閉狀態"
 
 #: outputs/value_dac_mcp4728.py:137 outputs/value_gp8xxx_iic_dual_dac.py:96
 msgid "Select the channel start state"
-msgstr ""
+msgstr "選擇通道啟動狀態"
 
 #: outputs/on_off_chirpstack.py:161
 msgid "Select the payload encoding format"
-msgstr ""
+msgstr "選擇 payload 編碼格式"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:82
 msgid "Select your GP8XXX device"
-msgstr ""
+msgstr "選擇您的 GP8XXX 裝置"
 
 #: outputs/on_off_chirpstack.py:150
 msgid "Send command as confirmed (await acknowledgment)"
-msgstr ""
+msgstr "以確認方式傳送指令（等待應答）"
 
 #: outputs/on_off_mqtt.py:162 outputs/on_off_mqtt_multi.py:134
 #: outputs/pwm_mqtt.py:120 outputs/value_mqtt.py:107
 #: inputs/ecowitt_mqtt.py:165 inputs/mqtt_paho.py:97 inputs/mqtt_paho_json.py:112
 msgid "Send login credentials"
-msgstr ""
+msgstr "傳送登入憑證"
 
 #: outputs/value_dac_mcp4728.py:93
 msgid "Set the VREF voltage"
-msgstr ""
+msgstr "設定 VREF 電壓"
 
 #: outputs/on_off_mqtt_multi.py:235
 msgid "Set the channel state when AoT starts"
-msgstr ""
+msgstr "設定 AoT 啟動時的通道狀態"
 
 #: outputs/on_off_mcp23017.py:92 outputs/on_off_pcf8574.py:89
 #: outputs/on_off_pcf8575.py:89 outputs/on_off_sequent_8_relay_hat.py:111
 #: outputs/on_off_sparkfun_board_4_relays.py:92 outputs/on_off_xl9535.py:89
 msgid "Set the state of the GPIO when AoT shuts down"
-msgstr ""
+msgstr "設定 AoT 關閉時的 GPIO 狀態"
 
 #: outputs/on_off_mcp23017.py:81 outputs/on_off_pcf8574.py:78
 #: outputs/on_off_pcf8575.py:78 outputs/on_off_sequent_8_relay_hat.py:100
 #: outputs/on_off_sparkfun_board_4_relays.py:81 outputs/on_off_xl9535.py:78
 msgid "Set the state of the GPIO when AoT starts"
-msgstr ""
+msgstr "設定 AoT 啟動時的 GPIO 狀態"
 
 #: outputs/on_off_grove_multichannel_relay.py:153
 msgid "Set the state of the relay when AoT shuts down"
-msgstr ""
+msgstr "設定 AoT 關閉時的繼電器狀態"
 
 #: outputs/on_off_grove_multichannel_relay.py:142
 msgid "Set the state of the relay when AoT starts"
-msgstr ""
+msgstr "設定 AoT 啟動時的繼電器狀態"
 
 #: outputs/on_off_52pi_4ch.py:114
 msgid "Set the state of the relay when aot shuts down"
-msgstr ""
+msgstr "設定 AoT 關閉時的繼電器狀態"
 
 #: outputs/on_off_52pi_4ch.py:103
 msgid "Set the state of the relay when aot starts"
-msgstr ""
+msgstr "設定 AoT 啟動時的繼電器狀態"
 
 #: outputs/on_off_chirpstack.py:218
 msgid "State to apply when AoT shuts down"
-msgstr ""
+msgstr "AoT 關閉時套用的狀態"
 
 #: outputs/on_off_chirpstack.py:206
 msgid "State to apply when AoT starts"
-msgstr ""
+msgstr "AoT 啟動時套用的狀態"
 
 #: outputs/on_off_neopixel_rgb.py:111 outputs/on_off_neopixel_rgb_spi.py:103
 msgid "The Color when turning on in Single Color Mode, RGB format (red, green, blue), 0 - 255 each."
-msgstr ""
+msgstr "單色模式下開啟時的顏色，RGB 格式（紅、綠、藍），各為 0 - 255。"
 
 #: outputs/pump_l298n.py:122 outputs/pump_l298n_pi5.py:118
 msgid "The Enable pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "控制器的致能腳位（BCM 編號）"
 
 #: outputs/motor_stepper_bipolar_generic.py:87
 msgid "The Full Step Delay of the controller"
-msgstr ""
+msgstr "控制器的全步延遲"
 
 #: outputs/pwm_gpio.py:143
 msgid "The Herts to output the PWM signal (0 - 70,000)"
-msgstr ""
+msgstr "輸出 PWM 訊號的赫茲數（0 - 70,000）"
 
 #: outputs/pwm_pca9685.py:102
 msgid "The Herts to output the PWM signal (40 - 1600)"
-msgstr ""
+msgstr "輸出 PWM 訊號的赫茲數（40 - 1600）"
 
 #: outputs/pwm_rpi_gpio.py:130
 msgid "The Hertz to output the PWM signal"
-msgstr ""
+msgstr "輸出 PWM 訊號的赫茲數"
 
 #: outputs/pump_l298n.py:97 outputs/pump_l298n_pi5.py:93
 msgid "The Input Pin 1 of the controller (BCM numbering)"
-msgstr ""
+msgstr "控制器的輸入腳位 1（BCM 編號）"
 
 #: outputs/pump_l298n.py:106 outputs/pump_l298n_pi5.py:102
 msgid "The Input Pin 2 of the controller (BCM numbering)"
-msgstr ""
+msgstr "控制器的輸入腳位 2（BCM 編號）"
 
 #: outputs/on_off_mqtt_multi.py:109
 msgid "The MQTT topic to subscribe to for confirming each channel's operating state. Leave blank to disable status feedback."
-msgstr ""
+msgstr "訂閱以確認各通道執行狀態的 MQTT 主題。留空則停用狀態回饋。"
 
 #: outputs/on_off_mqtt_multi.py:101
 msgid "The MQTT topic used to publish on/off commands (control direction)."
-msgstr ""
+msgstr "用於發布開/關指令的 MQTT 主題（控制方向）。"
 
 #: outputs/remote_output_on_off.py:125 outputs/remote_output_pwm.py:141
 msgid "The Remote AoT Output to control"
-msgstr ""
+msgstr "要控制的遠端 AoT 輸出"
 
 #: outputs/motor_stepper_uln2003.py:109
 msgid "The Step Delay of the controller"
-msgstr ""
+msgstr "控制器的步進延遲"
 
 #: outputs/motor_stepper_bipolar_generic.py:150
 #: outputs/motor_stepper_uln2003.py:126
 msgid "The Step Resolution of the controller"
-msgstr ""
+msgstr "控制器的步進解析度"
 
 #: outputs/motor_stepper_bipolar_generic.py:79
 msgid "The Step pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "控制器的步進腳位（BCM 編號）"
 
 #: outputs/pump_atlas_ezo_pmp.py:139
 msgid "The actual volume (ml) that was dispensed"
-msgstr ""
+msgstr "實際分配的體積（ml）"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:98
 msgid "The brightness to set, in percent (0 - 100)"
-msgstr ""
+msgstr "要設定的亮度，百分比（0 - 100）"
 
 #: outputs/on_off_neopixel_rgb_spi.py:69
 msgid "The color (e.g 10, 0 0)"
-msgstr ""
+msgstr "顏色（例如 10, 0 0）"
 
 #: outputs/on_off_neopixel_rgb.py:69
 msgid "The color (e.g 10, 0, 0)"
-msgstr ""
+msgstr "顏色（例如 10, 0, 0）"
 
 #: outputs/on_off_neopixel_rgb.py:104 outputs/on_off_neopixel_rgb_spi.py:96
 msgid "The color mode when turned on"
-msgstr ""
+msgstr "開啟時的顏色模式"
 
 #: outputs/output_spacer.py:27
 msgid "The color of the name text"
-msgstr ""
+msgstr "名稱文字的顏色"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:167
 msgid "The color temperature to set, in degrees Kelvin"
-msgstr ""
+msgstr "要設定的色溫，單位克耳文"
 
 #: outputs/on_off_virtual_multi.py:65 outputs/on_off_virtual_single.py:66
 msgid "The current draw of the virtual device"
-msgstr ""
+msgstr "虛擬裝置的電流消耗"
 
 #: outputs/pump_l298n.py:141 outputs/pump_l298n_pi5.py:129
 msgid "The direction to turn the motor"
-msgstr ""
+msgstr "馬達轉動方向"
 
 #: outputs/pump_l298n.py:130
 msgid "The duty cycle to apply to the Enable Pin (percent, 1 - 100)"
-msgstr ""
+msgstr "施加到致能腳位的工作週期（百分比，1 - 100）"
 
 #: outputs/pwm_gpio.py:64 outputs/pwm_mqtt.py:63 outputs/pwm_python.py:200
 #: outputs/pwm_rpi_gpio.py:62 outputs/remote_output_pwm.py:62
 msgid "The duty cycle to set"
-msgstr ""
+msgstr "要設定的工作週期"
 
 #: outputs/remote_output_pwm.py:180
 msgid "The duty cycle to set at shutdown, if enabled"
-msgstr ""
+msgstr "如已啟用，關閉時設定的工作週期"
 
 #: outputs/remote_output_pwm.py:161
 msgid "The duty cycle to set at startup, if enabled"
-msgstr ""
+msgstr "如已啟用，啟動時設定的工作週期"
 
 #: outputs/pump_gpio.py:104 outputs/pump_grove_motor_driver_v1_0.py:148
 #: outputs/pump_grove_motor_driver_v1_3.py:149 outputs/pump_mcp23017.py:115
 #: outputs/pump_pcf8574.py:106
 msgid "The fastest rate that the pump can dispense (ml/min)"
-msgstr ""
+msgstr "幫浦可達到的最快分配速率（ml/min）"
 
 #: outputs/on_off_mqtt.py:60 outputs/on_off_mqtt_multi.py:85
 #: outputs/pwm_mqtt.py:80 outputs/value_mqtt.py:59
 msgid "The hostname of the MQTT server"
-msgstr ""
+msgstr "MQTT 伺服器的主機名稱"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:91 outputs/on_off_kasa_rgb_bulbs.py:114
 #: outputs/on_off_kasa_rgb_bulbs.py:137 outputs/on_off_kasa_rgb_bulbs.py:160
 #: outputs/on_off_kasa_rgb_bulbs.py:183
 msgid "The hsv transition period"
-msgstr ""
+msgstr "HSV 過渡週期"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:121
 msgid "The hue to set, in degrees (0 - 360)"
-msgstr ""
+msgstr "要設定的色相，單位為度（0 - 360）"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:190
 msgid "The hue, saturation, brightness to set, e.g. \"200, 20, 50\""
-msgstr ""
+msgstr "要設定的色相、飽和度、亮度，例如 \"200, 20, 50\""
 
 #: outputs/on_off_mqtt.py:85 outputs/on_off_mqtt_multi.py:119
 #: outputs/pwm_mqtt.py:105 outputs/value_mqtt.py:84
 msgid "The keepalive timeout value for the client. Set to 0 to disable."
-msgstr ""
+msgstr "用戶端的 keepalive 逾時值。設為 0 則停用。"
 
 #: outputs/on_off_neopixel_rgb.py:125 outputs/on_off_neopixel_rgb_spi.py:117
 msgid "The maximum brightness of LEDs in Rainbow Mode (1 - 255)"
-msgstr ""
+msgstr "彩虹模式下 LED 的最大亮度（1 - 255）"
 
 #: outputs/pump_gpio.py:112 outputs/pump_mcp23017.py:123
 #: outputs/pump_pcf8574.py:114
 msgid "The minimum duration the pump should be turned on for every 60 second period"
-msgstr ""
+msgstr "幫浦在每個 60 秒週期內至少開啟的時長"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:156
 msgid "The minimum duration the pump turns on for every 60 second period (only used for Specify Flow Rate mode)."
-msgstr ""
+msgstr "幫浦在每個 60 秒週期內至少開啟的時長（僅用於「指定流量」模式）。"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:121
 #: outputs/pump_grove_motor_driver_v1_3.py:122
 msgid "The motor output that determines the speed"
-msgstr ""
+msgstr "決定速度的馬達輸出"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:171
 msgid "The new I2C to set the sensor to"
-msgstr ""
+msgstr "要設定給感測器的新 I2C 位址"
 
 #: outputs/on_off_mqtt_multi.py:205
 msgid "The payload published to the Control Topic to turn this channel OFF."
-msgstr ""
+msgstr "發布到控制主題以關閉此通道的 payload。"
 
 #: outputs/on_off_mqtt_multi.py:197
 msgid "The payload published to the Control Topic to turn this channel ON."
-msgstr ""
+msgstr "發布到控制主題以開啟此通道的 payload。"
 
 #: outputs/on_off_mqtt.py:109
 msgid "The payload to send when turned off"
-msgstr ""
+msgstr "關閉時傳送的 payload"
 
 #: outputs/on_off_mqtt.py:101
 msgid "The payload to send when turned on"
-msgstr ""
+msgstr "開啟時傳送的 payload"
 
 #: outputs/on_off_kasa_hs300.py:79 outputs/on_off_kasa_kp303.py:79
 msgid "The period between checking if connected and output states."
-msgstr ""
+msgstr "檢查連線和輸出狀態的間隔。"
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:83 outputs/on_off_kasa_kp303_0_4_2.py:83
 #: outputs/on_off_kasa_plugs.py:84 outputs/on_off_kasa_rgb_bulbs.py:249
 msgid "The period between checking if connected and output states. 0 disables."
-msgstr ""
+msgstr "檢查連線和輸出狀態的間隔。0 表示停用。"
 
 #: outputs/motor_stepper_uln2003.py:74
 msgid "The pin (BCM numbering) connected to IN1 of the ULN2003"
-msgstr ""
+msgstr "連接到 ULN2003 IN1 的腳位（BCM 編號）"
 
 #: outputs/motor_stepper_uln2003.py:83
 msgid "The pin (BCM numbering) connected to IN2 of the ULN2003"
-msgstr ""
+msgstr "連接到 ULN2003 IN2 的腳位（BCM 編號）"
 
 #: outputs/motor_stepper_uln2003.py:92
 msgid "The pin (BCM numbering) connected to IN3 of the ULN2003"
-msgstr ""
+msgstr "連接到 ULN2003 IN3 的腳位（BCM 編號）"
 
 #: outputs/motor_stepper_uln2003.py:101
 msgid "The pin (BCM numbering) connected to IN4 of the ULN2003"
-msgstr ""
+msgstr "連接到 ULN2003 IN4 的腳位（BCM 編號）"
 
 #: outputs/on_off_mqtt.py:68 outputs/on_off_mqtt_multi.py:93
 #: outputs/pwm_mqtt.py:88 outputs/value_mqtt.py:67
 msgid "The port of the MQTT server"
-msgstr ""
+msgstr "MQTT 伺服器的連接埠"
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:92 outputs/on_off_kasa_kp303_0_4_2.py:92
 #: outputs/on_off_kasa_plugs.py:93 outputs/on_off_kasa_rgb_bulbs.py:258
 msgid "The port to start the asyncio RPC server. Must be unique from other Kasa Outputs."
-msgstr ""
+msgstr "啟動 asyncio RPC 伺服器的連接埠。必須與其他 Kasa 輸出不同。"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:144
 msgid "The saturation to set, in percent (0 - 100)"
-msgstr ""
+msgstr "要設定的飽和度，百分比（0 - 100）"
 
 #: outputs/on_off_neopixel_rgb.py:118 outputs/on_off_neopixel_rgb_spi.py:110
 msgid "The speed to change colors in Rainbow Mode"
-msgstr ""
+msgstr "彩虹模式下的顏色變化速度"
 
 #: outputs/on_off_52pi_4ch.py:125 outputs/on_off_gpio.py:92
 #: outputs/on_off_grove_multichannel_relay.py:164
@@ -30232,48 +30235,54 @@ msgstr ""
 #: outputs/on_off_sparkfun_board_4_relays.py:103 outputs/on_off_xl9535.py:100
 #: outputs/pump_gpio.py:96
 msgid "The state of the GPIO that corresponds to an On state"
-msgstr ""
+msgstr "對應開啟狀態的 GPIO 狀態"
 
 #: outputs/pump_mcp23017.py:107 outputs/pump_pcf8574.py:98
 msgid "The state of the output channel that corresponds to the pump being on"
-msgstr ""
+msgstr "對應幫浦開啟的輸出通道狀態"
 
 #: outputs/on_off_mqtt.py:76 outputs/pwm_mqtt.py:96 outputs/value_mqtt.py:75
 msgid "The topic to publish with"
-msgstr ""
+msgstr "發布使用的主題"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:206 outputs/on_off_kasa_rgb_bulbs.py:222
 msgid "The transition period"
-msgstr ""
+msgstr "過渡週期"
 
 #: outputs/value_mqtt.py:100
 msgid "The value to send when an Off command is given"
-msgstr ""
+msgstr "發出關閉指令時傳送的值"
 
 #: outputs/pump_atlas_ezo_pmp.py:124
 msgid "The volume (ml) that is instructed to be dispensed"
-msgstr ""
+msgstr "指示分配的體積（ml）"
 
 #: outputs/pump_gpio.py:71 outputs/pump_mcp23017.py:83
 #: outputs/pump_pcf8574.py:82
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately."
 msgstr ""
+"要準確分配指定體積，需正確設定以下選項。要確定幫浦的流量，先排空液路以去除空氣。然後開啟幫浦 60 "
+"秒並收集分配出的液體。最後測量分配的液體量，並以 ml 為單位填入「最快速率 (ml/min)」欄位。此時幫浦應已校準，可準確分配體積。"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:95
 #: outputs/pump_grove_motor_driver_v1_3.py:96
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately. Since Peristaltic Pump Output controllers are capable of accepting multiple different dispersal value types, Default Dispersal Method must be set in order to specify whether the peristaltic pump should output for a duration or a specific volume when other controllers (such as PID controllers) send a value instructing it to dispense."
 msgstr ""
+"要準確分配指定體積，需正確設定以下選項。要確定幫浦的流量，先排空液路以去除空氣。然後開啟幫浦 60 "
+"秒並收集分配出的液體。最後測量分配的液體量，並以 ml 為單位填入「最快速率 "
+"(ml/min)」欄位。此時幫浦應已校準，可準確分配體積。由於蠕動幫浦輸出控制器可接受多種不同的分配值類型，必須設定「預設分配方法」，以指定當其他控制器（如"
+" PID 控制器）傳送分配指令值時，蠕動幫浦應按時長還是按特定體積輸出。"
 
 #: outputs/on_off_mqtt.py:93 outputs/on_off_mqtt_multi.py:127
 #: outputs/pwm_mqtt.py:113 outputs/value_mqtt.py:92
 msgid "Unique client ID for connecting to the MQTT server"
-msgstr ""
+msgstr "連線 MQTT 伺服器的唯一用戶端 ID"
 
 #: outputs/on_off_mqtt.py:205 outputs/on_off_mqtt_multi.py:177
 #: outputs/pwm_mqtt.py:163 outputs/value_mqtt.py:150
 #: inputs/ecowitt_mqtt.py:198 inputs/mqtt_paho.py:141 inputs/mqtt_paho_json.py:157
 msgid "Use websockets to connect to the server."
-msgstr ""
+msgstr "使用 websockets 連線伺服器。"
 
 #: outputs/pwm_gpio.py:91 outputs/pwm_gpio.py:112 outputs/pwm_mqtt.py:185
 #: outputs/pwm_mqtt.py:206 outputs/pwm_pca9685.py:121
@@ -30282,112 +30291,112 @@ msgstr ""
 #: outputs/pwm_rpi_gpio.py:110 outputs/pwm_shell.py:78 outputs/pwm_shell.py:99
 #: outputs/remote_output_pwm.py:150 outputs/remote_output_pwm.py:170
 msgid "User Set Value"
-msgstr ""
+msgstr "使用者設定值"
 
 #: outputs/on_off_mqtt_multi.py:222
 msgid "When this exact value is received on the Status Topic, the channel is marked OFF. Leave blank to disable OFF detection for this channel."
-msgstr ""
+msgstr "當狀態主題上收到此確切值時，該通道標記為關閉。留空則停用此通道的關閉偵測。"
 
 #: outputs/on_off_mqtt_multi.py:213
 msgid "When this exact value is received on the Status Topic, the channel is marked ON. Leave blank to disable ON detection for this channel."
-msgstr ""
+msgstr "當狀態主題上收到此確切值時，該通道標記為開啟。留空則停用此通道的開啟偵測。"
 
 #: outputs/on_off_ecowitt.py:92
 msgid "When turning on, open valve to this percent (0-100)"
-msgstr ""
+msgstr "開啟時，將閥門開啟到此百分比（0-100）"
 
 #: outputs/on_off_neopixel_rgb.py:62 outputs/on_off_neopixel_rgb_spi.py:62
 msgid "Which LED in the strip to change"
-msgstr ""
+msgstr "要更改燈條中的哪個 LED"
 
 #: outputs/on_off_chirpstack.py:169
 msgid "e.g., 010110 (Hex) or JSON string"
-msgstr ""
+msgstr "例如 010110（十六進位）或 JSON 字串"
 
 #: outputs/on_off_chirpstack.py:177
 msgid "e.g., 010210 (Hex) or JSON string"
-msgstr ""
+msgstr "例如 010210（十六進位）或 JSON 字串"
 
 
 #: aot_flask/templates/modals/geo_settings_modal.html:171
 msgid "Max Site Polygons"
-msgstr ""
+msgstr "站點多邊形上限"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:172
 msgid "Max Zone Polygons"
-msgstr ""
+msgstr "區域多邊形上限"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:173
 msgid "Max Device Polygons"
-msgstr ""
+msgstr "裝置多邊形上限"
 
 #: inputs/ecowitt_mqtt.py:140 inputs/mqtt_paho_json.py:87
 msgid "Topic"
-msgstr ""
+msgstr "主題"
 
 #: inputs/ecowitt_mqtt.py:141 inputs/mqtt_paho_json.py:88
 msgid "The topic to subscribe to"
-msgstr ""
+msgstr "要訂閱的主題"
 
 #: inputs/ecowitt_mqtt.py:158 inputs/mqtt_paho.py:90 inputs/mqtt_paho_json.py:105
 msgid "Unique client ID for connecting to the server"
-msgstr ""
+msgstr "連線伺服器的唯一用戶端 ID"
 
 #: inputs/ecowitt_mqtt.py:164 inputs/mqtt_paho.py:96 inputs/mqtt_paho_json.py:111
 msgid "Use Login"
-msgstr ""
+msgstr "使用登入"
 
 #: inputs/ecowitt_mqtt.py:171 inputs/mqtt_paho.py:103 inputs/mqtt_paho_json.py:118
 msgid "Use TLS"
-msgstr ""
+msgstr "使用 TLS"
 
 #: inputs/ecowitt_mqtt.py:174 inputs/mqtt_paho.py:106 inputs/mqtt_paho_json.py:122
 msgid "Encrypt the connection to the broker with TLS"
-msgstr ""
+msgstr "使用 TLS 加密與代理伺服器的連線"
 
 #: inputs/ecowitt_mqtt.py:197 inputs/mqtt_paho.py:140 inputs/mqtt_paho_json.py:156
 msgid "Use Websockets"
-msgstr ""
+msgstr "使用 Websockets"
 
 #: inputs/ecowitt_mqtt.py:216 inputs/mqtt_paho_json.py:175
 msgid "JMESPATH Expression"
-msgstr ""
+msgstr "JMESPATH 運算式"
 
 #: inputs/ecowitt_mqtt.py:217 inputs/mqtt_paho_json.py:176
 msgid "JMESPATH expression to find value in JSON response"
-msgstr ""
+msgstr "用於在 JSON 回應中查詢值的 JMESPATH 運算式"
 
 #: inputs/mqtt_paho.py:159
 msgid "Subscription Topic"
-msgstr ""
+msgstr "訂閱主題"
 
 #: inputs/mqtt_paho.py:160
 msgid "The MQTT topic to subscribe to"
-msgstr ""
+msgstr "要訂閱的 MQTT 主題"
 
 #: outputs/on_off_gpio.py:88
 msgid "HIGH"
-msgstr ""
+msgstr "高"
 
 #: outputs/on_off_gpio.py:89
 msgid "LOW"
-msgstr ""
+msgstr "低"
 
 #: aot_flask/utils/utils_input.py
 msgid "All measurements must have a name and unit/measurement set"
-msgstr ""
+msgstr "所有測量都必須設定名稱和單位/測量項"
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller and is running in the background."
-msgstr ""
+msgstr "指令已傳送到 {controller} 控制器，正在背景執行。"
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller."
-msgstr ""
+msgstr "指令已傳送到 {controller} 控制器。"
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller. Returned: {returned}"
-msgstr ""
+msgstr "指令已傳送到 {controller} 控制器。傳回：{returned}"
 
 msgid "Current position"
 msgstr "目前位置"
@@ -30400,295 +30409,295 @@ msgstr "連棟"
 
 #: aot/ai/services/intent_resolver.py
 msgid "valves"
-msgstr ""
+msgstr "閥門"
 
 #: aot/ai/services/intent_resolver.py
 msgid "pumps"
-msgstr ""
+msgstr "幫浦"
 
 #: aot/ai/services/intent_resolver.py
 msgid "motors"
-msgstr ""
+msgstr "馬達"
 
 #: aot/ai/services/intent_resolver.py
 msgid "lights"
-msgstr ""
+msgstr "燈"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "New Camera"
-msgstr ""
+msgstr "新增攝影機"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error adding camera"
-msgstr ""
+msgstr "新增攝影機時發生錯誤"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error updating camera"
-msgstr ""
+msgstr "更新攝影機時發生錯誤"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error deleting camera"
-msgstr ""
+msgstr "刪除攝影機時發生錯誤"
 
 #: aot/aot_flask/utils/utils_function.py
 msgid "Execute All"
-msgstr ""
+msgstr "全部執行"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Humidify"
-msgstr ""
+msgstr "加濕"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Dehumidify"
-msgstr ""
+msgstr "除溼"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Enrichment"
-msgstr ""
+msgstr "CO2 增施"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Conservation"
-msgstr ""
+msgstr "維持"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Emergency"
-msgstr ""
+msgstr "緊急"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Partial Control"
-msgstr ""
+msgstr "部分控制"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Natural Ventilation"
-msgstr ""
+msgstr "自然通風"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Target Unattainable"
-msgstr ""
+msgstr "目標無法達成"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Fogger"
-msgstr ""
+msgstr "噴霧機"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Injector"
-msgstr ""
+msgstr "CO2 注入器"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Water (VPD)"
-msgstr ""
+msgstr "水（VPD）"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Light Level"
-msgstr ""
+msgstr "光照強度"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Required"
-msgstr ""
+msgstr "必填"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start date/time, end date/time, start setpoint"
-msgstr ""
+msgstr "開始日期/時間、結束日期/時間、起始設定值"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Invalid Date/Time format"
-msgstr ""
+msgstr "日期/時間格式無效"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "YYYY/MM/DD HH:MM:SS"
-msgstr ""
+msgstr "YYYY/MM/DD HH:MM:SS"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start time, end time, start setpoint"
-msgstr ""
+msgstr "開始時間、結束時間、起始設定值"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Duration must be positive"
-msgstr ""
+msgstr "持續時間必須為正數"
 
 #: aot/inputs_gis/gis_sentinelhub.py
 msgid "index"
-msgstr ""
+msgstr "指數"
 
 #: aot/utils/calendar_event_format.py
 msgid "Setting"
-msgstr ""
+msgstr "設定"
 
 #: aot/utils/log_reader.py
 msgid "Web app"
-msgstr ""
+msgstr "網頁應用程式"
 
 #: aot/utils/log_reader.py
 msgid "Unknown log source"
-msgstr ""
+msgstr "未知記錄來源"
 
 #: aot/utils/log_reader.py
 msgid "Timed out reading this log source"
-msgstr ""
+msgstr "讀取此記錄來源逾時"
 
 #: aot/services/device_references.py
 msgid "%(kind)s '%(name)s'"
-msgstr ""
+msgstr "%(kind)s「%(name)s」"
 
 #: aot/services/device_references.py
 msgid "%(kind)s of '%(parent)s'"
-msgstr ""
+msgstr "「%(parent)s」的%(kind)s"
 
 #: aot/services/device_references.py
 msgid "%(list)s and %(count)d more"
-msgstr ""
+msgstr "%(list)s 及另外 %(count)d 項"
 
 #: aot/services/device_references.py
 msgid "Cannot delete '%(device)s' — it is still used by: %(referrers)s. Remove or repoint those references first."
-msgstr ""
+msgstr "無法刪除「%(device)s」——它仍被以下項目使用：%(referrers)s。請先移除這些參照或將其改為指向其他項目。"
 
 #: aot/services/resolvers/device_resolver.py
 msgid "no tab"
-msgstr ""
+msgstr "無頁籤"
 
 #: aot/services/resolvers/device_resolver.py
 msgid "More than one %(kind)s is named '%(name)s' (tabs: %(tabs)s). Say which one you mean, or use its exact id."
-msgstr ""
+msgstr "有多個%(kind)s名為「%(name)s」（頁籤：%(tabs)s）。請說明是哪一個，或使用其確切 ID。"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No device was given."
-msgstr ""
+msgstr "未指定裝置。"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "That device no longer exists."
-msgstr ""
+msgstr "該裝置已不存在。"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(kind)s entries have no connection settings to change."
-msgstr ""
+msgstr "%(kind)s 項目沒有可更改的連線設定。"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s must be a number."
-msgstr ""
+msgstr "%(field)s 必須是數字。"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No changes were submitted."
-msgstr ""
+msgstr "未提交任何更改。"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "'%(field)s' is not a connection setting of this device."
-msgstr ""
+msgstr "「%(field)s」不是此裝置的連線設定。"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is fixed by this device's driver and cannot be changed."
-msgstr ""
+msgstr "%(field)s 由此裝置的驅動固定，無法更改。"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is not a connection setting."
-msgstr ""
+msgstr "%(field)s 不是連線設定。"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "The device is saved but stayed off. Turn it back on from its settings page."
-msgstr ""
+msgstr "裝置已儲存，但仍處於關閉狀態。請在其設定頁面中重新開啟。"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Connection settings changed (hardware swap)."
-msgstr ""
+msgstr "連線設定已更改（硬體更換）。"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Replaced: %(name)s"
-msgstr ""
+msgstr "已替換：%(name)s"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Browsed the tool list"
-msgstr ""
+msgstr "瀏覽了工具清單"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Checked pending approvals"
-msgstr ""
+msgstr "檢查了待處理的核准"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Answered an approval request"
-msgstr ""
+msgstr "回覆了核准請求"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up devices"
-msgstr ""
+msgstr "查詢了裝置"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Read sensor values"
-msgstr ""
+msgstr "讀取了感測器數值"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up functions and controllers"
-msgstr ""
+msgstr "查詢了功能和控制器"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the schedule"
-msgstr ""
+msgstr "檢視了排程"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up notes and knowledge"
-msgstr ""
+msgstr "查詢了筆記和知識"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the map and zones"
-msgstr ""
+msgstr "檢視了地圖和區域"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up device definitions"
-msgstr ""
+msgstr "查詢了裝置定義"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up AI settings and system status"
-msgstr ""
+msgstr "檢視了 AI 設定和系統狀態"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked something up"
-msgstr ""
+msgstr "查詢了內容"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Made a change"
-msgstr ""
+msgstr "做出了更改"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a recurring operation. Should I set it up as a repeating automation (a Function), or reserve it just this once?"
-msgstr ""
+msgstr "這看起來是重複操作。要設定為重複自動化（功能），還是僅預約這一次？"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Repeating automation (Function)"
-msgstr ""
+msgstr "重複自動化（功能）"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Just this once"
-msgstr ""
+msgstr "僅此一次"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a condition-based operation. Should I set it up as a conditional automation (a Function), or reserve it at a fixed time?"
-msgstr ""
+msgstr "這看起來是依條件的操作。要設定為條件自動化（功能），還是預約在固定時間？"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Conditional automation (Function)"
-msgstr ""
+msgstr "條件自動化（功能）"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Fixed-time reservation"
-msgstr ""
+msgstr "固定時間預約"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "GDD (accumulated)"
-msgstr ""
+msgstr "GDD（累計）"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "D%(n)s"
-msgstr ""
+msgstr "D%(n)s"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "h"
-msgstr ""
+msgstr "時"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "s"
-msgstr ""
+msgstr "秒"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "Weather station %(name)s"
-msgstr ""
+msgstr "氣象站 %(name)s"
 
 #: aot_flask/utils/utils_action.py
 msgid "Action added"
@@ -30792,15 +30801,15 @@ msgstr "修改 觸發"
 
 #: aot_flask/utils/utils_function.py
 msgid "All actions executed"
-msgstr ""
+msgstr "所有動作均已執行"
 
 #: config/__init__.py
 msgid "with Timestamp"
-msgstr ""
+msgstr "含時間戳記"
 
 #: actions/create_log_line.py
 msgid "Daemon Log Line"
-msgstr ""
+msgstr "常駐程式記錄行"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Env Coordinator"
@@ -30809,302 +30818,308 @@ msgstr "整合式環境控制 (IEC)"
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Coordinates the actuators of the linked facility to optimise photosynthesis. VPD is the primary control target; temperature and humidity act as safety constraints. Actuators and sensors come from the linked facility. External environment data (outdoor temperature, humidity, wind, rain, solar, CO₂) comes from the facility's outdoor sensors, or optionally from the External Environment Context Collector function."
 msgstr ""
+"協調關聯設施的執行器以最佳化光合作用。VPD "
+"是主要控制目標；溫度和濕度作為安全限制。執行器和感測器來自關聯設施。外部環境資料（室外溫度、濕度、風、雨、太陽輻射、CO₂）來自設施的室外感測器，或可選擇來自「外部環境上下文蒐集器」功能。"
 
 #: aot_flask/static/js/common/aot-scale-input.js
 msgid "These values do not match any step — see them under [Advanced]."
-msgstr ""
+msgstr "這些值與任何步驟都不相符——請在 [進階] 下檢視。"
 
 #: aot_flask/routes_mcp_auth.py:64
 #: aot_flask/routes_mcp_auth.py:128
 msgid "Your permissions do not allow this action"
-msgstr ""
+msgstr "您的權限不允許此操作"
 
 #: aot_flask/routes_mcp_auth.py:86
 msgid "The authorization server address must start with https:// (http only for localhost)."
-msgstr ""
+msgstr "授權伺服器位址必須以 https:// 開頭（僅 localhost 可用 http）。"
 
 #: aot_flask/routes_mcp_auth.py:88
 msgid "The public MCP address must be a full address with a path, such as https://farm.example.com/mcp."
-msgstr ""
+msgstr "公開 MCP 位址必須是帶路徑的完整位址，例如 https://farm.example.com/mcp。"
 
 #: aot_flask/routes_mcp_auth.py:90
 msgid "The public web address must be a full address such as https://farm.example.com."
-msgstr ""
+msgstr "公開網址必須是完整位址，例如 https://farm.example.com。"
 
 #: aot_flask/routes_mcp_auth.py:93
 msgid "To turn on central authentication, enter both the authorization server address and the public MCP address."
-msgstr ""
+msgstr "要啟用集中驗證，請同時輸入授權伺服器位址和公開 MCP 位址。"
 
 #: aot_flask/routes_mcp_auth.py:118
 msgid "MCP authentication settings saved."
-msgstr ""
+msgstr "MCP 驗證設定已儲存。"
 
 #: aot_flask/routes_mcp_auth.py:137
 msgid "Authorization server"
-msgstr ""
+msgstr "授權伺服器"
 
 #: aot_flask/routes_mcp_auth.py:138
 msgid "Public MCP address"
-msgstr ""
+msgstr "公開 MCP 位址"
 
 #: aot_flask/routes_mcp_auth.py:139
 msgid "Authorization server metadata"
-msgstr ""
+msgstr "授權伺服器後設資料"
 
 #: aot_flask/routes_mcp_auth.py:140
 msgid "Signing keys"
-msgstr ""
+msgstr "簽署金鑰"
 
 #: aot_flask/routes_mcp_auth.py:141
 msgid "Account linking"
-msgstr ""
+msgstr "帳號連結"
 
 #: aot_flask/routes_mcp_auth.py:153
 msgid "Account linking is not set up yet. Ask an administrator to finish the MCP authentication settings."
-msgstr ""
+msgstr "尚未設定帳號連結。請聯絡管理員完成 MCP 驗證設定。"
 
 #: aot_flask/routes_mcp_auth.py:170
 msgid "The account link request expired or does not match. Try linking again."
-msgstr ""
+msgstr "帳號連結請求已過期或不相符。請重新嘗試連結。"
 
 #: aot_flask/routes_mcp_auth.py:173
 msgid "The authorization server did not approve the account link."
-msgstr ""
+msgstr "授權伺服器未批准帳號連結。"
 
 #: aot_flask/routes_mcp_auth.py:182
 #, python-format
 msgid "Could not link the account: %(err)s"
-msgstr ""
+msgstr "無法連結帳號：%(err)s"
 
 #: aot_flask/routes_mcp_auth.py:186
 msgid "Your account is linked. AI connections signed in with this account now act as you."
-msgstr ""
+msgstr "您的帳號已連結。使用此帳號登入的 AI 連線現在將以您的身分操作。"
 
 #: aot_flask/routes_mcp_auth.py:202
 msgid "Your account is unlinked. AI connections signed in with it can no longer act here."
-msgstr ""
+msgstr "您的帳號已取消連結。使用該帳號登入的 AI 連線無法再在此處操作。"
 
 #: tools/mcp_central.py:320
 msgid "The authorization server address is empty or not https."
-msgstr ""
+msgstr "授權伺服器位址為空或不是 https。"
 
 #: tools/mcp_central.py:323
 msgid "The public MCP address is empty or malformed (it needs a path such as /mcp)."
-msgstr ""
+msgstr "公開 MCP 位址為空或格式錯誤（需要 /mcp 之類的路徑）。"
 
 #: tools/mcp_central.py:330
 #, python-format
 msgid "Cannot reach %(address)s (%(error)s)."
-msgstr ""
+msgstr "無法存取 %(address)s（%(error)s）。"
 
 #: tools/mcp_central.py:340
 msgid "The server did not publish authorization server metadata."
-msgstr ""
+msgstr "伺服器未發布授權伺服器後設資料。"
 
 #: tools/mcp_central.py:343
 #, python-format
 msgid "The server says its issuer is \"%(issuer)s\", not the address entered."
-msgstr ""
+msgstr "伺服器稱其核發者為「%(issuer)s」，而不是輸入的位址。"
 
 #: tools/mcp_central.py:346
 msgid "Authorization server metadata found."
-msgstr ""
+msgstr "已找到授權伺服器後設資料。"
 
 #: tools/mcp_central.py:353
 #, python-format
 msgid "%(count)s signing key(s) published."
-msgstr ""
+msgstr "已發布 %(count)s 個簽署金鑰。"
 
 #: tools/mcp_central.py:354
 msgid "No ES256 signing keys at /.well-known/jwks.json."
-msgstr ""
+msgstr "/.well-known/jwks.json 中沒有 ES256 簽署金鑰。"
 
 #: tools/mcp_central.py:357
 msgid "client ID"
-msgstr ""
+msgstr "用戶端 ID"
 
 #: tools/mcp_central.py:358
 msgid "client secret"
-msgstr ""
+msgstr "用戶端密鑰"
 
 #: tools/mcp_central.py:359
 msgid "public web address"
-msgstr ""
+msgstr "公開網址"
 
 #: tools/mcp_central.py:360
 msgid "Account linking is ready."
-msgstr ""
+msgstr "帳號連結已就緒。"
 
 #: tools/mcp_central.py:361
 #, python-format
 msgid "Account linking needs: %(missing)s."
-msgstr ""
+msgstr "帳號連結需要：%(missing)s。"
 
 #: aot_flask/templates/settings/general.html:192
 msgid "MCP Authentication"
-msgstr ""
+msgstr "MCP 驗證"
 
 #: aot_flask/templates/settings/general.html:194
 msgid "Configure"
-msgstr ""
+msgstr "設定"
 
 #: aot_flask/templates/settings/general.html:196
 #, python-format
 msgid "API keys, and access tokens from %(issuer)s"
-msgstr ""
+msgstr "API 金鑰，以及來自 %(issuer)s 的存取權杖"
 
 #: aot_flask/templates/settings/general.html:196
 msgid "API keys only"
-msgstr ""
+msgstr "僅 API 金鑰"
 
 #: aot_flask/templates/settings/general.html:478
 msgid "MCP Authentication Settings"
-msgstr ""
+msgstr "MCP 驗證設定"
 
 #: aot_flask/templates/settings/general.html:487
 msgid "Connection Methods"
-msgstr ""
+msgstr "連線方式"
 
 #: aot_flask/templates/settings/general.html:491
 msgid "Always accepted"
-msgstr ""
+msgstr "一律接受"
 
 #: aot_flask/templates/settings/general.html:493
 msgid "An AI client sends a user's API key in the X-API-KEY header. Keys are issued under Settings > Users. This works on any network, including closed VPNs."
-msgstr ""
+msgstr "AI 用戶端在 X-API-KEY 標頭中傳送使用者的 API 金鑰。金鑰在 設定 > 使用者 中核發。適用於任何網路，包括封閉的 VPN。"
 
 #: aot_flask/templates/settings/general.html:496
 msgid "Central Authentication"
-msgstr ""
+msgstr "集中驗證"
 
 #: aot_flask/templates/settings/general.html:505
 msgid "Also accept access tokens issued by an OAuth authorization server, such as AoT Central Authentication. Sign-in and consent happen there; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
 msgstr ""
+"同時接受 OAuth 授權伺服器（如 AoT 集中驗證）核發的存取權杖。登入和授權同意在那裡進行；此 AoT "
+"只驗證每個權杖。下面的位址是存取本伺服器和授權伺服器所用的位址——任何網域或網路均可。"
 
 #: aot_flask/templates/settings/general.html:508
 msgid "Addresses"
-msgstr ""
+msgstr "位址"
 
 #: aot_flask/templates/settings/general.html:511
 msgid "Authorization Server"
-msgstr ""
+msgstr "授權伺服器"
 
 #: aot_flask/templates/settings/general.html:517
 msgid "The issuer address of the authorization server (https). Its signing keys are fetched from here, so this server must be able to reach it."
-msgstr ""
+msgstr "授權伺服器的核發者位址（https）。其簽署金鑰從此處取得，因此本伺服器必須能夠存取它。"
 
 #: aot_flask/templates/settings/general.html:520
 msgid "Public MCP Address"
-msgstr ""
+msgstr "公開 MCP 位址"
 
 #: aot_flask/templates/settings/general.html:526
 msgid "The address AI clients connect to. Access tokens must name exactly this address. Route /mcp and /.well-known/oauth-protected-resource at this address to the MCP server (port 5700)."
 msgstr ""
+"AI 用戶端連線的位址。存取權杖必須恰好指向此位址。請將此位址上的 /mcp 和 /.well-known/oauth-protected-"
+"resource 路由到 MCP 伺服器（連接埠 5700）。"
 
 #: aot_flask/templates/settings/general.html:529
 msgid "Public Web Address"
-msgstr ""
+msgstr "公開網址"
 
 #: aot_flask/templates/settings/general.html:535
 msgid "The address people open this AoT at. Account linking returns here. Shared with the Google integration setting."
-msgstr ""
+msgstr "使用者開啟此 AoT 所用的網址。帳號連結完成後會導回這裡。與 Google 整合設定共用。"
 
 #: aot_flask/templates/settings/general.html:538
 msgid "Account Linking Client"
-msgstr ""
+msgstr "帳號連結用戶端"
 
 #: aot_flask/templates/settings/general.html:548
 msgid "Client Secret"
-msgstr ""
+msgstr "用戶端密鑰"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Set by environment"
-msgstr ""
+msgstr "由環境設定"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Saved — leave blank to keep"
-msgstr ""
+msgstr "已儲存——留空則保持不變"
 
 #: aot_flask/templates/settings/general.html:555
 msgid "Issued by the authorization server when this site is registered. Used only to link a person's account there to their user here."
-msgstr ""
+msgstr "在本網站註冊時由授權伺服器核發。僅用於將某人在那裡的帳號與其在此處的使用者連結。"
 
 #: aot_flask/templates/settings/general.html:557
 msgid "Fields that are greyed out are set by environment variables on this server and cannot be changed here."
-msgstr ""
+msgstr "灰色欄位由本伺服器上的環境變數設定，無法在此更改。"
 
 #: aot_flask/templates/settings/general.html:561
 msgid "Register at the Authorization Server"
-msgstr ""
+msgstr "在授權伺服器註冊"
 
 #: aot_flask/templates/settings/general.html:564
 msgid "Resource"
-msgstr ""
+msgstr "資源"
 
 #: aot_flask/templates/settings/general.html:568
 msgid "Redirect URI"
-msgstr ""
+msgstr "重新導向 URI"
 
 #: aot_flask/templates/settings/general.html:572
 msgid "Scopes"
-msgstr ""
+msgstr "範圍"
 
 #: aot_flask/templates/settings/general.html:573
 msgid "required"
-msgstr ""
+msgstr "必要"
 
 #: aot_flask/templates/settings/general.html:575
 msgid "aot.read lets the AI read; aot.control lets it operate devices; aot.config lets it change settings. The user's own role still applies on top."
-msgstr ""
+msgstr "aot.read 允許 AI 讀取；aot.control 允許其操作裝置；aot.config 允許其更改設定。使用者自身的角色仍在此之上生效。"
 
 #: aot_flask/templates/settings/general.html:577
 msgid "Check Connection"
-msgstr ""
+msgstr "檢查連線"
 
 #: aot_flask/templates/settings/general.html:579
 msgid "Check"
-msgstr ""
+msgstr "檢查"
 
 #: aot_flask/templates/settings/general.html:586
 msgid "My Account"
-msgstr ""
+msgstr "我的帳號"
 
 #: aot_flask/templates/settings/general.html:589
 #, python-format
 msgid "Linked: %(who)s"
-msgstr ""
+msgstr "已連結：%(who)s"
 
 #: aot_flask/templates/settings/general.html:589
 msgid "Not linked"
-msgstr ""
+msgstr "未連結"
 
 #: aot_flask/templates/settings/general.html:592
 msgid "Unlink My Account"
-msgstr ""
+msgstr "取消連結我的帳號"
 
 #: aot_flask/templates/settings/general.html:594
 msgid "Link My Account"
-msgstr ""
+msgstr "連結我的帳號"
 
 #: aot_flask/templates/settings/general.html:598
 msgid "AI connections signed in at the authorization server act as the AoT user their account is linked to. Link your own account while signed in here as yourself."
-msgstr ""
+msgstr "在授權伺服器登入的 AI 連線會以其帳號所連結的 AoT 使用者身分操作。請在以自己身分登入此處時連結您自己的帳號。"
 
 #: aot_flask/templates/settings/general.html:598
 msgid "Account linking needs the client ID, client secret and public web address to be saved first."
-msgstr ""
+msgstr "帳號連結需要先儲存用戶端 ID、用戶端密鑰和公開網址。"
 
 #: aot_flask/templates/settings/general.html:631
 msgid "Checking…"
-msgstr ""
+msgstr "正在檢查…"
 
 #: aot_flask/templates/settings/general.html:648
 msgid "The check could not be run. Reload the page and try again."
-msgstr ""
+msgstr "無法執行檢查。請重新整理頁面後重試。"
 
 #: aot_flask/templates/settings/general.html:658
 msgid "Pass"
-msgstr ""
+msgstr "通過"
 
 #: aot_flask/static/js/geo/aot-map-custom-controls.js
 msgid "On-site observation"
@@ -31385,118 +31400,125 @@ msgid "Adds a slider under the time dock to look at the map at another time: rad
 msgstr "在時間列下方加入滑桿，以查看地圖在其他時間的樣子：支援時間的圖層的雷達影格、預報或已記錄的天氣值，以及晝夜。需要開啟「顯示當地時間」。拖回「現在」即可恢復即時數值。"
 
 msgid "Look at sensors, devices, schedules and notes."
-msgstr ""
+msgstr "檢視感測器、裝置、排程和筆記。"
 
 msgid "Turn devices and functions on and off."
-msgstr ""
+msgstr "開啟和關閉裝置及功能。"
 
 msgid "Change settings, plots and records."
-msgstr ""
+msgstr "更改設定、地塊和記錄。"
 
 msgid "Read"
-msgstr ""
+msgstr "讀取"
 
 msgid "This AI app's request is not valid (%(reason)s). Go back to the app and try again."
-msgstr ""
+msgstr "此 AI 應用程式的請求無效（%(reason)s）。請返回應用程式後重試。"
 
 msgid "This AoT can act as the authorization server only at an https address (http only for localhost)."
-msgstr ""
+msgstr "此 AoT 只能在 https 位址上充當授權伺服器（僅 localhost 可用 http）。"
 
 msgid "To turn on authentication, enter the public MCP address."
-msgstr ""
+msgstr "要啟用驗證，請輸入公開 MCP 位址。"
 
 msgid "Settings were saved, but the signing key could not be created. Check that the data folder is writable."
-msgstr ""
+msgstr "設定已儲存，但無法建立簽署金鑰。請檢查資料目錄是否可寫入。"
 
 msgid "That connection was not found."
-msgstr ""
+msgstr "未找到該連線。"
 
 msgid "The connection was closed. That AI app has to be authorized again to use this AoT."
-msgstr ""
+msgstr "連線已關閉。該 AI 應用程式必須重新授權才能使用此 AoT。"
 
 msgid "The public MCP address must be https (http only for localhost)."
-msgstr ""
+msgstr "公開 MCP 位址必須是 https（僅 localhost 可用 http）。"
 
 msgid "Issuer (this server): %(issuer)s"
-msgstr ""
+msgstr "核發者（本伺服器）：%(issuer)s"
 
 msgid "Cannot create or read the signing key (%(error)s)."
-msgstr ""
+msgstr "無法建立或讀取簽署金鑰（%(error)s）。"
 
 msgid "Allow AI access"
-msgstr ""
+msgstr "允許 AI 存取"
 
 msgid "An AI app that calls itself \"%(client)s\" wants to use your account on this AoT."
-msgstr ""
+msgstr "一個自稱「%(client)s」的 AI 應用程式想要使用您在此 AoT 上的帳號。"
 
 msgid "Signed in as %(user)s."
-msgstr ""
+msgstr "已登入為 %(user)s。"
 
 msgid "What it may do"
-msgstr ""
+msgstr "它可以做什麼"
 
 msgid "What it can actually do is limited by your role on this AoT. You can cut the connection off by changing your password or from Settings."
-msgstr ""
+msgstr "它實際能做的事受您在此 AoT 上的角色限制。您可以透過更改密碼或在設定中切斷該連線。"
 
 msgid "Deny"
-msgstr ""
+msgstr "拒絕"
 
 msgid "API keys, and access tokens issued by this AoT"
-msgstr ""
+msgstr "API 金鑰，以及此 AoT 核發的存取權杖"
 
 msgid "OAuth Authentication"
-msgstr ""
+msgstr "OAuth 驗證"
 
 msgid "Also accept OAuth access tokens, which is how claude.ai connectors sign in. Choose below who issues them. API keys keep working either way."
-msgstr ""
+msgstr "同時接受 OAuth 存取權杖，claude.ai 連接器即透過它登入。請在下方選擇由誰核發。無論如何 API 金鑰都可繼續使用。"
 
 msgid "Token Issuer"
-msgstr ""
+msgstr "權杖核發者"
 
 msgid "Central (AoT Central Authentication)"
-msgstr ""
+msgstr "集中式（AoT 集中驗證）"
 
 msgid "This AoT (built in)"
-msgstr ""
+msgstr "此 AoT（內建）"
 
 msgid "Sign-in and consent happen at a separate authorization server; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
-msgstr ""
+msgstr "登入和授權同意在單獨的授權伺服器上進行；此 AoT 只驗證每個權杖。下面的位址是存取本伺服器和授權伺服器所用的位址——任何網域或網路均可。"
 
 msgid "This AoT signs people in and issues the tokens itself, so no other server is needed. The AI service (for example claude.ai) reaches it over the internet, so it needs a public https address. Only one of the two can be on at a time."
 msgstr ""
+"此 AoT 自行為使用者登入並核發權杖，因此不需要其他伺服器。AI 服務（例如 claude.ai）透過網際網路存取它，所以需要公開 https "
+"位址。兩者同一時間只能開啟一個。"
 
 msgid "Before You Turn This On"
-msgstr ""
+msgstr "開啟之前"
 
 msgid "Opening this AoT to the internet exposes its sign-in page and the /mcp address to everyone. Use strong passwords and turn on two-factor authentication (TOTP) for every account that can control devices."
-msgstr ""
+msgstr "將此 AoT 開放到網際網路會讓所有人都能存取其登入頁面和 /mcp 位址。請使用強密碼，並為每個可控制裝置的帳號開啟雙因素驗證（TOTP）。"
 
 msgid "On a private network or VPN the AI service cannot reach this AoT. Use an API key there instead."
-msgstr ""
+msgstr "在私人網路或 VPN 中，AI 服務無法存取此 AoT。請改用 API 金鑰。"
 
 msgid "Route the public address to this AoT like this: /mcp and /.well-known/oauth-protected-resource go to the MCP server (port 5700); everything else, including /authorize, /token, /register, /revoke and /.well-known/oauth-authorization-server, goes to the web server (port 8084)."
 msgstr ""
+"依下列方式將公開位址路由到此 AoT：/mcp 和 /.well-known/oauth-protected-resource 轉到 MCP "
+"伺服器（連接埠 5700）；其餘所有內容，包括 /authorize、/token、/register、/revoke 和 /.well-"
+"known/oauth-authorization-server，轉到 Web 伺服器（連接埠 8084）。"
 
 msgid "Accepted Redirect Addresses"
-msgstr ""
+msgstr "接受的重新導向位址"
 
 msgid "Only AI apps that register one of these addresses can connect. http://localhost and http://127.0.0.1 are for tools that run on a person's own computer, such as Claude Code."
 msgstr ""
+"只有註冊了其中一個位址的 AI 應用程式才能連線。http://localhost 和 http://127.0.0.1 "
+"用於在個人自己的電腦上執行的工具，例如 Claude Code。"
 
 msgid "This AoT is its own authorization server at the same web address, so its issuer is this address without the path."
-msgstr ""
+msgstr "此 AoT 在同一網址上就是它自己的授權伺服器，因此其核發者就是不含路徑的此位址。"
 
 msgid "My Connected AI Apps"
-msgstr ""
+msgstr "我已連線的 AI 應用程式"
 
 msgid "last used"
-msgstr ""
+msgstr "上次使用"
 
 msgid "No AI app is connected with your account yet."
-msgstr ""
+msgstr "尚無 AI 應用程式連線到您的帳號。"
 
 msgid "The map cannot be displayed. Browser graphics acceleration (WebGL) may be off, or all available map views are in use. Close other map windows or reload the page."
-msgstr ""
+msgstr "無法顯示地圖。瀏覽器圖形加速（WebGL）可能已關閉，或所有可用的地圖檢視均已佔用。請關閉其他地圖視窗或重新整理頁面。"
 
 #: aot/aot_flask/static/js/geo/design/aot-geo-water-pressure.js
 msgid "Horizontal / slant"
@@ -32267,3 +32289,56 @@ msgstr "刪除此設備?"
 #: aot/aot_flask/utils/utils_settings.py
 msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
 msgstr "數位分身服務沒有回應。AoT 會自行啟動它，可能需要幾分鐘。此頁面會自動更新。"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Show on dashboard"
+msgstr "在儀表板上顯示"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Set direction"
+msgstr "設定方向"
+
+#: aot/aot_flask/templates/pages/geo/geo_design.html
+msgid "Address and directions"
+msgstr "地址與路線"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute"
+msgstr "核准並執行"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute All"
+msgstr "全部核准並執行"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "Sign in again to approve this action."
+msgstr "請重新登入以核准此操作。"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "You do not have permission to run this action."
+msgstr "您無權執行此操作。"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "The permission check failed, so this action was not run."
+msgstr "權限檢查失敗，因此未執行此操作。"
+
+#: aot/ai/services/chat_approval_messages.py
+#, python-format
+msgid "%(name)s has %(count)d channels (%(channels)s). Ask again and name the channel to use. Nothing was sent."
+msgstr "%(name)s 有 %(count)d 個通道（%(channels)s）。請指明要用的通道後重新請求。未傳送任何指令。"
+
+#: aot/aot_flask/app.py
+msgid "This API key is read-only. It can read data but cannot make changes, including GET routes that change something."
+msgstr "此 API 金鑰為唯讀。它可以讀取資料，但不能做任何變更，包括會變更資料的 GET 路由。"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Approved before"
+msgstr "先前已核准"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Until approved again"
+msgstr "在再次核准之前"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Does not run"
+msgstr "不執行"

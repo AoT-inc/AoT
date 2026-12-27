@@ -21,7 +21,7 @@ from flask import current_app
 from aot.aot_flask.extensions import db
 from aot.databases.models import NoteScheduleLink
 from aot.databases.models.scheduler import SchedulerJobMeta
-from aot.utils.timekit import iso_utc
+from aot.utils.timekit import iso_at, iso_utc
 
 # 재탐색은 정확히 같은 문자열만 본다. 부분 일치·유사도로 넓히면 비슷한 문장이
 # 여럿인 노트에서 **엉뚱한 구간**에 하이라이트가 붙는데, 그건 링크가 끊긴
@@ -146,7 +146,10 @@ def orphaned_after_edit(note, new_body):
                 'link_id': l.unique_id,
                 'job_uid': l.job_uid,
                 'text': l.text_snapshot,
-                'when': iso_utc(job.schedule_time),
+                # 일정은 장치 시계로 돈다 — 그 시계의 오프셋을 단 ISO 로 내면 화면이
+                # 현장 시각을 그대로 읽는다(보는 사람 시계로 바꾸지 않는다).
+                'when': iso_at(job.schedule_time,
+                               getattr(job, 'anchor_tz', None) or getattr(job, 'target_id', None)),
             })
     return out
 

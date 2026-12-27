@@ -25,7 +25,7 @@ from flask import current_app
 
 from aot.aot_flask.extensions import db
 from aot.databases.models import EquipmentProduct, GeoModelAsset
-from aot.utils.timekit import naive_utc, utc_now
+from aot.utils.timekit import naive_utc, utc_now, iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -204,8 +204,8 @@ def to_dict(row):
         'dims': row.dims, 'model_asset_uuid': row.model_asset_uuid,
         'source': row.source, 'pack_version': row.pack_version,
         'owner_user_id': row.owner_user_id,
-        'created_at': row.created_at.isoformat() if row.created_at else None,
-        'updated_at': row.updated_at.isoformat() if row.updated_at else None,
+        'created_at': iso_utc(row.created_at) if row.created_at else None,
+        'updated_at': iso_utc(row.updated_at) if row.updated_at else None,
     }
 
 

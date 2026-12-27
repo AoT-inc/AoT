@@ -123,7 +123,7 @@ Shows a single measurement on a circular gauge with colored bands.
 -   **Preset Config** — Custom, Temperature, Humidity, or VPD. Presets automatically set the min/max and follow the global band colors.
 -   **Display** — decimal places, data/unit font size and weight, and value position offset.
 
-*Notable:* presets pull from the global 5-band palette (**Settings → Custom UI**), and the gauge can push its section colors back to those global band colors. Make sure the **Maximum Value** matches the top (High) section for correct display.
+*Notable:* presets pull from the global 5-band palette (**Manage → System Management → Custom UI**), and the gauge can push its section colors back to those global band colors. Make sure the **Maximum Value** matches the top (High) section for correct display.
 
 ### Function Status { #widget-function-status }
 

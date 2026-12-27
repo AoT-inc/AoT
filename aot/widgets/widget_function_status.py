@@ -320,7 +320,7 @@ WIDGET_INFORMATION = {
 <div id="fsw-body-{{each_widget.unique_id}}" data-function-id="{{widget_options['function_id']}}">
   <span class="aot-w-body" id="fsw-status-{{each_widget.unique_id}}"></span>
 </div>
-<div style="display: flex; justify-content: flex-end; margin: 0 12px 12px;">
+<div style="display: flex; justify-content: flex-end; margin: 0 var(--aot-space-3) var(--aot-space-3);">
   <button type="button" class="btn aot-pill-btn aot-fsw-detail-btn" data-toggle="modal" data-target="#fsw-modal-{{each_widget.unique_id}}">{{_('Details')}}</button>
 </div>
 

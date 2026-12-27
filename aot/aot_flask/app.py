@@ -24,7 +24,7 @@ from aot.config import INSTALL_DIRECTORY, LANGUAGES, ProdConfig
 from aot.databases.models import Misc, User, Widget, populate_db
 from aot.databases.utils import session_scope
 from aot.aot_flask import (routes_admin, routes_authentication,
-                                 routes_dashboard, routes_device, routes_function,
+                                 routes_dashboard, routes_device, routes_device_panel, routes_function,
                                  routes_general, routes_input, routes_geo,
                                  routes_method, routes_output, routes_page,
                                  routes_password_reset, routes_remote_admin,
@@ -529,6 +529,19 @@ def create_app(config=ProdConfig, run_scheduler=False):
         except Exception:
             return False
 
+    @app.template_global('user_can')
+    def _user_can(permission):
+        """Whether the current user's role has `permission` — for hiding a link to a
+        page the role cannot open (the page's route still checks on its own)."""
+        from flask_login import current_user
+        if not current_user.is_authenticated:
+            return False
+        try:
+            from aot.aot_flask.utils.utils_general import user_has_permission
+            return bool(user_has_permission(permission, silent=True))
+        except Exception:
+            return False
+
     @app.template_global('disambiguated_name')
     def _disambiguated_name(row):
         """이름이 겹칠 때만 소속 탭을 덧붙인 표시용 이름.
@@ -963,6 +976,7 @@ def register_blueprints(app):
     app.register_blueprint(routes_function.blueprint)  # register function views
     app.register_blueprint(routes_general.blueprint)  # register general routes
     app.register_blueprint(routes_device.blueprint)  # register device routes
+    app.register_blueprint(routes_device_panel.blueprint)  # device panels (장치 화면)
     app.register_blueprint(routes_input.blueprint)  # register input routes
     app.register_blueprint(routes_method.blueprint)  # register method views
     app.register_blueprint(routes_output.blueprint)  # register output views
@@ -1235,6 +1249,27 @@ _SAFE_METHODS = frozenset(('GET', 'HEAD', 'OPTIONS'))
 #: 것.** 이 목록이 스코프의 유일한 구멍이다.
 _READONLY_POST_PATHS = frozenset(('/data_batch', '/api/consult/parcel'))
 
+#: 메서드는 GET 이지만 상태를 바꾸는 엔드포인트(`request.endpoint` 이름). 화면의
+#: 링크·위젯이 세션 쿠키로 부르는 옛 경로들이다. API 키로 온 요청에서는 이것들을
+#: **쓰기로 본다** — 메서드만 보면 readonly·device 키로 출력을 켜고 데몬을 재시작할
+#: 수 있었다(2026-12-19 권한 감사 H-1, `test_permission_audit_2612.py`).
+#:
+#: 세션 로그인과 full 키는 영향이 없다(가드는 readonly·device 키에서만 거부한다).
+#: **GET 으로 상태를 바꾸는 라우트를 새로 만들면 여기에 넣을 것** —
+#: `test_permission_audit_2612.py::TestWriteGetRegistryIsComplete` 가 빠진 것을 잡는다.
+_WRITES_ON_GET_ENDPOINTS = frozenset((
+    'routes_general.output_mod',                 # 출력 켜기·끄기
+    'routes_general.computer_command',           # /systemctl — 재부팅·종료·데몬 재시작
+    'routes_general.widget_execute',             # 위젯 코드를 데몬에서 실행
+    'routes_method.method_delete',               # Method 삭제
+    'routes_function.sequence_activate_toggle',  # 시퀀스 켜기·끄기
+    'pid_mod_unique_id',                         # PID 위젯 — 켜기·끄기·멈춤·재개
+    'aot_controller_activate_deactivate',        # 컨트롤러 위젯 — 켜기·끄기
+    'sequence_func_activate_toggle',             # 시퀀스 위젯 — 켜기·끄기
+    'sequence_func_toggle_details',              # 시퀀스 위젯 — 표시 옵션 저장
+    'camera_acquire_image',                      # 카메라 촬영(장비 동작 + 파일 쓰기)
+))
+
 
 def _raw_api_keys_from_request(req):
     """요청이 실어 온 API 키 후보(평문 bytes)를 순서대로 내놓는다.
@@ -1283,12 +1318,14 @@ def register_api_key_scope_guard(app):
     가드는 아무 일도 하지 않는다.
 
     GET 은 여기서 키 행을 찾지 않는다(측정값 폴링마다 쿼리 한 번이 늘기 때문).
+    예외는 GET 으로 상태를 바꾸는 엔드포인트(`_WRITES_ON_GET_ENDPOINTS`)뿐이다.
     카메라 읽기 경로는 `access.camera_share` 가 필요할 때만 찾고 요청 안에서 한 번만
     조회한다.
     """
     @app.before_request
     def _enforce_api_key_scope():
-        if request.method in _SAFE_METHODS:
+        if (request.method in _SAFE_METHODS
+                and request.endpoint not in _WRITES_ON_GET_ENDPOINTS):
             return None
         if request.path in _READONLY_POST_PATHS:
             return None
@@ -1311,8 +1348,12 @@ def register_api_key_scope_guard(app):
                     "Read-only API key '%s' (user_id=%s) attempted %s %s",
                     row.name or row.unique_id[:8], row.user_id,
                     request.method, request.path)
-                message = ('This API key is read-only. It cannot perform '
-                           '{m} requests.'.format(m=request.method))
+                # 읽기 GET 은 통과한다 — 막는 것은 바꾸는 요청(POST 등)과 상태를
+                # 바꾸는 GET 경로(_WRITES_ON_GET_ENDPOINTS)다. 문구도 그렇게 말한다.
+                from flask_babel import gettext as _t
+                message = _t('This API key is read-only. It can read data but '
+                             'cannot make changes, including GET routes that '
+                             'change something.')
                 if request.path.startswith('/api/'):
                     return jsonify({'error': 'Forbidden', 'message': message}), 403
                 return message, 403

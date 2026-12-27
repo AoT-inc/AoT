@@ -36,11 +36,22 @@ def _state_path(uid):
 
 
 def _write(uid, **data):
+    # The request thread (status) and the job thread (_finish) of one process both write this file, so
+    # the temp name must be unique per call: a name shared by the process lets one thread's rename take
+    # the other's temp file away (FileNotFoundError, and the state update is lost).
     os.makedirs(STATE_DIR, exist_ok=True)
-    tmp = _state_path(uid) + '.%d.tmp' % os.getpid()
-    with open(tmp, 'w') as f:
-        json.dump(data, f)
-    os.replace(tmp, _state_path(uid))
+    path = _state_path(uid)
+    fd, tmp = tempfile.mkstemp(dir=STATE_DIR, prefix=os.path.basename(path) + '.', suffix='.tmp')
+    try:
+        with os.fdopen(fd, 'w') as f:
+            json.dump(data, f)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def _pid_alive(pid):

@@ -31,6 +31,8 @@ import os
 from dataclasses import dataclass, field
 from typing import Optional, Dict, Any, List
 
+from aot.tools.device_panel_registry import DEVICE_PANEL_SCHEMAS, DEVICE_PANEL_TOOLS
+
 
 @dataclass(frozen=True)
 class Tool:
@@ -392,8 +394,10 @@ TOOLS: List[Tool] = [
     # manifest 없음 — 인앱 프롬프트(서랍 이름 목록)에 싣지 않는다(activate_input 과 같다). 등급 매니페스트의
     # 토큰 예산을 올리지 않으려는 것이고, 외부 MCP 는 도메인 틀의 find.location 과 _MCP_TOOL_PAYLOADS 로 부른다.
     Tool('find_location', handler='find_location'),
-    # 지도 즐겨찾기 조회 — find_location 과 같은 까닭으로 manifest 를 두지 않는다(외부 MCP 의 find.favorites).
-    Tool('find_favorites', handler='find_favorites'),
+    # 지도 즐겨찾기·길 찾기·경로 즐겨찾기 — find_location 과 같은 까닭으로 manifest 없음(외부 MCP 의 find.favorites·
+    # find.route·find.routes·record.route). 경로 담기는 기록 쓰기(역할 edit_settings, 웹의 즐겨찾기 쓰기와 같다).
+    Tool('find_favorites', handler='find_favorites'), Tool('find_route', handler='find_route'),
+    Tool('find_routes', handler='find_routes'), Tool('record_route', handler='record_route', record_write=True),
     # --- Confirmation queue relay (@ANCHOR: CONFIRMATION_RELAY_TOOLS, 2026-07-26) --
     # Write/physical tools return 'pending_approval' and previously could only be
     # resolved by a human clicking Approve/Reject on the web review page
@@ -574,6 +578,9 @@ TOOLS: List[Tool] = [
     Tool('get_camera_image', handler='get_camera_image_tool'),
     Tool('get_energy_report', handler='get_energy_report'),
     Tool('operate_device', handler='operate_device_tool', physical=True),
+    Tool('save_device_panel_draft', handler='save_device_panel_draft', mutating=True),
+    Tool('activate_device_panel', handler='activate_device_panel', mutating=True),
+    Tool('operate_device_action', handler='operate_device_action', physical=True),
     Tool('get_weather', handler='get_weather_tool'),
     Tool('get_function_detail', handler='get_function_detail'),
     Tool('get_cumulative_status', handler='get_cumulative_status'),
@@ -669,6 +676,7 @@ DRAWERS = {
 _TIER_ASSIGNMENT = {
     # --- 장치 ---------------------------------------------------------------
     'operate_device':            ('device', 'core', False),
+    **{n: ('device', 'drawer', False) for n in DEVICE_PANEL_TOOLS},
     'set_output_state':          ('device', 'drawer', False),
     'get_output_state':          ('device', 'core', False),
     'get_control_state':         ('device', 'drawer', False),
@@ -798,6 +806,9 @@ _TIER_ASSIGNMENT = {
     'get_address':               ('space', 'drawer', False),
     'find_location':             ('space', 'drawer', False),
     'find_favorites':            ('space', 'drawer', False),
+    'find_route':                ('space', 'drawer', False),
+    'find_routes':               ('space', 'drawer', False),
+    'record_route':              ('space', 'drawer', False),
     'nearest':                   ('space', 'drawer', False),
     # --- 장치 정의 ----------------------------------------------------------
     'create_input':              ('definition', 'drawer', False),
@@ -1130,6 +1141,7 @@ _MCP_PROFILE = {
     'get_address':               _OPS,
     'find_location':             _OPS,
     'find_favorites':            _OPS,
+    'find_route':                _OPS, 'find_routes': _OPS, 'record_route': _OPS,
     'nearest':                   _OPS,
     'set_device_location':       _M_MAP,
     'delete_geo_shape':          _M_MAP,
@@ -1143,6 +1155,7 @@ _MCP_PROFILE = {
     'create_input':              _M_DEV,
     'modify_input':              _M_DEV,
     'activate_input':            _M_DEV,
+    **{n: _M_DEV for n in DEVICE_PANEL_TOOLS},
     'delete_input':              _M_DEV,
     'create_output':             _M_DEV,
     'modify_output':             _M_DEV,
@@ -1202,7 +1215,6 @@ if set(TOOL_MODULE_SUMMARIES) != set(TOOL_MODULES):
 
 _ALL_MODULES = frozenset(TOOL_MODULES)
 
-
 # @manual ai/overview#tool-profiles
 def compose_tool_profile(modules):
     """켤 모듈들 → 정규화한 묶음 값.
@@ -1217,7 +1229,6 @@ def compose_tool_profile(modules):
         return TOOL_PROFILE_CONFIGURATION
     return TOOL_PROFILE_SEP.join(
         [TOOL_PROFILE_OPERATIONS] + [m for m in TOOL_MODULES if m in chosen])
-
 
 # @manual ai/overview#tool-profiles
 def parse_tool_profile(value):
@@ -1237,7 +1248,6 @@ def parse_tool_profile(value):
         return None
     return compose_tool_profile(parts)
 
-
 # @manual ai/overview#tool-profiles
 def normalize_tool_profile(value):
     """키에 저장하거나 연결에 적용할 묶음 값. 모르는 값·빈 값은 운영으로 좁힌다.
@@ -1254,7 +1264,6 @@ def normalize_tool_profile(value):
         return TOOL_PROFILE_OPERATIONS
     return compose_tool_profile(rest.split(TOOL_PROFILE_SEP))
 
-
 # @manual ai/overview#tool-profiles
 def profile_modules(profile):
     """그 묶음이 켠 모듈(frozenset). 'configuration' 은 지금 있는 모듈 전부."""
@@ -1267,7 +1276,6 @@ def _profile_modules(profile):
         return _ALL_MODULES
     _head, _sep, rest = profile.partition(TOOL_PROFILE_SEP)
     return frozenset(rest.split(TOOL_PROFILE_SEP)) if rest else frozenset()
-
 
 # @manual ai/overview#tool-profiles
 def profile_from_storage(tool_profile, tool_modules):
@@ -1311,7 +1319,6 @@ def module_tools(module):
     """그 모듈에 배정된 도구 이름(frozenset). 모르는 모듈은 빈 집합."""
     return frozenset(n for n, v in _MCP_PROFILE.items() if v == module)
 
-
 # @manual ai/overview#tool-profiles
 def profile_tools(profile):
     """그 묶음이 보여 주는 도구 이름 = 운영 + 켠 모듈의 도구(운영 ⊆ 모든 묶음).
@@ -1339,11 +1346,9 @@ def is_drawer_machinery(name):
 def is_retired_from_mcp(name):
     return _MCP_PROFILE.get(name) == _PROFILE_RETIRED
 
-
 #: 옛 tools/list 에는 없고(퇴역) 도메인 틀의 operation 으로만 닿는 네이티브 도구 — find.controllable ·
 #: control.output_timed (2026-11-03 사용자 결정으로 되살림). 직접 이름으로 부르면 예전처럼 묶음 밖 거절이다.
 DOMAIN_ROUTED_TOOLS = frozenset({'list_available_devices', 'set_output_state'})
-
 
 # @manual ai/overview#tool-profiles
 def tool_in_profile(name, profile, via_domain=False):
@@ -1367,11 +1372,11 @@ def tool_in_profile(name, profile, via_domain=False):
         return profile_modules(profile) >= _ALL_MODULES
     return name in profile_tools(profile)
 
-
 #: 도메인 틀의 operation 으로만 부르는 안쪽 도구 — 옛 tools/list 에 싣지 않는다(실행·게이트·
 #: 감사는 다른 도구와 같다). 도메인 틀이 생긴 뒤 들어온 기능이라 옛 목록에 이름을 늘릴 까닭이 없다
 #: (대상 별칭, 2026-10-28: record.alias_add · remove.alias_delete).
-DOMAIN_ONLY_TOOLS = frozenset({'add_target_alias', 'delete_target_alias', 'activate_input', 'find_location', 'find_favorites'})
+DOMAIN_ONLY_TOOLS = frozenset(DEVICE_PANEL_TOOLS | {'add_target_alias', 'delete_target_alias', 'activate_input', 'find_location', 'find_favorites', 'find_route',
+                               'find_routes', 'record_route'})
 
 
 #: 도메인 표면에서 **운영으로 올린** 도구 → 옛 표면이 두던 모듈(2026-11-03 재설계 PR 4). 위치 조회(주소·거리·가까운 것)와
@@ -2160,25 +2165,24 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
         "description": (
             "Change the user's open AoT page (notes, map). post: title + markdown to AI inbox, no OK. "
             "read: item=card (none=list), value=range. "
-            "Unconfirmed screen: returns confirm_token; resend only it after OK (10 min free)."
+            "Unconfirmed screen: returns confirm_token; after OK resend only it."
         ),
         "input_schema": {
             "type": "object",
             "properties": {
                 "screen": {"type": "string", "description": "From get_screen."},
-                "action": {"type": "string", "enum": ["navigate", "highlight", "open_widget_settings", "open_map_item", "open_notes", "modal_tab", "map_control", "close_modal", "close_card", "post", "read", "reload"]},
+                "action": {"type": "string", "enum": ["navigate", "highlight", "open_widget_settings", "open_map_item", "open_notes", "modal_tab", "map_control", "close_modal", "close_card", "post", "read", "reload", "route"]},
                 "page": {"type": "string", "description": "navigate: dashboard|inputs|outputs|functions|devices|plots|map|notes"},
                 "dashboard": {"type": "string"},
                 "tab": {"type": "string", "description": "Window tab."},
-                "widget": {"type": "string", "description": "Widget name/id, or the map."},
-                "item": {"type": "string", "description": "Place, plot or device on a map"},
+                "widget": {"type": "string", "description": "Widget or map name/id"},
+                "item": {"type": "string", "description": "Place or device on a map"},
                 "kind": {"type": "string", "description": "site|zone|facility|plot|device; labels: input|output|equipment|function."},
                 "op": {"type": "string", "enum": ["zoom_in", "zoom_out", "zoom", "rotate", "tilt", "reset_north", "orbit", "fullscreen", "labels", "shapes", "base_layer", "overlay", "time"]},
                 "value": {"description": "Zoom/degrees, or true/false."},
-                "layer": {"type": "string", "description": "get_screen focus=map."},
-                "center": {"type": "boolean"},
-                "title": {"type": "string"},
-                "message": {"type": "string"},
+                "layer": {"type": "string"},
+                "center": {"type": "boolean"}, "title": {"type": "string"}, "message": {"type": "string"},
+                "points": {"type": "array"}, "mode": {"type": "string"},  # action=route (data_tools/route.py)
                 "attach": {"description": "post {name, text|b64|ref|url} or list"},
                 "confirm_token": {"type": "string"},
             },
@@ -2311,8 +2315,7 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
         "tool_name": "operate_device",
         "description": (
             "Switches an output now (valve, pump, light): on, off, or set_value "
-            "for PWM/setpoint/position (0 = closed; off stops a vent or curtain). "
-            "PHYSICAL. Requires human approval."
+            "for PWM/setpoint/position (0 = closed; off stops a vent or curtain). PHYSICAL, needs approval."
         ),
         "input_schema": {
             "type": "object",
@@ -2320,6 +2323,7 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
                 "device_id": {"type": "string", "description": "Output unique_id or name."},
                 "state": {"type": "string", "enum": ["on", "off", "set_value"], "description": "Target state."},
                 "value": {"type": "number", "description": "For set_value: PWM duty/position 0-100 %, or setpoint."},
+                "channel": {"type": "integer", "description": "Channel no. (multi-channel output)."},
             },
             "required": ["device_id", "state"],
         },
@@ -2967,17 +2971,17 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
     },
     {
         "tool_name": "list_gis_inputs",
-        "description": "Lists GIS Inputs (map layers/providers: VWorld, Google, OpenWeather). Read-only.",
+        "description": "Lists GIS Inputs (map layers/providers). Read-only.",
         "input_schema": {"type": "object", "properties": {}}
     },
     {
         "tool_name": "create_gis_input",
-        "description": "Creates a GIS Input (map layer/provider, e.g. gis_vworld). layer_type: a 'gis_*' entry from list_device_types(kind='input'). Created DEACTIVATED; activate_gis_input turns it on. No approval; activating needs one.",
+        "description": "Creates a GIS Input (map layer/provider, e.g. gis_vworld), created off; activate_gis_input turns it on (needs approval).",
         "input_schema": {
             "type": "object",
             "properties": {
-                "layer_type": {"type": "string", "description": "A 'gis_*' type from list_device_types(kind='input')."},
-                "name": {"type": "string", "description": "Optional."},
+                "layer_type": {"type": "string", "description": "A 'gis_*' type (list_device_types kind='input')."},
+                "name": {"type": "string"},
                 "params": {"type": "object", "description": "Optional dict of option overrides (e.g. {'api_key': '...'})."}
             },
             "required": ["layer_type"]
@@ -2985,12 +2989,12 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
     },
     {
         "tool_name": "modify_gis_input",
-        "description": "Updates a GIS Input's name and/or options (e.g. api_key). Requires human approval.",
+        "description": "Updates a GIS Input's name and/or options (e.g. api_key).",
         "input_schema": {
             "type": "object",
             "properties": {
                 "layer_id": {"type": "string", "description": "From list_gis_inputs."},
-                "name": {"type": "string", "description": "Optional."},
+                "name": {"type": "string"},
                 "params": {"type": "object", "description": "{key: value}; keys: get_device_detail fields=[options]."}
             },
             "required": ["layer_id"]
@@ -2998,7 +3002,7 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
     },
     {
         "tool_name": "activate_gis_input",
-        "description": "Turns a GIS Input on or off. Requires human approval.",
+        "description": "Turns a GIS Input on or off.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -3010,7 +3014,7 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
     },
     {
         "tool_name": "delete_gis_input",
-        "description": "Deletes a GIS Input by unique_id. Requires human approval.",
+        "description": "Deletes a GIS Input by unique_id.",
         "input_schema": {
             "type": "object",
             "properties": {"layer_id": {"type": "string"}},
@@ -3106,26 +3110,26 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
     },
     {
         "tool_name": "create_input",
-        "description": "Creates a new Input (sensor / data source) of a type; fill options afterward with modify_input. Requires human approval.",
+        "description": "Creates a new Input (sensor / data source) of a type; fill options afterward with modify_input.",
         "input_schema": {
             "type": "object",
             "properties": {
                 "input_type": {"type": "string", "description": "From list_device_types kind='input'."},
                 "name": {"type": "string"},
-                "interface": {"type": "string", "description": "Optional."},
-                "params": {"type": "object", "description": "Optional dict of option overrides."}
+                "interface": {"type": "string"},
+                "params": {"type": "object"}
             },
             "required": ["input_type", "name"]
         }
     },
     {
         "tool_name": "modify_input",
-        "description": "Updates an Input's name and/or options. Requires human approval.",
+        "description": "Updates an Input's name and/or options.",
         "input_schema": {
             "type": "object",
             "properties": {
                 "input_id": {"type": "string"},
-                "name": {"type": "string", "description": "Optional."},
+                "name": {"type": "string"},
                 "params": {"type": "object", "description": "{key: value}; keys: get_device_detail fields=[options]."}
             },
             "required": ["input_id"]
@@ -3140,9 +3144,10 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
             "required": ["input_id"]
         }
     },
+    *DEVICE_PANEL_SCHEMAS,
     {
         "tool_name": "delete_input",
-        "description": "Deletes an Input by unique_id. Requires human approval.",
+        "description": "Deletes an Input by unique_id.",
         "input_schema": {
             "type": "object",
             "properties": {"input_id": {"type": "string"}},
@@ -3151,26 +3156,26 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
     },
     {
         "tool_name": "create_output",
-        "description": "Creates a new Output (actuator / relay / valve) of a type; fill options afterward with modify_output. Requires human approval.",
+        "description": "Creates a new Output (actuator / relay / valve) of a type; fill options afterward with modify_output.",
         "input_schema": {
             "type": "object",
             "properties": {
                 "output_type": {"type": "string", "description": "From list_device_types kind='output'."},
                 "name": {"type": "string"},
-                "interface": {"type": "string", "description": "Optional."},
-                "params": {"type": "object", "description": "Optional dict of option overrides."}
+                "interface": {"type": "string"},
+                "params": {"type": "object"}
             },
             "required": ["output_type", "name"]
         }
     },
     {
         "tool_name": "modify_output",
-        "description": "Updates an Output's name and/or options. Requires human approval.",
+        "description": "Updates an Output's name and/or options.",
         "input_schema": {
             "type": "object",
             "properties": {
                 "output_id": {"type": "string"},
-                "name": {"type": "string", "description": "Optional."},
+                "name": {"type": "string"},
                 "params": {"type": "object", "description": "{key: value}; keys: get_device_detail fields=[options]."}
             },
             "required": ["output_id"]
@@ -3178,7 +3183,7 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
     },
     {
         "tool_name": "delete_output",
-        "description": "Deletes an Output by unique_id. Requires human approval.",
+        "description": "Deletes an Output by unique_id.",
         "input_schema": {
             "type": "object",
             "properties": {"output_id": {"type": "string"}},
@@ -3386,54 +3391,36 @@ _MCP_TOOL_PAYLOADS: List[Dict[str, Any]] = [
             "required": ["operations"]
         }},
     },
-    {
-        "tool_name": "get_address",
-        "description": "Reverse-geocodes a zone/site/facility/device (name or unique_id) or lat/lng into an address via a GIS Input that supports it. Read-only.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "target_name": {"type": "string", "description": "Zone, site, facility or device name."},
-                "target_id": {"type": "string", "description": "Instead of target_name."},
-                "lat": {"type": "number", "description": "Instead of a name/id."},
-                "lng": {"type": "number", "description": "Instead of a name/id."}
-            }
-        }
-    },
-    {
-        "tool_name": "find_favorites",
-        "description": "Shared saved map places. Read-only.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "query": {"type": "string"},
-                "limit": {"type": "integer"}
-            }
-        }
-    },
-    {
-        "tool_name": "find_location",
-        "description": "Coordinates for an address or place name via the GIS Input geocoding search. Several candidates: ask which one. Read-only.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "query": {"type": "string", "description": "Address or place name."},
-                "provider": {"type": "string", "description": "GIS Input id/name/type."},
-                "limit": {"type": "integer"}
-            },
-            "required": ["query"]
-        }
-    },
-    {
-        "tool_name": "list_pending_confirmations",
-        "description": (
-            "Write/control requests awaiting human approval, with their "
-            "confirmation_id. Read-only."
-        ),
-        "input_schema": {
-            "type": "object",
-            "properties": {},
-        },
-    },
+    {"tool_name": "get_address",
+     "description": "Reverse-geocodes a zone/site/facility/device (name or unique_id) or lat/lng into an address via a GIS Input that supports it. Read-only.",
+     "input_schema": {"type": "object", "properties": {
+         "target_name": {"type": "string", "description": "Zone, site, facility or device name."},
+         "target_id": {"type": "string", "description": "Instead of target_name."},
+         "lat": {"type": "number", "description": "Instead of a name/id."},
+         "lng": {"type": "number", "description": "Instead of a name/id."}}}},
+    {"tool_name": "find_favorites", "description": "Shared saved map places. Read-only.",
+     "input_schema": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "integer"}}}},
+    {"tool_name": "find_route", "description": "Travel time and distance through places in visiting order. Read-only.",
+     "input_schema": {"type": "object", "required": ["points"], "properties": {
+         "points": {"type": "array", "items": {"type": "string"},
+                    "description": "2+ places in order: AoT place, saved place, address, lat,lng or here (the user's current location)."},
+         "mode": {"type": "string", "enum": ["car", "walk"]},
+         "time": {"type": "string", "description": "Departure, farm local time; empty = now."}}}},
+    {"tool_name": "find_routes", "description": "Saved routes: shared and the caller's own. Read-only.",
+     "input_schema": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "integer"}}}},
+    {"tool_name": "record_route", "description": "Save a route (no points = the one on screen); query picks one to change.",
+     "input_schema": {"type": "object", "properties": {
+         "name": {"type": "string"}, "points": {"type": "array", "items": {"type": "string"}},
+         "mode": {"type": "string", "enum": ["car", "walk"]}, "query": {"type": "string"}, "screen": {"type": "string"}}}},
+    {"tool_name": "find_location",
+     "description": "Coordinates for an address or place name via the GIS Input geocoding search. Several candidates: ask which one. Read-only.",
+     "input_schema": {"type": "object", "required": ["query"], "properties": {
+         "query": {"type": "string", "description": "Address or place name."},
+         "provider": {"type": "string", "description": "GIS Input id/name/type."},
+         "limit": {"type": "integer"}}}},
+    {"tool_name": "list_pending_confirmations",
+     "description": "Write/control requests awaiting human approval, with their confirmation_id. Read-only.",
+     "input_schema": {"type": "object", "properties": {}}},
     # NOTE: respond_to_confirmation is intentionally NOT here. It has handler=None
     # in TOOLS (special-dispatched by aot_mcp_server.py, same as the native-bridge
     # tools like set_output_state) — virtual_tools() requires every payload's Tool
@@ -3805,7 +3792,7 @@ def record_write_tools() -> frozenset:
 #: routes_geo_journal)다. 새 space 쓰기 도구가 지도 편집이면 여기에 넣을 것 —
 #: 안 넣으면 작기 운영 권한만으로 열린다(test_plot_write_permission 이 목록을
 #: 고정해 새 도구가 들어오면 분류를 묻는다).
-_SPACE_NON_PLOT_WRITES = frozenset({'delete_geo_shape', 'set_device_location', 'set_pipe_diameters'})
+_SPACE_NON_PLOT_WRITES = frozenset({'delete_geo_shape', 'set_device_location', 'set_pipe_diameters', 'record_route'})
 
 
 def plot_write_tools() -> frozenset:

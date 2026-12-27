@@ -54,13 +54,13 @@ Displays and controls a PWM output with a single slider.
 ### AoT Plot
 
 
-One plot at a glance: stage timeline, targets against current readings, trends, and accumulated heat. Edit its schedule, guidance and targets from here.
+Every plot that is growing now, as a list of cards. Open one to see its stage timeline, targets against current readings, trends and accumulated heat, and to edit its schedule, guidance and targets.
 
 ### AoT Timer
 
 - Libraries: timer
 
-Use the toggle switch to turn the device on and off. Turn on "Timer" to operate on a timer: in Simple mode the device runs once for the set time (0 = run until stopped), and in Cycle mode it repeats a Run / Rest sequence for the set number of cycles. "Scheduled Start" begins operation at a set wall-clock time in the device timezone. When "Timer" is off, the toggle simply switches the device on or off regardless of the time settings. If the web app restarts while a timer is running (an update, for example), the timer carries on from where it should be by then: phases that would have ended during the restart are skipped, and a timer that finished in the meantime is shown as completed.
+Use the toggle switch to turn the device on and off. Turn on "Timer" to operate on a timer: in Simple mode the device runs once for the set time (0 = run until stopped), and in Cycle mode it repeats a Run / Rest sequence for the set number of cycles. "Scheduled Start" begins operation at a set wall-clock time in the device timezone. When "Timer" is off, the toggle simply switches the device on or off regardless of the time settings.
 
 ### AoT Weather Forecast
 
@@ -83,6 +83,11 @@ Shows scheduled events (from the Scheduler) on a calendar, split by category (AI
 
 Displays a camera image or stream.
 
+### Device Screen
+
+
+Shows a device screen saved on the Devices page: live values and the actions of that screen. Choose the device and the screen in the options. A small widget shows only the parts of the screen marked for small displays.
+
 ### Function Status
 
 
@@ -99,6 +104,11 @@ Displays a solid gauge. Be sure to set the Maximum option to the last Stop value
 
 Displays a red or green circular image based on a measurement value. Useful for showing if an Output is on or off.
 
+### MCP Approval Requests
+
+
+Shows how many external AI write requests are waiting for approval. Click View to open the approval window at the bottom of the screen, where you can approve, reject, or edit-then-approve them. Approving runs the request immediately with exactly the values shown.
+
 ### Measurement (1 Value)
 
 
@@ -112,14 +122,14 @@ Displays two measurement values and timestamps.
 ### Modern Camera
 
 - Libraries: aot.camera_drivers
-- Dependencies: [opencv-python>=4.8.0](https://pypi.org/project/opencv-python>=4.8.0), [onvif-zeep>=0.2.12](https://pypi.org/project/onvif-zeep>=0.2.12)
+- Dependencies: [opencv-python-headless](https://pypi.org/project/opencv-python-headless)
 
 Advanced camera widget with auto-dependency installation and profile support.
 
-### Notice Board
+### Notice & Notes Board
 
 
-Displays the latest notice board post titles. Clicking a title opens the full post (content, poll, replies, acknowledge) in a popup; all actions taken there are reflected on the actual post. Users with write permission can also create, edit, and delete posts directly from the widget.
+Displays the latest notice board post titles and/or the notes written in a chosen site, zone, plot, or facility (and everything nested under it). Clicking a notice opens the full post (content, poll, replies, acknowledge) in a popup; clicking a note opens it in the shared notes panel. Users with write permission can also create, edit, and delete posts directly from the widget.
 
 ### Python Code
 

@@ -5,13 +5,15 @@
 {% set controller_type = "Function" %}
 {% set custom_opts = custom_options_values_controllers.get(each_function.unique_id, {}) %}
 
-<div id="mod_function_{{each_function.unique_id}}">
+{#- 통합 환경 제어는 탭으로 나누지 않는다 — env-coordinator-settings-redesign.md D6. -#}
+<div id="mod_function_{{each_function.unique_id}}"{% if each_function.device != 'env_coordinator' %} data-aot-tabs{% endif %}>
   <form id="form_function_{{each_function.unique_id}}" method="post" action="/function"
         onsubmit="event.preventDefault(); var b = document.getElementById('mod_function_save_{{each_function.unique_id}}'); if (b) { b.click(); } return false;">
     {{form_function.csrf_token}}
     {{form_function.function_id(value=each_function.unique_id)}}
     {{form_function.function_type(value='function')}}
 
+    <div data-aot-tab="basic" data-aot-tab-label="{{_('Basic')}}">
     {% if each_function.is_activated and not dict_options.get('modify_settings_without_deactivating') %}
     <div class="aot-notice-box aot-notice-box-warning mb-3">
       <p>{{_('This controller is active. Deactivate it before saving changes, or they will not be applied.')}}</p>
@@ -212,6 +214,11 @@
     </div>
     {% endif %}
 
+    {% endif %}
+    </div>{# /basic #}
+
+    {% if each_function.device in dict_controllers %}
+    <div data-aot-tab="commands" data-aot-tab-label="{{_('Commands')}}">
     <div id="return_text_{{unique_id}}" class="mb-3"></div>
 
     {% if each_function.device in custom_commands %}
@@ -235,6 +242,9 @@
     </div>
     {% endif %}
 
+    </div>{# /commands #}
+
+    <div data-aot-tab="options" data-aot-tab-label="{{_('Options')}}">
     {#- ⚠ **비어 있으면 그리지 않는다.** 디버그 로깅을 [기본 설정] 으로 옮긴
         뒤(2026-08-27) 이 묶음은 채널·측정 설정이 없는 함수에서 **제목만 남은
         빈 카드**가 됐다. 게다가 통합환경제어는 자기 [고급 설정] 접힘을 따로
@@ -278,6 +288,7 @@
         {{ _advanced_body }}
     </div>
     {% endif %}
+    </div>{# /options #}
 
     {% endif %}
 
@@ -286,6 +297,7 @@
     {%- do function_channel_exists.append(1) -%}
     {% endfor %}
 
+    <div data-aot-tab="channels" data-aot-tab-label="{{_('Channel')}}" data-aot-tab-fold>
     {% if function_channel_exists %}
     <div class="aot-modal-group-title">{{_('Channel Options')}}</div>
     {% endif %}
@@ -300,41 +312,36 @@
     {% set name_prefix = each_device.unique_id + "_" + channel|string + "_" %}
 
     {% if function_channel_exists|length > 1 %}
-    <div class="aot-modal-subgroup-title">
-        <i class="fas fa-plug mr-2 text-primary"></i>
-        <span>CH: {{each_function_channel.channel}}</span>
-        <span class="font-weight-normal ml-2">
-            {%- if 'name' in custom_options_values[unique_id][each_function_channel.channel] and custom_options_values[unique_id][each_function_channel.channel]['name'] -%}
-            {{': ' + custom_options_values[unique_id][each_function_channel.channel]['name']}}
-            {%- elif 'channels_dict' in dict_controllers[each_function.device] and 'name' in dict_controllers[each_function.device]['channels_dict'][each_function_channel.channel] -%}
-            {{': ' + dict_controllers[each_function.device]['channels_dict'][each_function_channel.channel]['name']}}
-            {%- endif -%}
-        </span>
+    <div class="aot-modal-channel-title">
+        <span class="aot-modal-channel-tag">{{_('Channel')}}: {{each_function_channel.channel}}</span>
+        {%- set _ch_name = custom_options_values[unique_id].get(channel, {}).get('name')
+              or dict_controllers.get(each_function.device, {}).get('channels_dict', {}).get(channel, {}).get('name') %}
+        {% if _ch_name %}
+        <span class="aot-modal-channel-separator">|</span>
+        <span class="aot-modal-channel-name">{{_ch_name}}</span>
+        {% endif %}
     </div>
     {% endif %}
 
       {% if custom_options_values[unique_id] %}
 
+      {% if 'custom_channel_options' in dict_options %}
+      <div class="aot-modal-container">
       {% if 'custom_channel_options_message' in dict_options %}
-      <div class="aot-modal-body-text mb-2">
+      <div class="aot-modal-body-text mb-2 pt-3 pb-2">
           {{dict_options['custom_channel_options_message']|safe}}
       </div>
       {% endif %}
-
-      {% if 'custom_channel_options' in dict_options %}
-      <div class="aot-modal-container">
-      <div class="row small-gutters p-3">
         {% for each_option in dict_options['custom_channel_options'] %}
         {% include 'pages/form_options/Custom_Options.html' %}
         {% endfor %}
-      </div>
       </div>
       {% endif %}
       {% endif %}
 
     {% endfor %}
 
-    {% if function_channel_exists %}{% endif %}
+    </div>{# /channels #}
 
 
     {% if ("options_disabled" in dict_options and
@@ -345,6 +352,7 @@
     {% set show_measurement_settings = true %}
     {% endif %}
 
+    <div data-aot-tab="measurements" data-aot-tab-label="{{_('Measurements')}}" data-aot-tab-fold>
     {% if show_measurement_settings %}
     <div class="aot-modal-group-title">{{_('Measurement Settings')}}</div>
       {% if "measurements_variable_amount" in dict_options and dict_options['measurements_variable_amount'] %}
@@ -355,14 +363,17 @@
 
       {% include 'pages/form_options/Measurements_Configure.html' %}
     {% endif %}
+    </div>{# /measurements #}
 
   </form>
 
     {% if 'enable_actions' in dict_options['options_enabled']%}
+    {# Outside the save form: the add-action row is a form of its own. #}
+    <div data-aot-tab="actions" data-aot-tab-label="{{_('Actions')}}">
 
     <div class="aot-modal-group-title">
         {{_('Actions')}}
-        <a href="{{ manual_url('Actions/') }}" target="_blank"><span class="fas fa-question-circle aot-help-icon"></span></a>
+        <a href="{{ manual_url('Actions/') }}" target="_blank" aria-label="{{ _('Help') }}"><span class="fas fa-question-circle aot-help-icon"></span></a>
     </div>
 
     <div class="aot-modal-container">
@@ -408,6 +419,7 @@
       $('.selectpicker').selectpicker();
       $('.clockpicker').clockpicker();
     </script>
+    </div>{# /actions #}
     {% endif %}
 
 </div>

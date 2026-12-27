@@ -1,10 +1,11 @@
-<div id="mod_function_{{each_function.unique_id}}">
+<div id="mod_function_{{each_function.unique_id}}" data-aot-tabs>
   <form id="form_function_{{each_function.unique_id}}" method="post" action="/function"
         onsubmit="event.preventDefault(); var b = document.getElementById('mod_function_save_{{each_function.unique_id}}'); if (b) { b.click(); } return false;">
     {{form_trigger.csrf_token}}
     {{form_trigger.function_id(value=each_function.unique_id)}}
     {{form_trigger.function_type(value='trigger')}}
 
+    <div data-aot-tab="basic" data-aot-tab-label="{{_('Basic')}}">
     {% from 'pages/map/map_option_macros.html' import render_device_map with context %}
     <div class="map-option-section">
       <div class="col-12 aot-col-flush">
@@ -40,7 +41,7 @@
 
 
 
-    <div class="aot-modal-group-title">{{_('Options')}}</div>
+    <div class="aot-modal-group-title">{{_('Basic Settings')}}</div>
     <div class="aot-modal-container mb-3">
         <div class="aot-modal-option-row">
             <label class="aot-modal-option-label">{{form_trigger.name.label(class_='mb-0')}}</label>
@@ -67,28 +68,6 @@
             </div>
         </div>
     </div>
-
-        <div class="aot-modal-channel-group">
-        {% if each_function.trigger_type == 'trigger_output' %}
-        {% include 'pages/function_options/trigger_options/output.html' %}
-        {% elif each_function.trigger_type == 'trigger_output_pwm' %}
-        {% include 'pages/function_options/trigger_options/output_pwm.html' %}
-        {% elif each_function.trigger_type == 'trigger_edge' %}
-        {% include 'pages/function_options/trigger_options/edge.html' %}
-        {% elif each_function.trigger_type == 'trigger_camera_event' %}
-        {% include 'pages/function_options/trigger_options/camera_event.html' %}
-        {% elif each_function.trigger_type == 'trigger_run_pwm_method' %}
-        {% include 'pages/function_options/trigger_options/run_pwm_method.html' %}
-        {% elif each_function.trigger_type == 'trigger_sunrise_sunset' %}
-        {% include 'pages/function_options/trigger_options/sunrise_sunset.html' %}
-        {% elif each_function.trigger_type == 'trigger_timer_daily_time_point' %}
-        {% include 'pages/function_options/trigger_options/timer_daily_time_point.html' %}
-        {% elif each_function.trigger_type == 'trigger_timer_daily_time_span' %}
-        {% include 'pages/function_options/trigger_options/timer_daily_time_span.html' %}
-        {% elif each_function.trigger_type == 'trigger_timer_duration' %}
-        {% include 'pages/function_options/trigger_options/timer_duration.html' %}
-        {% endif %}
-        </div>
 
     <div class="aot-modal-container">
         <div class="aot-modal-option-row">
@@ -141,12 +120,39 @@
         </div>
 
     </div>
+    </div>{# /basic #}
+
+    <div data-aot-tab="options" data-aot-tab-label="{{_('Options')}}">
+        <div class="aot-modal-channel-group">
+        {% if each_function.trigger_type == 'trigger_output' %}
+        {% include 'pages/function_options/trigger_options/output.html' %}
+        {% elif each_function.trigger_type == 'trigger_output_pwm' %}
+        {% include 'pages/function_options/trigger_options/output_pwm.html' %}
+        {% elif each_function.trigger_type == 'trigger_edge' %}
+        {% include 'pages/function_options/trigger_options/edge.html' %}
+        {% elif each_function.trigger_type == 'trigger_camera_event' %}
+        {% include 'pages/function_options/trigger_options/camera_event.html' %}
+        {% elif each_function.trigger_type == 'trigger_run_pwm_method' %}
+        {% include 'pages/function_options/trigger_options/run_pwm_method.html' %}
+        {% elif each_function.trigger_type == 'trigger_sunrise_sunset' %}
+        {% include 'pages/function_options/trigger_options/sunrise_sunset.html' %}
+        {% elif each_function.trigger_type == 'trigger_timer_daily_time_point' %}
+        {% include 'pages/function_options/trigger_options/timer_daily_time_point.html' %}
+        {% elif each_function.trigger_type == 'trigger_timer_daily_time_span' %}
+        {% include 'pages/function_options/trigger_options/timer_daily_time_span.html' %}
+        {% elif each_function.trigger_type == 'trigger_timer_duration' %}
+        {% include 'pages/function_options/trigger_options/timer_duration.html' %}
+        {% endif %}
+        </div>
+    </div>{# /options #}
 
   </form>
 
+  {# Outside the save form: the add-action row is a form of its own. #}
+  <div data-aot-tab="actions" data-aot-tab-label="{{_('Actions')}}">
   <div class="aot-modal-group-title">
       {{_('Actions')}}
-      <a href="{{ manual_url('Actions/') }}" target="_blank"><span class="fas fa-question-circle aot-help-icon"></span></a>
+      <a href="{{ manual_url('Actions/') }}" target="_blank" aria-label="{{ _('Help') }}"><span class="fas fa-question-circle aot-help-icon"></span></a>
   </div>
 
   <div class="aot-modal-container">
@@ -189,4 +195,5 @@
     $('.selectpicker').selectpicker();
     // Failed resize script removed
   </script>
+  </div>{# /actions #}
 </div>

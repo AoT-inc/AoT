@@ -22788,6 +22788,10 @@ msgstr "잎 습윤도"
 msgid "Lightning Distance"
 msgstr "번개 거리"
 
+#: inputs/ecowitt_mqtt.py:60
+msgid "Lightning Count"
+msgstr "번개 횟수"
+
 #: inputs/ecowitt_mqtt.py:56
 msgid "Lightning Time"
 msgstr "번개 발생 시간"
@@ -23457,11 +23461,11 @@ msgstr "토양 온도 40cm"
 
 #: inputs/sensecap_weather.py:50
 msgid "PM2.5"
-msgstr ""
+msgstr "PM2.5"
 
 #: inputs/sensecap_weather.py:51
 msgid "PM10"
-msgstr ""
+msgstr "PM10"
 
 #: inputs/sensecap_weather.py:53
 msgid "Peak Wind Gust"
@@ -36831,6 +36835,21 @@ msgstr "원본 · 예보 출처 없음"
 msgid "Unadjusted · off"
 msgstr "원본 · 끔"
 
+msgid "Current temperature"
+msgstr "현재 기온"
+
+msgid "Current humidity"
+msgstr "현재 습도"
+
+msgid "Current wind speed"
+msgstr "현재 풍속"
+
+msgid "{name} is now adjusted while the sensor is silent"
+msgstr "{name}: 센서 값이 없을 때 보정해서 보여 줍니다"
+
+msgid "{name} is back to the original"
+msgstr "{name}: 다시 원본 값을 씁니다"
+
 msgid "Unadjusted · not checked yet"
 msgstr "원본 · 아직 안 살펴봤어요"
 
@@ -36843,6 +36862,12 @@ msgstr "이 대지 기상원 관측에 맞춰 고친 예보를 쓰고 있어요:
 msgid "Using the original forecast. It switches to the adjusted one by itself once about two weeks of comparison with your weather station show it is clearly better."
 msgstr "지금은 원본 예보를 써요. 기상원 관측과 2주쯤 견줘 보고 확실히 나아지면 저절로 바뀌어요."
 
+msgid "Using the original forecast. There is no sensor on this site to compare it with, so it will not change until one is added."
+msgstr "지금은 원본 예보를 써요. 견줄 현장 센서가 없어서, 센서를 달기 전에는 바뀌지 않아요."
+
+msgid "{name}: only sensors on this site are compared now, so it is back to the original"
+msgstr "{name}: 비교 기준이 현장 센서로 바뀌어 원본으로 돌아갔어요"
+
 msgid "{name} forecast is now adjusted"
 msgstr "{name} 예보를 현장에 맞춰 고치기 시작했어요"
 
@@ -36854,6 +36879,45 @@ msgstr "마지막으로 본 뒤 보정이 {n}번 바뀌었어요."
 
 msgid "Got it"
 msgstr "확인했어요"
+
+msgid "No sensor on this site measures this"
+msgstr "이 값을 재는 현장 센서가 없습니다"
+
+msgid "The sensor for this is indoors"
+msgstr "이 값을 재는 센서가 실내에 있습니다"
+
+msgid "Only a weather service or model provides this, not a sensor on this site"
+msgstr "현장 센서가 아니라 기상 서비스나 모델 값만 있습니다"
+
+msgid "Next: choose a forecast source"
+msgstr "다음: 예보 출처를 고르세요"
+
+msgid "Next: turn this item on in the forecast input"
+msgstr "다음: 예보 입력에서 이 항목을 켜세요"
+
+msgid "Next: add a sensor for this on the site"
+msgstr "다음: 현장에 이 값을 재는 센서를 추가하세요"
+
+msgid "Next: about {n} more day(s) of comparison"
+msgstr "다음: 비교할 날이 {n}일쯤 더 필요합니다"
+
+msgid "Next: enough days are collected, the daily check decides"
+msgstr "다음: 날수는 충분합니다. 매일 점검이 판단합니다"
+
+msgid "The adjusted forecast is not clearly better than the original yet"
+msgstr "보정한 예보가 아직 원본보다 뚜렷이 낫지 않습니다"
+
+msgid "Sensor: {device}"
+msgstr "센서: {device}"
+
+msgid "Days with data: forecast {f} · sensor {s} · both {b}"
+msgstr "자료 있는 날: 예보 {f} · 센서 {s} · 둘 다 {b}"
+
+msgid "Next: it was switched back to the original recently and is tried again after a few days"
+msgstr "다음: 얼마 전 원본으로 되돌렸습니다. 며칠 뒤 다시 시도합니다"
+
+msgid "Next: check the sensor, no usable readings are coming in"
+msgstr "다음: 센서를 확인하세요. 쓸 수 있는 측정값이 들어오지 않습니다"
 
 msgid "Forecast adjustment details"
 msgstr "예보 보정 자세히"
@@ -40738,3 +40802,1320 @@ msgstr "설치 기록 보기"
 #: aot/aot_flask/utils/utils_device_catalog.py
 msgid "Installing packages needs the Edit Controllers permission."
 msgstr "라이브러리 설치에는 '컨트롤러 편집' 권한이 필요합니다."
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Planting layout"
+msgstr "심는 배치"
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Entered values"
+msgstr "직접 입력함"
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Adjust on the map"
+msgstr "지도에서 조정"
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Bed spacing (cm)"
+msgstr "두둑 간격 (cm)"
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Rows per bed"
+msgstr "두둑당 줄 수"
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Row spacing (cm)"
+msgstr "줄 간격 (cm)"
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Plant spacing (cm)"
+msgstr "그루 간격 (cm)"
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Bed spacing is measured from the centre of one bed to the centre of the next, furrow included."
+msgstr "두둑 간격은 한 두둑의 가운데에서 다음 두둑의 가운데까지입니다. 고랑을 포함합니다."
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Beds"
+msgstr "두둑"
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Row spacing is used only when there are no beds."
+msgstr "줄 간격은 두둑이 없을 때만 씁니다."
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Row direction"
+msgstr "줄 방향"
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Along the long side"
+msgstr "긴 변을 따라"
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "0° is east–west, 90° is north–south."
+msgstr "0°는 동서 방향, 90°는 남북 방향입니다."
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Edges"
+msgstr "가장자리"
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Reset to automatic"
+msgstr "자동으로 되돌리기"
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Enter a plant spacing to see the plants on the map."
+msgstr "그루 간격을 넣으면 지도에 그루 자리가 보입니다."
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "This plot is drawn as ground cover. Enter a spacing to see rows."
+msgstr "이 구획은 지면을 덮는 모양으로 그립니다. 간격을 넣으면 줄로 보입니다."
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "No plant fits with these values."
+msgstr "이 값으로는 한 그루도 들어가지 않습니다."
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Plants per row"
+msgstr "한 줄 그루 수"
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Plants"
+msgstr "그루"
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Enter both the bed spacing and the rows per bed."
+msgstr "두둑 간격과 두둑당 줄 수를 함께 넣어 주세요."
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "Rows per bed must be a whole number from 1 to 50."
+msgstr "두둑당 줄 수는 1에서 50 사이의 정수로 넣어 주세요."
+
+#: aot_flask/static/js/geo/plant/aot-plant-layout-editor.js
+msgid "enter a number of at least"
+msgstr "다음 값 이상으로 넣어 주세요:"
+
+msgid "Temperature (NASA POWER)"
+msgstr "기온 (NASA POWER)"
+
+msgid "Humidity (NASA POWER)"
+msgstr "습도 (NASA POWER)"
+
+msgid "Wind speed (NASA POWER)"
+msgstr "풍속 (NASA POWER)"
+
+msgid "Solar radiation (NASA POWER)"
+msgstr "일사 (NASA POWER)"
+
+msgid "Soil moisture (satellite)"
+msgstr "토양 수분 (위성 자료)"
+
+msgid "Soil temperature (satellite)"
+msgstr "지온 (위성 자료)"
+
+msgid "No soil sensor with a depth of 0-10 cm in its channel name is in the same plot"
+msgstr "같은 구획에 채널 이름에 깊이 0-10cm 가 적힌 토양 센서가 없습니다"
+
+msgid "{name} is now adjusted"
+msgstr "{name}을(를) 이제 보정해 보여 줍니다"
+
+#: aot_flask/static/js/geo/design/aot-geo-ui.js
+msgid "Crops 3D"
+msgstr "작물 3D"
+
+#: aot_flask/static/js/geo/plant/aot-plant-date.js
+msgid "View by date"
+msgstr "날짜별 보기"
+
+#: aot_flask/static/js/geo/plant/aot-plant-date.js
+msgid "Could not load the dates. Try again."
+msgstr "날짜를 불러오지 못했습니다. 다시 시도해 주세요."
+
+#: aot_flask/static/js/geo/plant/aot-plant-date.js
+msgid "1 month ago"
+msgstr "1달 전"
+
+#: aot_flask/static/js/geo/plant/aot-plant-date.js
+msgid "Return to today"
+msgstr "오늘로 돌아가기"
+
+#: aot_flask/static/js/geo/plant/aot-plant-date.js
+msgid "Date slider"
+msgstr "날짜 슬라이더"
+
+#: aot_flask/static/js/geo/plant/aot-plant-map-layer.js
+msgid "Estimate"
+msgstr "추정"
+
+#: aot_flask/static/js/geo/plant/aot-plant-map-layer.js
+msgid "program values"
+msgstr "프로그램 값"
+
+#: aot_flask/static/js/geo/plant/aot-plant-map-layer.js
+msgid "default values"
+msgstr "기본값"
+
+#: aot_flask/static/js/geo/plant/aot-plant-map-layer.js
+msgid "No size information"
+msgstr "크기 정보 없음"
+
+msgid "Directions"
+msgstr "길 찾기"
+
+msgid "Routing service"
+msgstr "길 찾기 서비스"
+
+msgid "Delete the saved key"
+msgstr "저장된 키 삭제"
+
+msgid "Sign up and get an API key"
+msgstr "가입하고 API 키 받기"
+
+msgid "The API key of this service is set on its map layer."
+msgstr "이 서비스의 API 키는 해당 지도 레이어에서 설정합니다."
+
+msgid "A key is saved. Leave the field empty to keep it."
+msgstr "키가 저장되어 있습니다. 그대로 쓰려면 비워 두세요."
+
+msgid "No key is saved yet."
+msgstr "아직 저장된 키가 없습니다."
+
+msgid "Travel times by car include traffic."
+msgstr "차량 이동 시간에 교통 상황이 반영됩니다."
+
+msgid "Travel times do not include traffic."
+msgstr "이동 시간에 교통 상황은 반영되지 않습니다."
+
+msgid "Hide from map"
+msgstr "지도에서 숨기기"
+
+msgid "Origin"
+msgstr "출발지"
+
+msgid "Destination"
+msgstr "도착지"
+
+msgid "Waypoint"
+msgstr "경유지"
+
+msgid "Choose a place above, then set it as the origin or the destination."
+msgstr "위에서 장소를 고른 뒤 출발지나 도착지로 지정하세요."
+
+msgid "Car"
+msgstr "차량"
+
+msgid "On foot"
+msgstr "도보"
+
+msgid "Leave now"
+msgstr "지금 출발"
+
+msgid "Set departure time"
+msgstr "출발 시각 지정"
+
+msgid "Departure time"
+msgstr "출발 시각"
+
+msgid "Clear route"
+msgstr "경로 지우기"
+
+msgid "Find route"
+msgstr "경로 찾기"
+
+msgid "Finding a route…"
+msgstr "경로를 찾는 중…"
+
+msgid "Traffic included"
+msgstr "교통 상황 반영"
+
+msgid "Traffic not included"
+msgstr "교통 상황 미반영"
+
+msgid "Set as origin"
+msgstr "출발지로"
+
+msgid "Add as waypoint"
+msgstr "경유지로 추가"
+
+msgid "Set as destination"
+msgstr "도착지로"
+
+msgid "Could not find a route."
+msgstr "경로를 찾지 못했습니다."
+
+msgid "Could not reach the routing service."
+msgstr "길 찾기 서비스에 연결하지 못했습니다."
+
+msgid "The routing service did not answer in time."
+msgstr "길 찾기 서비스가 제때 응답하지 않았습니다."
+
+msgid "No route was found between these points."
+msgstr "이 지점들 사이의 경로를 찾지 못했습니다."
+
+msgid "The routing service did not accept the API key."
+msgstr "길 찾기 서비스가 API 키를 받아들이지 않았습니다."
+
+msgid "The routing service quota is used up."
+msgstr "길 찾기 서비스의 사용 한도를 다 썼습니다."
+
+msgid "Today's limit for the routing service has been reached."
+msgstr "오늘의 길 찾기 사용 한도에 도달했습니다."
+
+msgid "No API key is set for the routing service. Add one in the map settings."
+msgstr "길 찾기 서비스의 API 키가 없습니다. 지도 설정에서 입력하세요."
+
+msgid "The selected routing service is no longer available. Choose one in the map settings."
+msgstr "선택한 길 찾기 서비스를 쓸 수 없습니다. 지도 설정에서 다시 고르세요."
+
+msgid "The route is beyond the limits of the routing service."
+msgstr "길 찾기 서비스가 처리할 수 있는 범위를 넘는 경로입니다."
+
+msgid "The routing service rejected these points or this departure time."
+msgstr "길 찾기 서비스가 이 지점 또는 출발 시각을 받아들이지 않았습니다."
+
+msgid "The departure time is in the past."
+msgstr "출발 시각이 이미 지났습니다."
+
+msgid "Work path"
+msgstr "작업 경로"
+
+msgid "This plot has no outline of its own, so a path cannot be planned. Draw the plot on the map first."
+msgstr "이 구획에는 자체 경계가 없어 경로를 계산할 수 없습니다. 먼저 지도에 구획을 그려 주세요."
+
+msgid "Working width (m)"
+msgstr "작업 폭 (m)"
+
+msgid "Overlap (m)"
+msgstr "겹침 (m)"
+
+msgid "Distance kept from edges (m)"
+msgstr "경계에서 띄울 거리 (m)"
+
+msgid "Direction (degrees, empty = automatic)"
+msgstr "방향 (도, 비우면 자동)"
+
+msgid "Flight height above takeoff point (m)"
+msgstr "이륙 지점 기준 비행 높이 (m)"
+
+msgid "Speed (m/s)"
+msgstr "속도 (m/s)"
+
+msgid "Draw no-fly area"
+msgstr "비행 금지 구역 그리기"
+
+msgid "Finish area"
+msgstr "구역 완성"
+
+msgid "Remove no-fly areas"
+msgstr "비행 금지 구역 지우기"
+
+msgid "Calculate path"
+msgstr "경로 계산"
+
+msgid "Passes"
+msgstr "작업 줄 수"
+
+msgid "Waypoints"
+msgstr "경유점"
+
+msgid "Distance"
+msgstr "거리"
+
+msgid "Approximate time"
+msgstr "예상 시간"
+
+msgid "Area covered"
+msgstr "덮는 면적"
+
+msgid "Download for Mission Planner"
+msgstr "Mission Planner용 내려받기"
+
+msgid "Download for QGroundControl"
+msgstr "QGroundControl용 내려받기"
+
+msgid "Check the value in this field:"
+msgstr "이 항목의 값을 확인해 주세요:"
+
+msgid "Enter the flight height to download a file."
+msgstr "파일을 내려받으려면 비행 높이를 입력하세요."
+
+msgid "Tap the corners of the area to avoid, then press Finish area."
+msgstr "피할 구역의 모서리를 차례로 누른 뒤 [구역 완성]을 누르세요."
+
+msgid "A no-fly area needs at least three corners."
+msgstr "비행 금지 구역에는 모서리가 세 개 이상 필요합니다."
+
+msgid "The request failed. Try again."
+msgstr "요청에 실패했습니다. 다시 시도해 주세요."
+
+msgid "The plot outline has changed. Calculate the path again."
+msgstr "구획 경계가 바뀌었습니다. 경로를 다시 계산해 주세요."
+
+msgid "This plot no longer exists."
+msgstr "이 구획은 더 이상 없습니다."
+
+msgid "The plot outline crosses itself or is incomplete. Redraw the plot."
+msgstr "구획 경계가 스스로 교차하거나 완성되지 않았습니다. 구획을 다시 그려 주세요."
+
+msgid "The plot is made of separate pieces. Split it into one plot per piece."
+msgstr "구획이 떨어진 조각들로 되어 있습니다. 조각마다 구획을 나눠 주세요."
+
+msgid "A no-fly area crosses itself. Remove it and draw it again."
+msgstr "비행 금지 구역의 선이 서로 교차합니다. 지우고 다시 그려 주세요."
+
+msgid "The outline has too many corners to plan a path."
+msgstr "경계의 꼭짓점이 너무 많아 경로를 계산할 수 없습니다."
+
+msgid "Too many passes. Increase the working width."
+msgstr "작업 줄이 너무 많습니다. 작업 폭을 늘려 주세요."
+
+msgid "No connection between passes stays inside the plot."
+msgstr "구획 안에서 작업 줄을 이을 수 없습니다."
+
+msgid "The calculated path came too close to an edge, so it was discarded."
+msgstr "계산한 경로가 경계에 너무 가까워 버렸습니다."
+
+msgid "This path cannot be downloaded."
+msgstr "이 경로는 내려받을 수 없습니다."
+
+msgid "Some very short passes were left out."
+msgstr "아주 짧은 작업 줄 일부는 뺐습니다."
+
+msgid "A large part of the plot is not covered with these settings."
+msgstr "이 설정으로는 구획의 상당 부분을 덮지 못합니다."
+
+msgid "This path has more waypoints than some flight controllers can store."
+msgstr "경유점이 일부 비행 제어기가 저장할 수 있는 개수보다 많습니다."
+
+msgid "Before flying, check the path on site:"
+msgstr "비행 전에 현장에서 경로를 확인하세요:"
+
+msgid "The plot outline was drawn on a map and has not been surveyed; it can be off by several metres."
+msgstr "구획 경계는 지도에 그린 것이고 측량한 것이 아니라서 몇 m 어긋날 수 있습니다."
+
+msgid "Ground height is not checked. The flight height is measured from the takeoff point, so on a slope the drone can hit the ground."
+msgstr "지형 높이는 확인하지 않습니다. 비행 높이는 이륙 지점 기준이라 경사지에서는 드론이 지면에 부딪힐 수 있습니다."
+
+msgid "The geofence in the file is the plot outline. Take off inside the plot, or the drone may refuse to arm or trigger the fence."
+msgstr "파일의 지오펜스는 구획 경계입니다. 구획 안에서 이륙하세요. 밖에서 이륙하면 시동이 거부되거나 지오펜스가 작동할 수 있습니다."
+
+msgid "Return to home flies a straight line and does not avoid no-fly areas."
+msgstr "자동 귀환은 직선으로 날아오며 비행 금지 구역을 피하지 않습니다."
+
+msgid "The path starts and ends at the same point. Take off there, and add takeoff, landing and spraying in your ground station. The Mission Planner file does not carry no-fly areas as a geofence."
+msgstr "경로는 시작한 점으로 돌아와 끝납니다. 그 점에서 이륙하고, 이륙·착륙·살포는 조종 프로그램에서 추가하세요. Mission Planner용 파일에는 비행 금지 구역이 지오펜스로 들어가지 않습니다."
+
+msgid "There is no room to fly in this plot while keeping a safe distance from the edges and no-fly areas."
+msgstr "경계와 비행 금지 구역에서 안전 거리를 두면 이 구획에는 비행할 공간이 없습니다."
+
+msgid "The edges or no-fly areas cut the plot into separate parts. Split the plot and plan each part separately."
+msgstr "경계 또는 비행 금지 구역 때문에 구획이 여러 부분으로 끊깁니다. 구획을 나눠 부분마다 계산해 주세요."
+
+msgid "This plot crosses the 180th meridian, which is not supported."
+msgstr "날짜변경선(경도 180도)에 걸친 구획은 지원하지 않습니다."
+
+msgid "The path took too long to calculate. Increase the working width or split the plot."
+msgstr "경로 계산이 너무 오래 걸립니다. 작업 폭을 늘리거나 구획을 나눠 주세요."
+
+msgid "The working width reaches into a no-fly area. Turn spraying off there or use a narrower width."
+msgstr "작업 폭이 비행 금지 구역 안까지 닿습니다. 그 구간은 살포를 끄거나 폭을 줄이세요."
+
+msgid "The working width reaches outside the plot. Check the neighbouring land before spraying."
+msgstr "작업 폭이 구획 밖까지 닿습니다. 살포 전에 옆 땅을 확인하세요."
+
+msgid "Plant height (cm)"
+msgstr "식물 높이 (cm)"
+
+msgid "How tall one plant is at the end of this stage. Used to draw plants in 3D on the map. Leave blank if you do not know."
+msgstr "이 단계가 끝날 때 한 포기의 키. 지도에서 식물을 3D 로 그릴 때 씁니다. 모르면 비워 두세요."
+
+msgid "Plant width (cm)"
+msgstr "식물 너비 (cm)"
+
+msgid "How wide one plant spreads at the end of this stage. Leave blank if you do not know."
+msgstr "이 단계가 끝날 때 한 포기가 옆으로 퍼진 폭. 모르면 비워 두세요."
+
+msgid "This does not look like an API key. Paste the key exactly as the routing service shows it."
+msgstr "API 키가 아닌 것 같습니다. 길 찾기 서비스에 표시된 키를 그대로 붙여 넣어 주세요."
+
+msgid "Save route"
+msgstr "경로 저장"
+
+msgid "Route name"
+msgstr "경로 이름"
+
+msgid "Route saved."
+msgstr "경로를 저장했습니다."
+
+msgid "Could not save the route."
+msgstr "경로를 저장하지 못했습니다."
+
+msgid "Saved route removed."
+msgstr "저장한 경로를 지웠습니다."
+
+msgid "Saved routes"
+msgstr "저장한 경로"
+
+msgid "Could not load saved routes."
+msgstr "저장한 경로를 불러오지 못했습니다."
+
+msgid "No saved routes yet."
+msgstr "저장한 경로가 아직 없습니다."
+
+msgid "Only you can see this route."
+msgstr "이 경로는 나만 볼 수 있습니다."
+
+msgid "Show a route on the map"
+msgstr "지도에 경로 보이기"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Playback speed"
+msgstr "재생 속도"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Start over"
+msgstr "처음부터"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Simulate flight"
+msgstr "모의 비행"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Saved paths"
+msgstr "저장된 경로"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Path name"
+msgstr "경로 이름"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Save as new"
+msgstr "새로 저장"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Save changes"
+msgstr "변경 저장"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Load"
+msgstr "불러오기"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Delete this saved path?"
+msgstr "저장된 이 경로를 삭제할까요?"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Path saved."
+msgstr "경로를 저장했습니다."
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "The plot outline has changed since this path was saved. Calculate and save it again."
+msgstr "이 경로를 저장한 뒤 구획 윤곽이 바뀌었습니다. 경로를 다시 계산해 저장하세요."
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Enter a name for the path."
+msgstr "경로 이름을 입력하세요."
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "This plot has too many saved paths. Delete one first."
+msgstr "이 구획에 저장된 경로가 너무 많습니다. 먼저 하나를 삭제하세요."
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Work Paths"
+msgstr "작업 경로"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Show the work paths saved for plots on this map. A path is drawn faded when its plot outline changed after saving."
+msgstr "이 지도에 있는 구획에 저장된 작업 경로를 보여 줍니다. 저장한 뒤 구획 윤곽이 바뀐 경로는 흐리게 그립니다."
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Save this path"
+msgstr "경로 저장"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Work path (Experimental)"
+msgstr "작업 경로 (실험)"
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "This is an experimental feature. It has not been tested with a real drone yet, and its behavior may change."
+msgstr "실험 기능입니다. 아직 실제 드론으로 시험하지 않았고, 동작이 바뀔 수 있습니다."
+
+#: aot_flask/templates/pages/geo/field_path.html
+msgid "Work Paths (Experimental)"
+msgstr "작업 경로 (실험)"
+
+msgid "Point"
+msgstr "지점"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Show on dashboard"
+msgstr "대시보드에 보이기"
+
+#: aot/aot_flask/templates/pages/geo/geo_design.html
+msgid "Address and directions"
+msgstr "주소·길 찾기"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "udpin:0.0.0.0:14550 (the vehicle or its radio sends to this server) or tcp:<ip>:<port>"
+msgstr "udpin:0.0.0.0:14550 (기체 또는 무선 장치가 이 서버로 보냄) 또는 tcp:<ip>:<port>"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Vehicle system ID"
+msgstr "기체 시스템 ID"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "0 = the first vehicle heard. Set it when several vehicles share one link"
+msgstr "0 = 처음 신호가 들어온 기체. 한 통신선에 기체가 여러 대일 때 지정합니다"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Link lost after (seconds)"
+msgstr "연결 끊김 판단 시간 (초)"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "No heartbeat from the vehicle for this long = link lost"
+msgstr "기체의 하트비트가 이 시간 동안 없으면 연결이 끊긴 것으로 봅니다"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Store interval while armed (seconds)"
+msgstr "시동 중 저장 간격 (초)"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "How often values are saved while the vehicle is armed"
+msgstr "기체가 시동된 동안 값을 저장하는 간격입니다"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Store interval while disarmed (seconds)"
+msgstr "시동 꺼짐 중 저장 간격 (초)"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "How often values are saved while the vehicle is disarmed"
+msgstr "기체가 시동 꺼진 동안 값을 저장하는 간격입니다"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Ask the vehicle for telemetry rates"
+msgstr "기체에 전송 주기 요청"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "On by default: AoT asks the vehicle to send position, battery and speed about twice a second, because ArduPilot sends nothing but heartbeats until asked. On a radio shared with a pilot's ground station this changes the message rates the vehicle uses on that link, and may slow it. Turn off to only listen, if the vehicle already streams telemetry to this server."
+msgstr "기본값은 켬: ArduPilot 은 요청하기 전에는 하트비트만 보내므로, AoT 가 위치·배터리·속도를 초당 약 2번 보내 달라고 기체에 요청합니다. 조종자의 지상국과 같은 무선 통신선을 쓰면 그 통신선에서 기체의 메시지 전송 주기가 바뀌고 통신이 느려질 수 있습니다. 기체가 이미 이 서버로 텔레메트리를 보내고 있다면 꺼서 수신만 하세요."
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Send ground station heartbeat"
+msgstr "지상국 하트비트 보내기"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Off by default: AoT only listens. Turn on only if the vehicle sends no data until it hears a ground station (some PX4 setups). While on, the vehicle sees AoT as a connected ground station. If the vehicle has its ground station failsafe enabled, losing this link (AoT restart, network drop) can make it return home or land."
+msgstr "기본값은 끔: AoT 는 수신만 합니다. 지상국 신호를 받기 전에는 데이터를 보내지 않는 기체(일부 PX4 설정)에서만 켜세요. 켜 두면 기체는 AoT 를 연결된 지상국으로 인식합니다. 기체에 지상국 failsafe 가 켜져 있으면 이 연결이 끊길 때(AoT 재시작, 네트워크 끊김) 기체가 복귀하거나 착륙할 수 있습니다."
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "Telemetry from a vehicle running ArduPilot or PX4 over MAVLink. Created by the MAVLink Vehicle device; change the connection on the device. Position is stored only while the vehicle has a GPS fix."
+msgstr "ArduPilot 또는 PX4 기체에서 MAVLink 로 텔레메트리를 받습니다. MAVLink 기체 장치가 만들며, 연결 설정은 장치에서 바꾸세요. 위치는 기체가 GPS 고정 상태일 때만 저장됩니다."
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "MAVLink Vehicle"
+msgstr "MAVLink 기체"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "MAVLink"
+msgstr "MAVLink"
+
+#: aot/inputs/mavlink_vehicle.py
+msgid "A drone or ground vehicle running ArduPilot or PX4, connected over MAVLink (UDP or TCP). AoT records position, altitude, speed, heading, battery, armed state and flight mode, and can send a saved work path as a mission. It does not directly control the vehicle. One device uses one connection."
+msgstr "MAVLink 로 연결한 ArduPilot 또는 PX4 기반 드론·지상 이동체입니다(UDP 또는 TCP). AoT 는 위치, 고도, 속도, 방위, 배터리, 시동 상태, 비행 모드를 기록하고, 저장된 작업 경로를 임무로 보낼 수 있습니다. 직접 조종하지는 않습니다. 장치 하나가 연결 하나를 씁니다."
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Vehicles"
+msgstr "기체"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Receiving"
+msgstr "수신 중"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "No signal"
+msgstr "신호 없음"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "No position yet"
+msgstr "아직 위치 없음"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Height above takeoff"
+msgstr "이륙 지점 기준 높이"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Armed"
+msgstr "시동"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "s ago"
+msgstr "초 전"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "min ago"
+msgstr "분 전"
+
+#: aot/widgets/AoT_map.py
+msgid "Vehicles (Experimental)"
+msgstr "기체 (실험 기능)"
+
+#: aot/widgets/AoT_map.py
+msgid "Show the live position of connected vehicles on the map. A vehicle without a signal is drawn faded."
+msgstr "연결된 기체의 실시간 위치를 지도에 표시합니다. 신호가 없는 기체는 흐리게 그려집니다."
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Linked, position outdated"
+msgstr "연결됨, 위치가 오래됨"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "Saved path not found."
+msgstr "저장된 경로를 찾을 수 없습니다."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "Vehicle not found."
+msgstr "기체를 찾을 수 없습니다."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The vehicle input is not active."
+msgstr "기체 입력이 켜져 있지 않습니다."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The plot outline changed after this path was saved. Open the path, check it and save it again."
+msgstr "경로를 저장한 뒤 구획 외곽선이 바뀌었습니다. 경로를 열어 확인하고 다시 저장하세요."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "This path cannot be used. Check its warnings."
+msgstr "이 경로는 쓸 수 없습니다. 경고를 확인하세요."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "Set a flight height before sending the path."
+msgstr "경로를 보내기 전에 비행 높이를 정하세요."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The path has too many points for a vehicle mission."
+msgstr "기체 임무로 보내기에는 경로의 지점이 너무 많습니다."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The confirmation expired. Start again."
+msgstr "확인 시간이 지났습니다. 처음부터 다시 시작하세요."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The path changed since it was shown. Start again."
+msgstr "표시된 뒤에 경로가 바뀌었습니다. 처음부터 다시 시작하세요."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "No recent telemetry from the vehicle."
+msgstr "기체에서 최근 텔레메트리가 들어오지 않습니다."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The vehicle state is not known yet."
+msgstr "기체 상태를 아직 알 수 없습니다."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The vehicle is armed. A mission is not replaced while armed."
+msgstr "기체가 시동된 상태입니다. 시동 중에는 임무를 바꾸지 않습니다."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "Another upload is running."
+msgstr "다른 전송이 진행 중입니다."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The vehicle did not answer in time. Nothing was confirmed."
+msgstr "기체가 제때 응답하지 않았습니다. 전송이 확인되지 않았습니다."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The vehicle rejected the mission."
+msgstr "기체가 임무를 거부했습니다."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The mission was sent but could not be read back. Check it in the ground station."
+msgstr "임무를 보냈지만 다시 읽어 확인하지 못했습니다. 지상국에서 확인하세요."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The vehicle holds a different mission than the one sent. Check it in the ground station."
+msgstr "기체에 저장된 임무가 보낸 임무와 다릅니다. 지상국에서 확인하세요."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The AoT daemon could not reach the vehicle input."
+msgstr "AoT 데몬이 기체 입력에 연결하지 못했습니다."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+#, python-format
+msgid "Vehicle: %(name)s"
+msgstr "기체: %(name)s"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+#, python-format
+msgid "%(n)d waypoints, flight height %(alt).0f m, speed %(speed).1f m/s"
+msgstr "경유 지점 %(n)d개, 비행 높이 %(alt).0f m, 속도 %(speed).1f m/s"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+#, python-format
+msgid "First point: %(lat).6f, %(lon).6f"
+msgstr "첫 지점: %(lat).6f, %(lon).6f"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+#, python-format
+msgid "Last point: %(lat).6f, %(lon).6f"
+msgstr "마지막 지점: %(lat).6f, %(lon).6f"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+#, python-format
+msgid "Vehicle mode: %(mode)s, not armed"
+msgstr "기체 모드: %(mode)s, 시동 꺼짐"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "This replaces the mission stored on the vehicle. The vehicle is not started; start it from your ground station."
+msgstr "기체에 저장된 임무가 이 경로로 바뀝니다. 기체는 시작되지 않으니 지상국에서 시작하세요."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "Send path to vehicle"
+msgstr "경로를 기체로 보내기"
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The path contains values the vehicle input does not accept."
+msgstr "경로에 기체 입력이 받지 않는 값이 들어 있습니다."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+msgid "The mission on the vehicle may be incomplete. Send it again or check it in the ground station before flying."
+msgstr "기체의 임무가 불완전할 수 있습니다. 비행 전에 다시 보내거나 지상국에서 확인하세요."
+
+#: aot/aot_flask/routes_geo_vehicle_mission.py
+#, python-format
+msgid "Commands: %(waypoints)d waypoints and %(speed)d speed setting. No takeoff, landing, return to launch or start command."
+msgstr "명령: 경유 지점 %(waypoints)d개와 속도 설정 %(speed)d개. 이륙, 착륙, 복귀, 시작 명령은 없습니다."
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Send to vehicle"
+msgstr "기체로 보내기"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Saved path"
+msgstr "저장된 경로"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Vehicle"
+msgstr "기체"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Save a path first."
+msgstr "먼저 경로를 저장하세요."
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "No vehicle connected."
+msgstr "연결된 기체가 없습니다."
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "The vehicle is not connected."
+msgstr "기체가 연결되어 있지 않습니다."
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Sending"
+msgstr "보내는 중"
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Sent and checked on the vehicle. The vehicle was not started; start the mission from your ground station."
+msgstr "기체로 보내고 다시 읽어 확인했습니다. 기체는 시작되지 않았으니 지상국에서 임무를 시작하세요."
+
+#: aot/aot_flask/templates/pages/geo/field_path.html
+msgid "Direction of travel"
+msgstr "진행 방향"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute"
+msgstr "승인 후 실행"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute All"
+msgstr "모두 승인 후 실행"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "Sign in again to approve this action."
+msgstr "이 작업을 승인하려면 다시 로그인하세요."
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "You do not have permission to run this action."
+msgstr "이 작업을 실행할 권한이 없습니다."
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "The permission check failed, so this action was not run."
+msgstr "권한을 확인하지 못해 이 작업을 실행하지 않았습니다."
+
+#: aot/ai/services/chat_approval_messages.py
+#, python-format
+msgid "%(name)s has %(count)d channels (%(channels)s). Ask again and name the channel to use. Nothing was sent."
+msgstr "%(name)s: 채널이 %(count)d개 있습니다(%(channels)s). 쓸 채널을 말해 다시 요청하세요. 아무것도 보내지 않았습니다."
+
+#: aot/aot_flask/app.py
+msgid "This API key is read-only. It can read data but cannot make changes, including GET routes that change something."
+msgstr "읽기 전용 API 키입니다. 데이터는 읽을 수 있지만, 무언가를 바꾸는 요청은 할 수 없습니다(바꾸는 GET 경로도 포함)."
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Approved before"
+msgstr "이전에 승인한 내용"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Until approved again"
+msgstr "다시 승인할 때까지"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Does not run"
+msgstr "실행하지 않음"
+
+#: aot/utils/device_panel
+msgid "No GPS"
+msgstr "GPS 없음"
+
+#: aot/utils/device_panel
+msgid "No fix"
+msgstr "위치 미확정"
+
+#: aot/utils/device_panel
+msgid "2D fix"
+msgstr "2D 위치"
+
+#: aot/utils/device_panel
+msgid "3D fix"
+msgstr "3D 위치"
+
+#: aot/utils/device_panel
+msgid "DGPS"
+msgstr "DGPS"
+
+#: aot/utils/device_panel
+msgid "RTK float"
+msgstr "RTK 플로트"
+
+#: aot/utils/device_panel
+msgid "RTK fixed"
+msgstr "RTK 고정"
+
+#: aot/utils/device_panel
+msgid "Relative altitude"
+msgstr "상대 고도"
+
+#: aot/utils/device_panel
+msgid "Ground speed"
+msgstr "지상 속도"
+
+#: aot/utils/device_panel
+msgid "Battery voltage"
+msgstr "배터리 전압"
+
+#: aot/utils/device_panel
+msgid "GPS fix"
+msgstr "GPS 상태"
+
+#: aot/utils/device_panel
+msgid "Satellites"
+msgstr "위성 수"
+
+#: aot/utils/device_panel
+msgid "Flight mode"
+msgstr "비행 모드"
+
+#: aot/utils/device_panel
+msgid "Send work path as mission"
+msgstr "작업 경로를 임무로 보내기"
+
+#: aot/utils/device_panel
+#, python-format
+msgid "Turn on %(name)s"
+msgstr "%(name)s 켜기"
+
+#: aot/utils/device_panel
+#, python-format
+msgid "Turn off %(name)s"
+msgstr "%(name)s 끄기"
+
+#: aot/utils/device_panel
+#, python-format
+msgid "Set %(name)s duty"
+msgstr "%(name)s 듀티 설정"
+
+#: aot/utils/device_panel
+msgid "You do not have permission to use this."
+msgstr "이 기능을 쓸 권한이 없습니다."
+
+#: aot/utils/device_panel
+msgid "This device is outside your group."
+msgstr "이 장치는 내 그룹 밖에 있습니다."
+
+#: aot/utils/device_panel
+msgid "The device could not be read. Try again later."
+msgstr "장치를 읽을 수 없습니다. 잠시 뒤에 다시 시도하세요."
+
+#: aot/utils/device_panel
+msgid "This screen is a draft. Approve it to use the action."
+msgstr "이 화면은 초안입니다. 승인해야 동작을 쓸 수 있습니다."
+
+#: aot/utils/device_panel
+msgid "Not available now."
+msgstr "지금은 쓸 수 없습니다."
+
+#: aot/utils/device_panel
+msgid "The action changed. Check this screen again."
+msgstr "동작이 바뀌었습니다. 이 화면을 다시 확인하세요."
+
+#: aot/utils/device_panel
+msgid "Not available."
+msgstr "쓸 수 없습니다."
+
+#: aot/utils/device_panel
+msgid "Arguments must be an object."
+msgstr "인자는 객체여야 합니다."
+
+#: aot/utils/device_panel
+msgid "Unknown argument."
+msgstr "알 수 없는 인자입니다."
+
+#: aot/utils/device_panel
+msgid "A required argument is missing."
+msgstr "필요한 인자가 없습니다."
+
+#: aot/utils/device_panel
+msgid "An argument must be a number."
+msgstr "인자는 숫자여야 합니다."
+
+#: aot/utils/device_panel
+msgid "An argument is out of range."
+msgstr "인자가 허용 범위를 벗어났습니다."
+
+#: aot/utils/device_panel
+msgid "An argument must be a reference."
+msgstr "인자는 참조값이어야 합니다."
+
+#: aot/utils/device_panel
+msgid "Unknown argument type."
+msgstr "알 수 없는 인자 종류입니다."
+
+#: aot/utils/device_panel
+#, python-format
+msgid "Turn on for %(s)d seconds"
+msgstr "%(s)d초 동안 켜기"
+
+#: aot/utils/device_panel
+msgid "Turn on until you turn it off"
+msgstr "끌 때까지 켜기"
+
+#: aot/utils/device_panel
+#, python-format
+msgid "Set duty to %(d).0f %%"
+msgstr "듀티를 %(d).0f %%로 설정"
+
+#: aot/utils/device_panel
+msgid "The command did not reach the device."
+msgstr "명령이 장치에 닿지 않았습니다."
+
+#: aot/utils/device_panel
+msgid "This screen has no such action."
+msgstr "이 화면에는 그런 동작이 없습니다."
+
+#: aot/utils/device_panel
+msgid "This screen is a draft. Approve it to run actions."
+msgstr "이 화면은 초안입니다. 승인해야 동작을 실행할 수 있습니다."
+
+#: aot/utils/device_panel
+msgid "Device not found."
+msgstr "장치를 찾을 수 없습니다."
+
+#: aot/utils/device_panel
+msgid "This device has no screen."
+msgstr "이 장치에는 화면이 없습니다."
+
+#: aot/utils/device_panel
+msgid "Screen not found."
+msgstr "화면을 찾을 수 없습니다."
+
+#: aot/utils/device_panel
+msgid "The screen could not be read."
+msgstr "화면을 읽을 수 없습니다."
+
+#: aot/utils/device_panel
+msgid "The screen has errors."
+msgstr "화면에 오류가 있습니다."
+
+#: aot/utils/device_panel
+msgid "The screen no longer fits this device. Edit and save it again."
+msgstr "이 화면은 더 이상 장치와 맞지 않습니다. 고쳐서 다시 저장하세요."
+
+#: aot/utils/device_panel
+msgid "Fill from device"
+msgstr "장치에서 채우기"
+
+#: aot/utils/device_panel
+msgid "Save draft"
+msgstr "초안 저장"
+
+#: aot/utils/device_panel
+msgid "No value"
+msgstr "값 없음"
+
+#: aot/utils/device_panel
+msgid "This screen is a draft. Actions only show what they would do; approve it to run them."
+msgstr "이 화면은 초안입니다. 동작은 하려는 일을 보여 주기만 합니다. 승인하면 실행할 수 있습니다."
+
+#: aot/utils/device_panel
+msgid "Draft: the action only shows what it would do."
+msgstr "초안: 동작은 하려는 일을 보여 주기만 합니다."
+
+#: aot/utils/device_panel
+msgid "The device changed since this screen was approved. Check this screen."
+msgstr "이 화면을 승인한 뒤 장치가 바뀌었습니다. 화면을 확인하세요."
+
+#: aot/utils/device_panel
+msgid "The device could not be read. Showing what is stored."
+msgstr "장치를 읽을 수 없습니다. 저장된 값을 보여 줍니다."
+
+#: aot/utils/device_panel
+msgid "Some values on this screen are no longer offered by the device."
+msgstr "이 화면의 일부 값을 장치가 더는 내놓지 않습니다."
+
+#: aot/utils/device_panel
+msgid "Choose a saved path"
+msgstr "저장된 경로 고르기"
+
+#: aot/utils/device_panel
+msgid "outdated"
+msgstr "오래됨"
+
+#: aot/utils/device_panel
+msgid "Seconds (empty: until turned off)"
+msgstr "초 (비우면 끌 때까지)"
+
+#: aot/utils/device_panel
+msgid "Duty (percent)"
+msgstr "듀티 (퍼센트)"
+
+#: aot/utils/device_panel
+msgid "Done."
+msgstr "완료했습니다."
+
+#: aot/utils/device_panel
+msgid "active"
+msgstr "사용 중"
+
+#: aot/utils/device_panel
+msgid "draft"
+msgstr "초안"
+
+#: aot/utils/device_panel
+msgid "older"
+msgstr "이전 버전"
+
+#: aot/utils/device_panel
+msgid "No screen has been set up for this device."
+msgstr "이 장치에는 아직 화면이 없습니다."
+
+#: aot/utils/device_panel
+msgid "No screen has been set up for this device. Press Edit to create one from what the device offers."
+msgstr "이 장치에는 아직 화면이 없습니다. 편집을 눌러 장치가 내놓는 값으로 만들 수 있습니다."
+
+#: aot/utils/device_panel
+msgid "The screen is JSON. Save it as a draft, look at it, then approve it. Only values and actions the device offers can be used."
+msgstr "화면은 JSON 입니다. 초안으로 저장해 확인한 뒤 승인하세요. 장치가 내놓는 값과 동작만 쓸 수 있습니다."
+
+#: aot/utils/device_panel
+msgid "This is not valid JSON."
+msgstr "올바른 JSON 이 아닙니다."
+
+#: aot/aot_flask/templates/pages/geo/field_path.html:108
+msgid "Download for DJI Pilot 2 (Experimental, untested on a real controller)"
+msgstr "DJI Pilot 2용 내려받기 (실험 기능, 실제 조종기에서 확인 전)"
+
+#: aot/aot_flask/routes_device.py
+msgid "Fresh"
+msgstr "최신"
+
+#: aot/aot_flask/routes_device.py
+msgid "Stale"
+msgstr "오래됨"
+
+#: aot/aot_flask/routes_device.py
+msgid "Automation"
+msgstr "자동화"
+
+#: aot/aot_flask/routes_device.py
+msgid "Device values"
+msgstr "장치 값"
+
+#: aot/aot_flask/routes_device.py
+msgid "Remove from automation"
+msgstr "자동화에서 빼기"
+
+#: aot/aot_flask/routes_device.py
+msgid "Use in automation"
+msgstr "자동화에 쓰기"
+
+#: aot/aot_flask/routes_device.py
+msgid "Device not found"
+msgstr "장치를 찾을 수 없습니다"
+
+#: aot/aot_flask/routes_device.py
+msgid "This action cannot be exposed."
+msgstr "이 동작은 자동화에 내놓을 수 없습니다."
+
+#: aot/aot_flask/routes_device.py
+msgid "This action is not exposed."
+msgstr "이 동작은 자동화에 내놓지 않았습니다."
+
+#: aot/aot_flask/routes_device.py
+msgid "Could not create the Output."
+msgstr "출력을 만들 수 없었습니다."
+
+#: aot/aot_flask/routes_device.py
+msgid "Could not remove the Output."
+msgstr "출력을 지울 수 없었습니다."
+
+#: aot/aot_flask/routes_device.py
+msgid "Set by \"Expose\" on the device page."
+msgstr "장치 페이지의 '자동화에 쓰기'로 정해집니다."
+
+#: aot/widgets/widget_device_panel.py
+msgid "Device Screen"
+msgstr "장치 화면"
+
+#: aot/widgets/widget_device_panel.py
+msgid "Show Title"
+msgstr "제목 표시"
+
+#: aot/widgets/widget_device_panel.py
+msgid "The device and its saved screen to show"
+msgstr "표시할 장치와 저장된 화면"
+
+#: aot/widgets/widget_device_panel.py
+msgid "Auto switches to the small display when the widget is narrow"
+msgstr "자동은 위젯이 좁으면 작은 표시로 바꿉니다"
+
+#: aot/widgets/widget_device_panel.py
+msgid "Show the screen title above the values"
+msgstr "값 위에 화면 제목을 표시합니다"
+
+#: aot/widgets/widget_device_panel.py
+msgid "No device screen has been saved yet. Create one on the Devices page."
+msgstr "저장된 장치 화면이 아직 없습니다. 장치 페이지에서 만드세요."
+
+#: aot/widgets/widget_device_panel.py
+msgid "Shows a device screen saved on the Devices page: live values and the actions of that screen. Choose the device and the screen in the options. A small widget shows only the parts of the screen marked for small displays."
+msgstr "장치 페이지에 저장한 장치 화면의 실시간 값과 동작을 보여 줍니다. 옵션에서 장치와 화면을 고르세요. 작은 위젯은 화면에서 작은 표시용으로 표시한 부분만 보여 줍니다."
+
+#: aot/widgets/widget_device_panel.py
+msgid "This screen is not available. Choose another one in the widget options."
+msgstr "이 화면을 쓸 수 없습니다. 위젯 옵션에서 다른 화면을 고르세요."
+
+#: aot/widgets/widget_device_panel.py
+msgid "Choose a device screen in the widget options."
+msgstr "위젯 옵션에서 장치 화면을 고르세요."
+
+#: aot/aot_flask/routes_device.py
+msgid "Connection outputs stay as they are and keep working. Nothing is deleted unless you check it."
+msgstr "연결용 출력은 그대로 두고 계속 동작합니다. 체크하지 않으면 아무것도 지우지 않습니다."
+
+#: aot/aot_flask/routes_device.py
+msgid "Kept for the connection, works as before"
+msgstr "연결용, 그대로 동작"
+
+#: aot/aot_flask/routes_device.py
+msgid "Collection Input: keeps collecting %(n)s values"
+msgstr "수집 Input: 값 %(n)s개를 계속 수집"
+
+#: aot/aot_flask/routes_device.py
+msgid "Also delete this unused collection Input"
+msgstr "쓰이지 않는 수집 Input도 함께 지우기"
+
+#: aot/aot_flask/routes_device.py
+msgid "Convert"
+msgstr "바꾸기"
+
+#: aot/aot_flask/routes_device.py
+msgid "Converted"
+msgstr "바꿨습니다"
+
+#: aot/aot_flask/routes_device.py
+msgid "Go back to the previous method?"
+msgstr "이전 방식으로 되돌릴까요?"
+
+#: aot/aot_flask/routes_device.py
+msgid "Converted back"
+msgstr "되돌렸습니다"
+
+#: aot/aot_flask/routes_device.py
+msgid "Go back to the previous method"
+msgstr "이전 방식으로 되돌리기"
+
+#: aot/aot_flask/routes_device.py
+msgid "Switch to the new method"
+msgstr "새 방식으로 바꾸기"
+
+#: aot/aot_flask/routes_device.py
+msgid "Could not convert this device. It was left as it was."
+msgstr "이 장치를 바꾸지 못했습니다. 원래대로 두었습니다."
+
+#: aot/aot_flask/routes_device.py
+msgid "This device was not converted here."
+msgstr "이 장치는 여기서 바꾼 장치가 아닙니다."
+
+#: aot/aot_flask/routes_device.py
+msgid "Changed, but a step failed. Check the device."
+msgstr "바뀌었지만 일부 단계가 실패했습니다. 장치를 확인하세요."
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "Device screen"
+msgstr "장치 화면"
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "Added to automation"
+msgstr "추가했습니다"
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "Removed from automation"
+msgstr "제거했습니다"
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "Value storage method"
+msgstr "값 보관 방식"
+
+#: aot/widgets/widget_device_panel.py
+msgid "Show all"
+msgstr "전체"
+
+#: aot/functions/custom_functions/device_remote_aot.py
+msgid "Value Poll Period (Seconds)"
+msgstr "값 조회 주기(초)"
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "Groups that can operate this device"
+msgstr "이 장치를 다룰 그룹"
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "Everyone can operate this device (no group assigned)."
+msgstr "모두가 이 장치를 조작합니다 (부여된 그룹 없음)."
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "Warning: nobody would be able to operate this device."
+msgstr "경고: 이 장치를 조작할 수 있는 사용자가 아무도 없게 됩니다."
+
+#: aot/aot_flask/templates/pages/device.html
+msgid "The device screen has unsaved changes that will be lost. Continue?"
+msgstr "장치 화면에 저장하지 않은 변경이 있어 사라집니다. 계속할까요?"
+
+msgid "The editor has unsaved changes. Approving uses the last saved version and these changes will be lost. Continue?"
+msgstr "편집기에 저장하지 않은 변경이 있습니다. 승인하면 마지막으로 저장한 버전이 쓰이고 이 변경은 사라집니다. 계속할까요?"
+
+msgid "Approval"
+msgstr "승인 방법"
+
+msgid "In the chat or by voice"
+msgstr "채팅이나 음성으로 승인"
+
+msgid "Device control on the AoT screen only"
+msgstr "장치 제어는 AoT 화면에서만 승인"
+
+msgid "Everything on the AoT screen only"
+msgstr "모두 AoT 화면에서만 승인"
+
+msgid "Choose where requests are approved for this key."
+msgstr "이 키의 승인 방법을 고르세요."
+
+msgid "Where a request made by an AI can be approved. On the AoT screen only, a yes typed or spoken to this AI app does not run it. AI apps that sign in without a key, such as claude.ai, always accept chat and voice approval."
+msgstr "AI 가 올린 요청을 어디에서 승인할지 정합니다. AoT 화면에서만 승인으로 두면 이 AI 앱에 글이나 말로 승인해도 실행되지 않습니다. claude.ai 처럼 키 없이 로그인하는 AI 앱은 언제나 채팅과 음성으로 승인할 수 있습니다."

@@ -560,6 +560,7 @@ def collect_field(site_uuid, max_age, now, lat=None, lon=None):
                 v = to_standard(key, last[1], unit, r.name, driver)
                 c = _cand(key, v, 'field', float(last[0]), r.unique_id, meta=meta) if v is not None else None
                 if c and now - c['at'] <= max_age:
+                    c.update(device_id=dev_id, driver=driver)     # for `_now_correction`; not part of the response
                     out.setdefault(key, []).append(c)
     except Exception:                                       # noqa: BLE001
         logger.debug('[weather_state] 현장 장치 읽기 실패', exc_info=True)
@@ -997,8 +998,34 @@ def temp_tint(temp_item, opts):
 
 # ── 조립 ────────────────────────────────────────────────────────────────────
 
+def _now_correction(site, field, now):
+    """``adjust`` hook for `build_state`: shows an adopted correction on current values that come from the site's
+    Open-Meteo current-value input while no sensor on the site speaks (`fc_cal.now.correct_item` holds the gates).
+    Changes ``items`` in place and returns the ``now_calibration`` label, or None when nothing changed."""
+    def adjust(items):
+        applied = {}
+        for key, var in (('temp', 'T'), ('wind_speed', 'WS')):
+            it = items.get(key)
+            if not it or it.get('src') != 'field':
+                continue
+            c = next((c for c in (field or {}).get(key) or [] if c.get('src_id') == it.get('src_id')), None)
+            if not c or not c.get('driver'):
+                continue
+            from aot.utils.fc_cal import now as fc_now
+            got = fc_now.correct_item(site, var, it['value'], {'device_id': c.get('device_id'), 'driver': c['driver'],
+                                                               'at': it.get('at')}, now)
+            if got:
+                items[key] = dict(it, value=got['value'], raw=got['raw'])
+                applied[var] = got
+        if not applied:
+            return None
+        from aot.utils.fc_cal import now as fc_now
+        return fc_now.label(applied)
+    return adjust
+
+
 def build_state(lat, lon, now=None, field=None, gis=None, opts=None, site=None,
-                mode='now', real_now=None, timeline=None, confidence=None):
+                mode='now', real_now=None, timeline=None, confidence=None, adjust=None):
     """수집된 조각을 응답 한 벌로 묶는다 — 외부 호출 없는 순수 함수.
 
     field / gis: ``{key: [후보, …]}``. 관측 지연(30분 초과)이면 ``strength.stale`` 이 true 가 되고
@@ -1012,6 +1039,7 @@ def build_state(lat, lon, now=None, field=None, gis=None, opts=None, site=None,
     real_now = now if real_now is None else real_now
     opts = dict(OPTION_DEFAULTS, **(opts or {}))
     items = pick_items(field, gis, opts['source_order'], opts['max_measure_age'], now)
+    now_cal = adjust(items) if adjust is not None else None
     ats = [it['at'] for it in items.values() if it.get('at')]
     obs_epoch = max(ats) if ats else None
     age_min = None
@@ -1047,6 +1075,8 @@ def build_state(lat, lon, now=None, field=None, gis=None, opts=None, site=None,
         out['timeline'] = timeline
     if confidence is not None:
         out['confidence'] = confidence
+    if now_cal:
+        out['now_calibration'] = now_cal
     return out
 
 
@@ -1105,7 +1135,8 @@ def get_state(lat, lon, site=None, opts=None, now=None, t=None):
         field = collect_field(site, opts['max_measure_age'], now, lat=lat, lon=lon)
         gis = collect_gis(lat, lon, now)
         return build_state(lat, lon, now=now, field=field, gis=gis, opts=opts, site=site,
-                           timeline=collect_timeline(site, now))
+                           timeline=collect_timeline(site, now),
+                           adjust=_now_correction(site, field, now) if site else None)
     if mode == 'forecast':
         return _forecast_state(lat, lon, site, opts, t, now)
     field = collect_field_at(site, t, opts['max_measure_age'], now, lat=lat, lon=lon)

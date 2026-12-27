@@ -308,6 +308,11 @@ window._PROG = {
   {#- ── 단계 전환 ─────────────────────────────────────────────────────── -#}
   {# @manual geo/programs#gdd #}
   stage_gdd:    {{ _('Heat units')|tojson }},
+  stage_height: {{ _('Plant height (cm)')|tojson }},
+  stage_height_note: {{ _('How tall one plant is at the end of this stage. Used to draw plants in 3D on the map. Leave blank if you do not know.')|tojson }},
+  stage_width:  {{ _('Plant width (cm)')|tojson }},
+  stage_width_note: {{ _('How wide one plant spreads at the end of this stage. Leave blank if you do not know.')|tojson }},
+  stage_size_ph: {{ _('Not set')|tojson }},
   by_days:      {{ _('blank = go by days')|tojson }},
   {#- "생육 기준온도" 보다 **하는 일**을 그대로 부르는 편이 낫다 — 이 값은
       적산온도(GDD)를 셀 때의 기준선이다. -#}

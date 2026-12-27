@@ -30,7 +30,7 @@ import math
 import re
 import threading
 from datetime import datetime, timedelta
-from aot.utils.timekit import naive_utc, utc_now
+from aot.utils.timekit import FARM, naive_utc, to_tz, utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -538,7 +538,9 @@ def _load_semantic_note_sections():
                 'origin': 'library',
                 'provenance': 'user_provided',
                 'trust_state': n.context_state or 'system_generated',
-                'attribution': f'노트 ({n.date_time.date()})' if n.date_time else '노트',
+                # 날짜는 그 노트의 장소(없으면 농장) 날짜 — UTC 날짜는 자정 근처에 하루 어긋난다
+                'attribution': (f'노트 ({to_tz(n.date_time, n.target_id or FARM).date()})'
+                                if n.date_time else '노트'),
                 'content_kind': 'prose',
                 'tags': [t.lower() for t in tag_list],
                 'entity_ref': n.target_id,
@@ -632,7 +634,7 @@ def _load_external_authority_sections():
                     'origin': 'library',
                     'provenance': 'external_authority',
                     'trust_state': 'corroborated',
-                    'attribution': f'RDA SmartFarm API, 갱신 {naive_utc(row.fetched_at).date()}',
+                    'attribution': f'RDA SmartFarm API, 갱신 {to_tz(row.fetched_at, FARM).date()}',
                     'content_kind': 'structured',
                     'tags': [row.crop_type.lower(), row.growth_stage.lower()],
                     'entity_ref': None,

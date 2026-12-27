@@ -276,6 +276,11 @@ def _row_refs(row):
         return out
     if name == 'GeoShape':
         return _shape_refs(row)
+    if name == 'GeoPlot':
+        from aot.aot_flask.access import scope
+        return [(_KIND_MODEL[kind], uid)
+                for kind, uid in scope.plot_resources(row)
+                if kind in _KIND_MODEL and uid]
     if name == 'SchedulerJobMeta':
         return _job_refs(row)
     return []
@@ -419,6 +424,16 @@ def _denial(principal, target):
         if not allowed:
             return uid
     return _ALLOWED
+
+
+def allows(target):
+    """묶인 사람 모두가 `target` 을 조작할 수 있는가 — 묻기만 하고 거부로 적지 않는다.
+    거절 문구에 실을 후보 이름을 고를 때 쓴다. 쓰기 경계는 `enforce` 다."""
+    principal = current()
+    if principal is None:
+        return True
+    return all(_denial(who, target) is _ALLOWED
+               for who in [principal] + list(principal.co))
 
 
 def refusal(exc=None):

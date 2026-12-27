@@ -20,7 +20,6 @@
 #  Contact at kylegabriel.com
 
 import argparse
-import datetime
 import logging
 import os
 import sys
@@ -565,6 +564,16 @@ class DaemonControl:
         except Exception:
             return 1, traceback.format_exc()
 
+    def device_action_run(self, device_id, action_id, kind, state, amount=None,
+                          actor='automation', timeout=None):
+        """Run an exposed device action in the daemon (P5). -> {'ok': bool, ...}."""
+        try:
+            return self.proxy(timeout=timeout).device_action_run(
+                device_id, action_id, kind, state, amount, actor)
+        except Exception:
+            logger.exception("device_action_run error")
+            return {'ok': False, 'code': 'daemon', 'message': 'daemon unreachable'}
+
     def widget_add_refresh(self, unique_id):
         try:
             return self.proxy().widget_add_refresh(unique_id)
@@ -754,7 +763,6 @@ if __name__ == "__main__":
         format='%(asctime)s %(message)s'
     )
 
-    now = datetime.datetime.now
     parser = argparse.ArgumentParser(description="Client for AoT daemon.")
     args = parseargs(parser)
     daemon = DaemonControl()

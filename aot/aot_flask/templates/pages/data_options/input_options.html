@@ -1,4 +1,4 @@
-<div id="mod_input_{{each_input.unique_id}}">
+<div id="mod_input_{{each_input.unique_id}}" data-aot-tabs>
   <form id="mod_input_form_{{each_input.unique_id}}" method="post" action="/input"
         onsubmit="event.preventDefault(); var b = document.getElementById('mod_input_save_{{each_input.unique_id}}'); if (b) { b.click(); } return false;">
     {{form_mod_input.csrf_token}}
@@ -14,6 +14,9 @@
     <input id="pre_output_duration" name="pre_output_duration" type="hidden" value="0">
     {% endif -%}
 
+    {#- `data-aot-tab` marks a section; common/aot-option-tabs.js turns the sections into a tab
+        row (ui-guide 「설정 모달의 구획 탭」). Without the script this stays one long page. -#}
+    <div data-aot-tab="basic" data-aot-tab-label="{{_('Basic')}}">
     {% if each_input.device != 'input_spacer' %}
     {% from 'pages/map/map_option_macros.html' import render_device_map with context %}
     <div class="map-option-section">
@@ -285,9 +288,11 @@
       {% endif %}
     </div>
 
-    <div id="return_text_{{each_input.unique_id}}"></div>
+    </div>{# /basic #}
 
     {% if each_input.device != 'input_spacer' %}
+    <div data-aot-tab="commands" data-aot-tab-label="{{_('Commands')}}">
+    <div id="return_text_{{each_input.unique_id}}"></div>
     <div class="aot-modal-group-title">{{_('Commands')}}</div>
     {#- ⚠ 컨테이너 밖이다 — `custom_function_options.html` 의 같은 수정과
         같은 이유다(Custom_Actions_Message.html 자체 주석 참조). -#}
@@ -310,6 +315,7 @@
         {% endif %}
       {% endif %}
     </div>
+    </div>{# /commands #}
     {% endif %}
 
     {% if each_input.device != 'input_spacer' %}
@@ -319,6 +325,7 @@
 
     {% if 'custom_options' in dict_options or 'custom_options_message' in dict_options %}
     {% set force_default_value = false %}
+    <div data-aot-tab="options" data-aot-tab-label="{{_('Options')}}">
     <div class="aot-modal-group-title">{{_('Custom Options')}}</div>
     <div class="aot-modal-container">
       {% if 'custom_options_message' in dict_options %}
@@ -330,6 +337,7 @@
       {% endfor %}
       {% endif %}
     </div>
+    </div>{# /options #}
     {% endif %}
 
     {%- set input_channel_exists = [] -%}
@@ -337,6 +345,7 @@
     {%- do input_channel_exists.append(1) -%}
     {% endfor %}
     {% if input_channel_exists %}
+    <div data-aot-tab="channels" data-aot-tab-label="{{_('Channel')}}" data-aot-tab-fold>
     <div class="aot-modal-group-title">{{_('Channel Options')}}</div>
     {% endif %}
 
@@ -387,20 +396,26 @@
 
     {% endfor %}
 
-    {% if input_channel_exists %}{% endif %}
+    {% if input_channel_exists %}
+    </div>{# /channels #}
+    {% endif %}
     {% endif %}
 
     {% if each_input.device != 'input_spacer' %}
+    <div data-aot-tab="measurements" data-aot-tab-label="{{_('Measurements')}}" data-aot-tab-fold>
     <div class="aot-modal-group-title">{{_('Measurement Settings')}}</div>
       {% if "measurements_variable_amount" in dict_options and dict_options['measurements_variable_amount'] %}
         {% include 'pages/form_options/Measurements_Select.html' %}
       {% endif %}
       {% include 'pages/form_options/Measurements_Configure.html' %}
+    </div>{# /measurements #}
     {% endif %}
 
   </form>
 
-  <div class="aot-modal-group-title">{{_('Actions')}} <a href="{{ manual_url('Actions/') }}" target="_blank"><span class="fas fa-question-circle aot-help-icon"></span></a></div>
+  {# Outside the save form: the add-action row is a form of its own. #}
+  <div data-aot-tab="actions" data-aot-tab-label="{{_('Actions')}}">
+  <div class="aot-modal-group-title">{{_('Actions')}} <a href="{{ manual_url('Actions/') }}" target="_blank" aria-label="{{ _('Help') }}"><span class="fas fa-question-circle aot-help-icon"></span></a></div>
   <div class="aot-modal-container">
     <form method="post" action="/input">
       {{form_actions.csrf_token}}
@@ -442,6 +457,8 @@
     {% call gridstack_action_item(each_action, each_input, is_sequence=False) %}{% endcall %}
     {% endfor %}
   </div>
+
+  </div>{# /actions #}
 
   {{ init_gridstack_actions(each_input.unique_id) }}
 

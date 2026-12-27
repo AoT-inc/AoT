@@ -371,6 +371,11 @@ def api_geo_function_activate(kind, func_uuid):
     if not utils_general.user_has_permission('edit_controllers'):
         return jsonify({'ok': False, 'error': 'permission denied'}), 403
 
+    # 그룹 스코프 — 함수 켜고 끄기는 장치 조작과 같다(그 함수의 탭으로 판정).
+    from aot.aot_flask.access import scope
+    if not scope.can_operate_device(func_uuid):
+        return scope.refusal_response()
+
     data = request.get_json(force=True, silent=True) or {}
     active = bool(data.get('active', True))
 

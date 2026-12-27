@@ -904,14 +904,14 @@
             galleryOverlay.innerHTML = `
                 <div class="gallery-header">
                     <span id="gallery-counter"></span>
-                    <button class="gallery-close">&times;</button>
+                    <button class="gallery-close" aria-label="{{ _('Close') }}">&times;</button>
                 </div>
                 <div class="gallery-content flex-grow-1">
-                    <button class="gallery-nav prev"><i class="fas fa-chevron-left"></i></button>
+                    <button class="gallery-nav prev" aria-label="{{ _('Previous') }}"><i class="fas fa-chevron-left"></i></button>
                     <div class="gallery-img-container">
                         <img src="" id="gallery-main-img" class="animate-in zoom-in-95 duration-200">
                     </div>
-                    <button class="gallery-nav next"><i class="fas fa-chevron-right"></i></button>
+                    <button class="gallery-nav next" aria-label="{{ _('Next') }}"><i class="fas fa-chevron-right"></i></button>
                 </div>
             `;
             document.body.appendChild(galleryOverlay);

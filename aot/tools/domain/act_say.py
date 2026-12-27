@@ -395,6 +395,18 @@ ALREADY_ASKED_WHY = ("already asked; wait for the user - do not ask again or sen
                      "After their yes, send after_user once.")
 
 
+#: This connection may not approve the request (`mcp_safety_gate.approval_needs_web`).
+WEB_APPROVAL_WHY = ("this connection cannot approve it - do not send an approval; the user can also approve by chat or "
+                    "voice in another connected AI app that allows it. Do not send the request again.")
+WEB_APPROVAL_TELL = "Waiting for approval on the AoT screen (Approvals)."
+
+
+def web_line(text):
+    text = str(text).strip()
+    return (text + " — AoT 화면의 승인 대기에서 승인해 주세요.") if _ends_korean(_TAIL_PAREN.sub('', text) or text) else (
+        text + " — please approve it on the AoT screen (Approvals).")
+
+
 def approval_body(body):
     cid = body['confirmation_id']
     old = body.pop('next')
@@ -410,6 +422,12 @@ def approval_body(body):
     else:
         # 같은 번호로 다시 불렀는데 아직 승인 전 — 되읽기는 이미 했다.
         say['tell'] = "Still waiting for the user's approval."
+    if body.get('approve_on') == 'web':
+        say = {'avoid': 'done', 'tell': web_line(text) if read_back else WEB_APPROVAL_TELL}
+        _strip_tails(body)
+        return _pack(body, say, {
+            'if_no': "control(op='confirm', target='%s', decision='reject')" % cid,
+            'why': WEB_APPROVAL_WHY})
     nxt = {
         'after_user': "control(op='confirm', target='%s', decision='approve')" % cid,
         'if_no': "control(op='confirm', target='%s', decision='reject')" % cid,
@@ -456,9 +474,16 @@ def batch_pending(asked, refused):
     nxt = {'after_user': BATCH_AFTER % (json.dumps(ids), 'approve'),
            'if_no': BATCH_AFTER % (json.dumps(ids), 'reject'),
            'why': APPROVAL_WHY + " One yes covers all the listed ids; send it once."}
+    web = any(a.get('approve_on') == 'web' for a in asked)
+    if web:
+        say.pop('ask')
+        say['tell'] = " ".join(filter(None, (web_line((head % len(asked)) + joined), say.get('tell'))))
+        nxt = {'if_no': nxt['if_no'], 'why': WEB_APPROVAL_WHY}
     body = {'status': PENDING, 'say': say, 'next': nxt,
             'confirmation_ids': ids,
             'targets': [{k: a.get(k) for k in ('name', 'path', 'confirmation_id')} for a in asked]}
+    if web:
+        body['approve_on'] = 'web'
     if refused:
         body['not_requested'] = refused
     return [{"type": "text", "text": json.dumps(body, ensure_ascii=False, default=str)}]

@@ -29,7 +29,7 @@ from aot.databases.models.cold_storage import (
     DEFAULT_COMPRESSION,
     RETENTION_POLICIES,
 )
-from aot.utils.timekit import naive_utc, utc_now
+from aot.utils.timekit import naive_utc, utc_now, iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -270,7 +270,7 @@ class ColdStorageService:
             'document_id': document_id,
             'archive_path': archive_path,
             'compression_ratio': cold_doc.compression_ratio,
-            'archived_at': cold_doc.archived_at.isoformat(),
+            'archived_at': iso_utc(cold_doc.archived_at),
         }
 
     def restore_document(
@@ -309,7 +309,7 @@ class ColdStorageService:
             return {
                 'document_id': document_id,
                 'metadata': json.loads(cold_doc.meta_json) if cold_doc.meta_json else {},
-                'archived_at': cold_doc.archived_at.isoformat(),
+                'archived_at': iso_utc(cold_doc.archived_at),
                 'compression_type': cold_doc.compression_type,
                 'compression_ratio': cold_doc.compression_ratio,
             }
@@ -349,7 +349,7 @@ class ColdStorageService:
             'content': content,
             'content_hash': cold_doc.content_hash,
             'metadata': json.loads(cold_doc.meta_json) if cold_doc.meta_json else {},
-            'archived_at': cold_doc.archived_at.isoformat(),
+            'archived_at': iso_utc(cold_doc.archived_at),
             'compression_type': cold_doc.compression_type,
             'compression_ratio': cold_doc.compression_ratio,
             'restore_time_ms': round(elapsed, 2),
@@ -472,8 +472,8 @@ class ColdStorageService:
                 'document_id': doc.document_id,
                 'unique_id': doc.unique_id,
                 'metadata': json.loads(doc.meta_json) if doc.meta_json else {},
-                'archived_at': doc.archived_at.isoformat(),
-                'last_accessed': doc.last_accessed.isoformat(),
+                'archived_at': iso_utc(doc.archived_at),
+                'last_accessed': iso_utc(doc.last_accessed),
                 'compression_type': doc.compression_type,
                 'compression_ratio': doc.compression_ratio,
                 'original_size': doc.original_size,

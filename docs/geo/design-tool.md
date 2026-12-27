@@ -10,7 +10,7 @@ A typical first pass, from the outside in:
 
 1. **Site** — switch to **Site** mode and draw a polygon around the whole property. Name it in the property panel; it saves automatically as soon as you finish drawing.
 2. **Zone** — switch to **Zone** mode and draw a polygon for the growing bay inside the site boundary. Name it (for example, "Bay 1").
-3. **Facility** — facilities are not drawn here; they are created on the facility page. Switch to **Facility** mode and click **Open** next to **Facility Design** in the settings drawer (or go to `/geo/facility` directly), then **+ New Facility**, pick this map, **Place on Map** and **Save Facility** — see [Facility Registration Flow](facility.md#facility-registration-flow). Saving puts the facility's outline on this map, in the Facility layer.
+3. **Facility** — facilities are not drawn here; they are created on the facility page. Switch to **Facility** mode and click **New facility on this map** next to **Facility Design** (**Open selected facility design** when a facility is selected) in the settings drawer (or go to `/geo/facility` directly), then **+ New Facility**, pick this map, **Place on Map** and **Save Facility** — see [Facility Registration Flow](facility.md#facility-registration-flow). Saving puts the facility's outline on this map, in the Facility layer.
 4. **Equipment** — switch to **Equipment** mode to add a pump, a couple of valves, and the piping between them (see [Equipment mode](#equipment) below for the Pipe/Irrigation auto-generation tools).
 5. **Devices** — switch to the device mode (labeled **A** in the mode panel) to place your real Input/Output/Function devices — see [Device mode](#device-a) below.
 6. **Check the dashboard** — add an AoT Map widget pointed at this design; the shapes and markers you just placed appear there, and clicking a device marker shows its live value and controls.
@@ -65,7 +65,7 @@ Places physical buildings (greenhouses, warehouses, equipment rooms).
 
 - **Draw**: Line, Rectangle, Circle, Polygon, Marker, or Label — draw the building footprint as a polygon.
 - **Properties**: Name, theme color.
-- **Special**: **Open** next to **Facility Design** goes to `/geo/facility`, where a facility is created and saved — placement, 3D modeling, engineering calculations and picking the site all happen on that page, not here. A polygon you draw by hand in this mode stays an ordinary shape and does not become a facility there. See [Facility Registration Flow](facility.md#facility-registration-flow).
+- **Special**: the button next to **Facility Design** (**New facility on this map**, or **Open selected facility design** when a facility is selected) goes to `/geo/facility`, where a facility is created and saved — placement, 3D modeling, engineering calculations and picking the site all happen on that page, not here. A polygon you draw by hand in this mode stays an ordinary shape and does not become a facility there. See [Facility Registration Flow](facility.md#facility-registration-flow).
 
 ### Plot { #plot }
 
@@ -77,6 +77,7 @@ Records **what is where**. If a Zone says "this area is block 3-1", a plot says 
 
 - **Draw**: Rectangle, Circle, Polygon.
 - **Properties**: Kind, crop, variety, plot name, program, start date, expected end date, color.
+- **Planting layout**: shown in the edit window of a vegetation plot that has not ended. See [below](#bed-layout).
 
 !!! note "Unlike zones, plots have a lifespan"
     A plot ends — 3 to 9 months for open-field beds, 30 years for an orchard. It is therefore **stored separately** from other shapes, and ending a season does not erase it: the record stays as history. That is what lets you answer "what has been in this spot for the last three years" for crop-rotation and replant-disease decisions.
@@ -102,21 +103,22 @@ When one zone is planted in several pieces, you do not have to draw each piece �
 !!! note "Pieces follow the field's long direction by default"
     Cutting on true north leaves beds running diagonally across an irregular field, producing nothing but offcuts. So pieces follow the shape's **longest side** by default, and irregular edges are clipped. That is why pieces differ in length, and pieces too short to be a bed (under 2 m) are dropped — the number dropped is shown too. Strip-width (bed-by-bed) splits without an exact piece count always follow the long side — furrow direction has to match how the field is actually worked, so direction cannot be changed there.
 
-#### Bed layout goes in a note { #bed-layout }
+#### Planting layout { #bed-layout }
 
-Ask the AI "how many rows fit here?" and it counts the way the field actually works — **plants go on the beds, not in the furrows**. Counting rows uniformly across the whole plot overestimated by 24% in a measured case (28.4 m wide: 71 rows uniform → 54 rows bedded).
+When you open a vegetation plot that has not ended, its edit window has a **Planting layout** row (shown only on maps that can draw the crop 3D layer). It reads **Automatic** until values are entered, and **Entered values** after that. **Adjust on the map** closes the edit window and opens a **Planting layout** window that does not cover the map. As you change a value, the rows and plant positions on the crop 3D layer are redrawn at once, before anything is saved, and the top of the window shows the number of rows, plants per row and plants.
 
-That layout is recorded as **a sentence in the plot's notes, not in a form field**. When the AI does not know the layout it will **ask you first** rather than quietly handing you a uniform-layout number, and tell you to record what you agree on as a note. The next conversation reads that note.
+| Item | Description |
+|---|---|
+| Bed spacing (cm) | From the centre of one bed to the centre of the next, as one number that includes the furrow (a 120 cm bed + 40 cm furrow is `160`) |
+| Rows per bed | How many rows go on one bed (1–50). Enter it together with the bed spacing |
+| Row spacing (cm) | Used only when planting flat, without beds. The field turns off when a bed spacing is entered |
+| Plant spacing (cm) | The distance between plants in a row. Plant positions appear on the map only when this is set |
+| Row direction | **Along the long side** by default. A slider sets an angle: 0° is east–west, 90° is north–south |
+| Edge margin (cm) | The width kept empty inside the plot outline |
 
-!!! note "Why not a form field"
-    Ask for "bed width" and some people answer with the **planting surface excluding the furrow** while others give **the bed and its furrow as one set**. The same field gets recorded as `120+40` or as `160+0`, and **nothing errors — only the bed count changes.** A number field cannot carry which reading was meant. Bed layout is also only the start; mulching, trellising and irrigation practice follow, and those cannot all become fields. That is what notes are for.
+An empty field means automatic. **Reset to automatic** empties all fields. The layout is kept on the plot only after **Save**; closing with **Cancel** puts the map back to the saved layout. The layout of an ended plot cannot be changed.
 
-Two values are used when you ask for a count:
-
-- **Bed pitch** — centre of one bed to the centre of the next, **furrow included**, as a single number (a 120 cm bed with a 40 cm furrow is `160`). Growers do not count a bed and its furrow separately, so asking for one number avoids the split reading.
-- **Rows per bed** — crop-dependent: peppers take one row, lettuce or cabbage two or three. The pitch alone cannot say how many rows fit.
-
-The two go **together**. For flat (unbedded) planting, give row spacing instead.
+When you ask the AI "how many plants fit here", it counts with the layout saved on the plot if that layout has a plant spacing — the same numbers as the rows on the map. Without a saved layout the AI does not give a number spread evenly over the whole field as the answer; it **asks first** for the bed spacing and rows per bed. Counting without beds treats the furrows as planted, so the number comes out higher than what is actually planted.
 
 #### Migrating crops from facility bays { #migrating-crops-from-facility-bays }
 
@@ -159,7 +161,7 @@ Shows the physical location of your AoT Input, Output, and Function devices, and
 | + / − | Zoom in/out |
 | Compass | Shows which way the map faces; click to face north again |
 | Fullscreen | Toggle fullscreen |
-| Search | Address search — opens the Location sheet in a right-hand drawer (see [Location Sheet](#location-sheet) below). Pressing it again while the drawer is open closes it. |
+| Search | Address search and directions — opens the Location sheet in a right-hand drawer (see [Location Sheet](#location-sheet) below). Pressing it again while the drawer is open closes it. |
 | My location | Move to GPS position |
 | Reset | Return to default position |
 | 3D | Toggle 3D terrain on/off for this map. Only appears when the map has elevation data configured and your browser can render terrain. The on/off state is remembered per map in your browser, not on the server. |
@@ -171,6 +173,7 @@ The **Search** tool (magnifier) on the left toolbar opens the **Location sheet**
 - **Search Address**: type an address and search (or press Enter) to get a result list; pasting a latitude/longitude pair skips the search and gives that spot as the result. Choosing a result flies the map there and makes it the "chosen spot".
 - **Chosen spot**: you can also set the spot with **My location** (device GPS), **Map center** (the center of the visible map area), or **Mark on the map** (the next place you click). The spot's address is shown with it.
 - **Favorites / Recent**: save a spot to your favorites and pick it again later. Recent remembers the last 5 spots chosen through search, in this browser only.
+- **Directions**: set the chosen spot as the **Origin**, a **Waypoint** or the **Destination**, choose **Car** or **On foot** (and a departure time if you want one), then press **Find route**. The travel time and distance are shown and the route is drawn on the map; cards can be reordered by dragging. **Save route** keeps the points and travel mode in **Saved routes**. A routing service and its key are set in the [map settings](settings.md#directions); without a key the sheet says so.
 
 The sheet's buttons are **icon pills** with no text. Hover to see the name in a tooltip; on touch screens, long-press. This screen's sheet has no **Add note here** button, which only the map widget has.
 
@@ -213,6 +216,7 @@ Use the **Layers** panel in the upper right to toggle layer visibility.
 - **Base Map**: pick one of the registered GIS layer providers — only one can be active at a time.
 - **Overlay**: the registered overlay layers (weather radar and the like), each toggled on its own.
 - **Shapes**: show or hide Site, Zone, Facility, Plot, Equipment, and Device shapes — these are the same switches as **Show on map** in each mode's settings drawer.
+- **Crops 3D**: draws the plants of vegetation plots in 3D, sized from the crop's stage sizes and the plot's [planting layout](#bed-layout). It is separate from the Plot shape switch, so you can hide the shapes and keep the crops. **View by date** shows the plants as they were or will be on another day, marked as an estimate.
 
 See [GIS Layers](layers.md) for registering new layer providers.
 

@@ -6,6 +6,7 @@
 (먼저 담은 이름을 지킨다). 개인용(`shared` 거짓)은 담은 사람 눈에만 보이고 그 사람만 고친다.
 """
 import math
+import re
 
 from aot.aot_flask.extensions import db
 from aot.databases.models import GeoFavorite
@@ -15,6 +16,7 @@ MAX_FAVORITES = 100
 SAME_SPOT_DEG = 0.00001
 NAME_MAX = 80
 ADDRESS_MAX = 240
+_COORD_NAME = re.compile(r'^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$')
 
 
 class FavoriteError(Exception):
@@ -33,6 +35,17 @@ def _visible(user):
     """사용자에게 보이는 행 — 공유된 것과 내가 담은 것. 위 순서대로."""
     rows = GeoFavorite.query.order_by(GeoFavorite.sort_order, GeoFavorite.id).all()
     return [r for r in rows if r.shared or (user is not None and r.created_by == user)]
+
+
+def user_name_at(lat, lng, user=None):
+    """이 자리에 사람이 붙여 둔 이름 — 같은 자리의 즐겨찾기, 없으면 감싸는 가장 작은 구역·대지. 없으면 ''."""
+    for row in _visible(user):
+        if abs(row.lat - lat) <= SAME_SPOT_DEG and abs(row.lng - lng) <= SAME_SPOT_DEG:
+            if row.name and not _COORD_NAME.match(row.name) and row.name != (row.address or ''):
+                return row.name
+    from aot.space.device_membership import place_at_point, place_label
+    shape = place_at_point(lat, lng)
+    return place_label(shape) if shape is not None else ''
 
 
 def listing(user=None):

@@ -85,6 +85,17 @@ TOOL_MODULES = ('plots', 'map', 'automation', 'devices', 'dashboard',
 TOOL_PROFILE_SEP = '+'
 
 
+#: Where a request may be approved when the approval arrives through this key.
+#: chat = in the conversation, typed or spoken (default); web_physical = requests that move
+#: equipment only on the AoT screen; web = every request only on the AoT screen.
+#: Only API keys carry this. Signed-in connections (OAuth, e.g. a claude.ai connector used by
+#: voice) have no such setting on purpose, so voice approval always works there.
+APPROVAL_CHAT = 'chat'
+APPROVAL_WEB_PHYSICAL = 'web_physical'
+APPROVAL_WEB = 'web'
+APPROVAL_CHANNELS = (APPROVAL_CHAT, APPROVAL_WEB_PHYSICAL, APPROVAL_WEB)
+
+
 def tool_profile_columns(value, modules=None):
     """묶음 값(또는 옛 두 값 + 켤 모듈) → 저장할 두 칸 (tool_profile, tool_modules).
 
@@ -178,6 +189,10 @@ class UserAPIKey(CRUDMixin, db.Model):
     # 그대로 읽히고(LIKE 로 찾을 수 있다) DB 마다 JSON 칸 차이를 탈 일이 없다.
     tool_modules = db.Column(db.String(128), default=None, nullable=True)
 
+    # Where approvals sent through this key count (APPROVAL_CHANNELS, p7_25).
+    # NULL = chat, so existing keys keep approving in the conversation and by voice.
+    approval_channel = db.Column(db.String(16), default=None, nullable=True)
+
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     # 폐기 시각. 행을 지우지 않고 여기에 시각을 적는다 — 지우면 "이 키는 언제
@@ -205,6 +220,30 @@ class UserAPIKey(CRUDMixin, db.Model):
     @property
     def is_device_link(self):
         return self.scope == SCOPE_DEVICE
+
+    @property
+    def effective_approval_channel(self):
+        """Empty = chat. A value this version does not know is read as the narrowest one."""
+        if not self.approval_channel:
+            return APPROVAL_CHAT
+        return (self.approval_channel if self.approval_channel in APPROVAL_CHANNELS
+                else APPROVAL_WEB)
+
+    def change_settings(self, tool_profile, approval_channel=None):
+        """Apply a new tool set and, when given, a new approval channel → (before, after) for the
+        audit log. The channel is listed only when it changed. The caller commits."""
+        def view():
+            return {'tool_profile': self.tool_profile_spec,
+                    'tool_modules': list(self.effective_tool_modules)}
+        before, was = view(), self.effective_approval_channel
+        self.tool_profile, self.tool_modules = tool_profile_columns(tool_profile)
+        if approval_channel:                     # not sent = unchanged
+            self.approval_channel = approval_channel
+        after = view()
+        if self.effective_approval_channel != was:
+            before['approval_channel'] = was
+            after['approval_channel'] = self.effective_approval_channel
+        return before, after
 
     @property
     def effective_tool_profile(self):

@@ -10,7 +10,7 @@ from datetime import datetime
 from aot.aot_flask.extensions import db
 from aot.databases.models import AIContextRecord
 from aot.ai.services.ai_facility_learning_service import AIFacilityLearningService
-from aot.utils.timekit import naive_utc, utc_now
+from aot.utils.timekit import naive_utc, utc_now, iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -193,8 +193,8 @@ def context_record_get_for_facility(facility_id):
             "value": r.value,
             "source": r.source,
             "context_state": r.context_state,
-            "confirmed_at": r.confirmed_at.isoformat() if r.confirmed_at else None,
-            "created_at": r.created_at.isoformat() if r.created_at else None,
+            "confirmed_at": iso_utc(r.confirmed_at) if r.confirmed_at else None,
+            "created_at": iso_utc(r.created_at) if r.created_at else None,
             "created_by": r.created_by,
         })
     return result

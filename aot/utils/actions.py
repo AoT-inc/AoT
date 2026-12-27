@@ -492,7 +492,12 @@ def trigger_action(
                 if value and "message" in value:
                     message = value["message"]
         except Exception:
-            message += " Exception executing action: {}".format(traceback.print_exc())
+            message += " Exception executing action: {}".format(traceback.format_exc())
+            # 실패 내용이 호출자(trigger_controller_actions)의 message 에 전해지게 한다.
+            # 공유 기본값({})을 건드리지 않도록 복사해서 돌려준다.
+            if isinstance(value, dict) and 'message' in value:
+                value = dict(value)
+                value['message'] = message
 
     logger_actions.debug("Message: {}".format(message))
 

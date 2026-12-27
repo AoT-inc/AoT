@@ -8,7 +8,7 @@ from aot.inputs.base_input import AbstractInput
 from aot.aot_client import DaemonControl
 from aot.utils.database import db_retrieve_table_daemon
 from aot.utils.influx import write_influxdb_value
-from aot.utils.timekit import naive_utc, utc_now
+from aot.utils.timekit import naive_utc, parse_utc, to_tz, utc_now
 
 # Measurements
 measurements_dict = {
@@ -168,7 +168,7 @@ class InputModule(AbstractInput):
             for each_trigger in trigger.all():
                 if each_trigger.edge_detected in ['both', state_str.lower()]:
                     now = time.time()
-                    timestamp = datetime.datetime.fromtimestamp(now).strftime('%Y-%m-%d %H-%M-%S')
+                    timestamp = to_tz(parse_utc(now), self.unique_id).strftime('%Y-%m-%d %H-%M-%S')
                     message = "{ts}\n[Trigger {cid} ({cname})] " \
                               "Input {oid} ({name}) {state} edge detected " \
                               "on pin {pin} (BCM)".format(

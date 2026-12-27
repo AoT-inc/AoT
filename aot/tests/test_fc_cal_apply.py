@@ -39,7 +39,7 @@ def logratio(g):
 
 def entry(kind, var, band, coef, status=C.ST_ADOPTED, **meta):
     return {'kind': kind, 'var': var, 'band': band, 'status': status, 'reason': 'x', 'method': 'm', 'coef': coef,
-            'meta': meta, 'window_start': None, 'window_end': None}
+            'meta': {'picker': C.PICKER_VERSION, **meta}, 'window_start': None, 'window_end': None}
 
 
 def all_bands(kind, var, coef, status=C.ST_ADOPTED, **meta):
@@ -180,6 +180,15 @@ class ReadContract(DbCase):
         self.assertTrue(r0['calibrated'])
         self.assertEqual(r0['raw'], {'temp_c': 20.0})            # 바뀐 변수만
         self.assertEqual(r0['rh_pct'], 60.0)                     # 바뀌지 않은 변수는 원본 그대로
+
+    def test_entries_of_an_old_picker_are_not_applied_to_the_series(self):
+        for status in (C.ST_ADOPTED, C.ST_FORCED):
+            ents = all_bands('h', 'T', additive(-2.0), status=status, picker=1)
+            self.adopt(ents)
+            self.assertNotIn('raw', str(self.read()))
+            keyed = {(e['kind'], e['var'], e['band']): e for e in ents}
+            self.assertEqual(CA.models_of(keyed), {})
+            self.assertEqual(CA.models_of(keyed, CA.SCOPE_ALL), {})
 
     def test_raw_layer_ignores_calibration(self):
         self.adopt(all_bands('h', 'T', additive(-2.0)))
@@ -340,6 +349,15 @@ class ScreenView(DbCase):
         self.assertEqual(by[('h', 'T')]['gain'], {'before': 2.1, 'after': 0.9})
         self.assertEqual(by[('h', 'RH')]['state'], view.V_COLLECTING)
         self.assertEqual(by[('h', 'SOL')]['state'], view.V_NO_OBS)
+
+    def test_entries_of_an_old_picker_are_not_shown_as_adjusted(self):
+        for meta in ({'picker': None}, {'picker': 1}):
+            self.adopt(all_bands('h', 'T', additive(-2.0), **meta) + all_bands('h', 'WS', logratio(0.2),
+                                                                             status=C.ST_FORCED, **meta))
+            v = view.site_view(SITE)
+            self.assertEqual((v['state'], v['rev'], v['applied']), ('collecting', 0, False))
+            self.assertTrue(all(x['state'] == view.V_WAITING and not x['bands'] for x in v['variables']))
+            self.assertFalse(store.has_used(SITE))
 
     def test_off_mode_shows_off(self):
         self.adopt(all_bands('h', 'T', additive(-2.0)))

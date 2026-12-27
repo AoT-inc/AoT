@@ -14,7 +14,6 @@ from aot.config import (PATH_ACTIONS_CUSTOM, PATH_FUNCTIONS_CUSTOM,
 from aot.databases.models import (APIKey, SMTP, Conversion, Input, Measurement, Misc,
                                      Output, Role, Unit, User)
 from aot.aot_flask.forms import forms_settings
-from aot.aot_flask.routes_static import inject_variables
 from aot.aot_flask.utils import utils_general, utils_settings
 from aot.utils.modules import load_module_from_file
 from aot.utils.functions import parse_function_information
@@ -36,7 +35,9 @@ blueprint = Blueprint('routes_settings',
 @blueprint.context_processor
 @flask_login.login_required
 def inject_dictionary():
-    return inject_variables()
+    # inject_variables 는 routes_static 의 app_context_processor 로 모든 렌더에
+    # 이미 실린다. 다시 부르면 같은 값을 렌더마다 한 번 더 계산한다. 로그인 확인만 남긴다.
+    return {}
 
 
 @blueprint.context_processor
@@ -1385,13 +1386,14 @@ def _granted_resource_rows(group_uuid):
     """
     from flask_babel import gettext
 
-    from aot.databases.models import (Dashboard, GeoFacility, GeoMap,
-                                      GroupGrant, Tab)
+    from aot.databases.models import (CustomController, Dashboard, GeoFacility,
+                                      GeoMap, GroupGrant, Tab)
     kinds = {
         'tab': (Tab, gettext('Device Tab')),
         'dashboard': (Dashboard, gettext('Dashboard')),
         'geo_map': (GeoMap, gettext('Map')),
         'geo_facility': (GeoFacility, gettext('Facility')),
+        'device': (CustomController, gettext('Device')),
     }
     rows = []
     for grant in GroupGrant.query.filter(

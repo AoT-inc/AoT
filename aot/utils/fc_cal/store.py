@@ -12,7 +12,7 @@ import logging
 from datetime import datetime
 from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
-from .common import SCORE_CHANNELS, STATUS_CODE, USED_STATES
+from .common import SCORE_CHANNELS, STATUS_CODE, usable
 from .methods import method_for
 from aot.utils.timekit import naive_utc, parse_utc, utc_now
 
@@ -90,7 +90,7 @@ def has_used(site_id) -> bool:
 
 
 def _used(e):
-    return bool(e) and e.get('status') in USED_STATES and bool(e.get('coef'))
+    return usable(e) and bool(e.get('coef'))
 
 
 def changed_effect(prev: Dict[Key, dict], new: Iterable[dict]) -> bool:
@@ -202,7 +202,7 @@ def event_text(site_name, ev: dict) -> Tuple[str, str]:
     """사람이 읽는 제목·본문. 성적은 대표성 차이를 항상 붙인다(설계 §4.3 표시)."""
     d = ev['detail']
     word = '채택' if ev['event'] == 'adopted' else '되돌림'
-    unit = '일별' if ev['kind'] == 'd' else '시간별'
+    unit = {'d': '일별', 'n': '현재값', 'p': 'NASA POWER 일별', 's': '위성 토양'}.get(ev['kind'], '시간별')
     subject = '[AoT] 예보 보정 %s — %s %s %s %s' % (word, site_name, unit, ev['var'], ev['band'])
     m = d.get('metrics') or {}
     lines = ['대지: %s' % site_name, '대상: %s 예보 %s, 리드 %s' % (unit, ev['var'], ev['band']),

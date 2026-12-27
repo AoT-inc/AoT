@@ -811,7 +811,8 @@ def controller_activate_deactivate(messages,
 def choices_controller_ids():
     """populate form multi-select choices from Controller IDs."""
     choices = []
-    for each_input in Input.query.all():
+    from aot.utils.device_blueprint import exclude_transport_inputs
+    for each_input in exclude_transport_inputs(Input.query.all()):
         display = '{name} [Input {id:02d}]'.format(
             id=each_input.id,
             name=each_input.name)
@@ -868,6 +869,9 @@ def choices_inputs(inputs, dict_units, dict_measurements):
     choices = []
     if not inputs:
         return choices
+    # Transport inputs (device connection owners) are never offered in pickers.
+    from aot.utils.device_blueprint import exclude_transport_inputs
+    inputs = exclude_transport_inputs(inputs)
 
     # Pre-fetch measurements
     input_ids = [inp.unique_id for inp in inputs]
@@ -1031,39 +1035,41 @@ def choices_measurements_units(measurements, units):
     return choices
 
 
+def _prefetch_output_rows(output, table_output_channel):
+    """Channels, measurements and conversions of these outputs in three queries.
+
+    The per-output loops used to read each output's channels, then each channel's
+    measurement row and conversion, one query at a time. Lists keep the row order
+    of the per-output queries (table order within one output).
+    Returns (channels_by_output, meas_by_device, conversions_map).
+    """
+    output_ids = [o.unique_id for o in output]
+    channels_by_output, meas_by_device, conversions_map = {}, {}, {}
+    if not output_ids:
+        return channels_by_output, meas_by_device, conversions_map
+    for ch in table_output_channel.query.filter(
+            table_output_channel.output_id.in_(output_ids)).all():
+        channels_by_output.setdefault(ch.output_id, []).append(ch)
+    conversion_ids = set()
+    for m in DeviceMeasurements.query.filter(
+            DeviceMeasurements.device_id.in_(output_ids)).all():
+        meas_by_device.setdefault(m.device_id, []).append(m)
+        if m.conversion_id:
+            conversion_ids.add(m.conversion_id)
+    if conversion_ids:
+        conversions_map = {c.unique_id: c for c in Conversion.query.filter(
+            Conversion.unique_id.in_(conversion_ids)).all()}
+    return channels_by_output, meas_by_device, conversions_map
+
+
 def choices_outputs(output, table_output_channel, dict_outputs, dict_units, dict_measurements):
     """populate form multi-select choices from Output entries."""
     choices = []
     if not output:
         return choices
 
-    # Pre-fetch output channels
-    output_ids = [o.unique_id for o in output]
-    all_channels = table_output_channel.query.filter(
-        table_output_channel.output_id.in_(output_ids)
-    ).all()
-    channels_by_output = {}
-    for ch in all_channels:
-        channels_by_output.setdefault(ch.output_id, []).append(ch)
-
-    # Pre-fetch device measurements
-    all_measurements = DeviceMeasurements.query.filter(
-        DeviceMeasurements.device_id.in_(output_ids)
-    ).all()
-    meas_by_device = {}
-    conversion_ids = set()
-    for m in all_measurements:
-        meas_by_device.setdefault(m.device_id, []).append(m)
-        if m.conversion_id:
-            conversion_ids.add(m.conversion_id)
-
-    # Pre-fetch conversions
-    conversions_map = {}
-    if conversion_ids:
-        conversions = Conversion.query.filter(
-            Conversion.unique_id.in_(conversion_ids)
-        ).all()
-        conversions_map = {c.unique_id: c for c in conversions}
+    channels_by_output, meas_by_device, conversions_map = _prefetch_output_rows(
+        output, table_output_channel)
 
     for each_output in output:
         output_channels = channels_by_output.get(each_output.unique_id, [])
@@ -1079,11 +1085,14 @@ def choices_outputs_channels_measurements(
         output, table_output_channel, dict_outputs, dict_units, dict_measurements):
     """populate form multi-select choices from Output entries."""
     choices = []
+    channels_by_output, meas_by_device, conversions_map = _prefetch_output_rows(
+        output, table_output_channel)
     for each_output in output:
-        output_channels = table_output_channel.query.filter(
-            table_output_channel.output_id == each_output.unique_id).all()
+        output_channels = channels_by_output.get(each_output.unique_id, [])
         choices = form_output_channel_measurement_choices(
-            choices, each_output, output_channels, dict_outputs, dict_units, dict_measurements)
+            choices, each_output, output_channels, dict_outputs, dict_units, dict_measurements,
+            prefetched_measurements=meas_by_device.get(each_output.unique_id, []),
+            prefetched_conversions=conversions_map)
     return choices
 
 
@@ -1121,13 +1130,16 @@ def choices_output_devices(output):
 def choices_outputs_pwm(output, table_output_channel, dict_outputs, dict_units, dict_measurements):
     """populate form multi-select choices from Output entries."""
     choices = []
-    for each_output in output:
-        if ('output_types' in dict_outputs[each_output.output_type] and
-                'pwm' in dict_outputs[each_output.output_type]['output_types']):
-            output_channels = table_output_channel.query.filter(
-                table_output_channel.output_id == each_output.unique_id).all()
-            choices = form_output_choices(
-                choices, each_output, output_channels, dict_outputs, dict_units, dict_measurements)
+    pwm = [o for o in output
+           if 'pwm' in dict_outputs.get(o.output_type, {}).get('output_types', ())]
+    channels_by_output, meas_by_device, conversions_map = _prefetch_output_rows(
+        pwm, table_output_channel)
+    for each_output in pwm:
+        choices = form_output_choices(
+            choices, each_output, channels_by_output.get(each_output.unique_id, []),
+            dict_outputs, dict_units, dict_measurements,
+            prefetched_measurements=meas_by_device.get(each_output.unique_id, []),
+            prefetched_conversions=conversions_map)
     return choices
 
 
@@ -1360,6 +1372,15 @@ def form_input_choices_devices(choices, each_input):
     return choices
 
 
+def _is_device_controller(row):
+    """True when the CustomController row runs a module that declares is_device."""
+    try:
+        from aot.utils.functions import device_module_names
+        return getattr(row, 'device', None) in device_module_names()
+    except Exception:
+        return False
+
+
 def form_function_choices(choices, each_function, dict_units, dict_measurements, prefetched_measurements=None, prefetched_conversions=None):
     if prefetched_measurements is not None:
         device_measurements = prefetched_measurements
@@ -1403,7 +1424,8 @@ def form_function_choices(choices, each_function, dict_units, dict_measurements,
             else:
                 measurement_unit = '({unit})'.format(unit=display_unit)
 
-            display = '[Function {id:02d}] {i_name} {chan} {meas}'.format(
+            display = '[{kind} {id:02d}] {i_name} {chan} {meas}'.format(
+                kind='Device' if _is_device_controller(each_function) else 'Function',
                 id=each_function.id,
                 i_name=each_function.name,
                 chan=channel_info,
@@ -1423,7 +1445,9 @@ def form_output_channel_measurement_choices(
         choices, each_output, output_channels, dict_outputs, dict_units, dict_measurements, include_channel_id_in_value=True,
         prefetched_measurements=None, prefetched_conversions=None):
     for each_channel in output_channels:
-        ch_dict = dict_outputs[each_output.output_type]['channels_dict']
+        # A driver not installed here declares nothing: keep the output listed
+        # under its saved channels (a stored reference must stay selectable).
+        ch_dict = dict_outputs.get(each_output.output_type, {}).get('channels_dict', {})
         explicit_ch = ch_dict.get(each_channel.channel)
         # Keep ch_info populated (template fallback) for downstream use such
         # as the 'types' lookup later in this function — don't leave it None.
@@ -1525,7 +1549,7 @@ def form_output_channel_choices(choices, each_output, each_channel, dict_outputs
         name=each_output.name,
         ch=each_channel.channel)
 
-    ch_dict_2 = dict_outputs[each_output.output_type]['channels_dict']
+    ch_dict_2 = dict_outputs.get(each_output.output_type, {}).get('channels_dict', {})
     ch_info_2 = ch_dict_2.get(each_channel.channel, ch_dict_2.get(0, {}))
 
     if each_channel.name:
@@ -1795,6 +1819,21 @@ def dashboard_widget_get_info(dashboard_id=None):
     return dashboards
 
 
+def _drop_device_grants(table, entry_id):
+    """장치를 지울 때 그 장치에 붙은 그룹 부여(`device`)도 같은 커밋에서 지운다.
+
+    남겨 두면 `check_scope_grants` 의 고아 부여가 되고, 같은 uuid 가 다시 쓰이면
+    아무도 부여한 적 없는 권한이 된다. 다른 종류는 지금 정리하지 않는다(그쪽은
+    이 변경의 범위 밖).
+    """
+    if getattr(table, '__tablename__', None) != 'custom_controller':
+        return
+    from aot.databases.models import GroupGrant
+    GroupGrant.query.filter(GroupGrant.resource_type == 'device',
+                            GroupGrant.resource_uuid == entry_id).delete(
+        synchronize_session=False)
+
+
 def delete_entry_with_id(table, entry_id, flash_message=True):
     """Delete SQL database entry with specific id."""
     # 그룹 스코프(A1b) — **삭제의 초크포인트다.**
@@ -1835,6 +1874,7 @@ def delete_entry_with_id(table, entry_id, flash_message=True):
         else:
             logger.debug("delete_entry_with_id fetched entry type=%s repr=%s", type(entry), entry)
         db.session.delete(entry)
+        _drop_device_grants(table, entry_id)
         db.session.commit()
         msg = '{action} {table} with ID: {id}'.format(
             action=TRANSLATIONS['delete']['title'],
@@ -2406,6 +2446,12 @@ def custom_command(controller_type, dict_device, unique_id, form):
         messages["error"].append(gettext("Could not find button ID."))
         return messages
 
+    # 그룹 스코프 — 데몬으로 가는 명령이므로 그 전에 이 장치를 조작할 수 있는지 본다.
+    from aot.aot_flask.access import scope
+    if not scope.can_operate_device(unique_id):
+        messages["error"].append(scope.deny_message())
+        return messages
+
     if controller_type != "Output" and not controller.is_activated:
         messages["error"].append(gettext("Please activate the controller before executing a custom command."))
         return messages
@@ -2449,6 +2495,11 @@ def custom_command(controller_type, dict_device, unique_id, form):
                             messages["error"].append(gettext("Unknown key type. Key: {}, Type: {}").format(key, options[key]['type']))
 
         if not button_id:
+            messages["error"].append(gettext("Could not find button ID."))
+            return messages
+
+        # 모듈이 선언한 버튼만 받는다 — 임의 이름으로 `module_function` 을 부르지 못하게.
+        if button_id not in options:
             messages["error"].append(gettext("Could not find button ID."))
             return messages
 
@@ -2503,18 +2554,22 @@ def sudo_present():
     return shutil.which("sudo") is not None
 
 
-def utc_to_local_time(utc_dt):
+def utc_to_local_time(utc_dt, tz=None):
     """사람이 읽는 목록의 시각 — **보는 사람의 시계**(User.timezone, 없으면
     시스템)로 적고 오프셋을 붙인다: '2026-09-21 09:00:00 (UTC+09:00)'.
 
     라벨이 없으면 다른 시간대의 사람이 자기 시각으로 읽는다. 입력 칸을 채우는
     값에는 쓰지 말 것 — 라벨 때문에 다시 파싱되지 않는다(utils_notes.utc_to_wall_str).
+
+    `tz` 는 목록이 미리 한 번 푼 `tz_of(VIEWER)` — 행마다 풀면 사용자 시계가 없을 때
+    농장 시계를 행 수만큼 DB 에서 다시 읽는다(감사 기록 200행에 0.8초).
     """
     from aot.utils.timekit import VIEWER, to_tz, tz_of, utc_offset_label
     try:
         if not utc_dt:
             return ""
-        tz = tz_of(VIEWER)
+        if tz is None:
+            tz = tz_of(VIEWER)
         local_dt = to_tz(utc_dt, tz)
         return '{} ({})'.format(local_dt.strftime("%Y-%m-%d %H:%M:%S"),
                                 utc_offset_label(utc_dt, tz))

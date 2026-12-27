@@ -310,6 +310,14 @@
   text-overflow: clip; /* Phase 9-2: 말줄임표 제거 */
 }
 
+/* Name cell rendered as <input>: keep one line and end a long name with an ellipsis,
+   same as the <div> name cell (.aot-entry-name-input). */
+.aot-entry-content-item input[type="text"].aot-entry-name-input,
+.aot-entry-content-item input[type="text"].aot-entry-name-input:disabled {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .aot-entry-content-item input[type="text"]:hover,
 .aot-entry-name-input:hover {
   color: var(--aot-color-text-primary); /* 호버 시 색상 변경 방지 */

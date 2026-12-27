@@ -20,7 +20,7 @@ from aot.functions.utils.env_control.log_channels import REASON_FROST_PROTECT
 from aot.utils import clock_hhmm as _clock
 from aot.utils import psychro
 from aot.functions.utils.env_control.dispatch_adapters import (
-    PulsedDoseAdapter, screen_partial_ok)
+    PulsedDoseAdapter, _raise_if_failed, screen_partial_ok)
 from aot.functions.utils.env_control import pulse_fog as _PF
 from aot.utils import sensor_status as _sensor_status
 from aot.functions.utils.env_control.types import SituationReport
@@ -1944,6 +1944,48 @@ class HelpersMixin:
                     p.actuator_id[:8],
                     f'{prev:.1f}' if prev is not None else 'none', aperture, motor)
 
+    def _evaluate_pre_gate(self, internal: dict, external: dict):
+        """사전 안전 게이트 평가 — `(gate_env, gate_result)`. 실패는 호출자가 받는다.
+
+        운전 시간대 밖(`_run_outside_window`)과 실내 값 없음(`_gate_without_internal`)
+        이 같은 순서로 평가하도록 한 곳에 둔다.
+        """
+        self._compute_light_est(internal, external)
+        gate_env = self._build_gate_env(internal, external)
+        gate_result = self._pre_gate.evaluate(gate_env, self._profiles, self.unique_id)
+        self._note_frost(gate_result, gate_env, internal)
+        return gate_env, gate_result
+
+    def _gate_without_internal(self, internal: dict, external: dict,
+                               cycle_sec: float) -> None:
+        """운전 시간대 안인데 실내 값이 하나도 없을 때 — 사전 안전 게이트만 집행한다.
+
+        `_run_outside_window` 의 게이트 부분과 같다: 발동하면 같은 집행
+        (`_act_on_triggered_gate`), 부분 게이트(풍향 차등·강우 단계 제한)면 그
+        명령만 보낸다. 목표 추종(L1~L3)은 하지 않는다 — 실내를 모른다.
+        평가가 실패하면 예전처럼 아무것도 보내지 않는다. 예전에는 실내 값이 없으면 게이트
+        전에 사이클을 끝내, 실내 센서가 모두 죽은 낮에 비가 와도 창이 열린 채였다(검토 E-4).
+        """
+        if self._pre_gate is None:
+            return
+        try:
+            gate_env, gate_result = self._evaluate_pre_gate(internal, external)
+        except Exception as exc:
+            self.logger.error(
+                'EnvCoordinator: 실내 값 없음 — 사전 안전 게이트 평가 실패: %s', exc)
+            return
+        if gate_result is None:
+            return
+        if gate_result.triggered:
+            self._act_on_triggered_gate(gate_result, gate_env, cycle_sec,
+                                        time.time(), internal, external)
+            return
+        if getattr(gate_result, 'partial', False):
+            final_cmds = dict(gate_result.forced_commands or {})
+            self._outside_window_rain_caps(gate_result, final_cmds)
+            if final_cmds:
+                self._dispatch(final_cmds, cycle_sec, emergency=True)
+
     def _dispatch(self, commands: dict, cycle_sec: float = 60.0, emergency: bool = False) -> set:
         """장치 명령을 내보낸다. 출처를 env_coordinator 로 명시해 감사로그에 남긴다.
 
@@ -2153,12 +2195,14 @@ class HelpersMixin:
                 else:
                     # Last-resort fallback: value-based passthrough. Send even 0% as
                     # output_on(amount=0) so the driver handles it as a closed target (no output_off).
-                    self.control.output_on(
+                    # 데몬은 실패를 예외가 아니라 `(1, msg)` 로 돌려준다 — 어댑터와
+                    # 같은 이음매로 올려야 `failed` 에 들어간다(검토 E-2, 2026-12-19).
+                    _raise_if_failed(self.control.output_on(
                         actuator_id,
                         output_type='value',
                         amount=send_val,
                         output_channel=ch,
-                    )
+                    ), actuator_id, 'output_on(value)')
                 self._dispatch_sent[actuator_id] = (val, now)
                 if gate_active and will_move:
                     self._dispatch_moved[actuator_id] = now

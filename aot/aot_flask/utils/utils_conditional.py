@@ -353,16 +353,17 @@ def conditional_condition_del(form):
         "error": []
     }
 
-    # 그룹 스코프(A1b) — 부모 Conditional 로 판정한다.
-    from aot.aot_flask.access import scope
-    if not scope.can_operate_device(form.function_id.data):
-        messages["error"].append(scope.deny_message())
-        return messages
-
     condition = ConditionalConditions.query.filter(
         ConditionalConditions.unique_id == form.conditional_condition_id.data).first()
     if not condition:
         messages["error"].append("조건을 찾을 수 없습니다.")
+        return messages
+
+    # 그룹 스코프(A1b) — 부모 Conditional 로 판정한다(`conditional_condition_mod` 와 같다).
+    # 이 폼(ConditionalConditions)에는 function_id 가 없다 — 예전엔 그 속성을 읽다가 500 이 났다.
+    from aot.aot_flask.access import scope
+    if not scope.can_operate_device(condition.conditional_id):
+        messages["error"].append(scope.deny_message())
         return messages
 
     conditional = Conditional.query.filter(

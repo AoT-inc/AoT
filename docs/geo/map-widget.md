@@ -160,6 +160,7 @@ The **Search** and **My Location** buttons open one **Location sheet** instead o
 - **Buttons**: all are text-free **icon pills**. Hover for the name in a tooltip; on touch screens, long-press. The chosen-spot card has **Add to favorites** and **Add note here** (when the notes feature is on).
 - **Favorites**: choose one to fly there. **Edit** at the right unfolds rename, move up/down, **Only me / Share with all** (only the person who saved it can change this) and **Remove**. Saving and editing favorites requires the settings-edit permission.
 - **Recent**: remembers up to 5 spots chosen through search, in this browser only (spots that are already favorites are left out).
+- **Directions**: set the chosen spot as the **Origin**, a **Waypoint** or the **Destination**, choose **Car** or **On foot** (and a departure time if you want one), then press **Find route**. The travel time and distance are shown and the route is drawn on the map; cards can be reordered by dragging. **Save route** keeps the points and travel mode in **Saved routes**. A routing service and its key are set in the [map settings](settings.md#directions); without a key the sheet says so.
 - When screen link (letting the AI see your screen) is allowed, the chosen spot carries an **AI can see this location** badge.
 
 
@@ -257,6 +258,8 @@ Toggles, by type, whether the polygons you drew in the design tool are shown as 
 | Site Shape | Site boundaries (using the configured theme color). |
 | Zone Shape | Zone boundaries. |
 | Plot Shape | Plots (what is where). Plot labels follow the **Hide Labels When Zoomed Out — L1** threshold. |
+| Work Paths (Experimental) | Off by default. Shows the [work paths](plots.md#page) saved for plots on this map. A path is drawn faded when its plot outline changed after saving. This is an experimental feature. |
+| Vehicles (Experimental) | Off by default. Shows the live position of connected vehicles (a drone or ground robot) on the map. A vehicle without a signal is drawn faded. This is an experimental feature. |
 | Facility Shape | Building footprints. |
 | Equipment Shape | Shapes for equipment such as pipes. |
 | Device Shape | The area a device occupies. |
@@ -332,15 +335,15 @@ Each value is picked separately: if the station gives no wind, only wind comes f
 
 ### Forecast adjustment { #site-forecast-calibration }
 
-Once a forecast source is chosen above, a **Forecast tuned to this site** row appears in this panel, showing how AoT is comparing that forecast against the site's weather station and quietly correcting it where it tends to run too high, too low, and so on.
+Once a forecast source is chosen above, a **Forecast tuned to this site** row appears in this panel, showing how AoT is comparing that forecast against the sensors installed on the site and quietly correcting it where it tends to run too high, too low, and so on.
 
-- **Automatic** (default) keeps using the original forecast until roughly two weeks of comparison with the site's weather station show the adjusted version is clearly better, then switches on its own, variable by variable.
+- **Automatic** (default) keeps using the original forecast until roughly two weeks of comparison with the sensors installed on the site show the adjusted version is clearly better, then switches on its own, variable by variable.
 - **Always on** forces the adjustment on even before that comparison is in.
 - **Off** always uses the original forecast.
 
 A summary line says which variables are currently adjusted, or that the original forecast is still in use while AoT keeps comparing. If the adjustment has switched on or reverted since you last looked, a line counts how many times, with a button to acknowledge it.
 
-**Show details** expands a breakdown per variable — temperature, humidity, wind speed, solar radiation and rain for the near-term forecast; daily high, daily low and rain for the far-term forecast — each marked adjusted, still comparing, or not adjustable (no weather station to compare against, no forecast source chosen, or switched off), with the error reduction shown when adjusted. Below that, a short history logs each time an adjustment turned on or reverted, and a note explains that a weather station is one point while a forecast is an area average, so some mismatch is expected. This is marked **experimental, for reference** — treat the adjusted numbers as a refinement of the forecast, not a guarantee.
+**Show details** expands a breakdown per variable — temperature, humidity, wind speed, solar radiation and rain for the near-term forecast; daily high, daily low and rain for the far-term forecast — each marked adjusted, still comparing, or not adjustable (no on-site sensor to compare against, no forecast source chosen, or switched off), with the error reduction shown when adjusted. Below that, a short history logs each time an adjustment turned on or reverted, and a note explains that a weather station is one point while a forecast is an area average, so some mismatch is expected. This is marked **experimental, for reference** — treat the adjusted numbers as a refinement of the forecast, not a guarantee.
 
 ---
 
@@ -353,9 +356,9 @@ The digital twin computes the state of things to come from your sensor readings 
 
 ### Turning it on, and where settings live { #twin-enable }
 
-1. Turn the feature itself on under **Settings → General → Digital Twin (Experimental)** (off by default). A confirmation about the experimental status appears. Only with this switch on does the **Twin** tab appear in the map windows.
+1. Turn the feature itself on under **Manage → System Management → General Settings → Digital Twin (Experimental)** (off by default). A confirmation about the experimental status appears. Only with this switch on does the **Twin** tab appear in the map windows.
 2. The twin runs as a **separate service** (`aot_twin`) from the main program. The service is part of the standard installation and waits idle; the switch is what starts it. Under the switch, a status shows Locked, Off, Starting, Running or Not responding — after you turn it on, Starting lasts up to a minute and the page updates by itself. On a small device (Raspberry Pi Zero/1/2/3, or less than 3.5 GB of memory) the service stops itself and the switch is locked.
-3. Overall settings — service status, run times, turning on every site at once — are on the screen opened with **Open** next to **Digital Twin Settings** in **Settings → General**.
+3. Overall settings — service status, run times, turning on every site at once — are on the screen opened with **Open** next to **Digital Twin Settings** in **Manage → System Management → General Settings**.
 4. Per-site, per-plot, and per-facility details are set in the **Twin** tab of the map window. **The source of truth for these settings is the `twin_config` table**; the twin service reads it to run. After you save, the service picks the change up within an hour, or at its next run.
 
 ### The Site Window's Twin Tab { #twin-site-tab }
@@ -415,7 +418,7 @@ Plots of a site whose twin is on appear in the map's time slider (the time dock)
 
 ### Data Retention { #twin-data-retention }
 
-In **Settings → General**, the Digital Twin group has one field, **Data Retention (days)** (default 730, range 30–3650). It sets how long forecast and Digital Twin records (forecast issues and analysis history) are kept; **sensor readings are never deleted.** The daemon checks once a day (after 03:00 system time), applies the retention, clears expired what-if curves, and reports under the field when storage is running low or a lot of data has piled up. When you delete a plot, its twin results are kept until the retention ends, and the delete screen asks once more whether to erase them now as well.
+In **Manage → System Management → General Settings**, the Digital Twin group has one field, **Data Retention (days)** (default 730, range 30–3650). It sets how long forecast and Digital Twin records (forecast issues and analysis history) are kept; **sensor readings are never deleted.** The daemon checks once a day (after 03:00 system time), applies the retention, clears expired what-if curves, and reports under the field when storage is running low or a lot of data has piled up. When you delete a plot, its twin results are kept until the retention ends, and the delete screen asks once more whether to erase them now as well.
 
 ---
 

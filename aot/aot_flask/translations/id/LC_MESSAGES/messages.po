@@ -4728,11 +4728,11 @@ msgstr "CO2"
 
 #: aot_flask/routes_geo_plot.py:184
 msgid "DLI"
-msgstr ""
+msgstr "DLI"
 
 #: aot_flask/routes_geo_plot.py:185
 msgid "GDD"
-msgstr ""
+msgstr "GDD"
 
 #: aot_flask/routes_integrations.py:135
 #, python-format
@@ -4844,7 +4844,7 @@ msgstr ""
 
 #: aot_flask/routes_page.py:944 aot_flask/routes_page.py:1023
 msgid "label"
-msgstr ""
+msgstr "label"
 
 #: aot_flask/routes_page.py:962
 #, python-format
@@ -4948,7 +4948,7 @@ msgstr "Litium-ion 1S (3.0–3.9 V)"
 
 #: aot_flask/routes_static.py:171
 msgid "LiFePO4 4S (12.0–13.4 V)"
-msgstr ""
+msgstr "LiFePO4 4S (12,0–13,4 V)"
 
 #: aot_flask/routes_static.py:172
 msgid "Lead-acid 12 V (11.4–12.7 V)"
@@ -12091,11 +12091,11 @@ msgstr "Tidak ada yang cocok dengan filter tersebut."
 
 #: aot_flask/templates/pages/ai/ai_library.html:528
 msgid "Showing"
-msgstr ""
+msgstr "Menampilkan"
 
 #: aot_flask/templates/pages/ai/ai_library.html:529
 msgid "of"
-msgstr ""
+msgstr "dari"
 
 #: aot_flask/templates/pages/ai/ai_library.html:530
 msgid "Show more"
@@ -16231,7 +16231,7 @@ msgstr "ODT"
 
 #: aot_flask/templates/pages/geo/journal_view.html:317
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
 #: aot_flask/templates/pages/geo/journal_view.html:318
 msgid "JSON"
@@ -18216,7 +18216,7 @@ msgid ""
 "The sampling rate of the AoT daemon controller can be changed below. A "
 "daemon restart is required to apply new settings. Restart the daemon by "
 "selecting Manage -> Restart Backend."
-msgstr ""
+msgstr "Laju pengambilan sampel pengontrol daemon AoT dapat diubah di bawah. Restart daemon diperlukan untuk menerapkan pengaturan baru. Restart daemon dengan memilih Kelola -> Restart Backend."
 
 #: aot_flask/templates/settings/group_detail.html:24
 msgid ""
@@ -18510,11 +18510,11 @@ msgstr "Belum ada isinya. Tekan \"Kumpulkan nama\" untuk mengumpulkan nama yang 
 
 #: aot_flask/templates/settings/translations.html:81
 msgid "Original"
-msgstr ""
+msgstr "Asli"
 
 #: aot_flask/templates/settings/translations.html:82
 msgid "Translation"
-msgstr ""
+msgstr "Terjemahan"
 
 #: aot_flask/templates/settings/translations.html:103
 msgid "Edited"
@@ -21063,7 +21063,6 @@ msgstr ""
 "pertama."
 
 #: config/__init__.py:634
-#, fuzzy
 msgid ""
 "A Sequence Trigger runs an ordered list of Actions one step at a time "
 "when activated. Actions can run individually or as groups that fire "
@@ -21072,10 +21071,12 @@ msgid ""
 "schedule. Use it to automate multi-step routines — for example, open a "
 "vent, wait, then turn on a fan."
 msgstr ""
-"Sequence Trigger menjalankan daftar Action yang berurutan selangkah demi "
-"selangkah saat diaktifkan. Tambahkan Action ke dalam sequence dan Action "
-"tersebut akan dijalankan dari atas ke bawah, dengan jeda opsional di "
-"antara setiap langkah. Gunakan ini untuk mengotomatiskan rutinitas multi-"
+"Sequence Trigger menjalankan daftar Aksi yang berurutan selangkah demi "
+"selangkah saat diaktifkan. Aksi dapat dijalankan satu per satu atau "
+"sebagai grup yang berjalan bersamaan, durasi setiap langkah dapat berupa "
+"jeda tetap atau dikendalikan secara langsung oleh pengukuran Masukan, dan"
+" langkah-langkah dapat saling tumpang tindih serta mengikuti jadwal per "
+"hari dalam seminggu. Gunakan ini untuk mengotomatiskan rutinitas multi-"
 "langkah — misalnya, buka ventilasi, tunggu, lalu nyalakan kipas."
 
 #: functions/AoT_VPD.py:50
@@ -22999,6 +23000,10 @@ msgstr "Kebasahan Daun"
 msgid "Lightning Distance"
 msgstr "Jarak Petir"
 
+#: inputs/ecowitt_mqtt.py:60
+msgid "Lightning Count"
+msgstr "Jumlah petir"
+
 #: inputs/ecowitt_mqtt.py:56
 msgid "Lightning Time"
 msgstr "Waktu Petir"
@@ -23460,7 +23465,7 @@ msgstr "Alamat berbasis nol dalam tabel yang dipilih. Dokumentasi vendor sering 
 
 #: inputs/modbus_tcp.py:164
 msgid "Bit (coil / discrete input)"
-msgstr ""
+msgstr "Bit (coil / input diskret)"
 
 #: inputs/modbus_tcp.py:172
 msgid "Data Type"
@@ -23680,11 +23685,11 @@ msgstr "Suhu Tanah 40cm"
 
 #: inputs/sensecap_weather.py:50
 msgid "PM2.5"
-msgstr ""
+msgstr "PM2.5"
 
 #: inputs/sensecap_weather.py:51
 msgid "PM10"
-msgstr ""
+msgstr "PM10"
 
 #: inputs/sensecap_weather.py:53
 msgid "Peak Wind Gust"
@@ -23787,7 +23792,7 @@ msgstr "Pilih tipe sensor SenseCAP untuk node ini agar saluran pengukuran yang b
 
 #: inputs/sensecap_weather.py:131
 msgid "Node EUI"
-msgstr ""
+msgstr "EUI Node"
 
 #: inputs/sensecap_weather.py:132
 msgid "Enter the SenseCAP device Node EUI."
@@ -26154,7 +26159,7 @@ msgstr "Apa yang dipantau"
 
 #: widgets/AoT_plot.py:383
 msgid "Progress"
-msgstr ""
+msgstr "Kemajuan"
 
 #: widgets/AoT_plot.py:385
 msgid "Stage timeline with today and past transitions marked."
@@ -26174,7 +26179,7 @@ msgstr "Panas terakumulasi"
 
 #: widgets/AoT_plot.py:422
 msgid "Soil moisture"
-msgstr ""
+msgstr "Kelembapan tanah"
 
 #: widgets/AoT_plot.py:440
 msgid ""
@@ -27902,7 +27907,7 @@ msgstr "Pengaturan Fasilitas"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py:1380
 msgid "Working Hours"
-msgstr ""
+msgstr "Jam Kerja"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py:1398
 msgid "Target and Temperament"
@@ -30456,65 +30461,65 @@ msgid "AI tools changed. A connected AI app may need to reconnect to see the new
 msgstr "Alat AI berubah. Aplikasi AI yang terhubung mungkin perlu tersambung ulang untuk melihat daftar alat yang baru."
 
 msgid "Send Email"
-msgstr ""
+msgstr "Kirim Email"
 
 msgid "Send Email with Photo"
-msgstr ""
+msgstr "Kirim Email dengan Foto"
 
 msgid "Environment Control"
-msgstr ""
+msgstr "Kontrol Lingkungan"
 
 msgid "Execute Python 3 Code"
-msgstr ""
+msgstr "Jalankan Kode Python 3"
 
 msgid "E-Mail Address"
-msgstr ""
+msgstr "Alamat Email"
 
 msgid "Python 3 Code"
-msgstr ""
+msgstr "Kode Python 3"
 
 msgid "The code to execute"
-msgstr ""
+msgstr "Kode yang dijalankan"
 
 msgid "Select the Camera to take a photo with"
-msgstr ""
+msgstr "Pilih Kamera untuk mengambil foto"
 
 msgid "Daily Time Point"
-msgstr ""
+msgstr "Titik Waktu Harian"
 
 msgid "Daily Time Span"
-msgstr ""
+msgstr "Rentang Waktu Harian"
 
 msgid "Run PWM Method"
-msgstr ""
+msgstr "Jalankan Metode PWM"
 
 msgid "Sunrise/Sunset"
-msgstr ""
+msgstr "Matahari Terbit/Terbenam"
 
 msgid "Time-Based"
-msgstr ""
+msgstr "Berbasis Waktu"
 
 msgid "Sine Wave"
-msgstr ""
+msgstr "Gelombang Sinus"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "Kurva Bezier"
 
 msgid "Multi-Point"
-msgstr ""
+msgstr "Multi-Titik"
 
 msgid "PWM Slider"
-msgstr ""
+msgstr "Penggeser PWM"
 
 msgid "E-mail recipient(s) (separate multiple addresses with commas)"
-msgstr ""
+msgstr "Penerima email (pisahkan beberapa alamat dengan koma)"
 
 msgid "E-mail recipient(s). Separate multiple with commas."
-msgstr ""
+msgstr "Penerima email. Pisahkan beberapa dengan koma."
 
 #, python-format
 msgid "%(day)s: period (%(period)ss) > window length (%(win_sec)ss) — cycle will be cut short"
-msgstr ""
+msgstr "%(day)s: periode (%(period)ss) > panjang jendela (%(win_sec)ss) — siklus akan dipersingkat"
 
 msgid "%(name)s Copy"
 msgstr "%(name)s salinan"
@@ -30553,442 +30558,442 @@ msgstr "Kios"
 
 #: outputs/on_off_chirpstack.py:225
 msgid "Always send command regardless of current state"
-msgstr ""
+msgstr "Selalu kirim perintah apa pun status saat ini"
 
 #: outputs/on_off_python.py:200 outputs/pwm_python.py:216
 msgid "Analyze your Python code with pylint when saving"
-msgstr ""
+msgstr "Analisis kode Python Anda dengan pylint saat menyimpan"
 
 #: outputs/motor_stepper_bipolar_generic.py:119
 msgid "Choose when to pull the enable pin high to energize the motor."
-msgstr ""
+msgstr "Pilih kapan pin enable dinaikkan ke tinggi untuk memberi daya pada motor."
 
 #: outputs/motor_stepper_bipolar_generic.py:130
 msgid "Choose whether the enable pin in pulled high (Enable) or low (Disable) when AoT shuts down."
-msgstr ""
+msgstr "Pilih apakah pin enable dinaikkan ke tinggi (Aktifkan) atau rendah (Nonaktifkan) saat AoT dimatikan."
 
 #: outputs/pump_atlas_ezo_pmp.py:94 outputs/pump_gpio.py:131
 #: outputs/pump_grove_motor_driver_v1_0.py:140
 #: outputs/pump_grove_motor_driver_v1_3.py:141 outputs/pump_mcp23017.py:142
 #: outputs/pump_pcf8574.py:133
 msgid "Desired flow rate in ml/minute when Specify Flow Rate set"
-msgstr ""
+msgstr "Laju aliran yang diinginkan dalam ml/menit saat Tentukan Laju Aliran diatur"
 
 #: outputs/pump_l298n.py:113 outputs/pump_l298n_pi5.py:109
 msgid "Enable the use of the Enable Pin"
-msgstr ""
+msgstr "Aktifkan penggunaan Pin Enable"
 
 #: outputs/on_off_mqtt.py:186 outputs/on_off_mqtt_multi.py:158
 #: outputs/pwm_mqtt.py:144 outputs/value_mqtt.py:131
 msgid "Encrypt the connection with TLS (broker port is usually 8883). Required when the broker is reachable over the internet."
-msgstr ""
+msgstr "Enkripsi koneksi dengan TLS (port broker biasanya 8883). Wajib jika broker dapat dijangkau melalui internet."
 
 #: outputs/on_off_neopixel_rgb.py:86
 msgid "Enter the GPIO Pin connected to your device data wire (BCM numbering)."
-msgstr ""
+msgstr "Masukkan Pin GPIO yang terhubung ke kabel data perangkat Anda (penomoran BCM)."
 
 #: outputs/on_off_chirpstack.py:126
 msgid "Enter the JWT token value (without Bearer prefix)"
-msgstr ""
+msgstr "Masukkan nilai token JWT (tanpa awalan Bearer)"
 
 #: outputs/on_off_chirpstack.py:232
 msgid "Execute trigger function when output switches at startup"
-msgstr ""
+msgstr "Jalankan fungsi pemicu saat keluaran beralih saat startup"
 
 #: outputs/remote_output_on_off.py:115
 msgid "HTTP read timeout for ON/OFF commands. Must be longer than the slowest command on the remote host (e.g. if the remote command has time.sleep(15), set this to at least 20)."
-msgstr ""
+msgstr "Batas waktu baca HTTP untuk perintah ON/OFF. Harus lebih lama dari perintah paling lambat di host jarak jauh (mis. jika perintah jarak jauh memiliki time.sleep(15), atur minimal 20)."
 
 #: outputs/on_off_chirpstack.py:118
 msgid "Host:port format (e.g., 127.0.0.1:8080) or http(s)://host:port"
-msgstr ""
+msgstr "Format host:port (mis., 127.0.0.1:8080) atau http(s)://host:port"
 
 #: outputs/on_off_neopixel_rgb.py:93 outputs/on_off_neopixel_rgb_spi.py:85
 msgid "How many LEDs in the string?"
-msgstr ""
+msgstr "Berapa banyak LED dalam untaian?"
 
 #: outputs/on_off_ecowitt.py:99 outputs/remote_output_on_off.py:108
 #: outputs/remote_output_pwm.py:131
 msgid "How often to query the state of the output"
-msgstr ""
+msgstr "Seberapa sering menanyakan status keluaran"
 
 #: outputs/on_off_neopixel_rgb.py:136 outputs/on_off_neopixel_rgb_spi.py:128
 msgid "How the rainbow is displayed"
-msgstr ""
+msgstr "Cara pelangi ditampilkan"
 
 #: outputs/on_off_ecowitt.py:73
 msgid "ID of WFC01/WFC02/AC1100 (e.g., 11044)"
-msgstr ""
+msgstr "ID WFC01/WFC02/AC1100 (mis., 11044)"
 
 #: outputs/value_dac_mcp4728.py:164 outputs/value_gp8xxx_iic_dual_dac.py:123
 msgid "If Specified Value is selected, set the shutdown state value"
-msgstr ""
+msgstr "Jika Nilai Tertentu dipilih, atur nilai status saat dimatikan"
 
 #: outputs/value_dac_mcp4728.py:145 outputs/value_gp8xxx_iic_dual_dac.py:104
 msgid "If Specified Value is selected, set the start state value"
-msgstr ""
+msgstr "Jika Nilai Tertentu dipilih, atur nilai status saat dimulai"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:131
 msgid "If Specified Value to apply when turned off"
-msgstr ""
+msgstr "Nilai Tertentu yang diterapkan saat dimatikan"
 
 #: outputs/pump_l298n.py:149 outputs/pump_l298n_pi5.py:137
 msgid "If a pump, the measured flow rate (ml/min) at the set Duty Cycle"
-msgstr ""
+msgstr "Jika pompa, laju aliran terukur (ml/menit) pada Siklus Kerja yang diatur"
 
 #: outputs/pwm_gpio.py:157 outputs/pwm_mqtt.py:231 outputs/pwm_pca9685.py:169
 #: outputs/pwm_python.py:294 outputs/pwm_rpi_gpio.py:144
 #: outputs/pwm_shell.py:124 outputs/remote_output_pwm.py:194
 msgid "Invert the value that is saved to the measurement database"
-msgstr ""
+msgstr "Balikkan nilai yang disimpan ke basis data pengukuran"
 
 #: outputs/pwm_gpio.py:92 outputs/pwm_mqtt.py:186 outputs/pwm_pca9685.py:122
 #: outputs/pwm_python.py:249 outputs/pwm_rpi_gpio.py:90 outputs/pwm_shell.py:79
 #: outputs/remote_output_pwm.py:151
 msgid "Last Known Value"
-msgstr ""
+msgstr "Nilai Terakhir yang Diketahui"
 
 #: outputs/on_off_ecowitt.py:65
 msgid "Local IP address of the Ecowitt hub (e.g., 192.168.1.100)"
-msgstr ""
+msgstr "Alamat IP lokal hub Ecowitt (mis., 192.168.1.100)"
 
 #: outputs/on_off_chirpstack.py:190
 msgid "Log connection/enqueue/confirmation notices (INFO/WARNING) for this device. Errors are always logged. Leave off in production."
-msgstr ""
+msgstr "Catat pemberitahuan koneksi/antrean/konfirmasi (INFO/WARNING) untuk perangkat ini. Kesalahan selalu dicatat. Biarkan nonaktif di produksi."
 
 #: outputs/on_off_mqtt_multi.py:77
 msgid "Number of channels. Save to add or remove channel rows."
-msgstr ""
+msgstr "Jumlah kanal. Simpan untuk menambah atau menghapus baris kanal."
 
 #: outputs/pwm_mqtt.py:136 outputs/value_mqtt.py:123
 msgid "Password for connecting to the server."
-msgstr ""
+msgstr "Kata sandi untuk terhubung ke server."
 
 #: outputs/on_off_mqtt.py:178 outputs/on_off_mqtt_multi.py:150
 #: inputs/ecowitt_mqtt.py:190 inputs/mqtt_paho.py:133 inputs/mqtt_paho_json.py:149
 msgid "Password for connecting to the server. Leave blank to disable."
-msgstr ""
+msgstr "Kata sandi untuk terhubung ke server. Biarkan kosong untuk menonaktifkan."
 
 #: outputs/on_off_mqtt.py:195 outputs/on_off_mqtt_multi.py:167
 #: outputs/pwm_mqtt.py:153 outputs/value_mqtt.py:140
 #: inputs/mqtt_paho.py:114 inputs/mqtt_paho_json.py:130
 msgid "Path to the CA certificate file that signed the broker certificate. Leave blank to use the system CA store (for brokers with a publicly-trusted certificate, e.g. Let's Encrypt)."
-msgstr ""
+msgstr "Jalur file sertifikat CA yang menandatangani sertifikat broker. Biarkan kosong untuk menggunakan penyimpanan CA sistem (untuk broker dengan sertifikat tepercaya publik, mis. Let's Encrypt)."
 
 #: outputs/pwm_python.py:232
 msgid "Python code to execute to set the PWM duty cycle (%)"
-msgstr ""
+msgstr "Kode Python yang dijalankan untuk mengatur siklus kerja PWM (%)"
 
 #: outputs/potentiometer_ds3502.py:68
 msgid "Round direction to the nearest step value"
-msgstr ""
+msgstr "Bulatkan arah ke nilai langkah terdekat"
 
 #: outputs/pwm_mqtt.py:176
 msgid "Round the payload value to an integer."
-msgstr ""
+msgstr "Bulatkan nilai payload menjadi bilangan bulat."
 
 #: outputs/on_off_sequent_8_relay_hat.py:78
 msgid "Select the board stack number when multiple boards are used"
-msgstr ""
+msgstr "Pilih nomor tumpukan board saat beberapa board digunakan"
 
 #: outputs/value_dac_mcp4728.py:126
 msgid "Select the channel Gain"
-msgstr ""
+msgstr "Pilih Gain kanal"
 
 #: outputs/value_dac_mcp4728.py:115
 msgid "Select the channel VREF"
-msgstr ""
+msgstr "Pilih VREF kanal"
 
 #: outputs/value_dac_mcp4728.py:156 outputs/value_gp8xxx_iic_dual_dac.py:115
 msgid "Select the channel shutdown state"
-msgstr ""
+msgstr "Pilih status shutdown kanal"
 
 #: outputs/value_dac_mcp4728.py:137 outputs/value_gp8xxx_iic_dual_dac.py:96
 msgid "Select the channel start state"
-msgstr ""
+msgstr "Pilih status start kanal"
 
 #: outputs/on_off_chirpstack.py:161
 msgid "Select the payload encoding format"
-msgstr ""
+msgstr "Pilih format enkoding payload"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:82
 msgid "Select your GP8XXX device"
-msgstr ""
+msgstr "Pilih perangkat GP8XXX Anda"
 
 #: outputs/on_off_chirpstack.py:150
 msgid "Send command as confirmed (await acknowledgment)"
-msgstr ""
+msgstr "Kirim perintah sebagai terkonfirmasi (tunggu pengakuan)"
 
 #: outputs/on_off_mqtt.py:162 outputs/on_off_mqtt_multi.py:134
 #: outputs/pwm_mqtt.py:120 outputs/value_mqtt.py:107
 #: inputs/ecowitt_mqtt.py:165 inputs/mqtt_paho.py:97 inputs/mqtt_paho_json.py:112
 msgid "Send login credentials"
-msgstr ""
+msgstr "Kirim kredensial masuk"
 
 #: outputs/value_dac_mcp4728.py:93
 msgid "Set the VREF voltage"
-msgstr ""
+msgstr "Atur tegangan VREF"
 
 #: outputs/on_off_mqtt_multi.py:235
 msgid "Set the channel state when AoT starts"
-msgstr ""
+msgstr "Atur status kanal saat AoT dimulai"
 
 #: outputs/on_off_mcp23017.py:92 outputs/on_off_pcf8574.py:89
 #: outputs/on_off_pcf8575.py:89 outputs/on_off_sequent_8_relay_hat.py:111
 #: outputs/on_off_sparkfun_board_4_relays.py:92 outputs/on_off_xl9535.py:89
 msgid "Set the state of the GPIO when AoT shuts down"
-msgstr ""
+msgstr "Atur status GPIO saat AoT dimatikan"
 
 #: outputs/on_off_mcp23017.py:81 outputs/on_off_pcf8574.py:78
 #: outputs/on_off_pcf8575.py:78 outputs/on_off_sequent_8_relay_hat.py:100
 #: outputs/on_off_sparkfun_board_4_relays.py:81 outputs/on_off_xl9535.py:78
 msgid "Set the state of the GPIO when AoT starts"
-msgstr ""
+msgstr "Atur status GPIO saat AoT dimulai"
 
 #: outputs/on_off_grove_multichannel_relay.py:153
 msgid "Set the state of the relay when AoT shuts down"
-msgstr ""
+msgstr "Atur status relai saat AoT dimatikan"
 
 #: outputs/on_off_grove_multichannel_relay.py:142
 msgid "Set the state of the relay when AoT starts"
-msgstr ""
+msgstr "Atur status relai saat AoT dimulai"
 
 #: outputs/on_off_52pi_4ch.py:114
 msgid "Set the state of the relay when aot shuts down"
-msgstr ""
+msgstr "Atur status relai saat AoT dimatikan"
 
 #: outputs/on_off_52pi_4ch.py:103
 msgid "Set the state of the relay when aot starts"
-msgstr ""
+msgstr "Atur status relai saat AoT dimulai"
 
 #: outputs/on_off_chirpstack.py:218
 msgid "State to apply when AoT shuts down"
-msgstr ""
+msgstr "Status yang diterapkan saat AoT dimatikan"
 
 #: outputs/on_off_chirpstack.py:206
 msgid "State to apply when AoT starts"
-msgstr ""
+msgstr "Status yang diterapkan saat AoT dimulai"
 
 #: outputs/on_off_neopixel_rgb.py:111 outputs/on_off_neopixel_rgb_spi.py:103
 msgid "The Color when turning on in Single Color Mode, RGB format (red, green, blue), 0 - 255 each."
-msgstr ""
+msgstr "Warna saat menyala dalam Mode Satu Warna, format RGB (merah, hijau, biru), masing-masing 0 - 255."
 
 #: outputs/pump_l298n.py:122 outputs/pump_l298n_pi5.py:118
 msgid "The Enable pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "Pin Enable pengontrol (penomoran BCM)"
 
 #: outputs/motor_stepper_bipolar_generic.py:87
 msgid "The Full Step Delay of the controller"
-msgstr ""
+msgstr "Full Step Delay pengontrol"
 
 #: outputs/pwm_gpio.py:143
 msgid "The Herts to output the PWM signal (0 - 70,000)"
-msgstr ""
+msgstr "Hertz keluaran sinyal PWM (0 - 70.000)"
 
 #: outputs/pwm_pca9685.py:102
 msgid "The Herts to output the PWM signal (40 - 1600)"
-msgstr ""
+msgstr "Hertz keluaran sinyal PWM (40 - 1600)"
 
 #: outputs/pwm_rpi_gpio.py:130
 msgid "The Hertz to output the PWM signal"
-msgstr ""
+msgstr "Hertz keluaran sinyal PWM"
 
 #: outputs/pump_l298n.py:97 outputs/pump_l298n_pi5.py:93
 msgid "The Input Pin 1 of the controller (BCM numbering)"
-msgstr ""
+msgstr "Pin Input 1 pengontrol (penomoran BCM)"
 
 #: outputs/pump_l298n.py:106 outputs/pump_l298n_pi5.py:102
 msgid "The Input Pin 2 of the controller (BCM numbering)"
-msgstr ""
+msgstr "Pin Input 2 pengontrol (penomoran BCM)"
 
 #: outputs/on_off_mqtt_multi.py:109
 msgid "The MQTT topic to subscribe to for confirming each channel's operating state. Leave blank to disable status feedback."
-msgstr ""
+msgstr "Topik MQTT yang dilanggani untuk mengonfirmasi status operasi setiap kanal. Biarkan kosong untuk menonaktifkan umpan balik status."
 
 #: outputs/on_off_mqtt_multi.py:101
 msgid "The MQTT topic used to publish on/off commands (control direction)."
-msgstr ""
+msgstr "Topik MQTT yang digunakan untuk menerbitkan perintah hidup/mati (arah kontrol)."
 
 #: outputs/remote_output_on_off.py:125 outputs/remote_output_pwm.py:141
 msgid "The Remote AoT Output to control"
-msgstr ""
+msgstr "Keluaran AoT Jarak Jauh yang dikendalikan"
 
 #: outputs/motor_stepper_uln2003.py:109
 msgid "The Step Delay of the controller"
-msgstr ""
+msgstr "Step Delay pengontrol"
 
 #: outputs/motor_stepper_bipolar_generic.py:150
 #: outputs/motor_stepper_uln2003.py:126
 msgid "The Step Resolution of the controller"
-msgstr ""
+msgstr "Step Resolution pengontrol"
 
 #: outputs/motor_stepper_bipolar_generic.py:79
 msgid "The Step pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "Pin Step pengontrol (penomoran BCM)"
 
 #: outputs/pump_atlas_ezo_pmp.py:139
 msgid "The actual volume (ml) that was dispensed"
-msgstr ""
+msgstr "Volume sebenarnya (ml) yang telah dikeluarkan"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:98
 msgid "The brightness to set, in percent (0 - 100)"
-msgstr ""
+msgstr "Kecerahan yang diatur, dalam persen (0 - 100)"
 
 #: outputs/on_off_neopixel_rgb_spi.py:69
 msgid "The color (e.g 10, 0 0)"
-msgstr ""
+msgstr "Warna (mis. 10, 0 0)"
 
 #: outputs/on_off_neopixel_rgb.py:69
 msgid "The color (e.g 10, 0, 0)"
-msgstr ""
+msgstr "Warna (mis. 10, 0, 0)"
 
 #: outputs/on_off_neopixel_rgb.py:104 outputs/on_off_neopixel_rgb_spi.py:96
 msgid "The color mode when turned on"
-msgstr ""
+msgstr "Mode warna saat dinyalakan"
 
 #: outputs/output_spacer.py:27
 msgid "The color of the name text"
-msgstr ""
+msgstr "Warna teks nama"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:167
 msgid "The color temperature to set, in degrees Kelvin"
-msgstr ""
+msgstr "Suhu warna yang diatur, dalam derajat Kelvin"
 
 #: outputs/on_off_virtual_multi.py:65 outputs/on_off_virtual_single.py:66
 msgid "The current draw of the virtual device"
-msgstr ""
+msgstr "Arus yang ditarik perangkat virtual"
 
 #: outputs/pump_l298n.py:141 outputs/pump_l298n_pi5.py:129
 msgid "The direction to turn the motor"
-msgstr ""
+msgstr "Arah putaran motor"
 
 #: outputs/pump_l298n.py:130
 msgid "The duty cycle to apply to the Enable Pin (percent, 1 - 100)"
-msgstr ""
+msgstr "Siklus kerja yang diterapkan pada Pin Enable (persen, 1 - 100)"
 
 #: outputs/pwm_gpio.py:64 outputs/pwm_mqtt.py:63 outputs/pwm_python.py:200
 #: outputs/pwm_rpi_gpio.py:62 outputs/remote_output_pwm.py:62
 msgid "The duty cycle to set"
-msgstr ""
+msgstr "Siklus kerja yang diatur"
 
 #: outputs/remote_output_pwm.py:180
 msgid "The duty cycle to set at shutdown, if enabled"
-msgstr ""
+msgstr "Siklus kerja yang diatur saat shutdown, jika diaktifkan"
 
 #: outputs/remote_output_pwm.py:161
 msgid "The duty cycle to set at startup, if enabled"
-msgstr ""
+msgstr "Siklus kerja yang diatur saat startup, jika diaktifkan"
 
 #: outputs/pump_gpio.py:104 outputs/pump_grove_motor_driver_v1_0.py:148
 #: outputs/pump_grove_motor_driver_v1_3.py:149 outputs/pump_mcp23017.py:115
 #: outputs/pump_pcf8574.py:106
 msgid "The fastest rate that the pump can dispense (ml/min)"
-msgstr ""
+msgstr "Laju tercepat yang dapat dikeluarkan pompa (ml/menit)"
 
 #: outputs/on_off_mqtt.py:60 outputs/on_off_mqtt_multi.py:85
 #: outputs/pwm_mqtt.py:80 outputs/value_mqtt.py:59
 msgid "The hostname of the MQTT server"
-msgstr ""
+msgstr "Nama host server MQTT"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:91 outputs/on_off_kasa_rgb_bulbs.py:114
 #: outputs/on_off_kasa_rgb_bulbs.py:137 outputs/on_off_kasa_rgb_bulbs.py:160
 #: outputs/on_off_kasa_rgb_bulbs.py:183
 msgid "The hsv transition period"
-msgstr ""
+msgstr "Periode transisi HSV"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:121
 msgid "The hue to set, in degrees (0 - 360)"
-msgstr ""
+msgstr "Rona yang diatur, dalam derajat (0 - 360)"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:190
 msgid "The hue, saturation, brightness to set, e.g. \"200, 20, 50\""
-msgstr ""
+msgstr "Rona, saturasi, kecerahan yang diatur, mis. \"200, 20, 50\""
 
 #: outputs/on_off_mqtt.py:85 outputs/on_off_mqtt_multi.py:119
 #: outputs/pwm_mqtt.py:105 outputs/value_mqtt.py:84
 msgid "The keepalive timeout value for the client. Set to 0 to disable."
-msgstr ""
+msgstr "Nilai batas waktu keepalive untuk klien. Atur ke 0 untuk menonaktifkan."
 
 #: outputs/on_off_neopixel_rgb.py:125 outputs/on_off_neopixel_rgb_spi.py:117
 msgid "The maximum brightness of LEDs in Rainbow Mode (1 - 255)"
-msgstr ""
+msgstr "Kecerahan maksimum LED dalam Mode Pelangi (1 - 255)"
 
 #: outputs/pump_gpio.py:112 outputs/pump_mcp23017.py:123
 #: outputs/pump_pcf8574.py:114
 msgid "The minimum duration the pump should be turned on for every 60 second period"
-msgstr ""
+msgstr "Durasi minimum pompa menyala setiap periode 60 detik"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:156
 msgid "The minimum duration the pump turns on for every 60 second period (only used for Specify Flow Rate mode)."
-msgstr ""
+msgstr "Durasi minimum pompa menyala setiap periode 60 detik (hanya digunakan untuk mode Tentukan Laju Aliran)."
 
 #: outputs/pump_grove_motor_driver_v1_0.py:121
 #: outputs/pump_grove_motor_driver_v1_3.py:122
 msgid "The motor output that determines the speed"
-msgstr ""
+msgstr "Keluaran motor yang menentukan kecepatan"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:171
 msgid "The new I2C to set the sensor to"
-msgstr ""
+msgstr "I2C baru yang diatur pada sensor"
 
 #: outputs/on_off_mqtt_multi.py:205
 msgid "The payload published to the Control Topic to turn this channel OFF."
-msgstr ""
+msgstr "Payload yang diterbitkan ke Control Topic untuk MEMATIKAN kanal ini."
 
 #: outputs/on_off_mqtt_multi.py:197
 msgid "The payload published to the Control Topic to turn this channel ON."
-msgstr ""
+msgstr "Payload yang diterbitkan ke Control Topic untuk MENYALAKAN kanal ini."
 
 #: outputs/on_off_mqtt.py:109
 msgid "The payload to send when turned off"
-msgstr ""
+msgstr "Payload yang dikirim saat dimatikan"
 
 #: outputs/on_off_mqtt.py:101
 msgid "The payload to send when turned on"
-msgstr ""
+msgstr "Payload yang dikirim saat dinyalakan"
 
 #: outputs/on_off_kasa_hs300.py:79 outputs/on_off_kasa_kp303.py:79
 msgid "The period between checking if connected and output states."
-msgstr ""
+msgstr "Periode antar pemeriksaan status koneksi dan keluaran."
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:83 outputs/on_off_kasa_kp303_0_4_2.py:83
 #: outputs/on_off_kasa_plugs.py:84 outputs/on_off_kasa_rgb_bulbs.py:249
 msgid "The period between checking if connected and output states. 0 disables."
-msgstr ""
+msgstr "Periode antar pemeriksaan status koneksi dan keluaran. 0 menonaktifkan."
 
 #: outputs/motor_stepper_uln2003.py:74
 msgid "The pin (BCM numbering) connected to IN1 of the ULN2003"
-msgstr ""
+msgstr "Pin (penomoran BCM) yang terhubung ke IN1 ULN2003"
 
 #: outputs/motor_stepper_uln2003.py:83
 msgid "The pin (BCM numbering) connected to IN2 of the ULN2003"
-msgstr ""
+msgstr "Pin (penomoran BCM) yang terhubung ke IN2 ULN2003"
 
 #: outputs/motor_stepper_uln2003.py:92
 msgid "The pin (BCM numbering) connected to IN3 of the ULN2003"
-msgstr ""
+msgstr "Pin (penomoran BCM) yang terhubung ke IN3 ULN2003"
 
 #: outputs/motor_stepper_uln2003.py:101
 msgid "The pin (BCM numbering) connected to IN4 of the ULN2003"
-msgstr ""
+msgstr "Pin (penomoran BCM) yang terhubung ke IN4 ULN2003"
 
 #: outputs/on_off_mqtt.py:68 outputs/on_off_mqtt_multi.py:93
 #: outputs/pwm_mqtt.py:88 outputs/value_mqtt.py:67
 msgid "The port of the MQTT server"
-msgstr ""
+msgstr "Port server MQTT"
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:92 outputs/on_off_kasa_kp303_0_4_2.py:92
 #: outputs/on_off_kasa_plugs.py:93 outputs/on_off_kasa_rgb_bulbs.py:258
 msgid "The port to start the asyncio RPC server. Must be unique from other Kasa Outputs."
-msgstr ""
+msgstr "Port untuk memulai server RPC asyncio. Harus unik dari Keluaran Kasa lainnya."
 
 #: outputs/on_off_kasa_rgb_bulbs.py:144
 msgid "The saturation to set, in percent (0 - 100)"
-msgstr ""
+msgstr "Saturasi yang diatur, dalam persen (0 - 100)"
 
 #: outputs/on_off_neopixel_rgb.py:118 outputs/on_off_neopixel_rgb_spi.py:110
 msgid "The speed to change colors in Rainbow Mode"
-msgstr ""
+msgstr "Kecepatan mengganti warna dalam Mode Pelangi"
 
 #: outputs/on_off_52pi_4ch.py:125 outputs/on_off_gpio.py:92
 #: outputs/on_off_grove_multichannel_relay.py:164
@@ -30998,48 +31003,48 @@ msgstr ""
 #: outputs/on_off_sparkfun_board_4_relays.py:103 outputs/on_off_xl9535.py:100
 #: outputs/pump_gpio.py:96
 msgid "The state of the GPIO that corresponds to an On state"
-msgstr ""
+msgstr "Status GPIO yang sesuai dengan status Nyala"
 
 #: outputs/pump_mcp23017.py:107 outputs/pump_pcf8574.py:98
 msgid "The state of the output channel that corresponds to the pump being on"
-msgstr ""
+msgstr "Status kanal keluaran yang sesuai dengan pompa menyala"
 
 #: outputs/on_off_mqtt.py:76 outputs/pwm_mqtt.py:96 outputs/value_mqtt.py:75
 msgid "The topic to publish with"
-msgstr ""
+msgstr "Topik untuk menerbitkan"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:206 outputs/on_off_kasa_rgb_bulbs.py:222
 msgid "The transition period"
-msgstr ""
+msgstr "Periode transisi"
 
 #: outputs/value_mqtt.py:100
 msgid "The value to send when an Off command is given"
-msgstr ""
+msgstr "Nilai yang dikirim saat perintah Mati diberikan"
 
 #: outputs/pump_atlas_ezo_pmp.py:124
 msgid "The volume (ml) that is instructed to be dispensed"
-msgstr ""
+msgstr "Volume (ml) yang diperintahkan untuk dikeluarkan"
 
 #: outputs/pump_gpio.py:71 outputs/pump_mcp23017.py:83
 #: outputs/pump_pcf8574.py:82
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately."
-msgstr ""
+msgstr "Untuk mengeluarkan volume tertentu secara akurat, opsi berikut harus diatur dengan benar. Untuk menentukan laju aliran pompa Anda, pertama bersihkan jalur cairan untuk membuang udara. Berikutnya, nyalakan pompa selama 60 detik dan tampung cairan yang keluar. Terakhir, ukur dan masukkan jumlah cairan yang keluar, dalam ml, ke kolom Laju Tercepat (ml/menit). Pompa Anda sekarang seharusnya terkalibrasi untuk mengeluarkan volume secara akurat."
 
 #: outputs/pump_grove_motor_driver_v1_0.py:95
 #: outputs/pump_grove_motor_driver_v1_3.py:96
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately. Since Peristaltic Pump Output controllers are capable of accepting multiple different dispersal value types, Default Dispersal Method must be set in order to specify whether the peristaltic pump should output for a duration or a specific volume when other controllers (such as PID controllers) send a value instructing it to dispense."
-msgstr ""
+msgstr "Untuk mengeluarkan volume tertentu secara akurat, opsi berikut harus diatur dengan benar. Untuk menentukan laju aliran pompa Anda, pertama bersihkan jalur cairan untuk membuang udara. Berikutnya, nyalakan pompa selama 60 detik dan tampung cairan yang keluar. Terakhir, ukur dan masukkan jumlah cairan yang keluar, dalam ml, ke kolom Laju Tercepat (ml/menit). Pompa Anda sekarang seharusnya terkalibrasi untuk mengeluarkan volume secara akurat. Karena pengontrol Keluaran Pompa Peristaltik dapat menerima beberapa jenis nilai penyaluran, Metode Penyaluran Default harus diatur untuk menentukan apakah pompa peristaltik harus bekerja selama durasi tertentu atau mengeluarkan volume tertentu saat pengontrol lain (seperti pengontrol PID) mengirim nilai yang memerintahkannya mengeluarkan."
 
 #: outputs/on_off_mqtt.py:93 outputs/on_off_mqtt_multi.py:127
 #: outputs/pwm_mqtt.py:113 outputs/value_mqtt.py:92
 msgid "Unique client ID for connecting to the MQTT server"
-msgstr ""
+msgstr "ID klien unik untuk terhubung ke server MQTT"
 
 #: outputs/on_off_mqtt.py:205 outputs/on_off_mqtt_multi.py:177
 #: outputs/pwm_mqtt.py:163 outputs/value_mqtt.py:150
 #: inputs/ecowitt_mqtt.py:198 inputs/mqtt_paho.py:141 inputs/mqtt_paho_json.py:157
 msgid "Use websockets to connect to the server."
-msgstr ""
+msgstr "Gunakan WebSocket untuk terhubung ke server."
 
 #: outputs/pwm_gpio.py:91 outputs/pwm_gpio.py:112 outputs/pwm_mqtt.py:185
 #: outputs/pwm_mqtt.py:206 outputs/pwm_pca9685.py:121
@@ -31048,112 +31053,112 @@ msgstr ""
 #: outputs/pwm_rpi_gpio.py:110 outputs/pwm_shell.py:78 outputs/pwm_shell.py:99
 #: outputs/remote_output_pwm.py:150 outputs/remote_output_pwm.py:170
 msgid "User Set Value"
-msgstr ""
+msgstr "Nilai yang Diatur Pengguna"
 
 #: outputs/on_off_mqtt_multi.py:222
 msgid "When this exact value is received on the Status Topic, the channel is marked OFF. Leave blank to disable OFF detection for this channel."
-msgstr ""
+msgstr "Saat nilai persis ini diterima pada Status Topic, kanal ditandai MATI. Biarkan kosong untuk menonaktifkan deteksi MATI untuk kanal ini."
 
 #: outputs/on_off_mqtt_multi.py:213
 msgid "When this exact value is received on the Status Topic, the channel is marked ON. Leave blank to disable ON detection for this channel."
-msgstr ""
+msgstr "Saat nilai persis ini diterima pada Status Topic, kanal ditandai HIDUP. Biarkan kosong untuk menonaktifkan deteksi HIDUP untuk kanal ini."
 
 #: outputs/on_off_ecowitt.py:92
 msgid "When turning on, open valve to this percent (0-100)"
-msgstr ""
+msgstr "Saat dinyalakan, buka katup sebesar persen ini (0-100)"
 
 #: outputs/on_off_neopixel_rgb.py:62 outputs/on_off_neopixel_rgb_spi.py:62
 msgid "Which LED in the strip to change"
-msgstr ""
+msgstr "LED mana pada strip yang diubah"
 
 #: outputs/on_off_chirpstack.py:169
 msgid "e.g., 010110 (Hex) or JSON string"
-msgstr ""
+msgstr "mis., 010110 (Hex) atau string JSON"
 
 #: outputs/on_off_chirpstack.py:177
 msgid "e.g., 010210 (Hex) or JSON string"
-msgstr ""
+msgstr "mis., 010210 (Hex) atau string JSON"
 
 
 #: aot_flask/templates/modals/geo_settings_modal.html:171
 msgid "Max Site Polygons"
-msgstr ""
+msgstr "Maks. Poligon Situs"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:172
 msgid "Max Zone Polygons"
-msgstr ""
+msgstr "Maks. Poligon Zona"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:173
 msgid "Max Device Polygons"
-msgstr ""
+msgstr "Maks. Poligon Perangkat"
 
 #: inputs/ecowitt_mqtt.py:140 inputs/mqtt_paho_json.py:87
 msgid "Topic"
-msgstr ""
+msgstr "Topik"
 
 #: inputs/ecowitt_mqtt.py:141 inputs/mqtt_paho_json.py:88
 msgid "The topic to subscribe to"
-msgstr ""
+msgstr "Topik untuk berlangganan"
 
 #: inputs/ecowitt_mqtt.py:158 inputs/mqtt_paho.py:90 inputs/mqtt_paho_json.py:105
 msgid "Unique client ID for connecting to the server"
-msgstr ""
+msgstr "ID klien unik untuk terhubung ke server"
 
 #: inputs/ecowitt_mqtt.py:164 inputs/mqtt_paho.py:96 inputs/mqtt_paho_json.py:111
 msgid "Use Login"
-msgstr ""
+msgstr "Gunakan Login"
 
 #: inputs/ecowitt_mqtt.py:171 inputs/mqtt_paho.py:103 inputs/mqtt_paho_json.py:118
 msgid "Use TLS"
-msgstr ""
+msgstr "Gunakan TLS"
 
 #: inputs/ecowitt_mqtt.py:174 inputs/mqtt_paho.py:106 inputs/mqtt_paho_json.py:122
 msgid "Encrypt the connection to the broker with TLS"
-msgstr ""
+msgstr "Enkripsi koneksi ke broker dengan TLS"
 
 #: inputs/ecowitt_mqtt.py:197 inputs/mqtt_paho.py:140 inputs/mqtt_paho_json.py:156
 msgid "Use Websockets"
-msgstr ""
+msgstr "Gunakan WebSocket"
 
 #: inputs/ecowitt_mqtt.py:216 inputs/mqtt_paho_json.py:175
 msgid "JMESPATH Expression"
-msgstr ""
+msgstr "Ekspresi JMESPath"
 
 #: inputs/ecowitt_mqtt.py:217 inputs/mqtt_paho_json.py:176
 msgid "JMESPATH expression to find value in JSON response"
-msgstr ""
+msgstr "Ekspresi JMESPath untuk menemukan nilai dalam respons JSON"
 
 #: inputs/mqtt_paho.py:159
 msgid "Subscription Topic"
-msgstr ""
+msgstr "Topik Langganan"
 
 #: inputs/mqtt_paho.py:160
 msgid "The MQTT topic to subscribe to"
-msgstr ""
+msgstr "Topik MQTT yang dilanggani"
 
 #: outputs/on_off_gpio.py:88
 msgid "HIGH"
-msgstr ""
+msgstr "TINGGI"
 
 #: outputs/on_off_gpio.py:89
 msgid "LOW"
-msgstr ""
+msgstr "RENDAH"
 
 #: aot_flask/utils/utils_input.py
 msgid "All measurements must have a name and unit/measurement set"
-msgstr ""
+msgstr "Semua pengukuran harus memiliki nama dan satuan/besaran"
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller and is running in the background."
-msgstr ""
+msgstr "Perintah dikirim ke Pengontrol {controller} dan berjalan di latar belakang."
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller."
-msgstr ""
+msgstr "Perintah dikirim ke Pengontrol {controller}."
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller. Returned: {returned}"
-msgstr ""
+msgstr "Perintah dikirim ke Pengontrol {controller}. Hasil: {returned}"
 
 msgid "Current position"
 msgstr "Posisi saat ini"
@@ -31166,295 +31171,295 @@ msgstr "Bentang ganda"
 
 #: aot/ai/services/intent_resolver.py
 msgid "valves"
-msgstr ""
+msgstr "katup"
 
 #: aot/ai/services/intent_resolver.py
 msgid "pumps"
-msgstr ""
+msgstr "pompa"
 
 #: aot/ai/services/intent_resolver.py
 msgid "motors"
-msgstr ""
+msgstr "motor"
 
 #: aot/ai/services/intent_resolver.py
 msgid "lights"
-msgstr ""
+msgstr "lampu"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "New Camera"
-msgstr ""
+msgstr "Kamera Baru"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error adding camera"
-msgstr ""
+msgstr "Kesalahan menambahkan kamera"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error updating camera"
-msgstr ""
+msgstr "Kesalahan memperbarui kamera"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error deleting camera"
-msgstr ""
+msgstr "Kesalahan menghapus kamera"
 
 #: aot/aot_flask/utils/utils_function.py
 msgid "Execute All"
-msgstr ""
+msgstr "Jalankan Semua"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Humidify"
-msgstr ""
+msgstr "Lembapkan"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Dehumidify"
-msgstr ""
+msgstr "Hilangkan lembap"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Enrichment"
-msgstr ""
+msgstr "Pengayaan CO2"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Conservation"
-msgstr ""
+msgstr "Pertahankan"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Emergency"
-msgstr ""
+msgstr "Darurat"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Partial Control"
-msgstr ""
+msgstr "Kontrol Sebagian"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Natural Ventilation"
-msgstr ""
+msgstr "Ventilasi Alami"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Target Unattainable"
-msgstr ""
+msgstr "Target Tidak Dapat Dicapai"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Fogger"
-msgstr ""
+msgstr "Pengabut"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Injector"
-msgstr ""
+msgstr "Injektor CO2"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Water (VPD)"
-msgstr ""
+msgstr "Air (VPD)"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Light Level"
-msgstr ""
+msgstr "Tingkat Cahaya"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Required"
-msgstr ""
+msgstr "Wajib"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start date/time, end date/time, start setpoint"
-msgstr ""
+msgstr "Tanggal/waktu mulai, tanggal/waktu selesai, titik setel awal"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Invalid Date/Time format"
-msgstr ""
+msgstr "Format tanggal/waktu tidak valid"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "YYYY/MM/DD HH:MM:SS"
-msgstr ""
+msgstr "TTTT/BB/HH JJ:MM:DD"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start time, end time, start setpoint"
-msgstr ""
+msgstr "Waktu mulai, waktu selesai, titik setel awal"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Duration must be positive"
-msgstr ""
+msgstr "Durasi harus positif"
 
 #: aot/inputs_gis/gis_sentinelhub.py
 msgid "index"
-msgstr ""
+msgstr "indeks"
 
 #: aot/utils/calendar_event_format.py
 msgid "Setting"
-msgstr ""
+msgstr "Pengaturan"
 
 #: aot/utils/log_reader.py
 msgid "Web app"
-msgstr ""
+msgstr "Aplikasi web"
 
 #: aot/utils/log_reader.py
 msgid "Unknown log source"
-msgstr ""
+msgstr "Sumber log tidak dikenal"
 
 #: aot/utils/log_reader.py
 msgid "Timed out reading this log source"
-msgstr ""
+msgstr "Waktu habis saat membaca sumber log ini"
 
 #: aot/services/device_references.py
 msgid "%(kind)s '%(name)s'"
-msgstr ""
+msgstr "%(kind)s '%(name)s'"
 
 #: aot/services/device_references.py
 msgid "%(kind)s of '%(parent)s'"
-msgstr ""
+msgstr "%(kind)s dari '%(parent)s'"
 
 #: aot/services/device_references.py
 msgid "%(list)s and %(count)d more"
-msgstr ""
+msgstr "%(list)s dan %(count)d lainnya"
 
 #: aot/services/device_references.py
 msgid "Cannot delete '%(device)s' — it is still used by: %(referrers)s. Remove or repoint those references first."
-msgstr ""
+msgstr "Tidak dapat menghapus '%(device)s' — masih digunakan oleh: %(referrers)s. Hapus atau arahkan ulang referensi tersebut terlebih dahulu."
 
 #: aot/services/resolvers/device_resolver.py
 msgid "no tab"
-msgstr ""
+msgstr "tanpa tab"
 
 #: aot/services/resolvers/device_resolver.py
 msgid "More than one %(kind)s is named '%(name)s' (tabs: %(tabs)s). Say which one you mean, or use its exact id."
-msgstr ""
+msgstr "Lebih dari satu %(kind)s bernama '%(name)s' (tab: %(tabs)s). Sebutkan yang mana, atau gunakan ID persisnya."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No device was given."
-msgstr ""
+msgstr "Tidak ada perangkat yang diberikan."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "That device no longer exists."
-msgstr ""
+msgstr "Perangkat itu sudah tidak ada."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(kind)s entries have no connection settings to change."
-msgstr ""
+msgstr "Entri %(kind)s tidak memiliki pengaturan koneksi yang dapat diubah."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s must be a number."
-msgstr ""
+msgstr "%(field)s harus berupa angka."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No changes were submitted."
-msgstr ""
+msgstr "Tidak ada perubahan yang dikirim."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "'%(field)s' is not a connection setting of this device."
-msgstr ""
+msgstr "'%(field)s' bukan pengaturan koneksi perangkat ini."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is fixed by this device's driver and cannot be changed."
-msgstr ""
+msgstr "%(field)s ditetapkan oleh driver perangkat ini dan tidak dapat diubah."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is not a connection setting."
-msgstr ""
+msgstr "%(field)s bukan pengaturan koneksi."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "The device is saved but stayed off. Turn it back on from its settings page."
-msgstr ""
+msgstr "Perangkat tersimpan tetapi tetap mati. Nyalakan kembali dari halaman pengaturannya."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Connection settings changed (hardware swap)."
-msgstr ""
+msgstr "Pengaturan koneksi diubah (penggantian perangkat keras)."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Replaced: %(name)s"
-msgstr ""
+msgstr "Diganti: %(name)s"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Browsed the tool list"
-msgstr ""
+msgstr "Menelusuri daftar alat"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Checked pending approvals"
-msgstr ""
+msgstr "Memeriksa persetujuan yang tertunda"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Answered an approval request"
-msgstr ""
+msgstr "Menjawab permintaan persetujuan"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up devices"
-msgstr ""
+msgstr "Mencari perangkat"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Read sensor values"
-msgstr ""
+msgstr "Membaca nilai sensor"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up functions and controllers"
-msgstr ""
+msgstr "Mencari fungsi dan pengontrol"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the schedule"
-msgstr ""
+msgstr "Mencari jadwal"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up notes and knowledge"
-msgstr ""
+msgstr "Mencari catatan dan pengetahuan"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the map and zones"
-msgstr ""
+msgstr "Mencari peta dan zona"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up device definitions"
-msgstr ""
+msgstr "Mencari definisi perangkat"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up AI settings and system status"
-msgstr ""
+msgstr "Mencari pengaturan AI dan status sistem"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked something up"
-msgstr ""
+msgstr "Mencari sesuatu"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Made a change"
-msgstr ""
+msgstr "Membuat perubahan"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a recurring operation. Should I set it up as a repeating automation (a Function), or reserve it just this once?"
-msgstr ""
+msgstr "Ini tampak seperti operasi berulang. Haruskah saya menyiapkannya sebagai otomasi berulang (sebuah Fungsi), atau memesannya hanya sekali ini?"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Repeating automation (Function)"
-msgstr ""
+msgstr "Otomasi berulang (Fungsi)"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Just this once"
-msgstr ""
+msgstr "Sekali ini saja"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a condition-based operation. Should I set it up as a conditional automation (a Function), or reserve it at a fixed time?"
-msgstr ""
+msgstr "Ini tampak seperti operasi berbasis kondisi. Haruskah saya menyiapkannya sebagai otomasi bersyarat (sebuah Fungsi), atau memesannya pada waktu tetap?"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Conditional automation (Function)"
-msgstr ""
+msgstr "Otomasi bersyarat (Fungsi)"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Fixed-time reservation"
-msgstr ""
+msgstr "Reservasi waktu tetap"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "GDD (accumulated)"
-msgstr ""
+msgstr "GDD (akumulasi)"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "D%(n)s"
-msgstr ""
+msgstr "D%(n)s"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "h"
-msgstr ""
+msgstr "j"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "s"
-msgstr ""
+msgstr "d"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "Weather station %(name)s"
-msgstr ""
+msgstr "Stasiun cuaca %(name)s"
 
 #: aot_flask/utils/utils_action.py
 msgid "Action added"
@@ -31558,15 +31563,15 @@ msgstr "Ubah Pemicu"
 
 #: aot_flask/utils/utils_function.py
 msgid "All actions executed"
-msgstr ""
+msgstr "Semua tindakan dijalankan"
 
 #: config/__init__.py
 msgid "with Timestamp"
-msgstr ""
+msgstr "dengan Stempel Waktu"
 
 #: actions/create_log_line.py
 msgid "Daemon Log Line"
-msgstr ""
+msgstr "Baris Log Daemon"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Env Coordinator"
@@ -31574,417 +31579,421 @@ msgstr "Kontrol Lingkungan Terpadu"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Coordinates the actuators of the linked facility to optimise photosynthesis. VPD is the primary control target; temperature and humidity act as safety constraints. Actuators and sensors come from the linked facility. External environment data (outdoor temperature, humidity, wind, rain, solar, CO₂) comes from the facility's outdoor sensors, or optionally from the External Environment Context Collector function."
-msgstr ""
+msgstr "Mengoordinasikan aktuator fasilitas yang tertaut untuk mengoptimalkan fotosintesis. VPD adalah target kontrol utama; suhu dan kelembapan berperan sebagai batasan keamanan. Aktuator dan sensor berasal dari fasilitas yang tertaut. Data lingkungan eksternal (suhu luar, kelembapan, angin, hujan, surya, CO₂) berasal dari sensor luar ruangan fasilitas, atau opsional dari fungsi External Environment Context Collector."
 
 #: aot_flask/static/js/common/aot-scale-input.js
 msgid "These values do not match any step — see them under [Advanced]."
-msgstr ""
+msgstr "Nilai-nilai ini tidak cocok dengan langkah mana pun — lihat di bawah [Lanjutan]."
 
 #: aot_flask/routes_mcp_auth.py:64
 #: aot_flask/routes_mcp_auth.py:128
 msgid "Your permissions do not allow this action"
-msgstr ""
+msgstr "Izin Anda tidak mengizinkan tindakan ini"
 
 #: aot_flask/routes_mcp_auth.py:86
 msgid "The authorization server address must start with https:// (http only for localhost)."
-msgstr ""
+msgstr "Alamat server otorisasi harus diawali https:// (http hanya untuk localhost)."
 
 #: aot_flask/routes_mcp_auth.py:88
 msgid "The public MCP address must be a full address with a path, such as https://farm.example.com/mcp."
-msgstr ""
+msgstr "Alamat MCP publik harus berupa alamat lengkap dengan path, seperti https://farm.example.com/mcp."
 
 #: aot_flask/routes_mcp_auth.py:90
 msgid "The public web address must be a full address such as https://farm.example.com."
-msgstr ""
+msgstr "Alamat web publik harus berupa alamat lengkap seperti https://farm.example.com."
 
 #: aot_flask/routes_mcp_auth.py:93
 msgid "To turn on central authentication, enter both the authorization server address and the public MCP address."
-msgstr ""
+msgstr "Untuk mengaktifkan autentikasi pusat, masukkan alamat server otorisasi dan alamat MCP publik."
 
 #: aot_flask/routes_mcp_auth.py:118
 msgid "MCP authentication settings saved."
-msgstr ""
+msgstr "Pengaturan autentikasi MCP disimpan."
 
 #: aot_flask/routes_mcp_auth.py:137
 msgid "Authorization server"
-msgstr ""
+msgstr "Server otorisasi"
 
 #: aot_flask/routes_mcp_auth.py:138
 msgid "Public MCP address"
-msgstr ""
+msgstr "Alamat MCP publik"
 
 #: aot_flask/routes_mcp_auth.py:139
 msgid "Authorization server metadata"
-msgstr ""
+msgstr "Metadata server otorisasi"
 
 #: aot_flask/routes_mcp_auth.py:140
 msgid "Signing keys"
-msgstr ""
+msgstr "Kunci penandatanganan"
 
 #: aot_flask/routes_mcp_auth.py:141
 msgid "Account linking"
-msgstr ""
+msgstr "Penautan akun"
 
 #: aot_flask/routes_mcp_auth.py:153
 msgid "Account linking is not set up yet. Ask an administrator to finish the MCP authentication settings."
-msgstr ""
+msgstr "Penautan akun belum disiapkan. Minta administrator menyelesaikan pengaturan autentikasi MCP."
 
 #: aot_flask/routes_mcp_auth.py:170
 msgid "The account link request expired or does not match. Try linking again."
-msgstr ""
+msgstr "Permintaan penautan akun telah kedaluwarsa atau tidak cocok. Coba tautkan lagi."
 
 #: aot_flask/routes_mcp_auth.py:173
 msgid "The authorization server did not approve the account link."
-msgstr ""
+msgstr "Server otorisasi tidak menyetujui penautan akun."
 
 #: aot_flask/routes_mcp_auth.py:182
 #, python-format
 msgid "Could not link the account: %(err)s"
-msgstr ""
+msgstr "Tidak dapat menautkan akun: %(err)s"
 
 #: aot_flask/routes_mcp_auth.py:186
 msgid "Your account is linked. AI connections signed in with this account now act as you."
-msgstr ""
+msgstr "Akun Anda tertaut. Koneksi AI yang masuk dengan akun ini sekarang bertindak sebagai Anda."
 
 #: aot_flask/routes_mcp_auth.py:202
 msgid "Your account is unlinked. AI connections signed in with it can no longer act here."
-msgstr ""
+msgstr "Tautan akun Anda diputus. Koneksi AI yang masuk dengannya tidak lagi dapat bertindak di sini."
 
 #: tools/mcp_central.py:320
 msgid "The authorization server address is empty or not https."
-msgstr ""
+msgstr "Alamat server otorisasi kosong atau bukan https."
 
 #: tools/mcp_central.py:323
 msgid "The public MCP address is empty or malformed (it needs a path such as /mcp)."
-msgstr ""
+msgstr "Alamat MCP publik kosong atau salah format (memerlukan path seperti /mcp)."
 
 #: tools/mcp_central.py:330
 #, python-format
 msgid "Cannot reach %(address)s (%(error)s)."
-msgstr ""
+msgstr "Tidak dapat menjangkau %(address)s (%(error)s)."
 
 #: tools/mcp_central.py:340
 msgid "The server did not publish authorization server metadata."
-msgstr ""
+msgstr "Server tidak menerbitkan metadata server otorisasi."
 
 #: tools/mcp_central.py:343
 #, python-format
 msgid "The server says its issuer is \"%(issuer)s\", not the address entered."
-msgstr ""
+msgstr "Server menyatakan penerbitnya adalah \"%(issuer)s\", bukan alamat yang dimasukkan."
 
 #: tools/mcp_central.py:346
 msgid "Authorization server metadata found."
-msgstr ""
+msgstr "Metadata server otorisasi ditemukan."
 
 #: tools/mcp_central.py:353
 #, python-format
 msgid "%(count)s signing key(s) published."
-msgstr ""
+msgstr "%(count)s kunci penandatanganan dipublikasikan."
 
 #: tools/mcp_central.py:354
 msgid "No ES256 signing keys at /.well-known/jwks.json."
-msgstr ""
+msgstr "Tidak ada kunci penandatanganan ES256 di /.well-known/jwks.json."
 
 #: tools/mcp_central.py:357
 msgid "client ID"
-msgstr ""
+msgstr "ID klien"
 
 #: tools/mcp_central.py:358
 msgid "client secret"
-msgstr ""
+msgstr "rahasia klien"
 
 #: tools/mcp_central.py:359
 msgid "public web address"
-msgstr ""
+msgstr "alamat web publik"
 
 #: tools/mcp_central.py:360
 msgid "Account linking is ready."
-msgstr ""
+msgstr "Penautan akun sudah siap."
 
 #: tools/mcp_central.py:361
 #, python-format
 msgid "Account linking needs: %(missing)s."
-msgstr ""
+msgstr "Penautan akun memerlukan: %(missing)s."
 
 #: aot_flask/templates/settings/general.html:192
 msgid "MCP Authentication"
-msgstr ""
+msgstr "Autentikasi MCP"
 
 #: aot_flask/templates/settings/general.html:194
 msgid "Configure"
-msgstr ""
+msgstr "Konfigurasi"
 
 #: aot_flask/templates/settings/general.html:196
 #, python-format
 msgid "API keys, and access tokens from %(issuer)s"
-msgstr ""
+msgstr "Kunci API, dan token akses dari %(issuer)s"
 
 #: aot_flask/templates/settings/general.html:196
 msgid "API keys only"
-msgstr ""
+msgstr "Hanya kunci API"
 
 #: aot_flask/templates/settings/general.html:478
 msgid "MCP Authentication Settings"
-msgstr ""
+msgstr "Pengaturan Autentikasi MCP"
 
 #: aot_flask/templates/settings/general.html:487
 msgid "Connection Methods"
-msgstr ""
+msgstr "Metode Koneksi"
 
 #: aot_flask/templates/settings/general.html:491
 msgid "Always accepted"
-msgstr ""
+msgstr "Selalu diterima"
 
 #: aot_flask/templates/settings/general.html:493
 msgid "An AI client sends a user's API key in the X-API-KEY header. Keys are issued under Settings > Users. This works on any network, including closed VPNs."
-msgstr ""
+msgstr "Klien AI mengirim kunci API pengguna di header X-API-KEY. Kunci diterbitkan di Pengaturan > Pengguna. Ini berfungsi di jaringan apa pun, termasuk VPN tertutup."
 
 #: aot_flask/templates/settings/general.html:496
 msgid "Central Authentication"
-msgstr ""
+msgstr "Autentikasi Pusat"
 
 #: aot_flask/templates/settings/general.html:505
 msgid "Also accept access tokens issued by an OAuth authorization server, such as AoT Central Authentication. Sign-in and consent happen there; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
-msgstr ""
+msgstr "Terima juga token akses yang diterbitkan oleh server otorisasi OAuth, seperti AoT Central Authentication. Masuk dan persetujuan dilakukan di sana; AoT ini hanya memeriksa setiap token. Alamat di bawah adalah alamat tempat server ini dan server otorisasi dapat dijangkau — domain atau jaringan apa pun dapat digunakan."
 
 #: aot_flask/templates/settings/general.html:508
 msgid "Addresses"
-msgstr ""
+msgstr "Alamat"
 
 #: aot_flask/templates/settings/general.html:511
 msgid "Authorization Server"
-msgstr ""
+msgstr "Server Otorisasi"
 
 #: aot_flask/templates/settings/general.html:517
 msgid "The issuer address of the authorization server (https). Its signing keys are fetched from here, so this server must be able to reach it."
-msgstr ""
+msgstr "Alamat penerbit server otorisasi (https). Kunci penandatanganannya diambil dari sini, sehingga server ini harus dapat menjangkaunya."
 
 #: aot_flask/templates/settings/general.html:520
 msgid "Public MCP Address"
-msgstr ""
+msgstr "Alamat MCP Publik"
 
 #: aot_flask/templates/settings/general.html:526
 msgid "The address AI clients connect to. Access tokens must name exactly this address. Route /mcp and /.well-known/oauth-protected-resource at this address to the MCP server (port 5700)."
-msgstr ""
+msgstr "Alamat yang dihubungi klien AI. Token akses harus menyebut persis alamat ini. Arahkan /mcp dan /.well-known/oauth-protected-resource pada alamat ini ke server MCP (port 5700)."
 
 #: aot_flask/templates/settings/general.html:529
 msgid "Public Web Address"
-msgstr ""
+msgstr "Alamat Web Publik"
 
 #: aot_flask/templates/settings/general.html:535
 msgid "The address people open this AoT at. Account linking returns here. Shared with the Google integration setting."
-msgstr ""
+msgstr "Alamat tempat orang membuka AoT ini. Penautan akun kembali ke sini. Dibagi dengan pengaturan integrasi Google."
 
 #: aot_flask/templates/settings/general.html:538
 msgid "Account Linking Client"
-msgstr ""
+msgstr "Klien Penautan Akun"
 
 #: aot_flask/templates/settings/general.html:548
 msgid "Client Secret"
-msgstr ""
+msgstr "Rahasia Klien"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Set by environment"
-msgstr ""
+msgstr "Ditetapkan oleh lingkungan"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Saved — leave blank to keep"
-msgstr ""
+msgstr "Tersimpan — biarkan kosong untuk mempertahankan"
 
 #: aot_flask/templates/settings/general.html:555
 msgid "Issued by the authorization server when this site is registered. Used only to link a person's account there to their user here."
-msgstr ""
+msgstr "Diterbitkan oleh server otorisasi saat situs ini didaftarkan. Hanya digunakan untuk menautkan akun seseorang di sana ke penggunanya di sini."
 
 #: aot_flask/templates/settings/general.html:557
 msgid "Fields that are greyed out are set by environment variables on this server and cannot be changed here."
-msgstr ""
+msgstr "Kolom yang berwarna abu-abu ditetapkan oleh variabel lingkungan di server ini dan tidak dapat diubah di sini."
 
 #: aot_flask/templates/settings/general.html:561
 msgid "Register at the Authorization Server"
-msgstr ""
+msgstr "Daftar di Server Otorisasi"
 
 #: aot_flask/templates/settings/general.html:564
 msgid "Resource"
-msgstr ""
+msgstr "Sumber daya"
 
 #: aot_flask/templates/settings/general.html:568
 msgid "Redirect URI"
-msgstr ""
+msgstr "URI Pengalihan"
 
 #: aot_flask/templates/settings/general.html:572
 msgid "Scopes"
-msgstr ""
+msgstr "Cakupan"
 
 #: aot_flask/templates/settings/general.html:573
 msgid "required"
-msgstr ""
+msgstr "wajib"
 
 #: aot_flask/templates/settings/general.html:575
 msgid "aot.read lets the AI read; aot.control lets it operate devices; aot.config lets it change settings. The user's own role still applies on top."
-msgstr ""
+msgstr "aot.read memungkinkan AI membaca; aot.control memungkinkannya mengoperasikan perangkat; aot.config memungkinkannya mengubah pengaturan. Peran pengguna itu sendiri tetap berlaku di atasnya."
 
 #: aot_flask/templates/settings/general.html:577
 msgid "Check Connection"
-msgstr ""
+msgstr "Periksa Koneksi"
 
 #: aot_flask/templates/settings/general.html:579
 msgid "Check"
-msgstr ""
+msgstr "Periksa"
 
 #: aot_flask/templates/settings/general.html:586
 msgid "My Account"
-msgstr ""
+msgstr "Akun Saya"
 
 #: aot_flask/templates/settings/general.html:589
 #, python-format
 msgid "Linked: %(who)s"
-msgstr ""
+msgstr "Tertaut: %(who)s"
 
 #: aot_flask/templates/settings/general.html:589
 msgid "Not linked"
-msgstr ""
+msgstr "Tidak tertaut"
 
 #: aot_flask/templates/settings/general.html:592
 msgid "Unlink My Account"
-msgstr ""
+msgstr "Putuskan Tautan Akun Saya"
 
 #: aot_flask/templates/settings/general.html:594
 msgid "Link My Account"
-msgstr ""
+msgstr "Tautkan Akun Saya"
 
 #: aot_flask/templates/settings/general.html:598
 msgid "AI connections signed in at the authorization server act as the AoT user their account is linked to. Link your own account while signed in here as yourself."
-msgstr ""
+msgstr "Koneksi AI yang masuk di server otorisasi bertindak sebagai pengguna AoT yang ditautkan dengan akun mereka. Tautkan akun Anda sendiri saat masuk di sini sebagai diri Anda."
 
 #: aot_flask/templates/settings/general.html:598
 msgid "Account linking needs the client ID, client secret and public web address to be saved first."
-msgstr ""
+msgstr "Penautan akun memerlukan ID klien, rahasia klien, dan alamat web publik disimpan terlebih dahulu."
 
 #: aot_flask/templates/settings/general.html:631
 msgid "Checking…"
-msgstr ""
+msgstr "Memeriksa…"
 
 #: aot_flask/templates/settings/general.html:648
 msgid "The check could not be run. Reload the page and try again."
-msgstr ""
+msgstr "Pemeriksaan tidak dapat dijalankan. Muat ulang halaman dan coba lagi."
 
 #: aot_flask/templates/settings/general.html:658
 msgid "Pass"
-msgstr ""
+msgstr "Lulus"
 
 msgid "Look at sensors, devices, schedules and notes."
-msgstr ""
+msgstr "Melihat sensor, perangkat, jadwal, dan catatan."
 
 msgid "Turn devices and functions on and off."
-msgstr ""
+msgstr "Menyalakan dan mematikan perangkat dan fungsi."
 
 msgid "Change settings, plots and records."
-msgstr ""
+msgstr "Mengubah pengaturan, petak, dan catatan."
 
 msgid "Read"
-msgstr ""
+msgstr "Baca"
 
 msgid "This AI app's request is not valid (%(reason)s). Go back to the app and try again."
-msgstr ""
+msgstr "Permintaan aplikasi AI ini tidak valid (%(reason)s). Kembali ke aplikasi dan coba lagi."
 
 msgid "This AoT can act as the authorization server only at an https address (http only for localhost)."
-msgstr ""
+msgstr "AoT ini dapat bertindak sebagai server otorisasi hanya pada alamat https (http hanya untuk localhost)."
 
 msgid "To turn on authentication, enter the public MCP address."
-msgstr ""
+msgstr "Untuk mengaktifkan autentikasi, masukkan alamat MCP publik."
 
 msgid "Settings were saved, but the signing key could not be created. Check that the data folder is writable."
-msgstr ""
+msgstr "Pengaturan disimpan, tetapi kunci penandatanganan tidak dapat dibuat. Periksa apakah folder data dapat ditulis."
 
 msgid "That connection was not found."
-msgstr ""
+msgstr "Koneksi itu tidak ditemukan."
 
 msgid "The connection was closed. That AI app has to be authorized again to use this AoT."
-msgstr ""
+msgstr "Koneksi telah ditutup. Aplikasi AI itu harus diotorisasi lagi untuk menggunakan AoT ini."
 
 msgid "The public MCP address must be https (http only for localhost)."
-msgstr ""
+msgstr "Alamat MCP publik harus https (http hanya untuk localhost)."
 
 msgid "Issuer (this server): %(issuer)s"
-msgstr ""
+msgstr "Penerbit (server ini): %(issuer)s"
 
 msgid "Cannot create or read the signing key (%(error)s)."
-msgstr ""
+msgstr "Tidak dapat membuat atau membaca kunci penandatanganan (%(error)s)."
 
 msgid "Allow AI access"
-msgstr ""
+msgstr "Izinkan akses AI"
 
 msgid "An AI app that calls itself \"%(client)s\" wants to use your account on this AoT."
-msgstr ""
+msgstr "Aplikasi AI yang menyebut dirinya \"%(client)s\" ingin menggunakan akun Anda di AoT ini."
 
 msgid "Signed in as %(user)s."
-msgstr ""
+msgstr "Masuk sebagai %(user)s."
 
 msgid "What it may do"
-msgstr ""
+msgstr "Yang boleh dilakukannya"
 
 msgid "What it can actually do is limited by your role on this AoT. You can cut the connection off by changing your password or from Settings."
-msgstr ""
+msgstr "Apa yang sebenarnya dapat dilakukannya dibatasi oleh peran Anda di AoT ini. Anda dapat memutus koneksi dengan mengubah kata sandi atau dari Pengaturan."
 
 msgid "Deny"
-msgstr ""
+msgstr "Tolak"
 
 msgid "API keys, and access tokens issued by this AoT"
-msgstr ""
+msgstr "Kunci API, dan token akses yang diterbitkan oleh AoT ini"
 
 msgid "OAuth Authentication"
-msgstr ""
+msgstr "Autentikasi OAuth"
 
 msgid "Also accept OAuth access tokens, which is how claude.ai connectors sign in. Choose below who issues them. API keys keep working either way."
-msgstr ""
+msgstr "Terima juga token akses OAuth, yang digunakan konektor claude.ai untuk masuk. Pilih di bawah siapa yang menerbitkannya. Kunci API tetap berfungsi dalam kedua kasus."
 
 msgid "Token Issuer"
-msgstr ""
+msgstr "Penerbit Token"
 
 msgid "Central (AoT Central Authentication)"
-msgstr ""
+msgstr "Pusat (AoT Central Authentication)"
 
 msgid "This AoT (built in)"
-msgstr ""
+msgstr "AoT ini (bawaan)"
 
 msgid "Sign-in and consent happen at a separate authorization server; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
-msgstr ""
+msgstr "Masuk dan persetujuan dilakukan di server otorisasi terpisah; AoT ini hanya memeriksa setiap token. Alamat di bawah adalah alamat tempat server ini dan server otorisasi dapat dijangkau — domain atau jaringan apa pun dapat digunakan."
 
 msgid "This AoT signs people in and issues the tokens itself, so no other server is needed. The AI service (for example claude.ai) reaches it over the internet, so it needs a public https address. Only one of the two can be on at a time."
 msgstr ""
+"AoT ini sendiri yang menangani proses masuk pengguna dan menerbitkan "
+"token, sehingga tidak perlu server lain. Layanan AI (misalnya claude.ai) "
+"menjangkaunya melalui internet, sehingga memerlukan alamat https publik. "
+"Hanya salah satu dari keduanya yang dapat aktif pada satu waktu."
 
 msgid "Before You Turn This On"
-msgstr ""
+msgstr "Sebelum Anda Mengaktifkan Ini"
 
 msgid "Opening this AoT to the internet exposes its sign-in page and the /mcp address to everyone. Use strong passwords and turn on two-factor authentication (TOTP) for every account that can control devices."
-msgstr ""
+msgstr "Membuka AoT ini ke internet mengekspos halaman masuk dan alamat /mcp kepada semua orang. Gunakan kata sandi yang kuat dan aktifkan autentikasi dua faktor (TOTP) untuk setiap akun yang dapat mengendalikan perangkat."
 
 msgid "On a private network or VPN the AI service cannot reach this AoT. Use an API key there instead."
-msgstr ""
+msgstr "Di jaringan pribadi atau VPN, layanan AI tidak dapat menjangkau AoT ini. Gunakan kunci API di sana."
 
 msgid "Route the public address to this AoT like this: /mcp and /.well-known/oauth-protected-resource go to the MCP server (port 5700); everything else, including /authorize, /token, /register, /revoke and /.well-known/oauth-authorization-server, goes to the web server (port 8084)."
-msgstr ""
+msgstr "Arahkan alamat publik ke AoT ini seperti berikut: /mcp dan /.well-known/oauth-protected-resource menuju server MCP (port 5700); selain itu, termasuk /authorize, /token, /register, /revoke dan /.well-known/oauth-authorization-server, menuju server web (port 8084)."
 
 msgid "Accepted Redirect Addresses"
-msgstr ""
+msgstr "Alamat Pengalihan yang Diterima"
 
 msgid "Only AI apps that register one of these addresses can connect. http://localhost and http://127.0.0.1 are for tools that run on a person's own computer, such as Claude Code."
-msgstr ""
+msgstr "Hanya aplikasi AI yang mendaftarkan salah satu alamat ini yang dapat terhubung. http://localhost dan http://127.0.0.1 untuk alat yang berjalan di komputer pribadi seseorang, seperti Claude Code."
 
 msgid "This AoT is its own authorization server at the same web address, so its issuer is this address without the path."
-msgstr ""
+msgstr "AoT ini adalah server otorisasinya sendiri pada alamat web yang sama, sehingga penerbitnya adalah alamat ini tanpa path."
 
 msgid "My Connected AI Apps"
-msgstr ""
+msgstr "Aplikasi AI Saya yang Terhubung"
 
 msgid "last used"
-msgstr ""
+msgstr "terakhir digunakan"
 
 msgid "No AI app is connected with your account yet."
-msgstr ""
+msgstr "Belum ada aplikasi AI yang terhubung dengan akun Anda."
 
 msgid "The map cannot be displayed. Browser graphics acceleration (WebGL) may be off, or all available map views are in use. Close other map windows or reload the page."
-msgstr ""
+msgstr "Peta tidak dapat ditampilkan. Akselerasi grafis browser (WebGL) mungkin mati, atau semua tampilan peta yang tersedia sedang digunakan. Tutup jendela peta lain atau muat ulang halaman."
 
 #: aot/aot_flask/static/js/geo/design/aot-geo-water-pressure.js
 msgid "Horizontal / slant"
@@ -32755,3 +32764,56 @@ msgstr "Hapus peralatan ini?"
 #: aot/aot_flask/utils/utils_settings.py
 msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
 msgstr "Layanan Kembaran Digital tidak merespons. AoT akan menjalankannya sendiri, yang bisa memakan beberapa menit. Halaman ini diperbarui sendiri."
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Show on dashboard"
+msgstr "Tampilkan di dasbor"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Set direction"
+msgstr "Atur arah"
+
+#: aot/aot_flask/templates/pages/geo/geo_design.html
+msgid "Address and directions"
+msgstr "Alamat dan rute"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute"
+msgstr "Setujui dan jalankan"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute All"
+msgstr "Setujui dan jalankan semua"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "Sign in again to approve this action."
+msgstr "Masuk lagi untuk menyetujui tindakan ini."
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "You do not have permission to run this action."
+msgstr "Anda tidak memiliki izin untuk menjalankan tindakan ini."
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "The permission check failed, so this action was not run."
+msgstr "Pemeriksaan izin gagal, jadi tindakan ini tidak dijalankan."
+
+#: aot/ai/services/chat_approval_messages.py
+#, python-format
+msgid "%(name)s has %(count)d channels (%(channels)s). Ask again and name the channel to use. Nothing was sent."
+msgstr "%(name)s memiliki %(count)d kanal (%(channels)s). Minta lagi dan sebutkan kanalnya. Tidak ada yang dikirim."
+
+#: aot/aot_flask/app.py
+msgid "This API key is read-only. It can read data but cannot make changes, including GET routes that change something."
+msgstr "Kunci API ini hanya-baca. Kunci ini dapat membaca data tetapi tidak dapat mengubah apa pun, termasuk lewat rute GET yang mengubah sesuatu."
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Approved before"
+msgstr "Disetujui sebelumnya"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Until approved again"
+msgstr "Sampai disetujui lagi"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Does not run"
+msgstr "Tidak dijalankan"

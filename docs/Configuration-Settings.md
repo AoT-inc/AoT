@@ -847,7 +847,7 @@ To clear the counter and start a fresh window immediately, use **Reset Email Cou
 
 ## Camera Settings
 
-Page\: `Manage -> System Management -> Camera`
+Page\: `Additional Features -> Camera`
 
 AoT can use multiple cameras simultaneously. Each camera can be used throughout the software after being configured in the Camera settings.
 

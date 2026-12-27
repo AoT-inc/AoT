@@ -35,7 +35,6 @@ from aot.databases.models import (PID, AlembicVersion, Camera, Conversion,
                                      Output, OutputChannel, Unit, Widget)
 from aot.aot_client import DaemonControl, daemon_active
 from aot.aot_flask.forms import forms_camera, forms_misc, forms_notes
-from aot.aot_flask.routes_static import inject_variables
 from aot.aot_flask.utils.utils_i2c_scan import SCAN_FIRST, SCAN_LAST
 from aot.aot_flask.utils import (utils_camera, utils_dashboard,
                                        utils_export, utils_general, utils_misc,
@@ -68,7 +67,9 @@ blueprint = Blueprint('routes_page',
 @blueprint.context_processor
 @flask_login.login_required
 def inject_dictionary():
-    return inject_variables()
+    # inject_variables 는 routes_static 의 app_context_processor 로 모든 렌더에
+    # 이미 실린다. 다시 부르면 같은 값을 렌더마다 한 번 더 계산한다. 로그인 확인만 남긴다.
+    return {}
 
 
 @blueprint.context_processor
@@ -83,8 +84,20 @@ def inject_functions():
         except Exception:
             return "EPOCH ERROR"
 
+    # A note list asks the same tag name twice per tag of every note (two
+    # queries each: /notes ran 200 tag queries). Within one GET the tag table
+    # does not change, so each tag id is looked up once per request.
+    from flask import g, request
+    _tag_names = (g.setdefault('_note_tag_names', {}) if request.method in ('GET', 'HEAD')
+                  else {})
+
+    def get_note_tag_from_unique_id(tag_unique_id):
+        if tag_unique_id not in _tag_names:
+            _tag_names[tag_unique_id] = utils_notes.get_note_tag_from_unique_id(tag_unique_id)
+        return _tag_names[tag_unique_id]
+
     return dict(epoch_to_time_string=epoch_to_time_string,
-                get_note_tag_from_unique_id=utils_notes.get_note_tag_from_unique_id,
+                get_note_tag_from_unique_id=get_note_tag_from_unique_id,
                 utc_to_local_time=utils_general.utc_to_local_time,
                 # 노트 시각은 노트마다 시계가 다르다(장소 노트 = 그 장소 현지).
                 note_time_text=utils_notes.note_time_text,
@@ -525,9 +538,10 @@ def page_graph_async():
     dict_measure_measurements = {}
     dict_measure_units = {}
 
+    # One read of the conversion table, not one per measurement.
+    conversion_by_id = {c.unique_id: c for c in Conversion.query.all()}
     for each_measurement in device_measurements:
-        conversion = Conversion.query.filter(
-            Conversion.unique_id == each_measurement.conversion_id).first()
+        conversion = conversion_by_id.get(each_measurement.conversion_id)
         _, unit, measurement = return_measurement_info(each_measurement, conversion)
         dict_measure_measurements[each_measurement.unique_id] = measurement
         dict_measure_units[each_measurement.unique_id] = unit
@@ -945,14 +959,17 @@ def page_live():
     dict_measure_measurements = {}
     dict_measure_units = {}
 
+    # One read of the conversion table, not one per measurement.
+    conversion_by_id = {c.unique_id: c for c in Conversion.query.all()}
     for each_measurement in device_measurements:
-        conversion = Conversion.query.filter(
-            Conversion.unique_id == each_measurement.conversion_id).first()
+        conversion = conversion_by_id.get(each_measurement.conversion_id)
         _, unit, measurement = return_measurement_info(each_measurement, conversion)
         dict_measure_measurements[each_measurement.unique_id] = measurement
         dict_measure_units[each_measurement.unique_id] = unit
 
     live_inputs_list = Input.query.filter(Input.is_activated, ~Input.device.startswith('gis_')).order_by(Input.position_y.asc()).all()
+    from aot.utils.device_blueprint import exclude_transport_inputs
+    live_inputs_list = exclude_transport_inputs(live_inputs_list)
 
     return render_template('pages/live.html',
                            and_=and_,
@@ -1179,9 +1196,12 @@ def page_audit_log():
     # 라벨이 없어, 다른 시간대의 관리자가 자기 시각으로 읽었다.
     # (docs/design/timezone-management.md §15)
     from aot.aot_flask.utils.utils_general import utc_to_local_time
+    from aot.utils.timekit import VIEWER, tz_of
     # 시계 주의: 이 목록은 보는 사람 시계(VIEWER) — 위 구간 선택 칸 기본값(FARM)과 다르다.
+    # 시계는 한 번만 푼다(행마다 풀면 농장 시계를 행 수만큼 DB 에서 다시 읽는다).
+    viewer_tz = tz_of(VIEWER)
     for entry in entries:
-        entry.local_timestamp = utc_to_local_time(entry.timestamp) or entry.timestamp
+        entry.local_timestamp = utc_to_local_time(entry.timestamp, tz=viewer_tz) or entry.timestamp
 
     return render_template('tools/audit_log.html',
                            entries=entries,
@@ -1341,6 +1361,7 @@ def page_energy_usage_input_amps():
 @flask_login.login_required
 def page_energy_usage_outputs():
     """Display output usage (duration and energy usage/cost)"""
+    from aot.utils.timekit import FARM, to_tz, utc_now
     if not utils_general.user_has_permission('view_stats'):
         return redirect(url_for('routes_general.home'))
 
@@ -1378,7 +1399,7 @@ def page_energy_usage_outputs():
                            output_stats=output_stats,
                            output_types=output_types(),
                            table_output_channel=OutputChannel,
-                           timestamp=time.strftime("%c"))
+                           timestamp=to_tz(utc_now(), FARM).strftime("%Y-%m-%d %H:%M %Z"))
 
 
 def dict_custom_colors():

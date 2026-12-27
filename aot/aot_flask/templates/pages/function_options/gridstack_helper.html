@@ -87,6 +87,15 @@
   _updateStyles();
 
   var modal_el = grid_el.closest ? grid_el.closest('.modal') : null;
+  // Cards measure 0 while their settings tab is hidden (common/aot-option-tabs.js).
+  var tab_el = grid_el.closest ? grid_el.closest('[data-aot-tab]') : null;
+  if (tab_el) {
+    tab_el.addEventListener('aot:tabshown', function () {
+      _updateStyles();
+      setTimeout(_adjustHeights, 50);
+      setTimeout(_adjustHeights, 300);
+    });
+  }
   if (modal_el) {
     $(modal_el).on('shown.bs.modal', function () {
       _updateStyles();
@@ -125,10 +134,18 @@
     }, 100);
   });
 
-  // ---- AJAX-added cards ----
+  // ---- AJAX-added and deleted cards ----
   new MutationObserver(function (mutations) {
     var added = false;
+    var removed = false;
     mutations.forEach(function (mutation) {
+      mutation.removedNodes.forEach(function (n) {
+        // A dragged card only moves elsewhere in the page; a deleted one is gone.
+        // Unregister it, or the grid keeps its row as a blank space.
+        if (n.nodeType !== 1 || n.isConnected || !n.gridstackNode) return;
+        grid.removeWidget(n, false);
+        removed = true;
+      });
       mutation.addedNodes.forEach(function (n) {
         if (n.nodeType !== 1 || !n.classList.contains('grid-stack-item')) return;
         if (!n.gridstackNode) {
@@ -151,6 +168,7 @@
         added = true;
       });
     });
+    if (removed) grid.compact();
     if (added) {
       // Always compact after an add. _adjustHeights skips compaction when no
       // height changed (e.g. selectpicker not yet rendered), which left the

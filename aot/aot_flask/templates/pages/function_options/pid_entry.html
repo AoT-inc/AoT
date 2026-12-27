@@ -41,7 +41,7 @@
         </div>
       </div>
       <div class="aot-entry-settings">
-        <a class="btn p-0 aot-function-settings-open" href="javascript:void(0)" data-function-id="{{each_function.unique_id}}">
+        <a class="btn p-0 aot-function-settings-open" href="javascript:void(0)" data-function-id="{{each_function.unique_id}}" aria-label="{{ _('Settings') }}">
           <i class="fas fa-cog"></i>
         </a>
       </div>
@@ -77,7 +77,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">{{_('PID Settings')}}</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <button type="button" class="close" data-dismiss="modal" aria-label="{{ _('Close') }}">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>

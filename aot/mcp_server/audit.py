@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 import logging
 from datetime import datetime, timedelta
-from aot.utils.timekit import naive_utc, utc_now
+from aot.utils.timekit import naive_utc, utc_now, iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -268,7 +268,7 @@ def get_recent(
             for r in rows:
                 result.append({
                     'unique_id':           r.unique_id,
-                    'timestamp':           r.timestamp.isoformat() if r.timestamp else None,
+                    'timestamp':           iso_utc(r.timestamp) if r.timestamp else None,
                     'agent_id':            r.agent_id,
                     'tool_name':           r.tool_name,
                     'params':              json.loads(r.params_json or '{}'),

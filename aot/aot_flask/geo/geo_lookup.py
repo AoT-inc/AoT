@@ -298,4 +298,5 @@ def find_address(lat, lng, provider=None):
         code = (raw.get('code') if isinstance(raw, dict) else None) or 'failed'
         return _fail(str(code), str(msg), prov, lambda: reverse_providers())
     return {'status': 'ok', 'provider': prov, 'lat': lat, 'lng': lng,
-            'address': str(raw['address']).strip(), 'type': raw.get('type')}
+            'address': str(raw['address']).strip(), 'name': str(raw.get('name') or '').strip(),
+            'type': raw.get('type')}

@@ -508,6 +508,20 @@ body.aot-map-fullscreen-active .grid-stack-item {
 /* GIS 입력 설정의 미리보기 지도. */
 .map-option-section-gap { margin-bottom: var(--aot-space-4); }
 
+/* 설정을 바꾸며 결과를 보는 지도라 스크롤해도 위에 남긴다(위 여백만큼 끌어올리는 이유는
+   `.aot-option-tabs` 와 같다). 낮은 화면에서는 옵션 자리가 없어지므로 고정하지 않는다. */
+@media (min-height: 600px) {
+  .map-option-section-pinned {
+    position: sticky;
+    top: calc(-1 * var(--aot-space-4));
+    z-index: var(--aot-z-raised);
+    background: var(--aot-surface-body);
+  }
+  .map-option-section-pinned .map-option-preview:not(.map-option-preview-compact) {
+    height: min(280px, calc(32 * var(--aot-vh)));
+  }
+}
+
 .map-option-preview {
   width: 100%;
   height: 280px;
@@ -1448,6 +1462,8 @@ body.aot-map-fullscreen-active .grid-stack-item {
     padding-right: 8px;
     border-right: 1px solid var(--aot-border-light);
 }
+/* 늦은 값(서버가 잰 도착 간격을 넘김) — 값은 두고 흐리게만. 날씨 묶음과 같은 농도. */
+.aot-measurement-item.is-stale { opacity: 0.6; }
 .aot-meas-weather-group .aot-measurement-item.is-stale { opacity: 0.6; }
 .aot-meas-weather-group .aot-meas-value .is-on,
 .aot-meas-weather-group .aot-meas-value span.is-on { color: var(--aot-band-5, #cf5c58); }
@@ -2606,6 +2622,41 @@ body.aot-map-fullscreen-active .grid-stack-item {
 .aot-here-ai { font-size: var(--aot-fs-desc, var(--aot-font-size-xs)); }
 .aot-action-group.aot-here-actions { flex-wrap: wrap; gap: var(--aot-space-3); justify-content: flex-end; }
 .aot-here-actions .btn[hidden] { display: none; }
+/* 경로 카드 — 점 한 줄 = 역할·이름, 그 줄의 동작은 오른쪽(좁으면 아랫줄 오른쪽). */
+.aot-here-routeblock[hidden] { display: none; }
+.aot-here-routecards { display: flex; flex-direction: column; gap: var(--aot-space-2); }
+.aot-here-routepoint { display: flex; align-items: center; gap: var(--aot-space-3);
+  padding: var(--aot-space-2) var(--aot-space-3); background: var(--aot-surface-card);
+  border: 1px solid var(--aot-border-color); border-radius: var(--aot-radius-md); }
+.aot-here-routepoint.is-empty { border-style: dashed; }
+.aot-here-routepoint.aot-act-dragging { opacity: .6; }
+.aot-here-routegrip { flex: none; display: inline-flex; align-items: center; justify-content: center;
+  align-self: stretch; min-width: 1.75rem; margin-left: calc(-1 * var(--aot-space-2));
+  cursor: grab; color: var(--aot-text-secondary); touch-action: none; -webkit-user-select: none; user-select: none; }
+.aot-here-routegrip:active { cursor: grabbing; }
+.aot-here-routegrip i { pointer-events: none; }
+.aot-here-routenum, .aot-route-num { flex: none; box-sizing: border-box; width: 1.5rem; height: 1.5rem; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: var(--aot-font-size-xs); font-weight: 600; line-height: 1;
+  color: var(--aot-surface-card); background: var(--aot-color-info, #029ACF); }
+.aot-route-num { border: 2px solid var(--aot-surface-card); pointer-events: none; }
+.aot-here-routepoint-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--aot-space-1); }
+.aot-here-routepoint-main .aot-modal-option-label { max-width: none; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.aot-here-routepoint-main .aot-here-rename { width: 100%; }
+.aot-here-routename-btn { padding: 0; border: 0; background: none; text-align: left; cursor: text; color: inherit; }
+.aot-action-group.aot-here-routemodes { flex-wrap: wrap; gap: var(--aot-space-3); }
+.aot-here-routeresult { display: flex; flex-direction: column; gap: var(--aot-space-1);
+  border-top: 1px solid var(--aot-border-neutral); padding-top: var(--aot-space-3); }
+.aot-here-routeerror { font-size: var(--aot-fs-desc, var(--aot-font-size-xs)); color: var(--aot-text-secondary); overflow-wrap: anywhere; }
+.aot-here-pinrow { margin-top: var(--aot-space-3); }
+/* 즐겨찾기 핀 — 이름표 아래 점. */
+.aot-fav-pin { display: flex; flex-direction: column; align-items: center; gap: var(--aot-space-1);
+  padding: 0; border: 0; background: transparent; cursor: pointer; }
+.aot-fav-pin::after { content: ''; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--aot-text-main); border: 3px solid var(--aot-surface-card); box-shadow: var(--aot-shadow-dropdown); }
+.aot-fav-pin-name { max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 2px var(--aot-space-2); border-radius: var(--aot-space-2);
+  background: var(--aot-surface-card); color: var(--aot-text-main);
+  font-size: var(--aot-fs-desc, var(--aot-font-size-xs)); }
 
 /* ── 대지 가져오기 서랍(geo/design '주소로 대지 가져오기') ── 위치 시트(.aot-here-*)와 같은 규약: 카드·밑줄 입력·아이콘 알약.
    색·글자·간격은 토큰만. 스크롤 주체는 시트다(모달 본체는 overflow:hidden). */
@@ -2661,4 +2712,68 @@ body.aot-map-fullscreen-active .grid-stack-item {
     flex: 1 1 0;
     min-width: 0;
     margin-top: 0;
+}
+
+/* Date slider of the 3D crop layer (geo design page). Reuses the .aot-timeline-* row. */
+.aot-plant-date {
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    border-radius: var(--aot-radius-md, 8px);
+    background: var(--aot-surface-card, #fff);
+    color: var(--aot-color-text-primary, #13261b);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    font-size: var(--aot-font-size-xs, 0.75rem);
+}
+.aot-plant-date.is-open {
+    width: min(26rem, calc(100% - 112px));
+    padding: 4px 12px 8px;
+}
+.aot-plant-date-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.aot-plant-date-label {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.aot-plant-date-btn {
+    border: none;
+    border-radius: var(--aot-radius-sm, 6px);
+    background: transparent;
+    color: inherit;
+    min-height: 2.75rem;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.aot-plant-date-btn:hover:not(:disabled) { background: var(--aot-gray-200, rgba(0, 0, 0, 0.06)); }
+.aot-plant-date-btn:disabled { opacity: 0.4; cursor: default; }
+.aot-plant-date-close { padding: 0 4px; }
+.aot-plant-date-note {
+    padding: 0 12px 8px;
+    color: var(--aot-color-text-secondary, #5e6b64);
+    text-align: center;
+}
+.aot-plant-date-track .aot-timeline-btn { width: 2.75rem; height: 2.75rem; }
+.aot-plant-date-track .aot-timeline-now { display: none; }
+.aot-plant-date-track .aot-timeline-range { height: 2.75rem; }
+.aot-plant-date-quick {
+    display: flex;
+    gap: 4px;
+}
+.aot-plant-date-quick .aot-plant-date-btn {
+    flex: 1 1 0;
+    background: var(--aot-gray-200, rgba(0, 0, 0, 0.06));
+    padding: 0 4px;
 }

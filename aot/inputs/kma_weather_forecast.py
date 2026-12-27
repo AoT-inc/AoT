@@ -35,6 +35,7 @@
 #  2025-11-03
 
 import datetime
+import re
 import json
 import logging
 import math
@@ -49,7 +50,8 @@ from flask_babel import lazy_gettext
 from aot.inputs.base_input import AbstractInput
 from aot.config import KMA_PATH, PATH_JSON
 from aot.utils.constraints_pass import constraints_pass_positive_value
-from aot.utils.timekit import tz_of, wall_to_utc
+from aot.utils.kma_clock import kma_wall, kma_wall_to_utc
+from aot.utils.timekit import to_tz, tz_of, utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -137,8 +139,11 @@ def sno_code_to_value(code):
     try:
         # Use fix_korean to repair encoding issues, then convert to string
         code_str = fix_korean(str(code)).strip()
-        # Return the mapped value if present, otherwise try numeric conversion
-        return mapping.get(code_str, float(code_str))
+        if code_str in mapping:
+            return mapping[code_str]
+        # The API sends a unit ("2.0cm"); read the number the same way generate_forecast_json does.
+        cleaned = re.sub(r"[^\d.]", "", code_str)
+        return float(cleaned) if cleaned else 0.0
     except Exception:
         return 0.0
 
@@ -250,10 +255,8 @@ class InputModule(AbstractInput):
         self.api_timeout = 60
         self.api_retry_count = 3
         self.api_retry_delay = 3.0
-        # KMA interprets base_date/base_time in KST; use the device's
-        # location-derived timezone so requests are correct on any host.
-        self.current_base_date = datetime.datetime.now(
-            tz_of(input_dev)).strftime("%Y%m%d")
+        # base_date/base_time are on KMA's clock (KST), wherever the device is.
+        self.current_base_date = kma_wall(utc_now()).strftime("%Y%m%d")
         super().__init__(input_dev, testing=testing, name=__name__)
  
         if not testing:
@@ -340,7 +343,9 @@ class InputModule(AbstractInput):
             if t <= current:
                 candidate = t
         if candidate is None:
-            candidate = valid_times[0]
+            # 00:10–02:09: today's first announcement (0200) is not out yet, so
+            # the most recent one is the previous day's 2300.
+            candidate = valid_times[-1]
             base_date = (adjusted - datetime.timedelta(days=1)).strftime("%Y%m%d")
         else:
             base_date = adjusted.strftime("%Y%m%d")
@@ -494,9 +499,8 @@ class InputModule(AbstractInput):
         except Exception as e:
             self.logger.error(f"Timestamp conversion error: {e}")
             # pub_dt is compared against KST forecast timestamps, so the
-            # fallback must also be device-local (KST), not host time.
-            pub_dt = datetime.datetime.now(
-                tz_of(self.input_dev)).replace(tzinfo=None)
+            # fallback is KMA's clock too, not the device's or the host's.
+            pub_dt = kma_wall(utc_now())
         return pub_dt
 
     def _calculate_target_and_store_times(self, pub_dt, now):
@@ -651,11 +655,10 @@ class InputModule(AbstractInput):
         return True
     
     def generate_forecast_json(self, forecast_hours=None):
-        # 1. Determine `now` in the device's local timezone (KST), since all
-        # forecast timestamps (fcstDate/fcstTime) from KMA are in KST.
+        # 1. Forecast timestamps (fcstDate/fcstTime) are KMA walls (KST), so
+        # the hours are matched on KMA's clock. What the file shows (`now`,
+        # `pub_dt`, `tz`) is the device's site clock.
         device_tz = tz_of(self.input_dev)
-        now = datetime.datetime.now(device_tz).replace(tzinfo=None)
-        now_rounded = now.replace(minute=0, second=0, microsecond=0)
 
         # 2. Load the file list: all JSON files in KMA_PATH starting with this unique_id, sorted ascending by mtime (oldest first)
         file_list = [f for f in os.listdir(KMA_PATH)
@@ -723,8 +726,7 @@ class InputModule(AbstractInput):
         # 5. Configure forecast_offsets (-24 to 48 hours)
         forecast_offsets = list(range(-24, 49))
         forecasts = {}
-        now = datetime.datetime.now(device_tz).replace(tzinfo=None)
-        now_rounded = now.replace(minute=0, second=0, microsecond=0)
+        now_rounded = kma_wall(utc_now()).replace(minute=0, second=0, microsecond=0)
         
         last_known = {}
         for offset in forecast_offsets:
@@ -804,8 +806,8 @@ class InputModule(AbstractInput):
             # 위젯이 이것 없이 브라우저 시계와 빼서, 보는 사람과 장치의 시차만큼
             # 엉뚱한 시각의 예보를 '현재' 로 보였다.
             "tz": str(device_tz),
-            "now": now_rounded.strftime("%Y%m%d%H%M"),
-            "pub_dt": pub_dt.strftime("%Y%m%d%H%M"),
+            "now": to_tz(kma_wall_to_utc(now_rounded), device_tz).strftime("%Y%m%d%H%M"),
+            "pub_dt": to_tz(kma_wall_to_utc(pub_dt), device_tz).strftime("%Y%m%d%H%M"),
             "forecasts": forecasts,
             "units": {key: measurements_dict[key]["unit"] for key in measurements_dict}
         }
@@ -842,10 +844,9 @@ class InputModule(AbstractInput):
             self.logger.error("API key and region settings (nx, ny) must be completed.")
             return
 
-        # KMA interprets base_date/base_time in KST; compute `now` in the
-        # device's location-derived timezone so requests are correct on any host.
-        device_tz = tz_of(self.input_dev)
-        now = datetime.datetime.now(device_tz).replace(tzinfo=None)
+        # base_date/base_time and every KMA timestamp are KST walls (external
+        # contract, aot/utils/kma_clock.py) — not the device's site clock.
+        now = kma_wall(utc_now())
         base_date, base_time = self.get_valid_base_time(now)
         self.logger.info(f"Trying base_date {base_date} and base_time {base_time}")
 
@@ -870,8 +871,8 @@ class InputModule(AbstractInput):
         target_dt, store_dt = self._calculate_target_and_store_times(pub_dt, now)
         target_timestamp = target_dt.strftime("%Y%m%d%H%M")
 
-        # store_dt is naive device-local (KST); convert to tz-aware UTC for storage.
-        store_dt = wall_to_utc(store_dt, device_tz)
+        # store_dt is a naive KMA wall (KST); convert to tz-aware UTC for storage.
+        store_dt = kma_wall_to_utc(store_dt)
 
         if not self._extract_and_set_measurements(all_items, target_dt, store_dt):
             return

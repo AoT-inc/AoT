@@ -11,7 +11,7 @@
   <!-- Route: /settings/general -->
   <div class="container">
     <div class="aot-settings-title">
-      <h3>{{_('General Settings')}} <a href="{{ manual_url('Configuration-Settings/#general-settings') }}" target="_blank"><span class="fas fa-question-circle aot-help-icon"></span></a></h3>
+      <h3>{{_('General Settings')}} <a href="{{ manual_url('Configuration-Settings/#general-settings') }}" target="_blank" aria-label="{{ _('Help') }}"><span class="fas fa-question-circle aot-help-icon"></span></a></h3>
       <div class="aot-btn-group">
         <button class="btn aot-pill-btn aot-pill-btn-secondary" id="menu-toggle">{{_('Settings Menu')}}</button>
         <button type="submit" form="form-general" class="btn aot-pill-btn aot-pill-btn-primary aot-w-60">{{_('Save')}}</button>
@@ -609,7 +609,7 @@
           <div class="modal-body">
             <div class="aot-modal-body-text mb-3">{{_('Changes apply after the AI app reconnects or a new chat starts. You can also ask the AI to change it.')}}</div>
             {% for k in mcp_auth.my_keys %}
-            <form method="post" action="{{ url_for('routes_mcp_auth.mcp_key_profile') }}" class="aot-modal-option-row">
+            <form method="post" action="{{ url_for('routes_mcp_auth.mcp_key_profile') }}" class="aot-modal-option-row{% if k.kind == 'key' %} aot-full-width-row{% endif %}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               {% if k.kind == 'link' %}
               <input type="hidden" name="link_id" value="{{ k.id }}">
@@ -630,6 +630,14 @@
                   <option value="operations"{% if k.spec == 'operations' %} selected{% endif %}>{{_('Operations — every day-to-day tool')}}</option>
                   <option value="configuration"{% if k.profile == 'configuration' %} selected{% endif %}>{{_('Configuration — day-to-day and all setup tools')}}</option>
                 </select>
+                {% if k.kind == 'key' %}
+                <select name="approval_channel" class="form-control aot-modern-input mr-2" aria-label="{{_('Approval')}}"
+                  title="{{_('Where a request made by an AI can be approved. On the AoT screen only, a yes typed or spoken to this AI app does not run it. AI apps that sign in without a key, such as claude.ai, always accept chat and voice approval.')}}">
+                  {% for value, label in mcp_auth.approval_choices %}
+                  <option value="{{ value }}"{% if k.approval == value %} selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                {% endif %}
                 <button type="submit" class="btn aot-pill-btn aot-pill-btn-primary">{{_('Change')}}</button>
               </div>
             </form>

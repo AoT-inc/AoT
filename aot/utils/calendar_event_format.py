@@ -164,9 +164,20 @@ def normalize_state(value):
     for canon, syns in _STATE_SYNONYMS.items():
         if n in syns:
             return canon
-    # last resort: containment (handles "켜기(ON)" etc.)
+    # last resort: containment (handles "켜기(ON)" etc.). The longest synonym
+    # found wins, so "열기 50%" is open (not off by its '0') and "deactivated"
+    # is off (not on by 'activate'). The digit synonyms '0'/'1' decide only
+    # when no word matched (a bare "50%" reads as before). Ties keep the dict
+    # order above.
+    best_len, best = 0, None
     for canon, syns in _STATE_SYNONYMS.items():
-        if any(s and s in n for s in syns):
+        for s in syns:
+            if s and not s.isdigit() and s in n and len(s) > best_len:
+                best_len, best = len(s), canon
+    if best:
+        return best
+    for canon, syns in _STATE_SYNONYMS.items():
+        if any(s.isdigit() and s in n for s in syns):
             return canon
     return None
 

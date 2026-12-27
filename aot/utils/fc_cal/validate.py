@@ -15,8 +15,9 @@ import time
 import zlib
 from typing import Dict, List
 
-from .common import (DAY_S, ST_ADOPTED, ST_CANDIDATE, ST_FEW, ST_FORCED, ST_OFF, ST_REVERTED, USED_STATES,
-                     Params)
+from .common import (DAY_S, KIND_H, ST_ADOPTED, ST_CANDIDATE, ST_FEW, ST_FORCED, ST_OFF, ST_REVERTED, USED_STATES,
+                     Pair, Params)
+from .methods import method_for
 
 _SUMS = ('n', 'ae_raw', 'ae_cal', 'se_raw', 'se_cal', 'e_raw', 'e_cal')
 _RAIN_SUMS = ('br_raw', 'br_cal', 'hit_raw', 'miss_raw', 'fa_raw', 'hit_cal', 'miss_cal', 'fa_cal', 'wet')
@@ -61,11 +62,21 @@ def _loss_keys(is_rain):
     return ('br_raw', 'br_cal') if is_rain else ('ae_raw', 'ae_cal')
 
 
-def forward_validate(method, pairs, now, p: Params, ctx, deadline=None):
+def forward_validate(method, pairs, now, p: Params, ctx, deadline=None, t_pairs=None):
     """전진 검증 → `{'days': {현지 날짜 번호: 합계 사전}, 'n': 평가한 쌍 수}`.
 
-    `deadline` 은 `time.monotonic()` 기준 마감. 넘기면 `Timeout`."""
+    `deadline` 은 `time.monotonic()` 기준 마감. 넘기면 `Timeout`.
+    `t_pairs` (RH only, same lead band): temperature pairs. When given, a temperature model is fitted on the same
+    training window and RH is rebuilt on the corrected temperature, as `apply` does; otherwise on the raw one."""
     kind = method.kind
+    t_method = method_for(KIND_H, 'T') if t_pairs else None
+    t_model = None
+    t_days = sorted(((ctx.day_key(kind, pr.t), pr) for pr in (t_pairs or [])), key=lambda x: x[0])
+
+    def t_cal_of(pr):
+        ft = pr.aux[0] if t_model is not None and pr.aux else None
+        return None if ft is None else t_method.apply(t_model, Pair(pr.t, pr.lead, ft, None, None), ctx)
+
     is_rain = method.var == 'RAIN'
     by_day: Dict[int, List] = {}
     for pr in pairs:
@@ -86,12 +97,16 @@ def forward_validate(method, pairs, now, p: Params, ctx, deadline=None):
                     raise Timeout()
                 origin = min(pr.t for pr in by_day[d])
                 model = method.fit(train, origin, p, ctx)
+                if t_method is not None:
+                    t_model = t_method.fit([tp for td, tp in t_days if td < d], origin, p, ctx)
             if model is not None:
                 acc = _acc(is_rain)
                 for pr in by_day[d]:
                     if not method.eligible(pr, ctx):
                         continue
-                    _add(acc, pr, method.apply(model, pr, ctx), is_rain, p, kind, method, model)
+                    cal = method.apply(model, pr, ctx, t_cal_of(pr)) if t_method is not None \
+                        else method.apply(model, pr, ctx)
+                    _add(acc, pr, cal, is_rain, p, kind, method, model)
                 if acc['n']:
                     days[d] = acc
                     n_total += int(acc['n'])

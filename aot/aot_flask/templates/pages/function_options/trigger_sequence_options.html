@@ -1,4 +1,4 @@
-<div id="mod_function_{{each_function.unique_id}}">
+<div id="mod_function_{{each_function.unique_id}}" data-aot-tabs>
     <form id="form_function_{{each_function.unique_id}}" method="post" action="/function"
           onsubmit="event.preventDefault(); var b = document.getElementById('mod_function_save_{{each_function.unique_id}}'); if (b) { b.click(); } return false;">
         {{form_trigger.csrf_token}}
@@ -9,6 +9,7 @@
     {# Moved to below return_text #}
 
         {# Location settings and map #}
+        <div data-aot-tab="basic" data-aot-tab-label="{{_('Basic')}}">
         {% from 'pages/map/map_option_macros.html' import render_device_map with context %}
         <div class="map-option-section">
           <div class="col-12 aot-col-flush">
@@ -40,7 +41,7 @@
         </div>
         {% endif %}
 
-        <div class="aot-modal-group-title">{{_('Options')}}</div>
+        <div class="aot-modal-group-title">{{_('Basic Settings')}}</div>
         <div class="aot-modal-container">
 
             <div class="aot-modal-option-row">
@@ -109,6 +110,8 @@
                한꺼번에 발사해 밸브와 펌프가 동시에 켜지고, 자동으로 꺼지지도 않는다
                (2026-09-25). 시퀀스 실행은 활성화로 한다. #}
         </div>
+        </div>{# /basic #}
+        <div data-aot-tab="options" data-aot-tab-label="{{_('Time Settings')}}">
         <div class="aot-modal-group-title">{{_('Time Settings')}}</div>
         <div class="aot-modal-container">
             <div class="aot-modal-option-row">
@@ -159,11 +162,14 @@
                 </div>
             </div>
         </div>
+        </div>{# /options #}
     </form>
 
+    {# Outside the save form: the add-action row is a form of its own. #}
+    <div data-aot-tab="actions" data-aot-tab-label="{{_('Actions')}}">
     <div class="aot-modal-group-title">
         {{_('Actions')}}
-        <a href="{{ manual_url('Actions/') }}" target="_blank"><span class="fas fa-question-circle aot-help-icon"></span></a>
+        <a href="{{ manual_url('Actions/') }}" target="_blank" aria-label="{{ _('Help') }}"><span class="fas fa-question-circle aot-help-icon"></span></a>
     </div>
 
     <div class="aot-modal-container">
@@ -226,4 +232,5 @@
     });
         $('.clockpicker').clockpicker();
     </script>
+  </div>{# /actions #}
 </div>

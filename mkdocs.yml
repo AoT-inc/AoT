@@ -22,11 +22,21 @@ plugins:
           build: true
           nav_translations:
             User Guide: 사용자 가이드
+            Getting Started: 시작
+            Your First Dashboard: 첫 대시보드 완성
+            Fitting Your Site: 내 현장에 맞추기
+            Everyday Use: 계속 쓰기
+            Previous Guide: 이전 가이드
         - locale: ja
           name: 日本語
           build: true
           nav_translations:
             User Guide: ユーザーガイド
+            Getting Started: はじめに
+            Your First Dashboard: 最初のダッシュボード
+            Fitting Your Site: 自分の現場に合わせる
+            Everyday Use: 日々の運用
+            Previous Guide: 以前のガイド
   - minify:
       minify_html: true
 
@@ -98,15 +108,32 @@ markdown_extensions:
 nav:
   - Home: index.md
   - User Guide:
-    - guide/g01-start.md
-    - guide/g02-ask-ai.md
-    - guide/g03-install.md
-    - guide/g04-first-value.md
-    - guide/g05-dashboard.md
-    - guide/g06-map.md
-    - guide/g07-facility.md
-    - guide/g08-output.md
-    - Detailed Guide:
+    - Getting Started:
+      - guide/g01-start.md
+      - guide/g02-install.md
+    - Your First Dashboard:
+      - guide/g03-connect-ai.md
+      - guide/g04-see-values.md
+      - guide/g05-switch.md
+      - guide/g06-site-map.md
+      - guide/g07-automatic.md
+      - guide/g08-alerts.md
+    - Fitting Your Site:
+      - guide/g09-real-devices.md
+      - guide/g10-camera.md
+      - guide/g11-plots.md
+      - guide/g12-greenhouse.md
+    - Everyday Use:
+      - guide/g13-away.md
+      - guide/g14-trouble.md
+    - Previous Guide:
+      - guide/g02-ask-ai.md
+      - guide/g03-install.md
+      - guide/g04-first-value.md
+      - guide/g05-dashboard.md
+      - guide/g06-map.md
+      - guide/g07-facility.md
+      - guide/g08-output.md
       - Overview: guide/g00-overview.md
       - Installation: guide/g01-install.md
       - Key Settings: guide/g02-settings.md
@@ -192,4 +219,4 @@ nav:
   - Troubleshooting.md
 
 extra:
-  version: 26.12.3
+  version: 26.12.4

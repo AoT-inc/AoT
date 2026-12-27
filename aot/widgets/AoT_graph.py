@@ -148,6 +148,55 @@ def past_data(unique_id, measure_type, measurement_id, past_seconds):
             return '', 204
 
 
+def adjusted_past_data(unique_id, measurement_id, variant, start_seconds, end_seconds):
+    """Valid-time series of a NASA POWER / satellite soil channel as [[epoch ms, value], ...].
+
+    `variant` = 'raw' or 'adjusted'. `end_seconds` 0 = now. Empty (204) unless a correction is adopted."""
+    if not current_user.is_authenticated:
+        return "You are not logged in and cannot access this endpoint"
+    if variant not in ('raw', 'adjusted') or not str_is_float(start_seconds) or not str_is_float(end_seconds):
+        return '', 204
+    try:
+        measure = DeviceMeasurements.query.filter(DeviceMeasurements.unique_id == measurement_id).first()
+        input_row = Input.query.filter(Input.unique_id == unique_id).first()
+        if not measure or input_row is None or measure.device_id != unique_id:
+            return '', 204
+        from aot.utils.fc_cal import valid as fc_valid
+        end = float(end_seconds) or utc_now().timestamp()
+        points = fc_valid.display_points(input_row, measure.channel, float(start_seconds), end, variant == 'adjusted')
+        if not points:
+            return '', 204
+        return jsonify([[t * 1000, v] for t, v in points])
+    except Exception as err:
+        logger.debug(f"URL for 'adjusted_past_data' raised and error: {err}")
+        return '', 204
+
+
+def adjusted_series_of(widget_options):
+    """Selected input measurements that have an adopted valid-time correction. Empty for every other graph."""
+    out = []
+    try:
+        from aot.utils.fc_cal import valid as fc_valid
+        for each in widget_options.get('measurements_input') or []:
+            input_id, _sep, measurement_id = str(each).partition(',')
+            measurement_id = measurement_id.split(',')[0]
+            input_row = Input.query.filter(Input.unique_id == input_id).first()
+            if input_row is None or input_row.device not in (fc_valid.NASA_DRIVER, fc_valid.SAT_DRIVER):
+                continue
+            measure = DeviceMeasurements.query.filter(DeviceMeasurements.unique_id == measurement_id).first()
+            if measure is None or measure.conversion_id or measure.rescaled_unit:
+                continue
+            spec = fc_valid.channel_var(input_row, measure.channel)
+            if spec is None or spec[1] != measure.unit or fc_valid.adopted_for(input_id, spec[0]) is None:
+                continue
+            out.append({'input_id': input_id, 'measurement_id': measurement_id, 'unit': measure.unit,
+                        'name': '%s CH%s%s' % (input_row.name, measure.channel,
+                                               ' ' + measure.name if measure.name else '')})
+    except Exception:
+        logger.debug("adjusted series lookup failed", exc_info=True)
+    return out
+
+
 def execute_at_creation(error, new_widget, dict_widget):
     # Create initial default values
     custom_options_json = json.loads(new_widget.custom_options)
@@ -230,7 +279,8 @@ def generate_page_variables(widget_unique_id, widget_options):
         'y_axes': y_axes,
         'custom_yaxes': custom_yaxes,
         'x_axis_duration_min': x_axis_duration_minutes,  # used internally by JS
-        'x_axis_duration_sec': x_axis_duration_sec  # for server communication
+        'x_axis_duration_sec': x_axis_duration_sec,  # for server communication
+        'adjusted_series': adjusted_series_of(widget_options)
     }
 
     return dict_return
@@ -251,6 +301,7 @@ WIDGET_INFORMATION = {
     'endpoints': [
         # Route URL, route endpoint name, view function, methods
         ("/past/<unique_id>/<measure_type>/<measurement_id>/<past_seconds>", "past", past_data, ["GET"]),
+        ("/past_adjusted/<unique_id>/<measurement_id>/<variant>/<start_seconds>/<end_seconds>", "past_adjusted", adjusted_past_data, ["GET"]),
     ],
 
     'widget_width': 24,
@@ -707,12 +758,17 @@ WIDGET_INFORMATION = {
     meta.forEach(function (m, idx) {
       if (!m || m.type === 'tag' || idx >= ts.seriesCount) return;
       started = true; pending++;
-      const url = '/async/' + m.id + '/' + m.type + '/' + m.measure + '/' +
-                  Math.round(start_mil) / 1000 + '/' + Math.round(end_mil) / 1000;
+      const span = Math.round(start_mil) / 1000 + '/' + Math.round(end_mil) / 1000;
+      const url = m.variant
+        ? '/past_adjusted/' + m.id + '/' + m.measure + '/' + m.variant + '/' + span
+        : '/async/' + m.id + '/' + m.type + '/' + m.measure + '/' + span;
       $.getJSON(url, function (data, txt, jq) {
         if (gen !== window._graph_load_gen[widget_id]) return;
         if (jq.status !== 204 && data && data.length) {
-          ts.prepend(idx, data.map(function (d) { return [d[0] * 1000, d[1]]; }));
+          // /async answers in seconds, /past_adjusted in milliseconds like /past
+          ts.prepend(idx, m.variant
+            ? data.filter(function (d) { return d[0] < end_mil; })
+            : data.map(function (d) { return [d[0] * 1000, d[1]]; }));
         }
       }).always(function () {
         if (gen !== window._graph_load_gen[widget_id]) return;
@@ -802,6 +858,22 @@ WIDGET_INFORMATION = {
   // Note text keeps runs of spaces visible (the tooltip is HTML).
   function _graphNoteText(s) {
     return String(s == null ? '' : s).replace(/  /g, '\\u2591\\u2591');
+  }
+
+  // Valid-time series of a corrected model input: daily points, loaded once per page (no live refresh).
+  function getValidTimeDataGraph(widget_id, series, unique_id, measurement_id, variant, past_seconds) {
+    if (!window._graph_series_meta[widget_id]) window._graph_series_meta[widget_id] = [];
+    window._graph_series_meta[widget_id][series] = {
+      id: unique_id, type: 'input', measure: measurement_id, variant: variant
+    };
+    const url = '/past_adjusted/' + unique_id + '/' + measurement_id + '/' + variant + '/' +
+                (Math.floor(Date.now() / 1000) - past_seconds) + '/0';
+    $.getJSON(url, function (data, txt, jq) {
+      const ts = widget[widget_id];
+      if (!ts || jq.status === 204 || !data || !data.length) return;
+      data.forEach(function (d) { ts.addPoint(series, d); });
+      ts.redraw();
+    });
   }
 
   // Retrieve initial graph data set from the past (duration set by user)
@@ -1239,6 +1311,20 @@ WIDGET_INFORMATION = {
     {% endfor %}
   {% endfor %}
 
+  {%- for each_adj in widget_variables['adjusted_series'] -%}
+    {%- for adj_label in [_('Unadjusted'), _('Adjusted')] -%}
+      {
+        name: {{ (each_adj['name'] ~ ' · ' ~ adj_label)|tojson }},
+        kind: 'line',
+        step: null,
+        grouping: { enabled: false, approximation: 'average' },
+        valueSuffix: {{ (' ' ~ dict_units[each_adj['unit']]['unit'])|tojson }},
+        valueDecimals: 3,
+        yAxis: {{ (dict_measure_units[each_adj['measurement_id']] if each_adj['measurement_id'] in dict_measure_units else '')|tojson }}
+      },
+    {%- endfor -%}
+  {%- endfor -%}
+
     ]
   });
 
@@ -1307,6 +1393,13 @@ WIDGET_INFORMATION = {
     {% if widget_options['enable_auto_refresh'] %}
     getLiveDataSynchronousGraph('{{each_widget.unique_id}}', {{count_series|count}}, '{{each_tag.unique_id}}', 'tag', '{{measurement_id}}', {{widget_variables['x_axis_duration_min']}}, {{widget_options['enable_xaxis_reset']|int}}, {{widget_options['refresh_seconds']}});
     {% endif %}
+        {%- do count_series.append(1) %}
+      {%- endfor -%}
+    {%- endfor -%}
+
+    {%- for each_adj in widget_variables['adjusted_series'] -%}
+      {%- for adj_variant in ['raw', 'adjusted'] %}
+    getValidTimeDataGraph('{{each_widget.unique_id}}', {{count_series|count}}, '{{each_adj['input_id']}}', '{{each_adj['measurement_id']}}', '{{adj_variant}}', {{widget_variables['x_axis_duration_sec']}});
         {%- do count_series.append(1) %}
       {%- endfor -%}
     {%- endfor -%}

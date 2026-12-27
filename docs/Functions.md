@@ -9,8 +9,9 @@ Function controllers often perform tasks that use inputs and outputs.
 
 ### Finding a function in the add list
 
-The dropdown at the top of the page groups functions into Control & Automation, Triggers,
-and Custom Functions. The search box matches both the displayed name and the module name.
+Clicking **Add** on the page opens a picker (**Function: Select**) that groups functions into
+Control, Triggers & Schedule, Calculation, Display, and Communication & System. Choose a
+function and click **Add** in the picker. The search box matches both the displayed name and the module name.
 
 ## Custom Functions
 

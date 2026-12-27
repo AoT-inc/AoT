@@ -2289,7 +2289,7 @@ def test_p6_75_upgrade_downgrade_is_idempotent(tmp_path):
 
     # 모듈 칸(tool_modules)은 뒤에 온 p6_80 의 몫이다.
     assert cols() == {c.name for c in UserAPIKey.__table__.columns} - {
-        'tool_modules'}
+        'tool_modules', 'approval_channel'}      # approval_channel: p7_25
     with engine.connect() as conn:
         row = conn.execute(sa.text(
             "SELECT key_hash, scope, tool_profile FROM user_api_key")).one()
@@ -2342,7 +2342,8 @@ def test_p6_80_upgrade_downgrade_is_idempotent(tmp_path):
         assert cols() == base
     _run_migration(mod, 'upgrade', engine)
 
-    assert cols() == {c.name for c in UserAPIKey.__table__.columns}
+    assert cols() == {c.name for c in UserAPIKey.__table__.columns} - {
+        'approval_channel'}                      # p7_25
     with engine.connect() as conn:
         rows = conn.execute(sa.text(
             "SELECT key_hash, tool_profile, tool_modules FROM user_api_key "

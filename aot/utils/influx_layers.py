@@ -51,6 +51,8 @@ _MEASUREMENT_LAYER = {
     # L0 예보 발표본
     'fc_hourly': LAYER_FC, 'fc_daily': LAYER_FC,
     'fc_hourly_meta': LAYER_FC, 'fc_daily_meta': LAYER_FC,
+    # model inputs keyed by the time their data is valid for (`fc_cal.valid`); training history, so kept like L0
+    'fc_valid': LAYER_FC,
     # L2 보정 예보(최신)
     'fc_hourly_cal': LAYER_CALC, 'fc_daily_cal': LAYER_CALC,
     # L3 최신 곡선 · 시나리오 · 작동 시계열

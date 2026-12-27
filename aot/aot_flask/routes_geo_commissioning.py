@@ -43,6 +43,11 @@ def api_commissioning_start(facility_uuid):
     if not facility:
         return jsonify({'ok': False, 'message': 'Facility not found'}), 404
 
+    # 그룹 스코프 — 시운전은 그 시설의 구동기를 움직인다/판정한다.
+    from aot.aot_flask.access import scope
+    if not scope.can_operate('geo_facility', facility_uuid):
+        return scope.refusal_response()
+
     body = request.get_json(silent=True) or {}
     requested_ids = body.get('actuator_ids') or []
 
@@ -118,6 +123,11 @@ def api_commissioning_verdict(facility_uuid, check_id):
     """
     if not utils_general.user_has_permission('edit_settings'):
         return jsonify({'ok': False, 'message': 'Permission denied'}), 403
+
+    # 그룹 스코프 — 시운전은 그 시설의 구동기를 움직인다/판정한다.
+    from aot.aot_flask.access import scope
+    if not scope.can_operate('geo_facility', facility_uuid):
+        return scope.refusal_response()
 
     from aot.functions.utils.env_control.commissioning import submit_verdict, get_result
 

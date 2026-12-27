@@ -20,7 +20,7 @@ from flask import current_app
 
 from aot.databases.models import EquipmentProduct, GeoFacility, GeoModelAsset
 from aot.aot_flask.extensions import db
-from aot.utils.timekit import naive_utc, utc_now
+from aot.utils.timekit import naive_utc, utc_now, iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -67,8 +67,8 @@ class ModelAssetManager:
             'source_file':    row.source_file,
             'notes':          row.notes or '',
             'sort_order':     row.sort_order,
-            'created_at':     row.created_at.isoformat() if row.created_at else None,
-            'updated_at':     row.updated_at.isoformat() if row.updated_at else None,
+            'created_at':     iso_utc(row.created_at) if row.created_at else None,
+            'updated_at':     iso_utc(row.updated_at) if row.updated_at else None,
         }
 
     # ── List ───────────────────────────────────────────────────────────────────

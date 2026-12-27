@@ -49,14 +49,31 @@ jobs:
     runs-on: ${{ fromJSON(github.repository == 'AoT-inc/AoT' && '"ubuntu-latest"' || '["self-hosted","aot-ci"]') }}
     # 로컬 실측 3분 11초. 두 배 남짓으로 상한을 둔다 — 넘으면 무언가
     # (네트워크를 타는 테스트 등) 새로 들어온 것이다.
-    timeout-minutes: 30   # 자체 러너(맥미니 arm64 약 18분)에서 20분 상한에 닿았다(2026-11-24). 기기별 시간은 측정 중
+    timeout-minutes: 45   # 2026-12-25, runs of 12-19..25 (successful jobs, median/max min): MacBook 26/29, NAS 19/23, mini 16/27. setup-python downloads and pip cache restore sometimes stall 10+ min; 30 min was hit 5 times
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      # Self-hosted runners stalled here (2026-12-19..25): restoring the ~320 MB pip cache hung until
+      # its 10 min timeout, and once the Python download took 20 min (normally ~7 s). So no pip cache
+      # on self-hosted (installing without it took the same ~0.7 min), and a hung download is cut
+      # and tried once more. The public repo's hosted runners keep the cache.
+      - name: Set up Python
+        id: python
+        timeout-minutes: 3
+        continue-on-error: true
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-          cache: 'pip'
+          cache: ${{ github.repository == 'AoT-inc/AoT' && 'pip' || '' }}
+          cache-dependency-path: requirements.txt
+
+      - name: Set up Python (retry)
+        if: steps.python.outcome == 'failure'
+        timeout-minutes: 5
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: ${{ github.repository == 'AoT-inc/AoT' && 'pip' || '' }}
           cache-dependency-path: requirements.txt
 
       # 부분 설치 목록을 만들지 않는다. 스위트가 앱 전반을 import 하므로

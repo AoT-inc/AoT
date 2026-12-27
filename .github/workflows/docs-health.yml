@@ -60,7 +60,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-          cache: 'pip'
+          # no pip cache on self-hosted runners: its restore hung for 10 min (2026-12-24)
+          cache: ${{ github.repository == 'AoT-inc/AoT' && 'pip' || '' }}
           cache-dependency-path: docs/requirements.txt
 
       - name: mkdocs 및 플러그인 설치

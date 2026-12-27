@@ -1,3 +1,4 @@
+{% from 'pages/map/next_step_links.html' import map_next_step with context %}
 {% if each_output.output_type == 'output_spacer' %}
 {% include 'pages/output_spacer.html' %}
 {% else %}
@@ -21,23 +22,23 @@
       </div>
 
       <div class="aot-entry-content-item aot-output-col-4">
-        <div id="output_name_{{each_output.unique_id}}" class="form-control aot-entry-name-input" title="{{each_output.name}}">{{each_output.name}}</div>
+        <div class="form-control aot-entry-name-input" title="{{each_output.name}}"><div id="output_name_{{each_output.unique_id}}" class="text-truncate">{{each_output.name}}</div></div>
       </div>
       <div class="aot-entry-content-item aot-output-col-6">
         <input class="form-control aot-entry-uuid-btn aot-pill-btn aot-output-uuid-btn" type="button"
           onclick="setClipboard('{{each_output.unique_id}}')"
           title="UUID: {{each_output.unique_id}}, {{dict_translation['copy_to_clipboard']['phrase']}}"
-          value="{% if each_output.interface %}[{{each_output.interface}}] {% endif %}{{dict_outputs[each_output.output_type]['output_name']}}{% if dict_outputs[each_output.output_type]['output_library'] %} ({{dict_outputs[each_output.output_type]['output_library']}}){% endif %}">
+          value="{% if each_output.interface %}[{{each_output.interface}}] {% endif %}{% if each_output.output_type in dict_outputs %}{{dict_outputs[each_output.output_type]['output_name']}}{% if dict_outputs[each_output.output_type]['output_library'] %} ({{dict_outputs[each_output.output_type]['output_library']}}){% endif %}{% else %}{{each_output.output_type}}{% endif %}">
       </div>
       <div class="aot-entry-settings">
-        <a class="btn p-0 aot-output-settings-open" href="javascript:void(0)" data-output-id="{{each_output.unique_id}}">
+        <a class="btn p-0 aot-output-settings-open" href="javascript:void(0)" data-output-id="{{each_output.unique_id}}" aria-label="{{ _('Settings') }}">
           <i class="fas fa-cog"></i>
         </a>
       </div>
     </div>
 
     {% for each_output_channel in custom_options_values_output_channels[each_output.unique_id]|sort %}
-    {%- set ch_static = dict_outputs[each_output.output_type]['channels_dict'].get(each_output_channel) or dict_outputs[each_output.output_type]['channels_dict'].get(0) or {} %}
+    {%- set ch_static = (dict_outputs.get(each_output.output_type) or {}).get('channels_dict', {}).get(each_output_channel) or (dict_outputs.get(each_output.output_type) or {}).get('channels_dict', {}).get(0) or {} %}
     {% set _is_paired = each_output.output_type in (three_way_output_types or []) %}
     {% set _paired_opts = custom_options_values_output_channels[each_output.unique_id][each_output_channel] if _is_paired else {} %}
     {%- set _ns = namespace(open_oid='', open_ch=0, close_oid='', close_ch=0) -%}
@@ -113,14 +114,14 @@
           id="{{each_output.unique_id}}-{{each_output_channel}}-paired-open-btn"
           type="button" value="{{_('Open')}}">
         {% else %}
-        {% if 'button_on' in dict_options['options_enabled'] -%}
+        {% if dict_options is defined and 'button_on' in dict_options['options_enabled'] -%}
         <input onclick="return $(this).turn_on(this, '{{each_output.unique_id}}', '{{each_output_channel}}');"
           class="form-control btn aot-btn-on aot-pill-btn"
           name="{{each_output.unique_id}}/{{each_output_channel}}/on/sec/0" type="button" value="{{_('On')}}">
         {%- endif %}
         <input onclick="return $(this).turn_off(this, '{{each_output.unique_id}}', '{{each_output_channel}}');"
           class="form-control btn aot-btn-off aot-pill-btn"
-          name="{{each_output.unique_id}}/{{each_output_channel}}/off/sec/0" type="button" value="{{_('Off')}}">
+          name="{{each_output.unique_id}}/{{each_output_channel}}/off/sec/0" type="button" {% if each_output.output_type not in dict_outputs %}disabled {% endif %}value="{{_('Off')}}">
         {% endif %}
       </div>
     </div>
@@ -137,7 +138,7 @@
       <div class="modal-header">
         <h5 class="modal-title">{{_('Output Settings')}}{% if each_output.output_type in dict_outputs %}:
           {{dict_outputs[each_output.output_type]['output_name']}}{% endif %}</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <button type="button" class="close" data-dismiss="modal" aria-label="{{ _('Close') }}">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
@@ -159,6 +160,7 @@
         <button data-form-id="mod_output_form_{{each_output.unique_id}}" id="mod_output_save_{{each_output.unique_id}}"
           onclick="return $(this).processRequest(this, 'output_mod');"
           class="btn aot-pill-btn aot-pill-btn-primary" type="button">{{_('Save')}}</button>
+        {{ map_next_step(each_output.unique_id, wide_only=True) }}
       </div>
     </div>
   </div>

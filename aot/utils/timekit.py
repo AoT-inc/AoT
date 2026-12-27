@@ -320,7 +320,11 @@ def _device_tz(row) -> Optional[Tuple[pytz.BaseTzInfo, str]]:
     "이 장치만 다른 시간대"로 핀한 explicit 값은 L4 백필이 자리 도형의 timezone 으로
     승격했으므로, 여기서는 배치에서만 해석한다.
     """
-    pl = _locate_row(row)
+    return _placement_tz(_locate_row(row))
+
+
+def _placement_tz(pl) -> Optional[Tuple[pytz.BaseTzInfo, str]]:
+    """리졸버 `Placement` → (tz, source). `_device_tz` 와 `resolve_tz_many` 가 같이 쓴다."""
     if pl is None:
         return None
     tz = _valid_tz_name(pl.tz)
@@ -430,17 +434,35 @@ def _request_cache():
     return None
 
 
+def _farm_tz_once() -> Tuple[pytz.BaseTzInfo, str]:
+    """`_farm_tz()` read once per `tz_scope` block or per GET request.
+
+    A list page resolves the farm clock once per row (scheduler: 51 Misc reads per
+    request, audit log: 201). A GET does not change Misc.timezone, so the first read
+    holds for the rest of that request; other methods (a settings save may change
+    the timezone and then format times) keep reading every time.
+    """
+    scoped = _SCOPE_TZ.get()
+    if scoped is None:
+        try:
+            from flask import g, has_request_context, request
+            if has_request_context() and request.method in ('GET', 'HEAD'):
+                scoped = g.setdefault('_timekit_farm', {})
+        except Exception:
+            scoped = None
+    if scoped is None:
+        return _farm_tz()
+    if '__farm__' not in scoped:
+        scoped['__farm__'] = _farm_tz()
+    return scoped['__farm__']
+
+
 def _resolve(where, cache=None) -> Tuple[pytz.BaseTzInfo, str]:
     """`where` → (tz, source). 폴백 사슬은 장소 → 농장 → UTC 하나."""
     if isinstance(where, datetime_tzinfo):
         return where, SOURCE_EXPLICIT
     if where is None or where is FARM:
-        scoped = _SCOPE_TZ.get()
-        if scoped is None:
-            return _farm_tz()
-        if '__farm__' not in scoped:
-            scoped['__farm__'] = _farm_tz()
-        return scoped['__farm__']
+        return _farm_tz_once()
     if where is VIEWER:
         try:
             from flask_login import current_user
@@ -450,11 +472,11 @@ def _resolve(where, cache=None) -> Tuple[pytz.BaseTzInfo, str]:
                     return tz, SOURCE_USER
         except Exception:
             pass
-        return _farm_tz()
+        return _farm_tz_once()
     if isinstance(where, str):
         key = where.strip()
         if not key or key.lower() == 'none':
-            return _farm_tz()
+            return _farm_tz_once()
         tz = _valid_tz_name(key)
         if tz is not None:
             return tz, SOURCE_EXPLICIT
@@ -467,7 +489,7 @@ def _resolve(where, cache=None) -> Tuple[pytz.BaseTzInfo, str]:
         except Exception as exc:
             logger.debug("timekit: 장소 %s 조회 실패: %s", key, exc)
             found = None
-        result = found if found is not None else _farm_tz()
+        result = found if found is not None else _farm_tz_once()
         if cache is not None:
             cache[key] = result
         return result
@@ -484,7 +506,7 @@ def _resolve(where, cache=None) -> Tuple[pytz.BaseTzInfo, str]:
     except Exception as exc:
         logger.debug("timekit: 행 시계 해석 실패: %s", exc)
         found = None
-    result = found if found is not None else _farm_tz()
+    result = found if found is not None else _farm_tz_once()
     if row_key is not None:
         scoped[row_key] = result
     return result
@@ -503,6 +525,62 @@ def resolve_tz(where=None, *, user=None) -> Tuple[pytz.BaseTzInfo, str]:
         if tz is not None:
             return tz, SOURCE_USER
     return _resolve(where)
+
+
+def _is_device_row(row) -> bool:
+    """`_row_tz` 가 장치 갈래(`_device_tz`)로 보내는 행인가 — 같은 판정 순서."""
+    if hasattr(row, 'parent_id') and hasattr(row, 'feature'):
+        return False
+    if hasattr(row, 'shape_uuid'):
+        return False
+    if hasattr(row, 'geo_id') and hasattr(row, 'facility_uuid'):
+        return False
+    return True
+
+
+def resolve_tz_many(rows) -> list:
+    """`[resolve_tz(r) for r in rows]` 와 같은 답 — 장치 행은 위치를 한 번에 푼다.
+
+    장치 행 하나의 시계는 위치 리졸버(`locate`)를 부르고, 그것은 부를 때마다 바인딩·
+    도형·시설을 다시 읽는다. 목록 화면이 장치 수만큼 부르면 N+1 이 된다(2026-12-19
+    실측: 예약 화면 108행에 2.3초). `locate_many` 는 같은 판정을 한 번의 적재로 한다.
+    장치가 아닌 행, 일괄 조회가 실패한 경우는 `resolve_tz` 로 하나씩 되돌아간다.
+    """
+    rows = list(rows)
+    keys = []
+    for r in rows:
+        kind = _device_kind_of(r) if _is_device_row(r) else None
+        uid = getattr(r, 'unique_id', None)
+        keys.append((kind, str(uid)) if kind and uid else None)
+    pairs = [k for k in keys if k is not None]
+    placed = {}
+    if pairs:
+        try:
+            from aot.space.device_location import locate_many
+            placed = locate_many(pairs)
+        except Exception as exc:
+            logger.debug("timekit: 장치 위치 일괄 리졸버 실패: %s", exc)
+            return [resolve_tz(r) for r in rows]
+    scoped = _SCOPE_TZ.get()
+    out = []
+    for r, key in zip(rows, keys):
+        if key is None:
+            out.append(resolve_tz(r))
+            continue
+        row_key = (type(r).__name__, key[1])
+        if scoped is not None and row_key in scoped:
+            out.append(scoped[row_key])
+            continue
+        try:
+            found = _placement_tz(placed.get(key))
+        except Exception as exc:
+            logger.debug("timekit: 행 시계 해석 실패: %s", exc)
+            found = None
+        result = found if found is not None else _farm_tz_once()
+        if scoped is not None:
+            scoped[row_key] = result
+        out.append(result)
+    return out
 
 
 def tz_of(where=None, cache=None) -> pytz.BaseTzInfo:
@@ -610,6 +688,54 @@ def resolve_coords(entity=None, *, target_id=None) -> Coords:
         return Coords(lat, lon, SOURCE_SYSTEM)
 
     return Coords(None, None, SOURCE_UTC)
+
+
+def resolve_coords_many(rows) -> list:
+    """`[resolve_coords(r) for r in rows]` 와 같은 답 — 장치 행은 위치를 한 번에 푼다.
+
+    지도 장치 목록(`utils_geo.collect_devices`)이 장치마다 `resolve_coords` 를 불러
+    장치 수만큼 `locate` 가 돌았다(2026-12-20 실측: 장치 169개에 SQL 약 1,100문).
+    `locate_many` 로 한 번에 적재하고, 배치가 없는 장치의 농장 폴백 좌표도 한 번만
+    읽는다(같은 호출 안에서는 변하지 않는다). 도형 행·장치가 아닌 행·일괄 조회
+    실패는 `resolve_coords` 로 하나씩 되돌아간다.
+    """
+    rows = list(rows)
+    keys = []
+    for r in rows:
+        kind = None
+        if r is not None and not hasattr(r, 'get_centroid'):
+            kind = _device_kind_of(r)
+        uid = getattr(r, 'unique_id', None)
+        keys.append((kind, str(uid)) if kind and uid else None)
+    pairs = [k for k in keys if k is not None]
+    placed = {}
+    if pairs:
+        try:
+            from aot.space.device_location import locate_many
+            placed = locate_many(pairs)
+        except Exception as exc:
+            logger.debug("timekit: 장치 위치 일괄 리졸버 실패: %s", exc)
+            return [resolve_coords(r) for r in rows]
+    farm = []
+    out = []
+    for r, key in zip(rows, keys):
+        if key is None:
+            out.append(resolve_coords(r))
+            continue
+        pl = placed.get(key)
+        if pl is not None and pl.point is not None:
+            try:
+                out.append(Coords(float(pl.point[0]), float(pl.point[1]),
+                                  SOURCE_INHERITED, pl.basis))
+                continue
+            except (TypeError, ValueError):
+                pass
+        if not farm:
+            lat, lon = _system_coords()
+            farm.append(Coords(lat, lon, SOURCE_SYSTEM) if lat is not None and lon is not None
+                        else Coords(None, None, SOURCE_UTC))
+        out.append(farm[0])
+    return out
 
 
 def _system_coords() -> Tuple[Optional[float], Optional[float]]:

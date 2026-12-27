@@ -1312,7 +1312,7 @@
 
 <!-- Inject system geo config (same source of truth as /geo/design) -->
 <script>
-window.AOT_GEO_CONFIG = {{ geo_config | tojson | safe }};
+// window.AOT_GEO_CONFIG: layout.html head 가 이미 넣는다(같은 값).
 // Input channel choices — system-standard format: {value:'{input_id},{meas_id}', item:'label'}
 window.FAC_INPUT_CHOICES    = {{ choices_input    | tojson | safe }};
 // Function channel choices — same format as FAC_INPUT_CHOICES

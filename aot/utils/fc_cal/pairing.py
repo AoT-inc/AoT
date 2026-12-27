@@ -50,6 +50,20 @@ def hourly_pairs(var, fc_rows: Iterable[Tuple[float, int, float]], obs: Mapping[
     return out
 
 
+def now_pairs(var, fc: Mapping[float, float], obs: Mapping[float, float],
+              fc_t: Optional[Mapping[float, float]] = None, obs_t: Optional[Mapping[float, float]] = None) -> List[Pair]:
+    """Pairs of the current-value input against the sensor: both are hourly means over the same window (end-labelled),
+    so a pair is the average error of what the screen showed during that hour. Lead is 0."""
+    out = []
+    for t, v in sorted(fc.items()):
+        ob = obs.get(t)
+        if ob is None:
+            continue
+        aux = ((fc_t or {}).get(t), (obs_t or {}).get(t)) if var == 'RH' else None
+        out.append(Pair(t, 0, v, ob, aux))
+    return out
+
+
 def _day_epoch(ordinal):
     d = date.fromordinal(ordinal)
     return float(int(datetime(d.year, d.month, d.day, tzinfo=timezone.utc).timestamp()))

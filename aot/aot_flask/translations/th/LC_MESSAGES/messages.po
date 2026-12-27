@@ -18655,6 +18655,9 @@ msgid ""
 "daemon restart is required to apply new settings. Restart the daemon by "
 "selecting Manage -> Restart Backend."
 msgstr ""
+"สามารถเปลี่ยนอัตราการสุ่มตัวอย่างของตัวควบคุมดีมอนของ AoT ได้ด้านล่าง "
+"ต้องรีสตาร์ทดีมอนเพื่อใช้การตั้งค่าใหม่ รีสตาร์ทดีมอนโดยเลือก จัดการ -> "
+"รีสตาร์ทแบ็กเอนด์"
 
 #: aot_flask/templates/settings/group_detail.html:24
 msgid ""
@@ -21583,7 +21586,6 @@ msgstr ""
 " สามารถเพิ่มค่าออฟเซ็ตเริ่มต้นเพื่อหน่วงการทำงานครั้งแรกได้"
 
 #: config/__init__.py:634
-#, fuzzy
 msgid ""
 "A Sequence Trigger runs an ordered list of Actions one step at a time "
 "when activated. Actions can run individually or as groups that fire "
@@ -21593,8 +21595,10 @@ msgid ""
 "vent, wait, then turn on a fan."
 msgstr ""
 "ทริกเกอร์แบบลำดับขั้นตอนจะรันรายการแอ็กชันที่จัดลำดับไว้ทีละขั้นเมื่อถูกเปิดใช้งาน"
-" เพิ่มแอ็กชันลงในลำดับ แล้วระบบจะดำเนินการจากบนลงล่าง "
-"โดยสามารถหน่วงเวลาระหว่างขั้นตอนได้ "
+" แอ็กชันสามารถทำงานทีละรายการหรือเป็นกลุ่มที่ทำงานพร้อมกัน "
+"ระยะเวลาของแต่ละขั้นอาจเป็นการหน่วงเวลาคงที่หรือกำหนดแบบสดจากค่าการวัดของอินพุต"
+" และขั้นตอนต่างๆ "
+"สามารถทำงานซ้อนกันและเป็นไปตามตารางเวลารายวันในสัปดาห์ได้ "
 "ใช้เพื่อทำให้กระบวนการหลายขั้นตอนเป็นอัตโนมัติ เช่น เปิดช่องระบายอากาศ รอ"
 " แล้วเปิดพัดลม"
 
@@ -23515,6 +23519,10 @@ msgstr "ความเปียกของใบ"
 #: inputs/ecowitt_mqtt.py:55
 msgid "Lightning Distance"
 msgstr "ระยะฟ้าผ่า"
+
+#: inputs/ecowitt_mqtt.py:60
+msgid "Lightning Count"
+msgstr "จำนวนฟ้าผ่า"
 
 #: inputs/ecowitt_mqtt.py:56
 msgid "Lightning Time"
@@ -30719,65 +30727,65 @@ msgid "Polygon ID"
 msgstr "ID รูปหลายเหลี่ยม"
 
 msgid "Send Email"
-msgstr ""
+msgstr "ส่งอีเมล"
 
 msgid "Send Email with Photo"
-msgstr ""
+msgstr "ส่งอีเมลพร้อมรูปถ่าย"
 
 msgid "Environment Control"
-msgstr ""
+msgstr "การควบคุมสภาพแวดล้อม"
 
 msgid "Execute Python 3 Code"
-msgstr ""
+msgstr "รันโค้ด Python 3"
 
 msgid "E-Mail Address"
-msgstr ""
+msgstr "ที่อยู่อีเมล"
 
 msgid "Python 3 Code"
-msgstr ""
+msgstr "โค้ด Python 3"
 
 msgid "The code to execute"
-msgstr ""
+msgstr "โค้ดที่จะรัน"
 
 msgid "Select the Camera to take a photo with"
-msgstr ""
+msgstr "เลือกกล้องที่จะใช้ถ่ายรูป"
 
 msgid "Daily Time Point"
-msgstr ""
+msgstr "จุดเวลารายวัน"
 
 msgid "Daily Time Span"
-msgstr ""
+msgstr "ช่วงเวลารายวัน"
 
 msgid "Run PWM Method"
-msgstr ""
+msgstr "รันวิธีการ PWM"
 
 msgid "Sunrise/Sunset"
-msgstr ""
+msgstr "พระอาทิตย์ขึ้น/ตก"
 
 msgid "Time-Based"
-msgstr ""
+msgstr "ตามเวลา"
 
 msgid "Sine Wave"
-msgstr ""
+msgstr "คลื่นไซน์"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "เส้นโค้งเบซิเยร์"
 
 msgid "Multi-Point"
-msgstr ""
+msgstr "หลายจุด"
 
 msgid "PWM Slider"
-msgstr ""
+msgstr "แถบเลื่อน PWM"
 
 msgid "E-mail recipient(s) (separate multiple addresses with commas)"
-msgstr ""
+msgstr "ผู้รับอีเมล (คั่นหลายที่อยู่ด้วยเครื่องหมายจุลภาค)"
 
 msgid "E-mail recipient(s). Separate multiple with commas."
-msgstr ""
+msgstr "ผู้รับอีเมล คั่นหลายรายด้วยเครื่องหมายจุลภาค"
 
 #, python-format
 msgid "%(day)s: period (%(period)ss) > window length (%(win_sec)ss) — cycle will be cut short"
-msgstr ""
+msgstr "%(day)s: คาบ (%(period)ss) > ความยาวหน้าต่าง (%(win_sec)ss) — รอบจะถูกตัดให้สั้นลง"
 
 msgid "%(name)s Copy"
 msgstr "%(name)s สำเนา"
@@ -30816,442 +30824,442 @@ msgstr "คีออสก์"
 
 #: outputs/on_off_chirpstack.py:225
 msgid "Always send command regardless of current state"
-msgstr ""
+msgstr "ส่งคำสั่งเสมอไม่ว่าสถานะปัจจุบันจะเป็นอย่างไร"
 
 #: outputs/on_off_python.py:200 outputs/pwm_python.py:216
 msgid "Analyze your Python code with pylint when saving"
-msgstr ""
+msgstr "วิเคราะห์โค้ด Python ด้วย pylint เมื่อบันทึก"
 
 #: outputs/motor_stepper_bipolar_generic.py:119
 msgid "Choose when to pull the enable pin high to energize the motor."
-msgstr ""
+msgstr "เลือกว่าจะให้ขา enable เป็นระดับสูงเมื่อใดเพื่อจ่ายไฟให้มอเตอร์"
 
 #: outputs/motor_stepper_bipolar_generic.py:130
 msgid "Choose whether the enable pin in pulled high (Enable) or low (Disable) when AoT shuts down."
-msgstr ""
+msgstr "เลือกว่าขา enable เป็นระดับสูง (เปิดใช้งาน) หรือต่ำ (ปิดใช้งาน) เมื่อ AoT ปิดการทำงาน"
 
 #: outputs/pump_atlas_ezo_pmp.py:94 outputs/pump_gpio.py:131
 #: outputs/pump_grove_motor_driver_v1_0.py:140
 #: outputs/pump_grove_motor_driver_v1_3.py:141 outputs/pump_mcp23017.py:142
 #: outputs/pump_pcf8574.py:133
 msgid "Desired flow rate in ml/minute when Specify Flow Rate set"
-msgstr ""
+msgstr "อัตราการไหลที่ต้องการเป็น ml/นาที เมื่อตั้งค่าระบุอัตราการไหล"
 
 #: outputs/pump_l298n.py:113 outputs/pump_l298n_pi5.py:109
 msgid "Enable the use of the Enable Pin"
-msgstr ""
+msgstr "เปิดใช้งานขา enable"
 
 #: outputs/on_off_mqtt.py:186 outputs/on_off_mqtt_multi.py:158
 #: outputs/pwm_mqtt.py:144 outputs/value_mqtt.py:131
 msgid "Encrypt the connection with TLS (broker port is usually 8883). Required when the broker is reachable over the internet."
-msgstr ""
+msgstr "เข้ารหัสการเชื่อมต่อด้วย TLS (พอร์ตของโบรกเกอร์มักเป็น 8883) จำเป็นเมื่อเข้าถึงโบรกเกอร์ได้ผ่านอินเทอร์เน็ต"
 
 #: outputs/on_off_neopixel_rgb.py:86
 msgid "Enter the GPIO Pin connected to your device data wire (BCM numbering)."
-msgstr ""
+msgstr "ป้อนขา GPIO ที่ต่อกับสายข้อมูลของอุปกรณ์ (เลขแบบ BCM)"
 
 #: outputs/on_off_chirpstack.py:126
 msgid "Enter the JWT token value (without Bearer prefix)"
-msgstr ""
+msgstr "ป้อนค่าโทเค็น JWT (ไม่ต้องมีคำนำหน้า Bearer)"
 
 #: outputs/on_off_chirpstack.py:232
 msgid "Execute trigger function when output switches at startup"
-msgstr ""
+msgstr "เรียกใช้ฟังก์ชันทริกเกอร์เมื่อเอาต์พุตสลับสถานะตอนเริ่มต้น"
 
 #: outputs/remote_output_on_off.py:115
 msgid "HTTP read timeout for ON/OFF commands. Must be longer than the slowest command on the remote host (e.g. if the remote command has time.sleep(15), set this to at least 20)."
-msgstr ""
+msgstr "เวลาหมดอายุการอ่าน HTTP สำหรับคำสั่งเปิด/ปิด ต้องนานกว่าคำสั่งที่ช้าที่สุดบนโฮสต์ระยะไกล (เช่น ถ้าคำสั่งระยะไกลมี time.sleep(15) ให้ตั้งอย่างน้อย 20)"
 
 #: outputs/on_off_chirpstack.py:118
 msgid "Host:port format (e.g., 127.0.0.1:8080) or http(s)://host:port"
-msgstr ""
+msgstr "รูปแบบโฮสต์:พอร์ต (เช่น 127.0.0.1:8080) หรือ http(s)://โฮสต์:พอร์ต"
 
 #: outputs/on_off_neopixel_rgb.py:93 outputs/on_off_neopixel_rgb_spi.py:85
 msgid "How many LEDs in the string?"
-msgstr ""
+msgstr "แถบไฟมี LED กี่ดวง"
 
 #: outputs/on_off_ecowitt.py:99 outputs/remote_output_on_off.py:108
 #: outputs/remote_output_pwm.py:131
 msgid "How often to query the state of the output"
-msgstr ""
+msgstr "ความถี่ในการสอบถามสถานะเอาต์พุต"
 
 #: outputs/on_off_neopixel_rgb.py:136 outputs/on_off_neopixel_rgb_spi.py:128
 msgid "How the rainbow is displayed"
-msgstr ""
+msgstr "วิธีแสดงสายรุ้ง"
 
 #: outputs/on_off_ecowitt.py:73
 msgid "ID of WFC01/WFC02/AC1100 (e.g., 11044)"
-msgstr ""
+msgstr "ID ของ WFC01/WFC02/AC1100 (เช่น 11044)"
 
 #: outputs/value_dac_mcp4728.py:164 outputs/value_gp8xxx_iic_dual_dac.py:123
 msgid "If Specified Value is selected, set the shutdown state value"
-msgstr ""
+msgstr "หากเลือกค่าที่ระบุ ให้ตั้งค่าสถานะเมื่อปิดการทำงาน"
 
 #: outputs/value_dac_mcp4728.py:145 outputs/value_gp8xxx_iic_dual_dac.py:104
 msgid "If Specified Value is selected, set the start state value"
-msgstr ""
+msgstr "หากเลือกค่าที่ระบุ ให้ตั้งค่าสถานะเมื่อเริ่มต้น"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:131
 msgid "If Specified Value to apply when turned off"
-msgstr ""
+msgstr "ค่าที่ระบุซึ่งใช้เมื่อปิด"
 
 #: outputs/pump_l298n.py:149 outputs/pump_l298n_pi5.py:137
 msgid "If a pump, the measured flow rate (ml/min) at the set Duty Cycle"
-msgstr ""
+msgstr "หากเป็นปั๊ม คืออัตราการไหลที่วัดได้ (ml/min) ที่รอบการทำงานที่ตั้งไว้"
 
 #: outputs/pwm_gpio.py:157 outputs/pwm_mqtt.py:231 outputs/pwm_pca9685.py:169
 #: outputs/pwm_python.py:294 outputs/pwm_rpi_gpio.py:144
 #: outputs/pwm_shell.py:124 outputs/remote_output_pwm.py:194
 msgid "Invert the value that is saved to the measurement database"
-msgstr ""
+msgstr "กลับค่าที่บันทึกลงฐานข้อมูลการวัด"
 
 #: outputs/pwm_gpio.py:92 outputs/pwm_mqtt.py:186 outputs/pwm_pca9685.py:122
 #: outputs/pwm_python.py:249 outputs/pwm_rpi_gpio.py:90 outputs/pwm_shell.py:79
 #: outputs/remote_output_pwm.py:151
 msgid "Last Known Value"
-msgstr ""
+msgstr "ค่าล่าสุดที่ทราบ"
 
 #: outputs/on_off_ecowitt.py:65
 msgid "Local IP address of the Ecowitt hub (e.g., 192.168.1.100)"
-msgstr ""
+msgstr "ที่อยู่ IP ภายในของฮับ Ecowitt (เช่น 192.168.1.100)"
 
 #: outputs/on_off_chirpstack.py:190
 msgid "Log connection/enqueue/confirmation notices (INFO/WARNING) for this device. Errors are always logged. Leave off in production."
-msgstr ""
+msgstr "บันทึกการแจ้งเตือนการเชื่อมต่อ/การเข้าคิว/การยืนยัน (INFO/WARNING) ของอุปกรณ์นี้ ข้อผิดพลาดจะถูกบันทึกเสมอ ควรปิดไว้ในระบบใช้งานจริง"
 
 #: outputs/on_off_mqtt_multi.py:77
 msgid "Number of channels. Save to add or remove channel rows."
-msgstr ""
+msgstr "จำนวนช่อง บันทึกเพื่อเพิ่มหรือลบแถวของช่อง"
 
 #: outputs/pwm_mqtt.py:136 outputs/value_mqtt.py:123
 msgid "Password for connecting to the server."
-msgstr ""
+msgstr "รหัสผ่านสำหรับเชื่อมต่อกับเซิร์ฟเวอร์"
 
 #: outputs/on_off_mqtt.py:178 outputs/on_off_mqtt_multi.py:150
 #: inputs/ecowitt_mqtt.py:190 inputs/mqtt_paho.py:133 inputs/mqtt_paho_json.py:149
 msgid "Password for connecting to the server. Leave blank to disable."
-msgstr ""
+msgstr "รหัสผ่านสำหรับเชื่อมต่อกับเซิร์ฟเวอร์ เว้นว่างไว้เพื่อปิดใช้งาน"
 
 #: outputs/on_off_mqtt.py:195 outputs/on_off_mqtt_multi.py:167
 #: outputs/pwm_mqtt.py:153 outputs/value_mqtt.py:140
 #: inputs/mqtt_paho.py:114 inputs/mqtt_paho_json.py:130
 msgid "Path to the CA certificate file that signed the broker certificate. Leave blank to use the system CA store (for brokers with a publicly-trusted certificate, e.g. Let's Encrypt)."
-msgstr ""
+msgstr "พาธของไฟล์ใบรับรอง CA ที่ลงนามใบรับรองของโบรกเกอร์ เว้นว่างไว้เพื่อใช้ที่เก็บ CA ของระบบ (สำหรับโบรกเกอร์ที่มีใบรับรองที่เชื่อถือได้ทั่วไป เช่น Let's Encrypt)"
 
 #: outputs/pwm_python.py:232
 msgid "Python code to execute to set the PWM duty cycle (%)"
-msgstr ""
+msgstr "โค้ด Python ที่รันเพื่อตั้งรอบการทำงาน PWM (%)"
 
 #: outputs/potentiometer_ds3502.py:68
 msgid "Round direction to the nearest step value"
-msgstr ""
+msgstr "ปัดทิศทางเป็นค่าสเต็ปที่ใกล้ที่สุด"
 
 #: outputs/pwm_mqtt.py:176
 msgid "Round the payload value to an integer."
-msgstr ""
+msgstr "ปัดค่าเพย์โหลดเป็นจำนวนเต็ม"
 
 #: outputs/on_off_sequent_8_relay_hat.py:78
 msgid "Select the board stack number when multiple boards are used"
-msgstr ""
+msgstr "เลือกหมายเลขสแต็กของบอร์ดเมื่อใช้หลายบอร์ด"
 
 #: outputs/value_dac_mcp4728.py:126
 msgid "Select the channel Gain"
-msgstr ""
+msgstr "เลือกอัตราขยายของช่อง"
 
 #: outputs/value_dac_mcp4728.py:115
 msgid "Select the channel VREF"
-msgstr ""
+msgstr "เลือก VREF ของช่อง"
 
 #: outputs/value_dac_mcp4728.py:156 outputs/value_gp8xxx_iic_dual_dac.py:115
 msgid "Select the channel shutdown state"
-msgstr ""
+msgstr "เลือกสถานะของช่องเมื่อปิดการทำงาน"
 
 #: outputs/value_dac_mcp4728.py:137 outputs/value_gp8xxx_iic_dual_dac.py:96
 msgid "Select the channel start state"
-msgstr ""
+msgstr "เลือกสถานะของช่องเมื่อเริ่มต้น"
 
 #: outputs/on_off_chirpstack.py:161
 msgid "Select the payload encoding format"
-msgstr ""
+msgstr "เลือกรูปแบบการเข้ารหัสเพย์โหลด"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:82
 msgid "Select your GP8XXX device"
-msgstr ""
+msgstr "เลือกอุปกรณ์ GP8XXX ของคุณ"
 
 #: outputs/on_off_chirpstack.py:150
 msgid "Send command as confirmed (await acknowledgment)"
-msgstr ""
+msgstr "ส่งคำสั่งแบบยืนยัน (รอการตอบรับ)"
 
 #: outputs/on_off_mqtt.py:162 outputs/on_off_mqtt_multi.py:134
 #: outputs/pwm_mqtt.py:120 outputs/value_mqtt.py:107
 #: inputs/ecowitt_mqtt.py:165 inputs/mqtt_paho.py:97 inputs/mqtt_paho_json.py:112
 msgid "Send login credentials"
-msgstr ""
+msgstr "ส่งข้อมูลเข้าสู่ระบบ"
 
 #: outputs/value_dac_mcp4728.py:93
 msgid "Set the VREF voltage"
-msgstr ""
+msgstr "ตั้งแรงดัน VREF"
 
 #: outputs/on_off_mqtt_multi.py:235
 msgid "Set the channel state when AoT starts"
-msgstr ""
+msgstr "ตั้งสถานะของช่องเมื่อ AoT เริ่มทำงาน"
 
 #: outputs/on_off_mcp23017.py:92 outputs/on_off_pcf8574.py:89
 #: outputs/on_off_pcf8575.py:89 outputs/on_off_sequent_8_relay_hat.py:111
 #: outputs/on_off_sparkfun_board_4_relays.py:92 outputs/on_off_xl9535.py:89
 msgid "Set the state of the GPIO when AoT shuts down"
-msgstr ""
+msgstr "ตั้งสถานะของ GPIO เมื่อ AoT ปิดการทำงาน"
 
 #: outputs/on_off_mcp23017.py:81 outputs/on_off_pcf8574.py:78
 #: outputs/on_off_pcf8575.py:78 outputs/on_off_sequent_8_relay_hat.py:100
 #: outputs/on_off_sparkfun_board_4_relays.py:81 outputs/on_off_xl9535.py:78
 msgid "Set the state of the GPIO when AoT starts"
-msgstr ""
+msgstr "ตั้งสถานะของ GPIO เมื่อ AoT เริ่มทำงาน"
 
 #: outputs/on_off_grove_multichannel_relay.py:153
 msgid "Set the state of the relay when AoT shuts down"
-msgstr ""
+msgstr "ตั้งสถานะของรีเลย์เมื่อ AoT ปิดการทำงาน"
 
 #: outputs/on_off_grove_multichannel_relay.py:142
 msgid "Set the state of the relay when AoT starts"
-msgstr ""
+msgstr "ตั้งสถานะของรีเลย์เมื่อ AoT เริ่มทำงาน"
 
 #: outputs/on_off_52pi_4ch.py:114
 msgid "Set the state of the relay when aot shuts down"
-msgstr ""
+msgstr "ตั้งสถานะของรีเลย์เมื่อ AoT ปิดการทำงาน"
 
 #: outputs/on_off_52pi_4ch.py:103
 msgid "Set the state of the relay when aot starts"
-msgstr ""
+msgstr "ตั้งสถานะของรีเลย์เมื่อ AoT เริ่มทำงาน"
 
 #: outputs/on_off_chirpstack.py:218
 msgid "State to apply when AoT shuts down"
-msgstr ""
+msgstr "สถานะที่ใช้เมื่อ AoT ปิดการทำงาน"
 
 #: outputs/on_off_chirpstack.py:206
 msgid "State to apply when AoT starts"
-msgstr ""
+msgstr "สถานะที่ใช้เมื่อ AoT เริ่มทำงาน"
 
 #: outputs/on_off_neopixel_rgb.py:111 outputs/on_off_neopixel_rgb_spi.py:103
 msgid "The Color when turning on in Single Color Mode, RGB format (red, green, blue), 0 - 255 each."
-msgstr ""
+msgstr "สีเมื่อเปิดในโหมดสีเดียว รูปแบบ RGB (แดง เขียว น้ำเงิน) ค่าละ 0 - 255"
 
 #: outputs/pump_l298n.py:122 outputs/pump_l298n_pi5.py:118
 msgid "The Enable pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "ขา enable ของตัวควบคุม (เลขแบบ BCM)"
 
 #: outputs/motor_stepper_bipolar_generic.py:87
 msgid "The Full Step Delay of the controller"
-msgstr ""
+msgstr "ความหน่วงแบบเต็มสเต็ปของตัวควบคุม"
 
 #: outputs/pwm_gpio.py:143
 msgid "The Herts to output the PWM signal (0 - 70,000)"
-msgstr ""
+msgstr "ความถี่เป็นเฮิรตซ์ของสัญญาณ PWM ที่ส่งออก (0 - 70,000)"
 
 #: outputs/pwm_pca9685.py:102
 msgid "The Herts to output the PWM signal (40 - 1600)"
-msgstr ""
+msgstr "ความถี่เป็นเฮิรตซ์ของสัญญาณ PWM ที่ส่งออก (40 - 1600)"
 
 #: outputs/pwm_rpi_gpio.py:130
 msgid "The Hertz to output the PWM signal"
-msgstr ""
+msgstr "ความถี่เป็นเฮิรตซ์ของสัญญาณ PWM ที่ส่งออก"
 
 #: outputs/pump_l298n.py:97 outputs/pump_l298n_pi5.py:93
 msgid "The Input Pin 1 of the controller (BCM numbering)"
-msgstr ""
+msgstr "ขาอินพุต 1 ของตัวควบคุม (เลขแบบ BCM)"
 
 #: outputs/pump_l298n.py:106 outputs/pump_l298n_pi5.py:102
 msgid "The Input Pin 2 of the controller (BCM numbering)"
-msgstr ""
+msgstr "ขาอินพุต 2 ของตัวควบคุม (เลขแบบ BCM)"
 
 #: outputs/on_off_mqtt_multi.py:109
 msgid "The MQTT topic to subscribe to for confirming each channel's operating state. Leave blank to disable status feedback."
-msgstr ""
+msgstr "หัวข้อ MQTT ที่สมัครรับเพื่อยืนยันสถานะการทำงานของแต่ละช่อง เว้นว่างไว้เพื่อปิดการตอบกลับสถานะ"
 
 #: outputs/on_off_mqtt_multi.py:101
 msgid "The MQTT topic used to publish on/off commands (control direction)."
-msgstr ""
+msgstr "หัวข้อ MQTT ที่ใช้เผยแพร่คำสั่งเปิด/ปิด (ทิศทางการควบคุม)"
 
 #: outputs/remote_output_on_off.py:125 outputs/remote_output_pwm.py:141
 msgid "The Remote AoT Output to control"
-msgstr ""
+msgstr "เอาต์พุต AoT ระยะไกลที่จะควบคุม"
 
 #: outputs/motor_stepper_uln2003.py:109
 msgid "The Step Delay of the controller"
-msgstr ""
+msgstr "ความหน่วงสเต็ปของตัวควบคุม"
 
 #: outputs/motor_stepper_bipolar_generic.py:150
 #: outputs/motor_stepper_uln2003.py:126
 msgid "The Step Resolution of the controller"
-msgstr ""
+msgstr "ความละเอียดสเต็ปของตัวควบคุม"
 
 #: outputs/motor_stepper_bipolar_generic.py:79
 msgid "The Step pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "ขาสเต็ปของตัวควบคุม (เลขแบบ BCM)"
 
 #: outputs/pump_atlas_ezo_pmp.py:139
 msgid "The actual volume (ml) that was dispensed"
-msgstr ""
+msgstr "ปริมาตรจริง (ml) ที่จ่ายออกไป"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:98
 msgid "The brightness to set, in percent (0 - 100)"
-msgstr ""
+msgstr "ความสว่างที่จะตั้ง เป็นเปอร์เซ็นต์ (0 - 100)"
 
 #: outputs/on_off_neopixel_rgb_spi.py:69
 msgid "The color (e.g 10, 0 0)"
-msgstr ""
+msgstr "สี (เช่น 10, 0 0)"
 
 #: outputs/on_off_neopixel_rgb.py:69
 msgid "The color (e.g 10, 0, 0)"
-msgstr ""
+msgstr "สี (เช่น 10, 0, 0)"
 
 #: outputs/on_off_neopixel_rgb.py:104 outputs/on_off_neopixel_rgb_spi.py:96
 msgid "The color mode when turned on"
-msgstr ""
+msgstr "โหมดสีเมื่อเปิด"
 
 #: outputs/output_spacer.py:27
 msgid "The color of the name text"
-msgstr ""
+msgstr "สีของข้อความชื่อ"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:167
 msgid "The color temperature to set, in degrees Kelvin"
-msgstr ""
+msgstr "อุณหภูมิสีที่จะตั้ง เป็นเคลวิน"
 
 #: outputs/on_off_virtual_multi.py:65 outputs/on_off_virtual_single.py:66
 msgid "The current draw of the virtual device"
-msgstr ""
+msgstr "กระแสที่ใช้ของอุปกรณ์เสมือน"
 
 #: outputs/pump_l298n.py:141 outputs/pump_l298n_pi5.py:129
 msgid "The direction to turn the motor"
-msgstr ""
+msgstr "ทิศทางการหมุนของมอเตอร์"
 
 #: outputs/pump_l298n.py:130
 msgid "The duty cycle to apply to the Enable Pin (percent, 1 - 100)"
-msgstr ""
+msgstr "รอบการทำงานที่ใช้กับขา enable (เปอร์เซ็นต์ 1 - 100)"
 
 #: outputs/pwm_gpio.py:64 outputs/pwm_mqtt.py:63 outputs/pwm_python.py:200
 #: outputs/pwm_rpi_gpio.py:62 outputs/remote_output_pwm.py:62
 msgid "The duty cycle to set"
-msgstr ""
+msgstr "รอบการทำงานที่จะตั้ง"
 
 #: outputs/remote_output_pwm.py:180
 msgid "The duty cycle to set at shutdown, if enabled"
-msgstr ""
+msgstr "รอบการทำงานที่ตั้งเมื่อปิดการทำงาน หากเปิดใช้งาน"
 
 #: outputs/remote_output_pwm.py:161
 msgid "The duty cycle to set at startup, if enabled"
-msgstr ""
+msgstr "รอบการทำงานที่ตั้งเมื่อเริ่มต้น หากเปิดใช้งาน"
 
 #: outputs/pump_gpio.py:104 outputs/pump_grove_motor_driver_v1_0.py:148
 #: outputs/pump_grove_motor_driver_v1_3.py:149 outputs/pump_mcp23017.py:115
 #: outputs/pump_pcf8574.py:106
 msgid "The fastest rate that the pump can dispense (ml/min)"
-msgstr ""
+msgstr "อัตราที่เร็วที่สุดที่ปั๊มจ่ายได้ (ml/min)"
 
 #: outputs/on_off_mqtt.py:60 outputs/on_off_mqtt_multi.py:85
 #: outputs/pwm_mqtt.py:80 outputs/value_mqtt.py:59
 msgid "The hostname of the MQTT server"
-msgstr ""
+msgstr "ชื่อโฮสต์ของเซิร์ฟเวอร์ MQTT"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:91 outputs/on_off_kasa_rgb_bulbs.py:114
 #: outputs/on_off_kasa_rgb_bulbs.py:137 outputs/on_off_kasa_rgb_bulbs.py:160
 #: outputs/on_off_kasa_rgb_bulbs.py:183
 msgid "The hsv transition period"
-msgstr ""
+msgstr "ช่วงเปลี่ยนผ่าน HSV"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:121
 msgid "The hue to set, in degrees (0 - 360)"
-msgstr ""
+msgstr "เฉดสีที่จะตั้ง เป็นองศา (0 - 360)"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:190
 msgid "The hue, saturation, brightness to set, e.g. \"200, 20, 50\""
-msgstr ""
+msgstr "เฉดสี ความอิ่มตัว และความสว่างที่จะตั้ง เช่น \"200, 20, 50\""
 
 #: outputs/on_off_mqtt.py:85 outputs/on_off_mqtt_multi.py:119
 #: outputs/pwm_mqtt.py:105 outputs/value_mqtt.py:84
 msgid "The keepalive timeout value for the client. Set to 0 to disable."
-msgstr ""
+msgstr "ค่าหมดเวลา keepalive ของไคลเอนต์ ตั้งเป็น 0 เพื่อปิดใช้งาน"
 
 #: outputs/on_off_neopixel_rgb.py:125 outputs/on_off_neopixel_rgb_spi.py:117
 msgid "The maximum brightness of LEDs in Rainbow Mode (1 - 255)"
-msgstr ""
+msgstr "ความสว่างสูงสุดของ LED ในโหมดสายรุ้ง (1 - 255)"
 
 #: outputs/pump_gpio.py:112 outputs/pump_mcp23017.py:123
 #: outputs/pump_pcf8574.py:114
 msgid "The minimum duration the pump should be turned on for every 60 second period"
-msgstr ""
+msgstr "ระยะเวลาขั้นต่ำที่ปั๊มควรเปิดในทุกช่วง 60 วินาที"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:156
 msgid "The minimum duration the pump turns on for every 60 second period (only used for Specify Flow Rate mode)."
-msgstr ""
+msgstr "ระยะเวลาขั้นต่ำที่ปั๊มเปิดในทุกช่วง 60 วินาที (ใช้เฉพาะโหมดระบุอัตราการไหล)"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:121
 #: outputs/pump_grove_motor_driver_v1_3.py:122
 msgid "The motor output that determines the speed"
-msgstr ""
+msgstr "เอาต์พุตมอเตอร์ที่กำหนดความเร็ว"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:171
 msgid "The new I2C to set the sensor to"
-msgstr ""
+msgstr "ที่อยู่ I2C ใหม่ที่จะตั้งให้เซนเซอร์"
 
 #: outputs/on_off_mqtt_multi.py:205
 msgid "The payload published to the Control Topic to turn this channel OFF."
-msgstr ""
+msgstr "เพย์โหลดที่เผยแพร่ไปยังหัวข้อควบคุมเพื่อปิดช่องนี้"
 
 #: outputs/on_off_mqtt_multi.py:197
 msgid "The payload published to the Control Topic to turn this channel ON."
-msgstr ""
+msgstr "เพย์โหลดที่เผยแพร่ไปยังหัวข้อควบคุมเพื่อเปิดช่องนี้"
 
 #: outputs/on_off_mqtt.py:109
 msgid "The payload to send when turned off"
-msgstr ""
+msgstr "เพย์โหลดที่ส่งเมื่อปิด"
 
 #: outputs/on_off_mqtt.py:101
 msgid "The payload to send when turned on"
-msgstr ""
+msgstr "เพย์โหลดที่ส่งเมื่อเปิด"
 
 #: outputs/on_off_kasa_hs300.py:79 outputs/on_off_kasa_kp303.py:79
 msgid "The period between checking if connected and output states."
-msgstr ""
+msgstr "ช่วงเวลาระหว่างการตรวจสอบการเชื่อมต่อและสถานะเอาต์พุต"
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:83 outputs/on_off_kasa_kp303_0_4_2.py:83
 #: outputs/on_off_kasa_plugs.py:84 outputs/on_off_kasa_rgb_bulbs.py:249
 msgid "The period between checking if connected and output states. 0 disables."
-msgstr ""
+msgstr "ช่วงเวลาระหว่างการตรวจสอบการเชื่อมต่อและสถานะเอาต์พุต 0 คือปิดใช้งาน"
 
 #: outputs/motor_stepper_uln2003.py:74
 msgid "The pin (BCM numbering) connected to IN1 of the ULN2003"
-msgstr ""
+msgstr "ขา (เลขแบบ BCM) ที่ต่อกับ IN1 ของ ULN2003"
 
 #: outputs/motor_stepper_uln2003.py:83
 msgid "The pin (BCM numbering) connected to IN2 of the ULN2003"
-msgstr ""
+msgstr "ขา (เลขแบบ BCM) ที่ต่อกับ IN2 ของ ULN2003"
 
 #: outputs/motor_stepper_uln2003.py:92
 msgid "The pin (BCM numbering) connected to IN3 of the ULN2003"
-msgstr ""
+msgstr "ขา (เลขแบบ BCM) ที่ต่อกับ IN3 ของ ULN2003"
 
 #: outputs/motor_stepper_uln2003.py:101
 msgid "The pin (BCM numbering) connected to IN4 of the ULN2003"
-msgstr ""
+msgstr "ขา (เลขแบบ BCM) ที่ต่อกับ IN4 ของ ULN2003"
 
 #: outputs/on_off_mqtt.py:68 outputs/on_off_mqtt_multi.py:93
 #: outputs/pwm_mqtt.py:88 outputs/value_mqtt.py:67
 msgid "The port of the MQTT server"
-msgstr ""
+msgstr "พอร์ตของเซิร์ฟเวอร์ MQTT"
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:92 outputs/on_off_kasa_kp303_0_4_2.py:92
 #: outputs/on_off_kasa_plugs.py:93 outputs/on_off_kasa_rgb_bulbs.py:258
 msgid "The port to start the asyncio RPC server. Must be unique from other Kasa Outputs."
-msgstr ""
+msgstr "พอร์ตที่ใช้เริ่มเซิร์ฟเวอร์ asyncio RPC ต้องไม่ซ้ำกับเอาต์พุต Kasa อื่น"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:144
 msgid "The saturation to set, in percent (0 - 100)"
-msgstr ""
+msgstr "ความอิ่มตัวที่จะตั้ง เป็นเปอร์เซ็นต์ (0 - 100)"
 
 #: outputs/on_off_neopixel_rgb.py:118 outputs/on_off_neopixel_rgb_spi.py:110
 msgid "The speed to change colors in Rainbow Mode"
-msgstr ""
+msgstr "ความเร็วในการเปลี่ยนสีในโหมดสายรุ้ง"
 
 #: outputs/on_off_52pi_4ch.py:125 outputs/on_off_gpio.py:92
 #: outputs/on_off_grove_multichannel_relay.py:164
@@ -31261,48 +31269,48 @@ msgstr ""
 #: outputs/on_off_sparkfun_board_4_relays.py:103 outputs/on_off_xl9535.py:100
 #: outputs/pump_gpio.py:96
 msgid "The state of the GPIO that corresponds to an On state"
-msgstr ""
+msgstr "สถานะของ GPIO ที่ตรงกับสถานะเปิด"
 
 #: outputs/pump_mcp23017.py:107 outputs/pump_pcf8574.py:98
 msgid "The state of the output channel that corresponds to the pump being on"
-msgstr ""
+msgstr "สถานะของช่องเอาต์พุตที่ตรงกับการเปิดปั๊ม"
 
 #: outputs/on_off_mqtt.py:76 outputs/pwm_mqtt.py:96 outputs/value_mqtt.py:75
 msgid "The topic to publish with"
-msgstr ""
+msgstr "หัวข้อที่ใช้เผยแพร่"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:206 outputs/on_off_kasa_rgb_bulbs.py:222
 msgid "The transition period"
-msgstr ""
+msgstr "ช่วงเปลี่ยนผ่าน"
 
 #: outputs/value_mqtt.py:100
 msgid "The value to send when an Off command is given"
-msgstr ""
+msgstr "ค่าที่ส่งเมื่อมีคำสั่งปิด"
 
 #: outputs/pump_atlas_ezo_pmp.py:124
 msgid "The volume (ml) that is instructed to be dispensed"
-msgstr ""
+msgstr "ปริมาตร (ml) ที่สั่งให้จ่าย"
 
 #: outputs/pump_gpio.py:71 outputs/pump_mcp23017.py:83
 #: outputs/pump_pcf8574.py:82
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately."
-msgstr ""
+msgstr "เพื่อจ่ายปริมาตรที่กำหนดได้แม่นยำ ต้องตั้งค่าตัวเลือกต่อไปนี้ให้ถูกต้อง ในการหาอัตราการไหลของปั๊ม ให้ไล่อากาศออกจากสายของเหลวก่อน จากนั้นเปิดปั๊ม 60 วินาทีแล้วเก็บของเหลวที่จ่ายออกมา สุดท้ายวัดปริมาณของเหลวที่จ่ายแล้วป้อนเป็น ml ลงในช่องอัตราที่เร็วที่สุด (ml/min) ปั๊มของคุณควรได้รับการสอบเทียบให้จ่ายปริมาตรได้แม่นยำแล้ว"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:95
 #: outputs/pump_grove_motor_driver_v1_3.py:96
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately. Since Peristaltic Pump Output controllers are capable of accepting multiple different dispersal value types, Default Dispersal Method must be set in order to specify whether the peristaltic pump should output for a duration or a specific volume when other controllers (such as PID controllers) send a value instructing it to dispense."
-msgstr ""
+msgstr "เพื่อจ่ายปริมาตรที่กำหนดได้แม่นยำ ต้องตั้งค่าตัวเลือกต่อไปนี้ให้ถูกต้อง ในการหาอัตราการไหลของปั๊ม ให้ไล่อากาศออกจากสายของเหลวก่อน จากนั้นเปิดปั๊ม 60 วินาทีแล้วเก็บของเหลวที่จ่ายออกมา สุดท้ายวัดปริมาณของเหลวที่จ่ายแล้วป้อนเป็น ml ลงในช่องอัตราที่เร็วที่สุด (ml/min) ปั๊มของคุณควรได้รับการสอบเทียบให้จ่ายปริมาตรได้แม่นยำแล้ว เนื่องจากตัวควบคุมเอาต์พุตปั๊มเพอริสตัลติกรับค่าการจ่ายได้หลายประเภท จึงต้องตั้งวิธีการจ่ายเริ่มต้นเพื่อระบุว่าปั๊มเพอริสตัลติกควรทำงานตามระยะเวลาหรือตามปริมาตรที่กำหนด เมื่อตัวควบคุมอื่น (เช่น ตัวควบคุม PID) ส่งค่าสั่งให้จ่าย"
 
 #: outputs/on_off_mqtt.py:93 outputs/on_off_mqtt_multi.py:127
 #: outputs/pwm_mqtt.py:113 outputs/value_mqtt.py:92
 msgid "Unique client ID for connecting to the MQTT server"
-msgstr ""
+msgstr "ID ไคลเอนต์ที่ไม่ซ้ำสำหรับเชื่อมต่อกับเซิร์ฟเวอร์ MQTT"
 
 #: outputs/on_off_mqtt.py:205 outputs/on_off_mqtt_multi.py:177
 #: outputs/pwm_mqtt.py:163 outputs/value_mqtt.py:150
 #: inputs/ecowitt_mqtt.py:198 inputs/mqtt_paho.py:141 inputs/mqtt_paho_json.py:157
 msgid "Use websockets to connect to the server."
-msgstr ""
+msgstr "ใช้ websockets เพื่อเชื่อมต่อกับเซิร์ฟเวอร์"
 
 #: outputs/pwm_gpio.py:91 outputs/pwm_gpio.py:112 outputs/pwm_mqtt.py:185
 #: outputs/pwm_mqtt.py:206 outputs/pwm_pca9685.py:121
@@ -31311,112 +31319,112 @@ msgstr ""
 #: outputs/pwm_rpi_gpio.py:110 outputs/pwm_shell.py:78 outputs/pwm_shell.py:99
 #: outputs/remote_output_pwm.py:150 outputs/remote_output_pwm.py:170
 msgid "User Set Value"
-msgstr ""
+msgstr "ค่าที่ผู้ใช้กำหนด"
 
 #: outputs/on_off_mqtt_multi.py:222
 msgid "When this exact value is received on the Status Topic, the channel is marked OFF. Leave blank to disable OFF detection for this channel."
-msgstr ""
+msgstr "เมื่อได้รับค่านี้ตรงตัวบนหัวข้อสถานะ ช่องจะถูกทำเครื่องหมายเป็นปิด เว้นว่างไว้เพื่อปิดการตรวจจับสถานะปิดของช่องนี้"
 
 #: outputs/on_off_mqtt_multi.py:213
 msgid "When this exact value is received on the Status Topic, the channel is marked ON. Leave blank to disable ON detection for this channel."
-msgstr ""
+msgstr "เมื่อได้รับค่านี้ตรงตัวบนหัวข้อสถานะ ช่องจะถูกทำเครื่องหมายเป็นเปิด เว้นว่างไว้เพื่อปิดการตรวจจับสถานะเปิดของช่องนี้"
 
 #: outputs/on_off_ecowitt.py:92
 msgid "When turning on, open valve to this percent (0-100)"
-msgstr ""
+msgstr "เมื่อเปิด ให้เปิดวาล์วถึงเปอร์เซ็นต์นี้ (0-100)"
 
 #: outputs/on_off_neopixel_rgb.py:62 outputs/on_off_neopixel_rgb_spi.py:62
 msgid "Which LED in the strip to change"
-msgstr ""
+msgstr "LED ดวงใดในแถบที่จะเปลี่ยน"
 
 #: outputs/on_off_chirpstack.py:169
 msgid "e.g., 010110 (Hex) or JSON string"
-msgstr ""
+msgstr "เช่น 010110 (Hex) หรือสตริง JSON"
 
 #: outputs/on_off_chirpstack.py:177
 msgid "e.g., 010210 (Hex) or JSON string"
-msgstr ""
+msgstr "เช่น 010210 (Hex) หรือสตริง JSON"
 
 
 #: aot_flask/templates/modals/geo_settings_modal.html:171
 msgid "Max Site Polygons"
-msgstr ""
+msgstr "จำนวนรูปหลายเหลี่ยมของไซต์สูงสุด"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:172
 msgid "Max Zone Polygons"
-msgstr ""
+msgstr "จำนวนรูปหลายเหลี่ยมของโซนสูงสุด"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:173
 msgid "Max Device Polygons"
-msgstr ""
+msgstr "จำนวนรูปหลายเหลี่ยมของอุปกรณ์สูงสุด"
 
 #: inputs/ecowitt_mqtt.py:140 inputs/mqtt_paho_json.py:87
 msgid "Topic"
-msgstr ""
+msgstr "หัวข้อ"
 
 #: inputs/ecowitt_mqtt.py:141 inputs/mqtt_paho_json.py:88
 msgid "The topic to subscribe to"
-msgstr ""
+msgstr "หัวข้อที่จะสมัครรับ"
 
 #: inputs/ecowitt_mqtt.py:158 inputs/mqtt_paho.py:90 inputs/mqtt_paho_json.py:105
 msgid "Unique client ID for connecting to the server"
-msgstr ""
+msgstr "ID ไคลเอนต์ที่ไม่ซ้ำสำหรับเชื่อมต่อกับเซิร์ฟเวอร์"
 
 #: inputs/ecowitt_mqtt.py:164 inputs/mqtt_paho.py:96 inputs/mqtt_paho_json.py:111
 msgid "Use Login"
-msgstr ""
+msgstr "ใช้การเข้าสู่ระบบ"
 
 #: inputs/ecowitt_mqtt.py:171 inputs/mqtt_paho.py:103 inputs/mqtt_paho_json.py:118
 msgid "Use TLS"
-msgstr ""
+msgstr "ใช้ TLS"
 
 #: inputs/ecowitt_mqtt.py:174 inputs/mqtt_paho.py:106 inputs/mqtt_paho_json.py:122
 msgid "Encrypt the connection to the broker with TLS"
-msgstr ""
+msgstr "เข้ารหัสการเชื่อมต่อกับโบรกเกอร์ด้วย TLS"
 
 #: inputs/ecowitt_mqtt.py:197 inputs/mqtt_paho.py:140 inputs/mqtt_paho_json.py:156
 msgid "Use Websockets"
-msgstr ""
+msgstr "ใช้ Websockets"
 
 #: inputs/ecowitt_mqtt.py:216 inputs/mqtt_paho_json.py:175
 msgid "JMESPATH Expression"
-msgstr ""
+msgstr "นิพจน์ JMESPATH"
 
 #: inputs/ecowitt_mqtt.py:217 inputs/mqtt_paho_json.py:176
 msgid "JMESPATH expression to find value in JSON response"
-msgstr ""
+msgstr "นิพจน์ JMESPATH สำหรับหาค่าในการตอบกลับ JSON"
 
 #: inputs/mqtt_paho.py:159
 msgid "Subscription Topic"
-msgstr ""
+msgstr "หัวข้อการสมัครรับ"
 
 #: inputs/mqtt_paho.py:160
 msgid "The MQTT topic to subscribe to"
-msgstr ""
+msgstr "หัวข้อ MQTT ที่จะสมัครรับ"
 
 #: outputs/on_off_gpio.py:88
 msgid "HIGH"
-msgstr ""
+msgstr "สูง"
 
 #: outputs/on_off_gpio.py:89
 msgid "LOW"
-msgstr ""
+msgstr "ต่ำ"
 
 #: aot_flask/utils/utils_input.py
 msgid "All measurements must have a name and unit/measurement set"
-msgstr ""
+msgstr "การวัดทั้งหมดต้องมีชื่อและหน่วย/ปริมาณที่ตั้งไว้"
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller and is running in the background."
-msgstr ""
+msgstr "ส่งคำสั่งไปยังตัวควบคุม {controller} แล้วและกำลังทำงานในเบื้องหลัง"
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller."
-msgstr ""
+msgstr "ส่งคำสั่งไปยังตัวควบคุม {controller} แล้ว"
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller. Returned: {returned}"
-msgstr ""
+msgstr "ส่งคำสั่งไปยังตัวควบคุม {controller} แล้ว ผลลัพธ์: {returned}"
 
 msgid "Current position"
 msgstr "ตำแหน่งปัจจุบัน"
@@ -31429,327 +31437,327 @@ msgstr "หลายหลังเชื่อมต่อ"
 
 #: aot/ai/services/intent_resolver.py
 msgid "valves"
-msgstr ""
+msgstr "วาล์ว"
 
 #: aot/ai/services/intent_resolver.py
 msgid "pumps"
-msgstr ""
+msgstr "ปั๊ม"
 
 #: aot/ai/services/intent_resolver.py
 msgid "motors"
-msgstr ""
+msgstr "มอเตอร์"
 
 #: aot/ai/services/intent_resolver.py
 msgid "lights"
-msgstr ""
+msgstr "ไฟ"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "New Camera"
-msgstr ""
+msgstr "กล้องใหม่"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error adding camera"
-msgstr ""
+msgstr "เกิดข้อผิดพลาดในการเพิ่มกล้อง"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error updating camera"
-msgstr ""
+msgstr "เกิดข้อผิดพลาดในการอัปเดตกล้อง"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error deleting camera"
-msgstr ""
+msgstr "เกิดข้อผิดพลาดในการลบกล้อง"
 
 #: aot/aot_flask/utils/utils_function.py
 msgid "Execute All"
-msgstr ""
+msgstr "รันทั้งหมด"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Humidify"
-msgstr ""
+msgstr "เพิ่มความชื้น"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Dehumidify"
-msgstr ""
+msgstr "ลดความชื้น"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Enrichment"
-msgstr ""
+msgstr "เติม CO2"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Conservation"
-msgstr ""
+msgstr "คงสภาพ"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Emergency"
-msgstr ""
+msgstr "ฉุกเฉิน"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Partial Control"
-msgstr ""
+msgstr "ควบคุมบางส่วน"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Natural Ventilation"
-msgstr ""
+msgstr "ระบายอากาศตามธรรมชาติ"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Target Unattainable"
-msgstr ""
+msgstr "ไม่สามารถบรรลุเป้าหมาย"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Fogger"
-msgstr ""
+msgstr "เครื่องพ่นหมอก"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Injector"
-msgstr ""
+msgstr "ตัวฉีด CO2"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Water (VPD)"
-msgstr ""
+msgstr "น้ำ (VPD)"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Light Level"
-msgstr ""
+msgstr "ระดับแสง"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Required"
-msgstr ""
+msgstr "จำเป็น"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start date/time, end date/time, start setpoint"
-msgstr ""
+msgstr "วันที่/เวลาเริ่ม วันที่/เวลาสิ้นสุด จุดเป้าหมายเริ่มต้น"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Invalid Date/Time format"
-msgstr ""
+msgstr "รูปแบบวันที่/เวลาไม่ถูกต้อง"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "YYYY/MM/DD HH:MM:SS"
-msgstr ""
+msgstr "ปปปป/ดด/วว ชช:นน:ทท"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start time, end time, start setpoint"
-msgstr ""
+msgstr "เวลาเริ่ม เวลาสิ้นสุด จุดเป้าหมายเริ่มต้น"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Duration must be positive"
-msgstr ""
+msgstr "ระยะเวลาต้องเป็นค่าบวก"
 
 #: aot/inputs_gis/gis_sentinelhub.py
 msgid "index"
-msgstr ""
+msgstr "ดัชนี"
 
 #: aot/utils/calendar_event_format.py
 msgid "Setting"
-msgstr ""
+msgstr "การตั้งค่า"
 
 #: aot/utils/log_reader.py
 msgid "Daemon"
-msgstr ""
+msgstr "ดีมอน"
 
 #: aot/utils/log_reader.py
 msgid "Daemon (PID settings)"
-msgstr ""
+msgstr "ดีมอน (การตั้งค่า PID)"
 
 #: aot/utils/log_reader.py
 msgid "Daemon keepup"
-msgstr ""
+msgstr "ตัวดูแลดีมอน"
 
 #: aot/utils/log_reader.py
 msgid "Web app"
-msgstr ""
+msgstr "เว็บแอป"
 
 #: aot/utils/log_reader.py
 msgid "Web login"
-msgstr ""
+msgstr "การเข้าสู่ระบบเว็บ"
 
 #: aot/utils/log_reader.py
 msgid "Web access"
-msgstr ""
+msgstr "การเข้าถึงเว็บ"
 
 #: aot/utils/log_reader.py
 msgid "Web error"
-msgstr ""
+msgstr "ข้อผิดพลาดของเว็บ"
 
 #: aot/utils/log_reader.py
 msgid "Web"
-msgstr ""
+msgstr "เว็บ"
 
 #: aot/utils/log_reader.py
 msgid "Nginx"
-msgstr ""
+msgstr "Nginx"
 
 #: aot/utils/log_reader.py
 msgid "Import settings"
-msgstr ""
+msgstr "นำเข้าการตั้งค่า"
 
 #: aot/utils/log_reader.py
 msgid "AoT restore"
-msgstr ""
+msgstr "การกู้คืน AoT"
 
 #: aot/utils/log_reader.py
 msgid "AoT upgrade"
-msgstr ""
+msgstr "การอัปเกรด AoT"
 
 #: aot/utils/log_reader.py
 msgid "Unknown log source"
-msgstr ""
+msgstr "ไม่รู้จักแหล่งบันทึก"
 
 #: aot/utils/log_reader.py
 msgid "Timed out reading this log source"
-msgstr ""
+msgstr "หมดเวลาขณะอ่านแหล่งบันทึกนี้"
 
 #: aot/services/device_references.py
 msgid "%(kind)s '%(name)s'"
-msgstr ""
+msgstr "%(kind)s \"%(name)s\""
 
 #: aot/services/device_references.py
 msgid "%(kind)s of '%(parent)s'"
-msgstr ""
+msgstr "%(kind)s ของ \"%(parent)s\""
 
 #: aot/services/device_references.py
 msgid "%(list)s and %(count)d more"
-msgstr ""
+msgstr "%(list)s และอีก %(count)d รายการ"
 
 #: aot/services/device_references.py
 msgid "Cannot delete '%(device)s' — it is still used by: %(referrers)s. Remove or repoint those references first."
-msgstr ""
+msgstr "ลบ \"%(device)s\" ไม่ได้ — ยังมีการใช้งานโดย: %(referrers)s ให้เอาการอ้างอิงเหล่านั้นออกหรือเปลี่ยนเป้าหมายก่อน"
 
 #: aot/services/resolvers/device_resolver.py
 msgid "no tab"
-msgstr ""
+msgstr "ไม่มีแท็บ"
 
 #: aot/services/resolvers/device_resolver.py
 msgid "More than one %(kind)s is named '%(name)s' (tabs: %(tabs)s). Say which one you mean, or use its exact id."
-msgstr ""
+msgstr "มี %(kind)s มากกว่าหนึ่งรายการชื่อ \"%(name)s\" (แท็บ: %(tabs)s) โปรดระบุว่าหมายถึงรายการใด หรือใช้ id ที่ถูกต้อง"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No device was given."
-msgstr ""
+msgstr "ไม่ได้ระบุอุปกรณ์"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "That device no longer exists."
-msgstr ""
+msgstr "ไม่มีอุปกรณ์นี้อีกแล้ว"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(kind)s entries have no connection settings to change."
-msgstr ""
+msgstr "รายการ %(kind)s ไม่มีการตั้งค่าการเชื่อมต่อให้เปลี่ยน"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s must be a number."
-msgstr ""
+msgstr "%(field)s ต้องเป็นตัวเลข"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No changes were submitted."
-msgstr ""
+msgstr "ไม่ได้ส่งการเปลี่ยนแปลงใดๆ"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "'%(field)s' is not a connection setting of this device."
-msgstr ""
+msgstr "\"%(field)s\" ไม่ใช่การตั้งค่าการเชื่อมต่อของอุปกรณ์นี้"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is fixed by this device's driver and cannot be changed."
-msgstr ""
+msgstr "%(field)s ถูกกำหนดโดยไดรเวอร์ของอุปกรณ์นี้และเปลี่ยนไม่ได้"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is not a connection setting."
-msgstr ""
+msgstr "%(field)s ไม่ใช่การตั้งค่าการเชื่อมต่อ"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "The device is saved but stayed off. Turn it back on from its settings page."
-msgstr ""
+msgstr "บันทึกอุปกรณ์แล้วแต่ยังคงปิดอยู่ เปิดอีกครั้งจากหน้าการตั้งค่าของอุปกรณ์"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Connection settings changed (hardware swap)."
-msgstr ""
+msgstr "เปลี่ยนการตั้งค่าการเชื่อมต่อแล้ว (เปลี่ยนฮาร์ดแวร์)"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Replaced: %(name)s"
-msgstr ""
+msgstr "แทนที่แล้ว: %(name)s"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Browsed the tool list"
-msgstr ""
+msgstr "เรียกดูรายการเครื่องมือ"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Checked pending approvals"
-msgstr ""
+msgstr "ตรวจสอบรายการรออนุมัติ"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Answered an approval request"
-msgstr ""
+msgstr "ตอบคำขออนุมัติ"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up devices"
-msgstr ""
+msgstr "ค้นหาอุปกรณ์"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Read sensor values"
-msgstr ""
+msgstr "อ่านค่าเซนเซอร์"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up functions and controllers"
-msgstr ""
+msgstr "ค้นหาฟังก์ชันและตัวควบคุม"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the schedule"
-msgstr ""
+msgstr "ค้นหาตารางเวลา"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up notes and knowledge"
-msgstr ""
+msgstr "ค้นหาโน้ตและความรู้"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the map and zones"
-msgstr ""
+msgstr "ค้นหาแผนที่และโซน"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up device definitions"
-msgstr ""
+msgstr "ค้นหานิยามอุปกรณ์"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up AI settings and system status"
-msgstr ""
+msgstr "ค้นหาการตั้งค่า AI และสถานะระบบ"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked something up"
-msgstr ""
+msgstr "ค้นหาบางอย่าง"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Made a change"
-msgstr ""
+msgstr "ทำการเปลี่ยนแปลง"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a recurring operation. Should I set it up as a repeating automation (a Function), or reserve it just this once?"
-msgstr ""
+msgstr "ดูเหมือนเป็นการดำเนินการที่เกิดซ้ำ ให้ตั้งเป็นระบบอัตโนมัติแบบทำซ้ำ (ฟังก์ชัน) หรือจองเพียงครั้งนี้ครั้งเดียว"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Repeating automation (Function)"
-msgstr ""
+msgstr "ระบบอัตโนมัติแบบทำซ้ำ (ฟังก์ชัน)"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Just this once"
-msgstr ""
+msgstr "เพียงครั้งนี้ครั้งเดียว"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a condition-based operation. Should I set it up as a conditional automation (a Function), or reserve it at a fixed time?"
-msgstr ""
+msgstr "ดูเหมือนเป็นการดำเนินการตามเงื่อนไข ให้ตั้งเป็นระบบอัตโนมัติตามเงื่อนไข (ฟังก์ชัน) หรือจองในเวลาที่กำหนดตายตัว"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Conditional automation (Function)"
-msgstr ""
+msgstr "ระบบอัตโนมัติตามเงื่อนไข (ฟังก์ชัน)"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Fixed-time reservation"
-msgstr ""
+msgstr "การจองเวลาตายตัว"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "h"
-msgstr ""
+msgstr "ชม."
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "s"
-msgstr ""
+msgstr "วิ"
 
 #: aot_flask/utils/utils_action.py
 msgid "Action added"
@@ -31853,15 +31861,15 @@ msgstr "แก้ไข ทริกเกอร์"
 
 #: aot_flask/utils/utils_function.py
 msgid "All actions executed"
-msgstr ""
+msgstr "ดำเนินการแอ็กชันทั้งหมดแล้ว"
 
 #: config/__init__.py
 msgid "with Timestamp"
-msgstr ""
+msgstr "พร้อมการประทับเวลา"
 
 #: actions/create_log_line.py
 msgid "Daemon Log Line"
-msgstr ""
+msgstr "บรรทัดบันทึกของดีมอน"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Env Coordinator"
@@ -31870,416 +31878,425 @@ msgstr "การควบคุมสภาพแวดล้อมแบบบ
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Coordinates the actuators of the linked facility to optimise photosynthesis. VPD is the primary control target; temperature and humidity act as safety constraints. Actuators and sensors come from the linked facility. External environment data (outdoor temperature, humidity, wind, rain, solar, CO₂) comes from the facility's outdoor sensors, or optionally from the External Environment Context Collector function."
 msgstr ""
+"ประสานงานแอคชูเอเตอร์ของสถานที่ที่เชื่อมโยงเพื่อเพิ่มประสิทธิภาพการสังเคราะห์แสง"
+" VPD เป็นเป้าหมายควบคุมหลัก "
+"ส่วนอุณหภูมิและความชื้นเป็นข้อจำกัดด้านความปลอดภัย "
+"แอคชูเอเตอร์และเซนเซอร์มาจากสถานที่ที่เชื่อมโยง ข้อมูลสภาพแวดล้อมภายนอก "
+"(อุณหภูมิภายนอก ความชื้น ลม ฝน รังสีแสงอาทิตย์ CO₂) "
+"มาจากเซนเซอร์ภายนอกของสถานที่ "
+"หรือจากฟังก์ชันตัวรวบรวมบริบทสภาพแวดล้อมภายนอกหากเลือกใช้"
 
 #: aot_flask/static/js/common/aot-scale-input.js
 msgid "These values do not match any step — see them under [Advanced]."
-msgstr ""
+msgstr "ค่าเหล่านี้ไม่ตรงกับขั้นใดเลย — ดูได้ที่ [ขั้นสูง]"
 
 #: aot_flask/routes_mcp_auth.py:64
 #: aot_flask/routes_mcp_auth.py:128
 msgid "Your permissions do not allow this action"
-msgstr ""
+msgstr "สิทธิ์ของคุณไม่อนุญาตการดำเนินการนี้"
 
 #: aot_flask/routes_mcp_auth.py:86
 msgid "The authorization server address must start with https:// (http only for localhost)."
-msgstr ""
+msgstr "ที่อยู่ของเซิร์ฟเวอร์การให้สิทธิ์ต้องขึ้นต้นด้วย https:// (http ใช้ได้เฉพาะ localhost)"
 
 #: aot_flask/routes_mcp_auth.py:88
 msgid "The public MCP address must be a full address with a path, such as https://farm.example.com/mcp."
-msgstr ""
+msgstr "ที่อยู่ MCP สาธารณะต้องเป็นที่อยู่เต็มที่มีพาธ เช่น https://farm.example.com/mcp"
 
 #: aot_flask/routes_mcp_auth.py:90
 msgid "The public web address must be a full address such as https://farm.example.com."
-msgstr ""
+msgstr "ที่อยู่เว็บสาธารณะต้องเป็นที่อยู่เต็ม เช่น https://farm.example.com"
 
 #: aot_flask/routes_mcp_auth.py:93
 msgid "To turn on central authentication, enter both the authorization server address and the public MCP address."
-msgstr ""
+msgstr "หากต้องการเปิดการยืนยันตัวตนส่วนกลาง ให้ป้อนทั้งที่อยู่เซิร์ฟเวอร์การให้สิทธิ์และที่อยู่ MCP สาธารณะ"
 
 #: aot_flask/routes_mcp_auth.py:118
 msgid "MCP authentication settings saved."
-msgstr ""
+msgstr "บันทึกการตั้งค่าการยืนยันตัวตน MCP แล้ว"
 
 #: aot_flask/routes_mcp_auth.py:137
 msgid "Authorization server"
-msgstr ""
+msgstr "เซิร์ฟเวอร์การให้สิทธิ์"
 
 #: aot_flask/routes_mcp_auth.py:138
 msgid "Public MCP address"
-msgstr ""
+msgstr "ที่อยู่ MCP สาธารณะ"
 
 #: aot_flask/routes_mcp_auth.py:139
 msgid "Authorization server metadata"
-msgstr ""
+msgstr "เมทาดาทาของเซิร์ฟเวอร์การให้สิทธิ์"
 
 #: aot_flask/routes_mcp_auth.py:140
 msgid "Signing keys"
-msgstr ""
+msgstr "คีย์ลงนาม"
 
 #: aot_flask/routes_mcp_auth.py:141
 msgid "Account linking"
-msgstr ""
+msgstr "การเชื่อมโยงบัญชี"
 
 #: aot_flask/routes_mcp_auth.py:153
 msgid "Account linking is not set up yet. Ask an administrator to finish the MCP authentication settings."
-msgstr ""
+msgstr "ยังไม่ได้ตั้งค่าการเชื่อมโยงบัญชี โปรดให้ผู้ดูแลระบบตั้งค่าการยืนยันตัวตน MCP ให้เสร็จ"
 
 #: aot_flask/routes_mcp_auth.py:170
 msgid "The account link request expired or does not match. Try linking again."
-msgstr ""
+msgstr "คำขอเชื่อมโยงบัญชีหมดอายุหรือไม่ตรงกัน ลองเชื่อมโยงอีกครั้ง"
 
 #: aot_flask/routes_mcp_auth.py:173
 msgid "The authorization server did not approve the account link."
-msgstr ""
+msgstr "เซิร์ฟเวอร์การให้สิทธิ์ไม่อนุมัติการเชื่อมโยงบัญชี"
 
 #: aot_flask/routes_mcp_auth.py:182
 #, python-format
 msgid "Could not link the account: %(err)s"
-msgstr ""
+msgstr "เชื่อมโยงบัญชีไม่ได้: %(err)s"
 
 #: aot_flask/routes_mcp_auth.py:186
 msgid "Your account is linked. AI connections signed in with this account now act as you."
-msgstr ""
+msgstr "เชื่อมโยงบัญชีของคุณแล้ว การเชื่อมต่อ AI ที่ลงชื่อเข้าใช้ด้วยบัญชีนี้จะดำเนินการในนามของคุณ"
 
 #: aot_flask/routes_mcp_auth.py:202
 msgid "Your account is unlinked. AI connections signed in with it can no longer act here."
-msgstr ""
+msgstr "ยกเลิกการเชื่อมโยงบัญชีของคุณแล้ว การเชื่อมต่อ AI ที่ลงชื่อเข้าใช้ด้วยบัญชีนั้นจะดำเนินการที่นี่ไม่ได้อีก"
 
 #: tools/mcp_central.py:320
 msgid "The authorization server address is empty or not https."
-msgstr ""
+msgstr "ที่อยู่ของเซิร์ฟเวอร์การให้สิทธิ์ว่างเปล่าหรือไม่ใช่ https"
 
 #: tools/mcp_central.py:323
 msgid "The public MCP address is empty or malformed (it needs a path such as /mcp)."
-msgstr ""
+msgstr "ที่อยู่ MCP สาธารณะว่างเปล่าหรือผิดรูปแบบ (ต้องมีพาธเช่น /mcp)"
 
 #: tools/mcp_central.py:330
 #, python-format
 msgid "Cannot reach %(address)s (%(error)s)."
-msgstr ""
+msgstr "เข้าถึง %(address)s ไม่ได้ (%(error)s)"
 
 #: tools/mcp_central.py:340
 msgid "The server did not publish authorization server metadata."
-msgstr ""
+msgstr "เซิร์ฟเวอร์ไม่ได้เผยแพร่เมทาดาทาของเซิร์ฟเวอร์การให้สิทธิ์"
 
 #: tools/mcp_central.py:343
 #, python-format
 msgid "The server says its issuer is \"%(issuer)s\", not the address entered."
-msgstr ""
+msgstr "เซิร์ฟเวอร์ระบุว่าผู้ออกคือ \"%(issuer)s\" ไม่ใช่ที่อยู่ที่ป้อน"
 
 #: tools/mcp_central.py:346
 msgid "Authorization server metadata found."
-msgstr ""
+msgstr "พบเมทาดาทาของเซิร์ฟเวอร์การให้สิทธิ์แล้ว"
 
 #: tools/mcp_central.py:353
 #, python-format
 msgid "%(count)s signing key(s) published."
-msgstr ""
+msgstr "เผยแพร่คีย์ลงนามแล้ว %(count)s รายการ"
 
 #: tools/mcp_central.py:354
 msgid "No ES256 signing keys at /.well-known/jwks.json."
-msgstr ""
+msgstr "ไม่มีคีย์ลงนาม ES256 ที่ /.well-known/jwks.json"
 
 #: tools/mcp_central.py:357
 msgid "client ID"
-msgstr ""
+msgstr "รหัสไคลเอนต์"
 
 #: tools/mcp_central.py:358
 msgid "client secret"
-msgstr ""
+msgstr "รหัสลับไคลเอนต์"
 
 #: tools/mcp_central.py:359
 msgid "public web address"
-msgstr ""
+msgstr "ที่อยู่เว็บสาธารณะ"
 
 #: tools/mcp_central.py:360
 msgid "Account linking is ready."
-msgstr ""
+msgstr "การเชื่อมโยงบัญชีพร้อมแล้ว"
 
 #: tools/mcp_central.py:361
 #, python-format
 msgid "Account linking needs: %(missing)s."
-msgstr ""
+msgstr "การเชื่อมโยงบัญชีต้องการ: %(missing)s"
 
 #: aot_flask/templates/settings/general.html:192
 msgid "MCP Authentication"
-msgstr ""
+msgstr "การยืนยันตัวตน MCP"
 
 #: aot_flask/templates/settings/general.html:194
 msgid "Configure"
-msgstr ""
+msgstr "กำหนดค่า"
 
 #: aot_flask/templates/settings/general.html:196
 #, python-format
 msgid "API keys, and access tokens from %(issuer)s"
-msgstr ""
+msgstr "API key และโทเค็นการเข้าถึงจาก %(issuer)s"
 
 #: aot_flask/templates/settings/general.html:196
 msgid "API keys only"
-msgstr ""
+msgstr "เฉพาะ API key"
 
 #: aot_flask/templates/settings/general.html:478
 msgid "MCP Authentication Settings"
-msgstr ""
+msgstr "การตั้งค่าการยืนยันตัวตน MCP"
 
 #: aot_flask/templates/settings/general.html:487
 msgid "Connection Methods"
-msgstr ""
+msgstr "วิธีการเชื่อมต่อ"
 
 #: aot_flask/templates/settings/general.html:491
 msgid "Always accepted"
-msgstr ""
+msgstr "ยอมรับเสมอ"
 
 #: aot_flask/templates/settings/general.html:493
 msgid "An AI client sends a user's API key in the X-API-KEY header. Keys are issued under Settings > Users. This works on any network, including closed VPNs."
-msgstr ""
+msgstr "ไคลเอนต์ AI ส่ง API key ของผู้ใช้ในเฮดเดอร์ X-API-KEY คีย์ออกให้ได้ที่ การตั้งค่า > ผู้ใช้ ใช้ได้กับทุกเครือข่าย รวมถึง VPN แบบปิด"
 
 #: aot_flask/templates/settings/general.html:496
 msgid "Central Authentication"
-msgstr ""
+msgstr "การยืนยันตัวตนส่วนกลาง"
 
 #: aot_flask/templates/settings/general.html:505
 msgid "Also accept access tokens issued by an OAuth authorization server, such as AoT Central Authentication. Sign-in and consent happen there; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
-msgstr ""
+msgstr "ยอมรับโทเค็นการเข้าถึงที่ออกโดยเซิร์ฟเวอร์การให้สิทธิ์ OAuth เช่นการยืนยันตัวตนส่วนกลางของ AoT ด้วย การลงชื่อเข้าใช้และการยินยอมเกิดขึ้นที่นั่น AoT นี้ตรวจสอบเพียงแต่ละโทเค็น ที่อยู่ด้านล่างคือที่อยู่ที่ใช้เข้าถึงเซิร์ฟเวอร์นี้และเซิร์ฟเวอร์การให้สิทธิ์ — โดเมนหรือเครือข่ายใดก็ได้"
 
 #: aot_flask/templates/settings/general.html:508
 msgid "Addresses"
-msgstr ""
+msgstr "ที่อยู่"
 
 #: aot_flask/templates/settings/general.html:511
 msgid "Authorization Server"
-msgstr ""
+msgstr "เซิร์ฟเวอร์การให้สิทธิ์"
 
 #: aot_flask/templates/settings/general.html:517
 msgid "The issuer address of the authorization server (https). Its signing keys are fetched from here, so this server must be able to reach it."
-msgstr ""
+msgstr "ที่อยู่ผู้ออกของเซิร์ฟเวอร์การให้สิทธิ์ (https) คีย์ลงนามจะดึงจากที่นี่ ดังนั้นเซิร์ฟเวอร์นี้ต้องเข้าถึงได้"
 
 #: aot_flask/templates/settings/general.html:520
 msgid "Public MCP Address"
-msgstr ""
+msgstr "ที่อยู่ MCP สาธารณะ"
 
 #: aot_flask/templates/settings/general.html:526
 msgid "The address AI clients connect to. Access tokens must name exactly this address. Route /mcp and /.well-known/oauth-protected-resource at this address to the MCP server (port 5700)."
-msgstr ""
+msgstr "ที่อยู่ที่ไคลเอนต์ AI เชื่อมต่อ โทเค็นการเข้าถึงต้องระบุที่อยู่นี้ตรงตัว ให้ส่ง /mcp และ /.well-known/oauth-protected-resource ที่ที่อยู่นี้ไปยังเซิร์ฟเวอร์ MCP (พอร์ต 5700)"
 
 #: aot_flask/templates/settings/general.html:529
 msgid "Public Web Address"
-msgstr ""
+msgstr "ที่อยู่เว็บสาธารณะ"
 
 #: aot_flask/templates/settings/general.html:535
 msgid "The address people open this AoT at. Account linking returns here. Shared with the Google integration setting."
-msgstr ""
+msgstr "ที่อยู่ที่ผู้คนใช้เปิด AoT นี้ การเชื่อมโยงบัญชีจะกลับมาที่นี่ ใช้ร่วมกับการตั้งค่าการเชื่อมต่อ Google"
 
 #: aot_flask/templates/settings/general.html:538
 msgid "Account Linking Client"
-msgstr ""
+msgstr "ไคลเอนต์การเชื่อมโยงบัญชี"
 
 #: aot_flask/templates/settings/general.html:548
 msgid "Client Secret"
-msgstr ""
+msgstr "รหัสลับไคลเอนต์"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Set by environment"
-msgstr ""
+msgstr "ตั้งโดยสภาพแวดล้อม"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Saved — leave blank to keep"
-msgstr ""
+msgstr "บันทึกแล้ว — เว้นว่างไว้เพื่อคงค่าเดิม"
 
 #: aot_flask/templates/settings/general.html:555
 msgid "Issued by the authorization server when this site is registered. Used only to link a person's account there to their user here."
-msgstr ""
+msgstr "ออกโดยเซิร์ฟเวอร์การให้สิทธิ์เมื่อลงทะเบียนไซต์นี้ ใช้เพื่อเชื่อมโยงบัญชีของบุคคลที่นั่นกับผู้ใช้ของเขาที่นี่เท่านั้น"
 
 #: aot_flask/templates/settings/general.html:557
 msgid "Fields that are greyed out are set by environment variables on this server and cannot be changed here."
-msgstr ""
+msgstr "ช่องที่เป็นสีเทาถูกตั้งโดยตัวแปรสภาพแวดล้อมบนเซิร์ฟเวอร์นี้และเปลี่ยนที่นี่ไม่ได้"
 
 #: aot_flask/templates/settings/general.html:561
 msgid "Register at the Authorization Server"
-msgstr ""
+msgstr "ลงทะเบียนที่เซิร์ฟเวอร์การให้สิทธิ์"
 
 #: aot_flask/templates/settings/general.html:564
 msgid "Resource"
-msgstr ""
+msgstr "ทรัพยากร"
 
 #: aot_flask/templates/settings/general.html:568
 msgid "Redirect URI"
-msgstr ""
+msgstr "URI เปลี่ยนเส้นทาง"
 
 #: aot_flask/templates/settings/general.html:572
 msgid "Scopes"
-msgstr ""
+msgstr "สโคป"
 
 #: aot_flask/templates/settings/general.html:573
 msgid "required"
-msgstr ""
+msgstr "จำเป็น"
 
 #: aot_flask/templates/settings/general.html:575
 msgid "aot.read lets the AI read; aot.control lets it operate devices; aot.config lets it change settings. The user's own role still applies on top."
-msgstr ""
+msgstr "aot.read ให้ AI อ่านได้ aot.control ให้ควบคุมอุปกรณ์ได้ aot.config ให้เปลี่ยนการตั้งค่าได้ บทบาทของผู้ใช้เองยังมีผลซ้อนอยู่"
 
 #: aot_flask/templates/settings/general.html:577
 msgid "Check Connection"
-msgstr ""
+msgstr "ตรวจสอบการเชื่อมต่อ"
 
 #: aot_flask/templates/settings/general.html:579
 msgid "Check"
-msgstr ""
+msgstr "ตรวจสอบ"
 
 #: aot_flask/templates/settings/general.html:586
 msgid "My Account"
-msgstr ""
+msgstr "บัญชีของฉัน"
 
 #: aot_flask/templates/settings/general.html:589
 #, python-format
 msgid "Linked: %(who)s"
-msgstr ""
+msgstr "เชื่อมโยงแล้ว: %(who)s"
 
 #: aot_flask/templates/settings/general.html:589
 msgid "Not linked"
-msgstr ""
+msgstr "ยังไม่ได้เชื่อมโยง"
 
 #: aot_flask/templates/settings/general.html:592
 msgid "Unlink My Account"
-msgstr ""
+msgstr "ยกเลิกการเชื่อมโยงบัญชีของฉัน"
 
 #: aot_flask/templates/settings/general.html:594
 msgid "Link My Account"
-msgstr ""
+msgstr "เชื่อมโยงบัญชีของฉัน"
 
 #: aot_flask/templates/settings/general.html:598
 msgid "AI connections signed in at the authorization server act as the AoT user their account is linked to. Link your own account while signed in here as yourself."
-msgstr ""
+msgstr "การเชื่อมต่อ AI ที่ลงชื่อเข้าใช้ที่เซิร์ฟเวอร์การให้สิทธิ์จะดำเนินการในฐานะผู้ใช้ AoT ที่บัญชีของพวกเขาเชื่อมโยงอยู่ ให้เชื่อมโยงบัญชีของคุณเองขณะที่ลงชื่อเข้าใช้ที่นี่ในนามตัวคุณเอง"
 
 #: aot_flask/templates/settings/general.html:598
 msgid "Account linking needs the client ID, client secret and public web address to be saved first."
 msgstr ""
+"การเชื่อมโยงบัญชีต้องบันทึกรหัสไคลเอนต์ รหัสลับไคลเอนต์ "
+"และที่อยู่เว็บสาธารณะก่อน"
 
 #: aot_flask/templates/settings/general.html:631
 msgid "Checking…"
-msgstr ""
+msgstr "กำลังตรวจสอบ…"
 
 #: aot_flask/templates/settings/general.html:648
 msgid "The check could not be run. Reload the page and try again."
-msgstr ""
+msgstr "เรียกใช้การตรวจสอบไม่ได้ โหลดหน้าใหม่แล้วลองอีกครั้ง"
 
 #: aot_flask/templates/settings/general.html:658
 msgid "Pass"
-msgstr ""
+msgstr "ผ่าน"
 
 msgid "Look at sensors, devices, schedules and notes."
-msgstr ""
+msgstr "ดูเซนเซอร์ อุปกรณ์ ตารางเวลา และโน้ต"
 
 msgid "Turn devices and functions on and off."
-msgstr ""
+msgstr "เปิดและปิดอุปกรณ์และฟังก์ชัน"
 
 msgid "Change settings, plots and records."
-msgstr ""
+msgstr "เปลี่ยนการตั้งค่า แปลง และบันทึก"
 
 msgid "Read"
-msgstr ""
+msgstr "อ่าน"
 
 msgid "This AI app's request is not valid (%(reason)s). Go back to the app and try again."
-msgstr ""
+msgstr "คำขอของแอป AI นี้ไม่ถูกต้อง (%(reason)s) กลับไปที่แอปแล้วลองอีกครั้ง"
 
 msgid "This AoT can act as the authorization server only at an https address (http only for localhost)."
-msgstr ""
+msgstr "AoT นี้ทำหน้าที่เป็นเซิร์ฟเวอร์การให้สิทธิ์ได้เฉพาะที่ที่อยู่ https เท่านั้น (http ใช้ได้เฉพาะ localhost)"
 
 msgid "To turn on authentication, enter the public MCP address."
-msgstr ""
+msgstr "หากต้องการเปิดการยืนยันตัวตน ให้ป้อนที่อยู่ MCP สาธารณะ"
 
 msgid "Settings were saved, but the signing key could not be created. Check that the data folder is writable."
-msgstr ""
+msgstr "บันทึกการตั้งค่าแล้ว แต่สร้างคีย์ลงนามไม่ได้ ตรวจสอบว่าโฟลเดอร์ข้อมูลเขียนได้"
 
 msgid "That connection was not found."
-msgstr ""
+msgstr "ไม่พบการเชื่อมต่อนั้น"
 
 msgid "The connection was closed. That AI app has to be authorized again to use this AoT."
-msgstr ""
+msgstr "ปิดการเชื่อมต่อแล้ว แอป AI นั้นต้องได้รับการให้สิทธิ์อีกครั้งเพื่อใช้ AoT นี้"
 
 msgid "The public MCP address must be https (http only for localhost)."
-msgstr ""
+msgstr "ที่อยู่ MCP สาธารณะต้องเป็น https (http ใช้ได้เฉพาะ localhost)"
 
 msgid "Issuer (this server): %(issuer)s"
-msgstr ""
+msgstr "ผู้ออก (เซิร์ฟเวอร์นี้): %(issuer)s"
 
 msgid "Cannot create or read the signing key (%(error)s)."
-msgstr ""
+msgstr "สร้างหรืออ่านคีย์ลงนามไม่ได้ (%(error)s)"
 
 msgid "Allow AI access"
-msgstr ""
+msgstr "อนุญาตการเข้าถึงของ AI"
 
 msgid "An AI app that calls itself \"%(client)s\" wants to use your account on this AoT."
-msgstr ""
+msgstr "แอป AI ที่เรียกตัวเองว่า \"%(client)s\" ต้องการใช้บัญชีของคุณบน AoT นี้"
 
 msgid "Signed in as %(user)s."
-msgstr ""
+msgstr "ลงชื่อเข้าใช้ในชื่อ %(user)s"
 
 msgid "What it may do"
-msgstr ""
+msgstr "สิ่งที่ทำได้"
 
 msgid "What it can actually do is limited by your role on this AoT. You can cut the connection off by changing your password or from Settings."
-msgstr ""
+msgstr "สิ่งที่ทำได้จริงถูกจำกัดโดยบทบาทของคุณบน AoT นี้ คุณตัดการเชื่อมต่อได้โดยเปลี่ยนรหัสผ่านหรือจากการตั้งค่า"
 
 msgid "Deny"
-msgstr ""
+msgstr "ปฏิเสธ"
 
 msgid "API keys, and access tokens issued by this AoT"
-msgstr ""
+msgstr "API key และโทเค็นการเข้าถึงที่ออกโดย AoT นี้"
 
 msgid "OAuth Authentication"
-msgstr ""
+msgstr "การยืนยันตัวตน OAuth"
 
 msgid "Also accept OAuth access tokens, which is how claude.ai connectors sign in. Choose below who issues them. API keys keep working either way."
-msgstr ""
+msgstr "ยอมรับโทเค็นการเข้าถึง OAuth ด้วย ซึ่งเป็นวิธีที่คอนเนกเตอร์ของ claude.ai ลงชื่อเข้าใช้ เลือกด้านล่างว่าใครเป็นผู้ออก API key ใช้ได้เสมอไม่ว่าเลือกแบบใด"
 
 msgid "Token Issuer"
-msgstr ""
+msgstr "ผู้ออกโทเค็น"
 
 msgid "Central (AoT Central Authentication)"
-msgstr ""
+msgstr "ส่วนกลาง (การยืนยันตัวตนส่วนกลางของ AoT)"
 
 msgid "This AoT (built in)"
-msgstr ""
+msgstr "AoT นี้ (ในตัว)"
 
 msgid "Sign-in and consent happen at a separate authorization server; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
-msgstr ""
+msgstr "การลงชื่อเข้าใช้และการยินยอมเกิดขึ้นที่เซิร์ฟเวอร์การให้สิทธิ์แยกต่างหาก AoT นี้ตรวจสอบเพียงแต่ละโทเค็น ที่อยู่ด้านล่างคือที่อยู่ที่ใช้เข้าถึงเซิร์ฟเวอร์นี้และเซิร์ฟเวอร์การให้สิทธิ์ — โดเมนหรือเครือข่ายใดก็ได้"
 
 msgid "This AoT signs people in and issues the tokens itself, so no other server is needed. The AI service (for example claude.ai) reaches it over the internet, so it needs a public https address. Only one of the two can be on at a time."
-msgstr ""
+msgstr "AoT นี้ลงชื่อเข้าใช้ให้ผู้คนและออกโทเค็นเอง จึงไม่ต้องใช้เซิร์ฟเวอร์อื่น บริการ AI (เช่น claude.ai) เข้าถึงผ่านอินเทอร์เน็ต จึงต้องมีที่อยู่ https สาธารณะ เปิดได้เพียงอย่างใดอย่างหนึ่งจากสองแบบในเวลาเดียวกัน"
 
 msgid "Before You Turn This On"
-msgstr ""
+msgstr "ก่อนเปิดใช้งาน"
 
 msgid "Opening this AoT to the internet exposes its sign-in page and the /mcp address to everyone. Use strong passwords and turn on two-factor authentication (TOTP) for every account that can control devices."
-msgstr ""
+msgstr "การเปิด AoT นี้สู่อินเทอร์เน็ตทำให้หน้าลงชื่อเข้าใช้และที่อยู่ /mcp เข้าถึงได้โดยทุกคน ใช้รหัสผ่านที่รัดกุมและเปิดการยืนยันตัวตนสองขั้นตอน (TOTP) สำหรับทุกบัญชีที่ควบคุมอุปกรณ์ได้"
 
 msgid "On a private network or VPN the AI service cannot reach this AoT. Use an API key there instead."
-msgstr ""
+msgstr "ในเครือข่ายส่วนตัวหรือ VPN บริการ AI เข้าถึง AoT นี้ไม่ได้ ให้ใช้ API key แทน"
 
 msgid "Route the public address to this AoT like this: /mcp and /.well-known/oauth-protected-resource go to the MCP server (port 5700); everything else, including /authorize, /token, /register, /revoke and /.well-known/oauth-authorization-server, goes to the web server (port 8084)."
-msgstr ""
+msgstr "ส่งที่อยู่สาธารณะมายัง AoT นี้ดังนี้: /mcp และ /.well-known/oauth-protected-resource ไปยังเซิร์ฟเวอร์ MCP (พอร์ต 5700) ส่วนอื่นทั้งหมด รวมถึง /authorize, /token, /register, /revoke และ /.well-known/oauth-authorization-server ไปยังเว็บเซิร์ฟเวอร์ (พอร์ต 8084)"
 
 msgid "Accepted Redirect Addresses"
-msgstr ""
+msgstr "ที่อยู่เปลี่ยนเส้นทางที่ยอมรับ"
 
 msgid "Only AI apps that register one of these addresses can connect. http://localhost and http://127.0.0.1 are for tools that run on a person's own computer, such as Claude Code."
-msgstr ""
+msgstr "เฉพาะแอป AI ที่ลงทะเบียนที่อยู่เหล่านี้อย่างใดอย่างหนึ่งจึงจะเชื่อมต่อได้ http://localhost และ http://127.0.0.1 ใช้สำหรับเครื่องมือที่ทำงานบนคอมพิวเตอร์ของบุคคลนั้นเอง เช่น Claude Code"
 
 msgid "This AoT is its own authorization server at the same web address, so its issuer is this address without the path."
-msgstr ""
+msgstr "AoT นี้เป็นเซิร์ฟเวอร์การให้สิทธิ์ของตัวเองที่ที่อยู่เว็บเดียวกัน ผู้ออกจึงเป็นที่อยู่นี้โดยไม่มีพาธ"
 
 msgid "My Connected AI Apps"
-msgstr ""
+msgstr "แอป AI ที่เชื่อมต่อของฉัน"
 
 msgid "last used"
-msgstr ""
+msgstr "ใช้ล่าสุด"
 
 msgid "No AI app is connected with your account yet."
-msgstr ""
+msgstr "ยังไม่มีแอป AI เชื่อมต่อกับบัญชีของคุณ"
 
 msgid "The map cannot be displayed. Browser graphics acceleration (WebGL) may be off, or all available map views are in use. Close other map windows or reload the page."
-msgstr ""
+msgstr "แสดงแผนที่ไม่ได้ การเร่งความเร็วกราฟิกของเบราว์เซอร์ (WebGL) อาจปิดอยู่ หรือมุมมองแผนที่ที่ใช้ได้ทั้งหมดถูกใช้งานอยู่ ปิดหน้าต่างแผนที่อื่นหรือโหลดหน้าใหม่"
 
 #: aot/aot_flask/static/js/geo/design/aot-geo-water-pressure.js
 msgid "Horizontal / slant"
@@ -33050,3 +33067,56 @@ msgstr "ลบอุปกรณ์นี้หรือไม่?"
 #: aot/aot_flask/utils/utils_settings.py
 msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
 msgstr "บริการดิจิทัลทวินไม่ตอบสนอง AoT จะเริ่มบริการเอง ซึ่งอาจใช้เวลาสองสามนาที หน้านี้จะอัปเดตเอง"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Show on dashboard"
+msgstr "แสดงบนแดชบอร์ด"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Set direction"
+msgstr "ตั้งทิศทาง"
+
+#: aot/aot_flask/templates/pages/geo/geo_design.html
+msgid "Address and directions"
+msgstr "ที่อยู่และเส้นทาง"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute"
+msgstr "อนุมัติและดำเนินการ"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute All"
+msgstr "อนุมัติและดำเนินการทั้งหมด"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "Sign in again to approve this action."
+msgstr "ลงชื่อเข้าใช้อีกครั้งเพื่ออนุมัติการดำเนินการนี้"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "You do not have permission to run this action."
+msgstr "คุณไม่มีสิทธิ์ดำเนินการนี้"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "The permission check failed, so this action was not run."
+msgstr "ตรวจสอบสิทธิ์ไม่สำเร็จ จึงไม่ได้ดำเนินการนี้"
+
+#: aot/ai/services/chat_approval_messages.py
+#, python-format
+msgid "%(name)s has %(count)d channels (%(channels)s). Ask again and name the channel to use. Nothing was sent."
+msgstr "%(name)s มี %(count)d ช่อง (%(channels)s) โปรดขออีกครั้งพร้อมระบุช่อง ยังไม่ได้ส่งคำสั่งใด"
+
+#: aot/aot_flask/app.py
+msgid "This API key is read-only. It can read data but cannot make changes, including GET routes that change something."
+msgstr "คีย์ API นี้อ่านได้อย่างเดียว อ่านข้อมูลได้แต่เปลี่ยนแปลงไม่ได้ รวมถึงเส้นทาง GET ที่เปลี่ยนแปลงข้อมูล"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Approved before"
+msgstr "อนุมัติไว้ก่อนหน้า"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Until approved again"
+msgstr "จนกว่าจะอนุมัติอีกครั้ง"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Does not run"
+msgstr "ไม่ทำงาน"

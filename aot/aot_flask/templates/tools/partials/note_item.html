@@ -13,7 +13,7 @@
                 </div>
                 <!-- Actions Menu -->
                 <div class="dropdown">
-                    <button class="btn btn-link text-secondary p-0" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <button class="btn btn-link text-secondary p-0" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ _('More') }}">
                         <i class="fas fa-ellipsis-v"></i>
                     </button>
                     <div class="dropdown-menu dropdown-menu-right border-0 shadow-sm rounded-lg">
@@ -69,7 +69,7 @@
                     
                     {% if image_files|length > 1 %}
                     <div class="note-thumbnails-wrapper position-relative p-2 bg-white border-top d-none">
-                        <button class="nav-arrow prev position-absolute" onclick="scrollGallery('{{each_note.unique_id}}', 'left')">
+                        <button class="nav-arrow prev position-absolute" onclick="scrollGallery('{{each_note.unique_id}}', 'left')" aria-label="{{ _('Previous') }}">
                             <i class="fas fa-chevron-left text-dark"></i>
                         </button>
                         <div class="note-thumbnails d-flex gap-2 overflow-auto no-scrollbar scroll-smooth p-1" id="thumb-container-{{each_note.unique_id}}">
@@ -80,7 +80,7 @@
                                 </div>
                             {% endfor %}
                         </div>
-                        <button class="nav-arrow next position-absolute" onclick="scrollGallery('{{each_note.unique_id}}', 'right')">
+                        <button class="nav-arrow next position-absolute" onclick="scrollGallery('{{each_note.unique_id}}', 'right')" aria-label="{{ _('Next') }}">
                             <i class="fas fa-chevron-right text-dark"></i>
                         </button>
                     </div>

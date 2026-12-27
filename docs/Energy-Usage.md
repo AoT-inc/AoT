@@ -1,4 +1,4 @@
-Page\: `More -> Energy Usage`
+Page\: `Additional Features -> Energy-Output`, `Additional Features -> Energy-Amp`
 
 There are two ways to calculate energy usage. The first method is based on the amount of time an output is on. If you have set the amount of current (in amperes) that an output consumes in the output settings, kWh and cost can be calculated from this. The way to determine how much current a device consumes is usually to calculate it from the watt (W) value printed on the device's label, or to measure it with a current clamp while the device is operating. A limitation of this method is that PWM outputs are not currently used in this calculation, because it is difficult to determine the current consumption of a device driven by a PWM signal.
 

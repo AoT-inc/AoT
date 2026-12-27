@@ -92,6 +92,10 @@
     "enum": null,
     "type": null
    },
+   "panel_uid": {
+    "enum": null,
+    "type": null
+   },
    "params": {
     "enum": null,
     "type": null
@@ -139,6 +143,10 @@
  },
  "control": {
   "props": {
+   "action": {
+    "enum": null,
+    "type": null
+   },
    "action_id": {
     "enum": null,
     "type": null
@@ -146,6 +154,10 @@
    "at": {
     "enum": null,
     "type": "string"
+   },
+   "confirm_token": {
+    "enum": null,
+    "type": null
    },
    "confirmation_ids": {
     "enum": null,
@@ -166,6 +178,7 @@
    "op": {
     "enum": [
      "device_set",
+     "device_action",
      "output_timed",
      "device_schedule",
      "function_set",
@@ -437,6 +450,13 @@
     "enum": null,
     "type": "string"
    },
+   "mode": {
+    "enum": [
+     "car",
+     "walk"
+    ],
+    "type": "string"
+   },
    "offset": {
     "enum": null,
     "type": "integer"
@@ -452,6 +472,8 @@
      "address",
      "location",
      "favorites",
+     "route",
+     "routes",
      "functions",
      "programs",
      "dashboards",
@@ -468,6 +490,10 @@
     "type": "string"
    },
    "page_type": {
+    "enum": null,
+    "type": null
+   },
+   "points": {
     "enum": null,
     "type": null
    },
@@ -610,9 +636,14 @@
     "enum": null,
     "type": null
    },
+   "name": {
+    "enum": null,
+    "type": null
+   },
    "op": {
     "enum": [
      "note",
+     "route",
      "alias_add",
      "notice_add",
      "notice_edit",
@@ -631,6 +662,10 @@
    "pinned": {
     "enum": null,
     "type": null
+   },
+   "query": {
+    "enum": null,
+    "type": "string"
    },
    "tags": {
     "enum": null,
@@ -797,7 +832,8 @@
      "close_modal",
      "close_card",
      "read",
-     "reload"
+     "reload",
+     "route"
     ],
     "type": "string"
    },

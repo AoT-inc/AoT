@@ -29,6 +29,12 @@ logger = logging.getLogger(__name__)
 # Dashboard
 #
 
+def _invalidate_dashboards():
+    """Drop the cached dashboards list (local import: routes_static imports this package)."""
+    from aot.aot_flask.routes_static import invalidate_dashboards_cache
+    invalidate_dashboards_cache()
+
+
 def dashboard_add():
     """Add a dashboard."""
     error = []
@@ -46,6 +52,7 @@ def dashboard_add():
 
     if not error:
         new_dash.save()
+        _invalidate_dashboards()
 
         flash(gettext("Dashboard with ID %(id)s has been successfully added.", id=new_dash.id), "success")
 
@@ -76,6 +83,7 @@ def dashboard_mod(form):
 
     if not error:
         db.session.commit()
+        _invalidate_dashboards()
 
     # 그룹 부여는 대시보드 이름과 **같은 [저장]** 으로 함께 반영된다.
     #
@@ -132,6 +140,7 @@ def dashboard_lock(dashboard_id, lock):
 
         if not error:
             db.session.commit()
+            _invalidate_dashboards()
 
     except Exception as msg:
         error.append(msg)
@@ -171,6 +180,7 @@ def dashboard_copy(form):
         # Clone all widgets and assign them to the new dashboard.
         for each_widget in widgets:
             clone_model(each_widget, unique_id=set_uuid(), tab_id=new_dashboard.unique_id)
+        _invalidate_dashboards()
     except Exception as msg:
         error.append(msg)
         logger.exception("Exception occurred while duplicating dashboard")
@@ -209,6 +219,7 @@ def dashboard_del(form):
         new_dash.name = gettext("New Dashboard")
         new_dash.save()
 
+    _invalidate_dashboards()
     flash_success_errors(
         error, action, url_for('routes_dashboard.page_dashboard_default'))
 

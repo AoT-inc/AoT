@@ -48,12 +48,12 @@
         {% endif %}
         <br>{{_('Database Version')}}:&nbsp;
         {%- if database_version == correct_database_version -%}<span class="aot-kv-value aot-kv-wrap">{{database_version}}</span>
-            {%- else -%}<span class="aot-kv-alert aot-kv-wrap">{{database_version}}</span> ({{_('Incorrect Version. Should be')}} {{correct_database_version}}) <a href="{{ manual_url('Troubleshooting/#incorrect-database-version') }}"><span class="fas fa-question-circle aot-help-icon"></span></a>
+            {%- else -%}<span class="aot-kv-alert aot-kv-wrap">{{database_version}}</span> ({{_('Incorrect Version. Should be')}} {{correct_database_version}}) <a href="{{ manual_url('Troubleshooting/#incorrect-database-version') }}" aria-label="{{ _('Help') }}"><span class="fas fa-question-circle aot-help-icon"></span></a>
             {%- endif -%}
         <br>{{_('Database URL')}}: <span class="hide aot-kv-value aot-kv-wrap">{{database_url}}</span>
         <br>{{_('Daemon Status')}}:&nbsp
         {%- if daemon_status == "alive" %}<span class="aot-kv-value">{{_('Running')}}</span>
-        {%- else %}<span class="aot-kv-alert">{{_('Not Running')}}</span> <a href="{{ manual_url('Troubleshooting/#daemon-not-running') }}"><span class="fas fa-question-circle aot-help-icon"></span></a>
+        {%- else %}<span class="aot-kv-alert">{{_('Not Running')}}</span> <a href="{{ manual_url('Troubleshooting/#daemon-not-running') }}" aria-label="{{ _('Help') }}"><span class="fas fa-question-circle aot-help-icon"></span></a>
         {% endif %}
         {% if daemon_up %}
           <br>{{_('Daemon RAM Usage')}}: <span class="aot-kv-value">{{ram_use_daemon}} MB</span>

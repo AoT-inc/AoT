@@ -165,6 +165,12 @@
                 {% if value in key_modules %}checked{% endif %}
                 {% if key_lite %}disabled{% endif %}> {{label}}</label>
               {% endfor %}
+              <select data-approval-select class="form-control aot-modern-input mr-2 w-auto" aria-label="{{_('Approval')}}"
+                title="{{_('Where a request made by an AI can be approved. On the AoT screen only, a yes typed or spoken to this AI app does not run it. AI apps that sign in without a key, such as claude.ai, always accept chat and voice approval.')}}">
+                {% for value, label in form_mod_user.api_key_approval.choices %}
+                <option value="{{value}}"{% if each_key.effective_approval_channel == value %} selected{% endif %}>{{label}}</option>
+                {% endfor %}
+              </select>
               <button type="submit" name="user_api_key_profile_save" value="1"
                 class="btn aot-pill-btn aot-pill-btn-secondary"
                 data-profile-key="{{each_key.unique_id}}">{{_('Change')}}</button>
@@ -177,6 +183,7 @@
           {% endif %}
           {{form_mod_user.api_key_id(class_='api_key_id_' ~ user.unique_id)}}
           {{form_mod_user.api_key_profile_value()}}
+          {{form_mod_user.api_key_approval_value()}}
         </div>
       </div>
 
@@ -208,6 +215,13 @@
           {% for value, label in form_mod_user.api_key_tool_modules.choices %}
           <label class="mb-0 mr-3"><input type="checkbox" name="api_key_tool_modules" value="{{value}}"> {{label}}</label>
           {% endfor %}
+        </div>
+      </div>
+      <div class="aot-modal-option-row">
+        <label class="aot-modal-option-label"
+          title="{{_('Where a request made by an AI can be approved. On the AoT screen only, a yes typed or spoken to this AI app does not run it. AI apps that sign in without a key, such as claude.ai, always accept chat and voice approval.')}}">{{_('Approval')}}</label>
+        <div class="aot-modal-option-control">
+          {{form_mod_user.api_key_approval(class_='form-control aot-modern-input')}}
         </div>
       </div>
       {% endif %}

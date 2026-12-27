@@ -1,0 +1,67 @@
+/* Work path page (/plots/<uuid>/work-path). Layout only; colours and controls
+   come from the shared tokens and classes. */
+
+.aot-field-path-map {
+  position: relative;
+  height: calc(46 * var(--aot-dvh));
+  min-height: 260px;
+  overflow: hidden;
+  border-radius: var(--aot-radius-xl);
+  background: var(--aot-surface-card);
+  margin-bottom: var(--aot-space-3);
+}
+.aot-field-path-map-canvas { position: absolute; inset: 0; }
+
+.aot-field-path-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--aot-space-3);
+  margin: var(--aot-space-3) 0;
+  padding: 0 var(--aot-space-4);
+}
+
+.aot-field-path-input {
+  width: 7em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.aot-field-path-messages > .aot-notice-box { margin-top: var(--aot-space-3); }
+.aot-field-path-note {
+  font-size: var(--aot-fs-desc);
+  color: var(--aot-color-text-secondary);
+  padding: 0 var(--aot-space-4);
+  margin-top: var(--aot-space-3);
+}
+
+/* Labels wrap on a phone instead of being cut off (ui-guide 4-6). */
+#field-path-form .aot-modal-option-label,
+#field-path-result .aot-modal-option-label {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* Mock flight controls under the map. */
+.aot-field-path-play { align-items: center; margin-top: 0; }
+.aot-field-path-play[hidden] { display: none; }
+.aot-field-path-clock {
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--aot-color-text-secondary);
+}
+.aot-field-path-speeds { display: inline-flex; gap: var(--aot-space-1); }
+
+/* Saved paths and the save form. */
+.aot-field-path-name { width: 14em; max-width: 60%; }
+.aot-field-path-saved-row .aot-modal-option-label { display: block; }
+.aot-field-path-saved-desc {
+  display: block;
+  font-size: var(--aot-fs-desc);
+  color: var(--aot-color-text-secondary);
+  white-space: normal;
+}
+.aot-field-path-saved-acts { display: inline-flex; gap: var(--aot-space-3); flex: none; }

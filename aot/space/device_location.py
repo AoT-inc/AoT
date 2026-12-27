@@ -498,11 +498,65 @@ def locate_many(pairs: Iterable[tuple], *, at: Optional[datetime] = None):
     return _run([(k, str(d)) for k, d in pairs], at)
 
 
+def request_memo(name):
+    """A dict that lives for one GET/HEAD request (flask.g), else None.
+
+    One option form asks where the same device is three times (the route's map
+    lookup, then the template's placement summary and its map lookup): 21 SQL for
+    one answer. A GET does not move devices, so the first answer holds for the rest
+    of that request; other methods and processes without a request (the daemon)
+    always compute afresh. Same rule as timekit's farm clock.
+    """
+    try:
+        from flask import has_request_context, request
+        if has_request_context() and request.method in ('GET', 'HEAD'):
+            # On the request's own environ, not flask.g: g belongs to the app
+            # context, which a test (or any caller holding one open) can share
+            # across several requests.
+            return request.environ.setdefault('aot.memo.' + name, {})
+    except Exception:
+        pass
+    return None
+
+
+_REQUEST_MEMOS = ('_device_locate', '_device_kind', '_device_maps')
+
+
+def _forget_request_memos(session, _flush_context, _instances=None):
+    """Any write in this request (a GET that binds, a map save) drops the memos."""
+    if not (session.new or session.dirty or session.deleted):
+        return
+    try:
+        from flask import has_request_context, request
+        if has_request_context():
+            for name in _REQUEST_MEMOS:
+                request.environ.pop('aot.memo.' + name, None)
+    except Exception:
+        pass
+
+
+def _install_memo_reset():
+    from sqlalchemy import event
+    from sqlalchemy.orm import Session
+    if not event.contains(Session, 'before_flush', _forget_request_memos):
+        event.listen(Session, 'before_flush', _forget_request_memos)
+
+
+_install_memo_reset()
+
+
 def locate(device_kind: str, device_id: str, *, channel_id: Optional[str] = None,
            at: Optional[datetime] = None) -> Optional[Placement]:
     """장치 하나의 배치. 장치가 없으면 None, 있으면 항상 Placement."""
     key = (device_kind, str(device_id))
-    return _run([key], at, channel_id, single=True)[key]
+    memo = request_memo('_device_locate') if at is None else None
+    mkey = (key, channel_id)
+    if memo is not None and mkey in memo:
+        return memo[mkey]
+    pl = _run([key], at, channel_id, single=True)[key]
+    if memo is not None:
+        memo[mkey] = pl
+    return pl
 
 
 def last_known(device_id):

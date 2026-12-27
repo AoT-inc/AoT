@@ -773,57 +773,15 @@ class FunctionToolsMixin:
             _rule, _ = validate_rule(params['rule'])
             from aot.aot_flask.access import scope as _scope
             from aot.aot_flask.access import write_scope
-            write_scope.enforce(list(dict.fromkeys(_scope._uuid_values(params))))
+            # 이름은 앞 단계 판정에 안 보인다 — id 로 바뀐 규칙으로 묻는다.
+            write_scope.enforce(list(dict.fromkeys(_scope._uuid_values(_rule))))
             params = None
 
         # 모듈 옵션 제약(값 검사) — 만들기 **전에** 본다. 거부할 값이면 빈 함수
         # 행도 남기지 않는다(외기 수집기의 예보 입력 거부 등, 2026-10-13 E4).
-        _module = function_module_info(function_type)
-        if params and isinstance(params, dict) and _module:
-            # 함수 모듈은 이번에 처음 AI 생성이 열렸다 — 지켜야 할 옛 요청이
-            # 없으니 고치기(validate_function_options)와 같은 키·값 검사를
-            # 만들기 전에 다 한다. 틀린 키가 조용히 저장되면 모듈이 기본값으로
-            # 돈다(목표값을 줬는데 50 으로 제어하는 식).
-            _spec = {o['id']: o for o in (_module.get('custom_options') or [])
-                     if isinstance(o, dict) and o.get('id')
-                     and o.get('type') not in cls._NON_VALUE_OPTION_TYPES}
-            _unknown = sorted(k for k in params if k not in _spec)
-            _bad = {k: w for k, w in ((k, cls._option_value_problem(_spec[k], v))
-                                      for k, v in params.items() if k in _spec) if w}
-            if _unknown or _bad:
-                _parts = []
-                if _unknown:
-                    _parts.append("unknown option key(s): %s" % ', '.join(_unknown))
-                if _bad:
-                    _parts.append("invalid value(s): %s" % '; '.join(
-                        '%s %s' % (k, v) for k, v in sorted(_bad.items())))
-                _out = {"error": "; ".join(_parts) + ". Nothing was created.",
-                        "valid_keys": sorted(_spec)}
-                if _bad:
-                    _out["invalid"] = _bad
-                return _out
-        if params and isinstance(params, dict):
-            try:
-                from aot.utils.functions import parse_function_information
-                _info = parse_function_information().get(function_type) or {}
-            except Exception:                               # noqa: BLE001
-                _info = {}
-            # 측정 선택 칸만 본다 — 다른 종류의 값 검사를 여기 새로 들이면
-            # 지금까지 받던 생성 요청이 바뀐다(그 검사는 modify 쪽 몫이다).
-            _spec = {o['id']: o for o in (_info.get('custom_options') or [])
-                     if isinstance(o, dict) and o.get('id')
-                     and o.get('type') in ('select_measurement',
-                                           'select_measurement_channel')}
-            _bad = {}
-            for _k, _v in params.items():
-                if _k in _spec:
-                    _why = cls._option_value_problem(_spec[_k], _v)
-                    if _why:
-                        _bad[_k] = _why
-            if _bad:
-                return {"error": "invalid value(s): %s" % '; '.join(
-                    '%s %s' % (k, v) for k, v in sorted(_bad.items())),
-                        "invalid": _bad}
+        params, _problem = cls._create_params(function_type, params)
+        if _problem:
+            return _problem
 
         # Conditional 의 칸 이름을 params 로 주면 효과 없이 저장된다 — 만들기
         # 전에 거절해 빈 함수 행을 남기지 않는다.
@@ -975,6 +933,53 @@ class FunctionToolsMixin:
         return result
 
     @classmethod
+    def _create_params(cls, function_type, params):
+        """만들 함수의 params → (이름을 id 로 바꾼 params, 거절 본문 또는 None).
+
+        지켜야 할 옛 요청이 없으니 고치기(validate_function_options)와 같은 키·값 검사를
+        만들기 전에 다 한다. 틀린 키가 조용히 저장되면 모듈이 기본값으로 돈다(목표값을
+        줬는데 50 으로 제어하는 식)."""
+        if not params or not isinstance(params, dict):
+            return params, None
+        module = function_module_info(function_type)
+        if not module:
+            # 기본 종류로 등록됐지만 모듈 정의도 있는 것.
+            from aot.utils.functions import parse_function_information
+            module = parse_function_information().get(function_type)
+        if not module:
+            return params, None
+        spec = {o['id']: o for o in (module.get('custom_options') or [])
+                if isinstance(o, dict) and o.get('id')
+                and o.get('type') not in cls._NON_VALUE_OPTION_TYPES}
+        unknown = sorted(k for k in params if k not in spec)
+        params, bad = cls._resolved_params(spec, params)
+        if not unknown and not bad:
+            return params, None
+        parts = []
+        if unknown:
+            parts.append("unknown option key(s): %s" % ', '.join(unknown))
+        if bad:
+            parts.append("invalid value(s): %s" % '; '.join(
+                '%s %s' % (k, v) for k, v in sorted(bad.items())))
+        out = {"error": "; ".join(parts) + ". Nothing was created.",
+               "valid_keys": sorted(spec)}
+        if bad:
+            out["invalid"] = bad
+        return params, out
+
+    @classmethod
+    def _resolved_params(cls, spec, params, stored=None):
+        """(이름을 저장 형태로 바꾼 params, {옵션 id: 문제}) — 이름 풀이 뒤 값 검사까지."""
+        from aot.tools.option_names import resolve_options
+        params, bad = resolve_options(spec, params, stored)
+        for k, v in params.items():
+            if k in spec and k not in bad:
+                why = cls._option_value_problem(spec[k], v)
+                if why:
+                    bad[k] = why
+        return params, bad
+
+    @classmethod
     def _rule_problem(cls, params):
         """Rule params 의 문제(거절 본문) 또는 None."""
         from aot.tools.data_tools.conditional_rule import validate_rule
@@ -994,12 +999,12 @@ class FunctionToolsMixin:
 
     @classmethod
     def validate_create_function(cls, function_type=None, params=None, **_extra):
-        """create_function 을 승인 전에 본다 — 지금은 구조화 규칙만(틀린 규칙을
+        """create_function 을 승인 전에 본다 — 구조화 규칙과 모듈 옵션(틀린 것을
         사람에게 승인받지 않게). 문제 없으면 None."""
         if function_type == 'conditional_conditional' and isinstance(params, dict) \
                 and 'rule' in params:
             return cls._rule_problem(params)
-        return None
+        return cls._create_params(function_type, params)[1]
 
     @classmethod
     def modify_function_options(cls, function_id, params):
@@ -1034,6 +1039,15 @@ class FunctionToolsMixin:
 
         if func is None:
             return {"error": f"Function not found: {function_id}"}
+
+        # 이름으로 온 장치·시설을 id 로 — 아래 스코프 판정이 실제 대상을 보게 먼저 푼다.
+        spec = cls._function_option_spec(func)
+        if spec:
+            try:
+                stored = _json.loads(getattr(func, 'custom_options', None) or '{}')
+            except ValueError:
+                stored = {}
+            params, _ = cls._resolved_params(spec, params, stored)
 
         # 쓰기 시점 그룹 스코프(write_scope.enforce) — 고칠 함수 행으로 묻고,
         # 새로 적는 값 속 장치로도 묻는다(함수를 그룹 밖 장치에 연결하는 것도
@@ -1072,7 +1086,7 @@ class FunctionToolsMixin:
         except Exception:
             existing = {}
 
-        existing.update(params)
+        existing.update(params)   # 이름은 위에서 이미 id 로 바꿨다
         _overlap = None
         if getattr(func, 'device', None) == 'env_coordinator' \
                 and ('geo_facility_id' in params or 'bay_scope' in params):
@@ -1464,12 +1478,7 @@ class FunctionToolsMixin:
         markers = cls._marker_ids(cls._function_module_info(func))
         stale = [k for k in unknown if k in stored and k not in markers
                  and not cls._is_fold_anchor(k)]
-        bad = {}
-        for k, v in params.items():
-            if k in spec:
-                why = cls._option_value_problem(spec[k], v)
-                if why:
-                    bad[k] = why
+        _, bad = cls._resolved_params(spec, params, stored)
         if not unknown and not bad:
             return None
         parts = []
@@ -2174,6 +2183,26 @@ class FunctionToolsMixin:
             if _row is not None:
                 write_scope.enforce(_row)
 
+        # A step drives one channel. This tool takes no channel, so an output
+        # with several channels cannot be given a step without guessing one —
+        # refuse before anything is created (no half-built sequence to approve)
+        # and name the channels, like operate_device's 'ambiguous' refusal.
+        if OutputChannel is not None:
+            for _did in device_ids:
+                _chs = OutputChannel.query.filter_by(output_id=_did).order_by(
+                    OutputChannel.channel).all() if isinstance(_did, str) else []
+                if len(_chs) > 1:
+                    _o = Output.query.filter_by(unique_id=_did).first()
+                    _listed = ", ".join(
+                        f"CH{c.channel}" + (f" '{c.name}'" if getattr(c, 'name', '') else '')
+                        for c in _chs)
+                    return {"error": (
+                                f"Output '{_o.name if _o else _did}' has {len(_chs)} "
+                                f"channels ({_listed}); a sequence step needs one channel "
+                                f"and this tool cannot choose it. Add that step in the "
+                                f"Function page's sequence editor. Nothing was created."),
+                            "reason_code": "ambiguous"}
+
         # 1. Create the trigger_sequence. function_add does NOT activate (activation is
         #    a separate step), so actions can be added while it is deactivated.
         form = cls._FakeForm(function_type='trigger_sequence')
@@ -2203,6 +2232,7 @@ class FunctionToolsMixin:
                 continue
             chid = ''
             if OutputChannel is not None:
+                # At most one row here (several were refused above).
                 ch = OutputChannel.query.filter_by(output_id=did).first()
                 chid = ch.unique_id if ch else ''
             co = {

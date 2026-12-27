@@ -135,6 +135,34 @@ class FavoritesEditing(FavoritesService):
         self.assertEqual(1, len(self.F.search('', limit=1)))
 
 
+class UserNameAt(FavoritesService):
+    """길찾기 점의 이름 — 같은 자리 즐겨찾기 > 감싸는 구역·대지 > 없음."""
+
+    def _name(self, lat, lng, user=None, place=None):
+        from types import SimpleNamespace
+        from unittest import mock
+        shape = SimpleNamespace(feature={'properties': {'name': place}}) if place else None
+        with mock.patch('aot.space.device_membership.place_at_point', return_value=shape):
+            return self.F.user_name_at(lat, lng, user)
+
+    def test_favorite_at_the_spot_wins_over_the_surrounding_place(self):
+        self.F.add('자재 창고', 36.1, 127.1)
+        self.assertEqual('자재 창고', self._name(36.1, 127.1, place='본농장'))
+        self.assertEqual('본농장', self._name(36.2, 127.2, place='본농장'))
+        self.assertEqual('', self._name(36.2, 127.2))
+
+    def test_a_favorite_named_by_coordinates_or_address_is_not_a_given_name(self):
+        self.F.add('', 36.1, 127.1)
+        self.F.add('', 36.3, 127.3, '밭길 2')
+        self.assertEqual('본농장', self._name(36.1, 127.1, place='본농장'))
+        self.assertEqual('본농장', self._name(36.3, 127.3, place='본농장'))
+
+    def test_someone_elses_private_favorite_is_not_used(self):
+        self.F.add('내 비밀', 36.1, 127.1, created_by='kim', shared=False)
+        self.assertEqual('', self._name(36.1, 127.1, user='lee'))
+        self.assertEqual('내 비밀', self._name(36.1, 127.1, user='kim'))
+
+
 class FavoritesWiring(unittest.TestCase):
 
     def test_migration_creates_and_drops_the_table_and_is_in_the_chain(self):

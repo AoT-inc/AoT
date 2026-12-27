@@ -13,7 +13,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  # e2e.yml 과 이름이 같으면 안 된다. 그쪽은 main push 마다 떠서 건너뛰는데, 그때 여기서 돌던 실행을 취소한다.
+  group: e2e-nas-${{ github.ref }}
   cancel-in-progress: true
 
 # 러너가 여러 작업을 동시에 돌릴 수 있으므로(capacity>1) 스택·이미지 이름에 실행 번호를 넣는다.

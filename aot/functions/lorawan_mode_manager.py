@@ -84,8 +84,8 @@ FUNCTION_INFORMATION = {
             'phrase': lazy_gettext('Evaluation and apply period (seconds)')
         },
         {
-            'type': 'message',
-            'default_value': lazy_format('<b>{}</b>', lazy_gettext('Server Connection'))
+            'type': 'header',
+            'name': lazy_gettext('Server Connection')
         },
         {
             'id': 'cs_server',
@@ -112,11 +112,8 @@ FUNCTION_INFORMATION = {
             'phrase': lazy_gettext('16-digit hexadecimal DevEUI (separators allowed)')
         },
         {
-            'type': 'new_line'
-        },
-        {
-            'type': 'message',
-            'default_value': lazy_format('<b>{}</b>', lazy_gettext('Measurement Inputs'))
+            'type': 'header',
+            'name': lazy_gettext('Measurement Inputs')
         },
         {
             'id': 'cs_rest_port',
@@ -167,11 +164,12 @@ FUNCTION_INFORMATION = {
         },
 
         {
-            'type': 'new_line'
+            'type': 'header',
+            'name': lazy_gettext('Operating Hours')
         },
         {
             'type': 'message',
-            'default_value': lazy_format('<b>{}</b><br/><small>{}</small>', lazy_gettext('Operating Hours'), lazy_gettext('Sets the hours during which performance mode operates. Enter 0–24, or if the start and end times are equal it means 24 hours.'))
+            'default_value': lazy_gettext('Sets the hours during which performance mode operates. Enter 0–24, or if the start and end times are equal it means 24 hours.')
         },
         {
             'id': 'day_window_mode',
@@ -229,11 +227,12 @@ FUNCTION_INFORMATION = {
             'phrase': lazy_gettext('Specifies, in minutes, how far in advance of the daytime start to switch to performance (Class C) mode.')
         },
         {
-            'type': 'new_line'
+            'type': 'header',
+            'name': lazy_gettext('HB Period per Mode')
         },
         {
             'type': 'message',
-            'default_value': lazy_format('<b>{}</b><br/><small>{}</small>', lazy_gettext('HB Period per Mode'), lazy_gettext('Sets the heartbeat period for each mode.'))
+            'default_value': lazy_gettext('Sets the heartbeat period for each mode.')
         },
         {
             'id': 'c_mode_class',
@@ -301,11 +300,12 @@ FUNCTION_INFORMATION = {
 
 
         {
-            'type': 'new_line'
+            'type': 'header',
+            'name': lazy_gettext('Threshold Options')
         },
         {
             'type': 'message',
-            'default_value': lazy_format('<b>{}</b><br/><small>{}</small>', lazy_gettext('Threshold Options'), lazy_gettext('Sets the mode-switching thresholds. Defaults assume a 4S LiFePO4 pack (12.8 V nominal). For a 12 V lead-acid pack use 12.00 / 11.70 / 11.40 instead — the two chemistries have completely different voltage curves.'))
+            'default_value': lazy_gettext('Sets the mode-switching thresholds. Defaults assume a 4S LiFePO4 pack (12.8 V nominal). For a 12 V lead-acid pack use 12.00 / 11.70 / 11.40 instead — the two chemistries have completely different voltage curves.')
         },
         {
             'id': 'battery_policy_enabled',

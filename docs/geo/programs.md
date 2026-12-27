@@ -48,6 +48,7 @@ The open stage holds:
 - **Stage name** — what this stage is called. The **Stage code** folded away below it is the identifier the system uses (`seedling`); leave it blank and it is made from the name. Changing it on a stage already in use cuts the link to what has been recorded.
 - **Days** — the **length** of that stage, not a cumulative total. **Only the last stage may be blank**, meaning "until the end".
 - **Heat units** — the same length counted in banked warmth, on vegetation programmes only. Blank means that stage is judged by calendar.
+- **Plant height (cm)** · **Plant width (cm)** — how tall one plant is and how wide it spreads at the end of this stage. Used to draw plants in 3D on the map. Shown on vegetation programmes only; leave blank if you do not know (more than 0 and at most 10000 cm).
 - **Guidance** — what to do in this stage. It is the text someone reads when they open a plot that is in this stage on the map.
 - **[Delete this stage]** — at the bottom of the panel.
 

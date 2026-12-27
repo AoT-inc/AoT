@@ -53,8 +53,11 @@ RESOURCE_TAB = 'tab'
 RESOURCE_DASHBOARD = 'dashboard'
 RESOURCE_GEO_MAP = 'geo_map'
 RESOURCE_GEO_FACILITY = 'geo_facility'
+#: 장치 하나(`device_module_names` 에 드는 CustomController). **탭 판정을 좁히기만
+#: 한다** — 탭이 거부하면 이 부여가 있어도 열리지 않는다(`scope.can_operate_device`).
+RESOURCE_DEVICE = 'device'
 RESOURCE_TYPES = (RESOURCE_TAB, RESOURCE_DASHBOARD,
-                  RESOURCE_GEO_MAP, RESOURCE_GEO_FACILITY)
+                  RESOURCE_GEO_MAP, RESOURCE_GEO_FACILITY, RESOURCE_DEVICE)
 
 #: 부여 수준. `operate` 가 `view` 를 함의한다(넓은 쪽이 좁은 쪽을 포함).
 LEVEL_VIEW = 'view'

@@ -9,7 +9,7 @@ import os
 import subprocess
 import tempfile
 from flask import (redirect, render_template, request, url_for, jsonify,
-                   get_flashed_messages)
+                   get_flashed_messages, make_response)
 from flask.blueprints import Blueprint
 from sqlalchemy import and_, text
 
@@ -22,7 +22,6 @@ from aot.databases.models import (PID, Camera, Conditional, Conversion,
                                      OutputChannel, Trigger, Unit, Widget, GeoMap)
 from aot.aot_flask.extensions import db
 from aot.aot_flask.forms import forms_dashboard
-from aot.aot_flask.routes_static import inject_variables
 from aot.aot_flask.utils import utils_dashboard, utils_general
 from aot.utils.outputs import output_types, parse_output_information
 from aot.utils.system_pi import (
@@ -55,7 +54,9 @@ blueprint = Blueprint('routes_dashboard',
 @blueprint.context_processor
 @flask_login.login_required
 def inject_dictionary():
-    return inject_variables()
+    # inject_variables 는 routes_static 의 app_context_processor 로 모든 렌더에
+    # 이미 실린다. 다시 부르면 같은 값을 렌더마다 한 번 더 계산한다. 로그인 확인만 남긴다.
+    return {}
 
 
 @blueprint.route('/save_dashboard_layout', methods=['POST'])
@@ -66,6 +67,14 @@ def save_dashboard_layout():
         return redirect(url_for('routes_general.home'))
     data = request.get_json()
     keys = ('id', 'x', 'y', 'w', 'h')
+    # 그룹 스코프 — 위젯은 놓인 대시보드로 판정한다(위젯 수정 `widget_mod` 과
+    # 같은 판정). 하나라도 밖이면 아무것도 쓰지 않는다(반쯤 옮긴 배치를 남기지 않는다).
+    from aot.aot_flask.access import scope
+    for each_widget in data or []:
+        if isinstance(each_widget, dict) and each_widget.get('id') and \
+                not scope.can_operate_widget(each_widget['id']):
+            return jsonify({"status": "forbidden",
+                            "message": scope.deny_message()}), 403
     for index, each_widget in enumerate(data):
         if all(k in each_widget for k in keys):
             widget_mod = Widget.query.filter(
@@ -143,6 +152,10 @@ def save_widget_custom_options():
 
         if not widget_id:
             return jsonify({"status": "error", "message": "Missing widget_id"}), 400
+        from aot.aot_flask.access import scope
+        if not scope.can_operate_widget(widget_id):
+            return jsonify({"status": "forbidden",
+                            "message": scope.deny_message()}), 403
 
         with _widget_options_lock():
             # 락을 잡은 뒤에 읽는다 — 앞선 요청이 방금 쓴 값을 봐야 한다.
@@ -186,9 +199,8 @@ def save_widget_custom_options():
 def get_widget_custom_options(widget_id):
     """Return a widget's CURRENT saved custom_options as JSON.
 
-    Settings-modal option values are baked into the page HTML once, at page
-    load (the modal body ships inert inside a <template> and is only cloned
-    into the live DOM on first open — see dashboard_entry.html). A widget
+    Settings-modal option values are fetched once, on the modal's first open
+    (widget_options_fragment), and kept for the rest of the page session. A widget
     like AoT_map can also be changed from its own in-map controls (shape/
     layer/label toggles all call /save_widget_custom_options directly), so
     a modal opened later in the same page session can show stale values.
@@ -321,6 +333,8 @@ def save_dashboard_order():
 
         try:
             db.session.commit()
+            from aot.aot_flask.routes_static import invalidate_dashboards_cache
+            invalidate_dashboards_cache()
         except Exception as e:
             db.session.rollback()
             return jsonify({"status": "db_error", "error": str(e)}), 500
@@ -771,6 +785,77 @@ def _render_widget_fragments(this_dashboard, dashboard_id, widget,
         'pages/dashboard_widget_js_ready_end_fragment.html',
         each_widget=widget, **context)
     return body_html, js_ready_end_html
+
+
+def _fragment_response(html):
+    """An on-demand form fragment: never cached — it carries current option
+    values (possibly credentials) and must reflect the last save."""
+    resp = make_response(html)
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
+
+
+def _editable_dashboard(dashboard_id):
+    """The dashboard if the current user may edit its widgets, else None.
+
+    Same gates as the page (group scope) plus edit_controllers: the settings
+    forms are only usable by editors, and they hold saved option values."""
+    if not utils_general.user_has_permission('edit_controllers', silent=True):
+        return None
+    this_dashboard = Dashboard.query.filter(
+        Dashboard.unique_id == dashboard_id).first()
+    if not this_dashboard or this_dashboard.locked:
+        return None
+    from aot.aot_flask.access import scope
+    if not scope.can_operate('dashboard', dashboard_id):
+        return None
+    return this_dashboard
+
+
+@blueprint.route('/dashboard/<dashboard_id>/widget/<widget_id>/options',
+                 methods=('GET',))
+@flask_login.login_required
+def widget_options_fragment(dashboard_id, widget_id):
+    """One widget's settings-modal body, fetched when the modal first opens.
+
+    The page used to render all of them inline (~1 MB on an 18-widget
+    dashboard, 2026-11-24). Rendered from the same context builder as the page
+    so the form is identical to what used to be inlined."""
+    this_dashboard = _editable_dashboard(dashboard_id)
+    if not this_dashboard:
+        return jsonify({'error': 'permission denied'}), 403
+    widget = Widget.query.filter(Widget.unique_id == widget_id,
+                                 Widget.tab_id == dashboard_id).first()
+    if not widget:
+        return jsonify({'error': 'widget not found'}), 404
+    form_base = forms_dashboard.DashboardBase()
+    form_dashboard = forms_dashboard.DashboardConfig()
+    context = _build_dashboard_render_context(
+        this_dashboard, dashboard_id, form_base, form_dashboard)
+    if widget.graph_type not in context['dict_widgets']:
+        return jsonify({'error': 'unknown widget type'}), 404
+    return _fragment_response(render_template(
+        'pages/dashboard_widget_options_fragment.html',
+        each_widget=widget, **context))
+
+
+@blueprint.route('/dashboard/<dashboard_id>/add_widget_options/<widget_type>',
+                 methods=('GET',))
+@flask_login.login_required
+def add_widget_options_fragment(dashboard_id, widget_type):
+    """The add-widget form body for one widget type, fetched when it is picked."""
+    this_dashboard = _editable_dashboard(dashboard_id)
+    if not this_dashboard:
+        return jsonify({'error': 'permission denied'}), 403
+    form_base = forms_dashboard.DashboardBase()
+    form_dashboard = forms_dashboard.DashboardConfig()
+    context = _build_dashboard_render_context(
+        this_dashboard, dashboard_id, form_base, form_dashboard)
+    if widget_type not in context['dict_widgets']:
+        return jsonify({'error': 'unknown widget type'}), 404
+    return _fragment_response(render_template(
+        'pages/dashboard_add_widget_fragment.html',
+        each_widget=widget_type, **context))
 
 
 @blueprint.route('/dashboard/<dashboard_id>/widget/<widget_id>/preview',

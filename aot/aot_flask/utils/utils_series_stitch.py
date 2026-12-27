@@ -32,6 +32,8 @@ InfluxDB 는 값을 장치 uuid 로 태깅한다. 장치를 갈면 uuid 가 바�
 """
 import logging
 
+from aot.utils.timekit import parse_utc
+
 logger = logging.getLogger(__name__)
 
 # 한 슬롯을 두 role 이 동시에 맡고 있을 때의 우선순위.
@@ -236,7 +238,7 @@ def hardware_events(device_id, measurement_id):
         if i == 0 or not seg['valid_from']:
             continue          # 첫 구간의 시작은 교체가 아니라 설치다
         events.append({
-            'time': seg['valid_from'].timestamp(),
+            'time': parse_utc(seg['valid_from']).timestamp(),
             'kind': 'rebind',
             # label 은 깃발 위에 찍히는 짧은 글자다. 아이콘을 쓰지 않으므로
             # (프로젝트 규칙) 이름 자체가 라벨이고, 자세한 내용은 툴팁이 맡는다.
@@ -258,7 +260,7 @@ def hardware_events(device_id, measurement_id):
         if not n.date_time:
             continue
         events.append({
-            'time': n.date_time.timestamp(),
+            'time': parse_utc(n.date_time).timestamp(),
             'kind': 'swap',
             'label': names.get(n.target_id) or (n.name or ''),
             'title': n.name or '',
@@ -276,8 +278,8 @@ def segments_payload(segments):
         out.append({
             'device_id': s['device_id'],
             'device_name': s['device_name'],
-            'from': s['valid_from'].timestamp() if s['valid_from'] else None,
-            'to': s['valid_to'].timestamp() if s['valid_to'] else None,
+            'from': parse_utc(s['valid_from']).timestamp() if s['valid_from'] else None,
+            'to': parse_utc(s['valid_to']).timestamp() if s['valid_to'] else None,
             'points': s.get('points', 0),
             'has_data': s['has_data'],
         })

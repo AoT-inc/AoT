@@ -11,6 +11,7 @@ import platform
 from aot.databases.models.mcp_server import MCPServer, AgentMCPAccess
 from aot.aot_flask.extensions import db
 from aot.ai.services.mcp_bridge_service import MCPBridgeService
+from aot.utils.timekit import iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +64,18 @@ _READ_WRITE_ENDPOINTS = frozenset({
 })
 
 
+#: 실행 명령을 **만들거나 바꾸는** 자리는 관리자만(`edit_users`). 저장된
+#: command 는 `Popen(shell=True)` 로 서버 프로세스가 된다 — 곧 호스트 셸이라
+#: 설정 편집(Editor)보다 넓다(권한 감사 I-2, 2026-12-20 결정). 관리자 경계는
+#: 백업 복원·설정 내보내기와 같은 `edit_users` 다. 이미 저장된 서버의 시험·
+#: 재시작·정지·삭제는 그대로 `edit_settings` — 누가 실행하든 명령은 관리자가
+#: 넣은 그것이다.
+_COMMAND_WRITE_ENDPOINTS = {
+    'routes_mcp_api.mcp_servers': frozenset({'POST'}),
+    'routes_mcp_api.mcp_server_detail': frozenset({'PUT'}),
+}
+
+
 @blueprint.before_request
 def _require_role_permission():
     # 로그인하지 않은 요청은 각 라우트의 login_required 가 로그인으로 돌려보낸다.
@@ -85,6 +98,9 @@ def _require_role_permission():
     permission = _REQUIRED_PERMISSION.get(request.endpoint)
     if request.endpoint in _READ_WRITE_ENDPOINTS:
         permission = 'view_settings' if request.method == 'GET' else 'edit_settings'
+    if (request.endpoint in _COMMAND_WRITE_ENDPOINTS
+            and request.method in _COMMAND_WRITE_ENDPOINTS[request.endpoint]):
+        permission = 'edit_users'
     if permission is None:
         return None
 
@@ -146,7 +162,7 @@ def mcp_servers():
             "scope": s.scope,
             "is_activated": s.is_activated,
             "status": MCPBridgeService.get_server_status(s.unique_id),  # v25 BF-05
-            "created_at": s.created_at.isoformat() if s.created_at else None
+            "created_at": iso_utc(s.created_at) if s.created_at else None
         } for s in servers])
     
     elif request.method == 'POST':

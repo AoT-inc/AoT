@@ -59,6 +59,7 @@ _BUILD_LOCKS = {}
 from aot.space.site_parent import (  # noqa: E402
     _CACHE_LOCK, _PARENT_CACHE, _PARENT_TTL_S, _facility_of_shape, _feature,
     _parent_index, _shape_name, parent_site_for_shape)
+from aot.utils.timekit import iso_utc
 
 
 # ── 캐시 + 단일 비행 ────────────────────────────────────────────────────────
@@ -1296,7 +1297,7 @@ def _advice(site, partial):
     return {
         'title': (summary.summary_text or '').split('.')[0].strip(),
         'alert_level': summary.alert_level,
-        'timestamp': (summary.timestamp.isoformat()
+        'timestamp': (iso_utc(summary.timestamp)
                       if summary.timestamp else None),
     }
 
@@ -1328,7 +1329,7 @@ def _notes_block(site, partial):
         out.append({
             'unique_id': row.unique_id,
             'note': row.note or '',
-            'date_time': row.date_time.isoformat() if row.date_time else None,
+            'date_time': iso_utc(row.date_time) if row.date_time else None,
             'files_count': len(files),
         })
     return out

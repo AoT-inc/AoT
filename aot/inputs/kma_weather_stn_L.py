@@ -42,7 +42,8 @@ from flask_babel import lazy_gettext
 from aot.inputs.base_input import AbstractInput
 from aot.inputs.sensorutils import calculate_dewpoint
 from aot.utils.influx import add_measurements_influxdb
-from aot.utils.timekit import naive_utc, utc_now
+from aot.utils.kma_clock import kma_wall_to_utc
+from aot.utils.timekit import naive_utc, parse_utc, utc_now
 
 measurements_dict = {
     0: {'measurement': 'temperature', 'unit': 'C'},
@@ -91,6 +92,12 @@ INPUT_INFORMATION = {
         }
     ]
 }
+
+
+def pub_dt_from_tm(tm):
+    """KMA `TM` ('YYYYMMDDHHMM', KST wall clock) -> naive UTC instant."""
+    wall = datetime.datetime.strptime(tm, "%Y%m%d%H%M")
+    return naive_utc(kma_wall_to_utc(wall))
 
 
 class InputModule(AbstractInput):
@@ -200,11 +207,10 @@ class InputModule(AbstractInput):
             self.logger.info(f"Skipping measurement. Already processed TM={pub_timestamp}")
             return
 
-        # Parse the publication timestamp and convert to a datetime object.
-        # (If the system is in KST, simply parse and set microsecond to 0 to match the "YYYY-MM-DD HH:MM:SS.000" format)
+        # TM is KMA's KST wall clock (external contract, aot/utils/kma_clock.py).
+        # Turn it into the instant as naive UTC — value_set/InfluxDB read naive as UTC.
         try:
-            pub_dt = datetime.datetime.strptime(pub_timestamp, "%Y%m%d%H%M")
-            pub_dt = pub_dt.replace(microsecond=0)
+            pub_dt = pub_dt_from_tm(pub_timestamp)
         except Exception as e:
             self.logger.error(f"Publication timestamp conversion failed: {e}")
             pub_dt = naive_utc(utc_now()).replace(microsecond=0)
@@ -212,7 +218,7 @@ class InputModule(AbstractInput):
         # Duplicate check using InfluxDB within the last 1 hour (3600 seconds)
         try:
             from aot.utils.influx import read_influxdb_list
-            pub_epoch = int(pub_dt.timestamp())
+            pub_epoch = int(parse_utc(pub_dt).timestamp())
             duration_sec = 3600  # only query data within the last 1 hour
             existing = read_influxdb_list(self.input_dev.unique_id, 'C', 0, 'temperature', duration_sec)
             if existing:

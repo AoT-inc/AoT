@@ -94,6 +94,7 @@ IMPORTANT: This is the SOURCE TEMPLATE file.
        · aot-target-review     등록 응답의 `target_review` 를 그리는 공용 조각. 지도 위젯(번들)과 구획 페이지가
                                같은 것을 쓴다 — 두 벌로 짜면 한쪽만 고쳐진다.
        · aot-modal-enhance
+       · aot-option-tabs       긴 설정 모달의 구획 탭 + 채널 목록 접기
        · aot-server-health     서버 다운 감지 워치독: 연결 끊기면 폴링 정지 → 복구 시 1회 새로고침 (재연결 폭주 방지). jQuery 이후.
        · aot-csrf-refresh      CSRF 토큰 주기적 갱신: WTF_CSRF_TIME_LIMIT(12h)보다 오래 열린 탭에서 폼 제출이
                                만료 오류로 실패하지 않도록 20분마다 재서명된 토큰을 meta 태그·hidden 필드에 반영.
@@ -406,7 +407,10 @@ IMPORTANT: This is the SOURCE TEMPLATE file.
       window.AoTGlobalSettings = { hide_success: false, hide_info: false, hide_warning: false, hide_tooltips: false, hide_ai_messages: false, ai_shortcut_url: '' };
     }
     // Inject Server Data for Map Defaults
-    window.AOT_GEO_CONFIG = {{ geo_config | tojson | safe }};
+    {# 지도 없는 페이지(needs_map 거짓: MapLibre·지도 번들을 싣지 않는다)에서는
+       레이어 목록(약 52KB)을 읽는 코드가 없다 — 테마색·기본 좌표만 남긴다.
+       ⚠ 공백 제거(`{#-`·`-#}`)를 쓰지 말 것 — 윗줄 `//` 주석에 아래 대입이 붙어 통째로 주석이 된다. #}
+    window.AOT_GEO_CONFIG = {{ (geo_config if needs_map else geo_config | omit('layers')) | tojson | safe }};
 
     // Apply geo design theme panel background globally (map controllers/panels
     // on every page read --panel-bg-rgba; geo/design pages re-apply the same vars)
@@ -940,7 +944,7 @@ IMPORTANT: This is the SOURCE TEMPLATE file.
             </a>
             <a class="dropdown-item {% if active_page == 'ai_scheduler' %} active{% endif %}"
               href="{{ url_for('routes_scheduler.page_scheduler') }}">
-              {{ _('Schedule') }}
+              {{ _('Scheduler') }}
             </a>
             <a class="dropdown-item {% if active_page == 'export' %} active{% endif %}"
               href="{{ url_for('routes_page.page_export') }}">
@@ -1057,8 +1061,8 @@ IMPORTANT: This is the SOURCE TEMPLATE file.
     <div class="modal-dialog modal-lg aot-modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">{{ _('Preferences') }}</h5>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <h5 class="modal-title">{{ _('User Settings') }}</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="{{ _('Close') }}">
             <span aria-hidden="true">&times;</span>
           </button>
         </div>
@@ -1190,11 +1194,11 @@ IMPORTANT: This is the SOURCE TEMPLATE file.
           </form>
 
           <!-- Google Account -->
-          <div class="aot-modal-group-title aot-group-title-gap">{{ _('Google Account') }}</div>
+          <div class="aot-modal-group-title aot-group-title-gap" id="aot-user-google-calendar">{{ _('Google Calendar') }}</div>
           <div class="aot-modal-container">
             {% if not google_login_configured %}
             <div class="aot-modal-option-row">
-              <div class="aot-modal-option-label">{{ _('Google Account') }}</div>
+              <div class="aot-modal-option-label">{{ _('Google Calendar') }}</div>
               <div class="aot-modal-body-text text-right">
                 {{ _("Not configured on this server yet — ask an administrator to set it up under Manage > System Management > Integrations.") }}
               </div>
@@ -1241,7 +1245,7 @@ IMPORTANT: This is the SOURCE TEMPLATE file.
             {% else %}
             <div class="aot-modal-option-row">
               <div class="aot-modal-option-label">
-                {{ _('Connect Google Account') }}
+                {{ _('Connect Google Calendar') }}
                 <div class="aot-modal-body-text">{{ _('Sign in with Google and sync your AoT schedule to Google Calendar.') }}</div>
               </div>
               {% if can_edit_human_tasks() %}
@@ -1267,14 +1271,17 @@ IMPORTANT: This is the SOURCE TEMPLATE file.
   </div>
 
   <!-- Dashboard Settings Modals -->
-  {% for each_dash in dashboards %}
+  {#- 이 모달을 여는 단추는 대시보드 화면의 톱니(pages/dashboard.html) 하나뿐이고,
+      그것도 **지금 보는 대시보드**의 것만 연다. 그래서 같은 조건으로만 낸다 —
+      전에는 모든 페이지가 대시보드 수만큼(로컬 14개, 약 3KB 씩) 실었다. -#}
+  {% for each_dash in dashboards if each_dash.unique_id == dashboard_id %}
   <div class="modal fade aot-option-modal aot-tab-settings-modal" id="modal_config_{{ each_dash.unique_id }}" tabindex="-1" role="dialog"
     aria-labelledby="ModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg aot-modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title">{{ _('Dashboard Settings') }}{% if each_dash.name %}: {{ _(each_dash.name) }}{% endif %}</h5>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <button type="button" class="close" data-dismiss="modal" aria-label="{{ _('Close') }}">
             <span aria-hidden="true">&times;</span>
           </button>
         </div>
@@ -1282,6 +1289,19 @@ IMPORTANT: This is the SOURCE TEMPLATE file.
           {{ form_dashboard.csrf_token }}
           {{ form_dashboard.dashboard_id(value=each_dash.unique_id) }}
           <div class="modal-body">
+            {#- 위젯 추가 입구. 원래 입구(화면 맨 아래 위젯 종류 선택)는 위젯이 많으면
+                한참 내려가야 보인다. 새 동작을 만들지 않는다 — 창을 닫고 그 선택을
+                열어 줄 뿐이다. 잠긴 대시보드에는 그 선택이 없으므로 내지 않는다. -#}
+            {% if not each_dash.locked %}
+            <div class="aot-modal-container">
+              <div class="aot-modal-option-row">
+                <span class="aot-modal-option-label">{{ _('Widgets') }}</span>
+                <div class="aot-modal-option-control">
+                  <button type="button" class="btn aot-pill-btn aot-pill-btn-primary aot-dash-add-widget">{{ _('Add Widget') }}</button>
+                </div>
+              </div>
+            </div>
+            {% endif %}
             <div class="aot-modal-group-title">{{ _('Basic Settings') }}</div>
             <div class="aot-modal-container">
               <div class="aot-modal-option-row">
@@ -1339,7 +1359,26 @@ IMPORTANT: This is the SOURCE TEMPLATE file.
   </div>
   {% endfor %}
 
+  {% if dashboard_id is defined and dashboard_id %}
   <script>
+    // 설정 창의 [위젯 추가] — 창을 닫은 뒤 화면 아래의 위젯 종류 선택(#widget_type)
+    // 으로 데려가 연다. 고르고 추가하는 흐름은 원래 것 그대로다.
+    $(document).on('click', '.aot-dash-add-widget', function () {
+      var $modal = $(this).closest('.modal');
+      $modal.one('hidden.bs.modal', function () {
+        var $type = $('#widget_type');
+        if (!$type.length) return;
+        var target = $type.closest('.bootstrap-select')[0] || $type[0];
+        target.scrollIntoView({block: 'center'});
+        if ($.fn.selectpicker && $type.data('selectpicker')) {
+          $type.selectpicker('toggle');
+        } else {
+          $type.trigger('focus');
+        }
+      });
+      $modal.modal('hide');
+    });
+
     // ---- 대시보드 그룹 부여 (관리자에게만) ----
     //
     // 탭 설정과 같은 방식이다. 모달을 **열 때** 받아 오고, 저장은 대시보드
@@ -1477,6 +1516,7 @@ IMPORTANT: This is the SOURCE TEMPLATE file.
       });
     });
   </script>
+  {% endif %}
   <script>
     function setClipboard(value) {
       var tempInput = document.createElement("input");
@@ -1498,7 +1538,9 @@ IMPORTANT: This is the SOURCE TEMPLATE file.
     }
   </script>
 
-  {% if needs_map %}
+  {#- geo_all_in_page: 페이지가 이 번들을 자기 순서(코어 번들 뒤·지도 번들 앞)로 이미
+      싣는 경우(geo/design). 여기서 한 번 더 실으면 같은 번들이 두 번 돈다. -#}
+  {% if needs_map and not geo_all_in_page %}
   <!-- AoT Map Core Bundle (Replaces individual geo/map files) -->
   <!-- [GIS Vector Transition] Updated v=20260429 with full vector module code -->
   <script src="{{ url_for('static', filename='js/geo/dist/aot-geo-all.bundle.js') }}"></script>

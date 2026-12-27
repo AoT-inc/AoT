@@ -12,7 +12,8 @@ from aot.databases.models import Notes
 from aot.utils.timekit import iso_at, FARM, today_at
 from datetime import timedelta
 
-from aot.tools.data_tools import screen_map_look as _look
+from aot.tools.data_tools import screen_map_look as _look, route as _route
+from aot.tools.data_tools.widget_options import WidgetOptionsMixin, all_or_nothing
 from aot.utils.timekit import naive_utc as _tk_naive_utc, utc_now as _tk_utc_now
 
 
@@ -43,7 +44,7 @@ def _hook_reads_form(hook):
     return any(isinstance(n, ast.Name) and n.id == form and id(n) not in tests
                for n in ast.walk(fn))
 
-class SystemToolsMixin:
+class SystemToolsMixin(WidgetOptionsMixin):
 
     @classmethod
     def get_system_update_status(cls, **kwargs):
@@ -1076,67 +1077,6 @@ class SystemToolsMixin:
         return str(value)
 
     @classmethod
-    def _widget_option_schema(cls, widget_info):
-        """위젯 종류 하나의 옵션 스키마 — 사람이 읽을 수 있는 형태로.
-
-        `name`/`phrase`/`options_select`/`default_value` 는 lazy_gettext
-        객체를 담을 수 있어 그대로 JSON 으로 못 나간다 — `_jsonable` 을 지난다.
-        """
-        out = []
-        for opt in (widget_info.get('custom_options') or []):
-            if 'id' not in opt:
-                continue
-            entry = {
-                'id': opt['id'],
-                'type': opt.get('type'),
-                'name': str(opt.get('name') or opt['id']),
-            }
-            if opt.get('phrase'):
-                entry['phrase'] = str(opt['phrase'])
-            if 'default_value' in opt:
-                entry['default'] = cls._jsonable(
-                    opt['default_value'])
-            if opt.get('options_select'):
-                entry['accepts'] = cls._jsonable(
-                    opt['options_select'])
-            out.append(entry)
-        return out
-
-    @classmethod
-    def _coerce_widget_options(cls, widget_info, options):
-        """AI 가 준 옵션을 스키마에 맞춰 거른다 → (정제된 dict, 오류 목록).
-
-        **스키마에 없는 id 는 조용히 무시하지 않고 오류로 돌려준다.** 무시하면
-        오타 하나가 "설정했다고 했는데 화면이 안 바뀐다" 로 나타나고, 그때
-        원인이 위젯인지 도구인지 알 방법이 없다.
-
-        값의 의미(그 장치가 실제로 있는지 등)까지는 보지 않는다 — 그것은 위젯
-        자신의 훅이 판단할 몫이고, 여기서 흉내내면 두 벌이 되어 갈라진다.
-        """
-        schema = {opt['id']: opt for opt in (widget_info.get('custom_options') or [])
-                  if 'id' in opt}
-        clean, errors = {}, []
-        for key, value in (options or {}).items():
-            opt = schema.get(key)
-            if opt is None:
-                errors.append("unknown option '%s' for this widget type" % key)
-                continue
-            kind = opt.get('type')
-            try:
-                if kind == 'integer':
-                    clean[key] = int(value)
-                elif kind == 'float':
-                    clean[key] = float(value)
-                elif kind == 'bool':
-                    clean[key] = bool(value)
-                else:
-                    # select_* / text / 그 밖 — 위젯이 문자열이나 목록으로 받는다.
-                    clean[key] = value
-            except (TypeError, ValueError):
-                errors.append("option '%s' expects %s, got %r" % (key, kind, value))
-        return clean, errors
-
-    @classmethod
     def _widget_brief(cls, widget, widget_info=None):
         name = (widget.name or '').strip()
         out = {
@@ -1806,6 +1746,8 @@ class SystemToolsMixin:
         here = cls._screen_here(st.get('here'), row, now, widgets)
         if here:
             out['here'] = here
+        if _route.route_seen(st.get('route'), names):     # 지도 위젯에 그려진 길(좌표 없이) — data_tools/route.py
+            out['route'] = _route.route_seen(st['route'], names)
         return out or None
 
     #: 사용자가 켠 '현재 위치'를 이 시간(초)이 지나면 읽지 않는다(화면도 10분에 스스로 끈다).
@@ -2282,7 +2224,7 @@ class SystemToolsMixin:
     #: modify_widget 같은 기존 도구와 승인 게이트가 맡는다.
     _SCREEN_ACTIONS = ('navigate', 'highlight', 'open_widget_settings',
                        'open_map_item', 'open_notes', 'modal_tab', 'map_control',
-                       'close_modal', 'close_card', 'post', 'read', 'reload')
+                       'close_modal', 'close_card', 'post', 'read', 'reload', 'route')
     #: map_control 의 동작 → value 가 필요한가. 보기(확대·회전·기울기)는 저장되지
     #: 않고, 라벨·도형·레이어는 패널에서 바꾼 것처럼 남는다(패널이 그렇게 저장한다).
     _MAP_OPS = {'zoom_in': False, 'zoom_out': False, 'zoom': True, 'rotate': True,
@@ -2297,7 +2239,7 @@ class SystemToolsMixin:
                           'sensors': 'input', 'inputs': 'input', 'outputs': 'output',
                           'controller': 'output', 'actuator': 'output'}
     _MAP_SHAPE_KINDS = ('land', 'zone', 'facility', 'plot', 'equipment', 'device',
-                        'drawn')
+                        'drawn', 'work_path')
     #: 지도 위젯에서 창을 여는 도형 종류. 설비(equipment)는 여는 창이 없다
     #: (사용자 확인 2026-10-10).
     _MAP_ITEM_KINDS = ('site', 'zone', 'facility', 'plot', 'device')
@@ -2361,8 +2303,7 @@ class SystemToolsMixin:
                 row, link=cls._screen_link(user_id, row.get('browser_key'))))
 
         if action not in cls._SCREEN_ACTIONS:
-            return {"status": "error", "error": (
-                "action must be one of: %s." % ", ".join(cls._SCREEN_ACTIONS))}
+            return {"status": "error", "error": "action must be one of: %s." % ", ".join(cls._SCREEN_ACTIONS)}
         screen = (screen or '').strip()
         target = wp.resolve_screen(user_id, screen)
         defaulted = False
@@ -2386,19 +2327,19 @@ class SystemToolsMixin:
                     "menu Manage > 'AI settings'."
                     % (target.get('device') or 'that device'))})
         if wp.recent_command_count(user_id) >= wp.RATE_PER_MIN:
-            return {"status": "error", "error": "Too many screen actions in a "
-                    "minute. Wait a moment."}
+            return {"status": "error", "error": "Too many screen actions in a minute. Wait a moment."}
 
         if action == 'close_card':
             args, problem = cls._screen_close_card_args(user_id, card or item)
+        elif action == 'route':     # 지도 위젯에 길 — data_tools/route.py
+            args, problem = cls._screen_route_args(target, widget, extra.get('points'), extra.get('mode'))
         else:
-            args, problem = cls._screen_action_args(target, action, page, dashboard,
-                                                    widget, message, item, kind, tab,
-                                                    op, value, layer, center)
+            args, problem = cls._screen_action_args(target, action, page, dashboard, widget, message,
+                                                    item, kind, tab, op, value, layer, center)
         if problem:
             return {"status": "error", "error": problem}
-        ignored = cls._screen_unused(action, item=item, kind=kind, widget=widget,
-                                     value=value)
+        ignored = cls._screen_unused(action, item=None if (page or '').strip() in wp.WITH_PLOT
+                                     else item, kind=kind, widget=widget, value=value)
 
         if action in ('navigate', 'reload'):
             blocked = cls._screen_edit_block(target, action)
@@ -2474,7 +2415,7 @@ class SystemToolsMixin:
         'navigate': ('item', 'kind', 'widget', 'value'),
         'close_modal': ('item', 'widget', 'value'),
         'close_card': ('widget', 'value'),
-        'reload': ('item', 'widget', 'value'),
+        'reload': ('item', 'widget', 'value'), 'route': ('item', 'kind', 'value'),
         #: post 는 화면을 쓰지 않는다 — 화면을 가리키는 인자는 전부 쓰지 않았다고 알린다.
         'post': ('screen', 'page', 'dashboard', 'tab', 'widget', 'item', 'kind', 'op',
                  'value', 'layer', 'center'),
@@ -3160,6 +3101,8 @@ class SystemToolsMixin:
             d = Dashboard.query.filter(Dashboard.unique_id == row['page_ref']).first()
             if d:
                 return "dashboard '%s'" % d.name
+        if kind in wp.WITH_PLOT and row.get('page_ref'):
+            return wp.plot_page_label(kind, row['page_ref'])
         if kind in wp.TAB_PAGE_TYPES:
             tabs = cls._screen_tab_list(row.get('user_id'), kind)
             # 주소에 tab_id 가 없으면 그 사람에게 보이는 첫 탭이 열린다(라우트와 같다).
@@ -3279,6 +3222,8 @@ class SystemToolsMixin:
             describe = "open the %s page" % page
             label = None
             uid = target.get('user_id')
+            if page in wp.WITH_PLOT:     # one plot's page — the plot is the target
+                return wp.plot_page(page, item)
             if dashboard and page != 'dashboard':
                 return None, ("`dashboard` goes with page='dashboard' (e.g. page="
                               "'dashboard', dashboard='%s'). A tab inside the %s "
@@ -3950,7 +3895,8 @@ class SystemToolsMixin:
                     cls._MAP_SHAPE_KINDS[1:])
             out['kind'] = k
         if op in ('base_layer', 'overlay'):
-            choices = cls._screen_layer_choices(target, w, op)
+            from aot.utils import web_presence as wp
+            choices = wp.layer_choices(target, w, op)
             if not (layer or '').strip():
                 return None, ("layer is required. Choices: %s."
                               % (", ".join(choices) if choices else
@@ -3973,22 +3919,6 @@ class SystemToolsMixin:
                 op.replace('_', ' '), mapname,
                 ' to %g' % out['value'] if 'value' in out else '')
         return out, None
-
-    @staticmethod
-    def _screen_layer_choices(target, w, op):
-        """그 지도 위젯에서 고를 수 있는 레이어 이름 — 화면이 보고한 목록에서.
-        get_screen 에는 싣지 않고(사용자가 보는 것이 아니다) 여기서만 쓴다."""
-        import json as _json
-        try:
-            st = _json.loads(target.get('client_state') or '{}')
-        except ValueError:
-            return []
-        key = 'base_layers' if op == 'base_layer' else 'overlays'
-        for m in st.get('maps') or []:
-            if isinstance(m, dict) and str(m.get('widget_id')) == str(
-                    getattr(w, 'unique_id', '')):
-                return [str(x)[:80] for x in (m.get(key) or [])][:12]
-        return []
 
     @classmethod
     def _screen_widget_map_uuid(cls, w):
@@ -4518,6 +4448,9 @@ class SystemToolsMixin:
             if errors:
                 return {"status": "error", "message": "; ".join(errors),
                         "option_schema": cls._widget_option_schema(info)}
+            if clean:                        # 이름이 가리킨 대상도 — id 로 바꾼 뒤 한 번 더
+                write_scope.enforce(
+                    list(dict.fromkeys(_scope._uuid_values(clean))))
 
             # 기본 옵션은 위젯 자신의 스키마에서 만든다. 폼이 없을 때
             # custom_options_return_json 이 default_value/타입별 기본을 채운다 —
@@ -4677,6 +4610,7 @@ class SystemToolsMixin:
         return out
 
     @classmethod
+    @all_or_nothing
     def modify_widget(cls, widget_id=None, name=None, options=None, width=None,
                       height=None, position_x=None, position_y=None,
                       tab_id=None, **extra):
@@ -4748,14 +4682,18 @@ class SystemToolsMixin:
                     return {"status": "error",
                             "message": "widget type '%s' is not installed here, so "
                                        "its options cannot be validated" % w.graph_type}
-                clean, errors = cls._coerce_widget_options(info, options)
-                if errors:
-                    return {"status": "error", "message": "; ".join(errors),
-                            "option_schema": cls._widget_option_schema(info)}
                 try:
                     current = json.loads(w.custom_options or '{}')
                 except Exception:
                     current = {}
+                clean, errors = cls._coerce_widget_options(info, options, current)
+                if errors:
+                    return {"status": "error",
+                            "message": "; ".join(errors) + ". Nothing was changed.",
+                            "option_schema": cls._widget_option_schema(info)}
+                # 새로 가리키는 장치도 그룹 범위 안의 것만 — 위젯 버튼이 그것을 움직인다.
+                from aot.aot_flask.access import scope as _scope
+                write_scope.enforce(list(dict.fromkeys(_scope._uuid_values(clean))))
                 new_options = dict(current)
                 new_options.update(clean)
 

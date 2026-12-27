@@ -15,7 +15,7 @@ from aot.aot_flask.api import api, default_responses
 from aot.aot_flask.extensions import db
 from aot.aot_flask.utils import utils_general, utils_geo
 from aot.utils.inputs import parse_input_information
-from aot.utils.timekit import naive_utc, utc_now
+from aot.utils.timekit import iso_at, naive_utc, utc_now
 
 ns_geo = api.namespace('geo', description='Geo Information Services')
 
@@ -312,12 +312,47 @@ class GeoAddress(Resource):
         found = geo_lookup.find_address(lat, lng)
         if found.get('status') != 'ok':
             return {'ok': False, 'code': found.get('code'), 'message': found.get('error')}, 200
-        out = {'ok': True, 'address': found['address'], 'type': found.get('type'),
-               'provider': found['provider']['type']}
+        out = {'ok': True, 'address': found['address'], 'name': found.get('name') or '',
+               'type': found.get('type'), 'provider': found['provider']['type']}
         if len(_ADDRESS_CACHE) >= _ADDRESS_CACHE_MAX:
             _ADDRESS_CACHE.clear()
         _ADDRESS_CACHE[key] = (now, out)
         return out
+
+
+@ns_geo.route('/place-name')
+class GeoPlaceName(Resource):
+    @ns_geo.doc(responses=default_responses)
+    @login_required
+    def get(self):
+        """Name the user gave to a spot: a favorite there, else the smallest site/zone around it ('' if neither)."""
+        from aot.aot_flask.geo import geo_favorites
+        try:
+            lat = float(request.args.get('lat'))
+            lng = float(request.args.get('lng'))
+        except (TypeError, ValueError):
+            return {'ok': False, 'message': 'lat and lng are required numbers'}, 400
+        return {'ok': True, 'name': geo_favorites.user_name_at(lat, lng, _fav_user())}
+
+
+@ns_geo.route('/route')
+class GeoRoute(Resource):
+    @ns_geo.doc(responses=default_responses)
+    @login_required
+    def get(self):
+        """Which routing service is chosen, whether it has a key, and what it supports."""
+        from aot.aot_flask.geo import geo_routes
+        return geo_routes.status()
+
+    @ns_geo.doc(responses=default_responses)
+    @login_required
+    def post(self):
+        """Route through the given points: {points: [{lat, lng}, ...], mode: car|walk, depart_at: ISO 8601 or null}."""
+        from aot.aot_flask.geo import geo_routes
+        try:
+            return {'ok': True, 'route': geo_routes.plan(request.get_json(silent=True))}
+        except geo_routes.RouteError as e:
+            return {'ok': False, 'code': e.code, 'message': e.message}, 200
 
 
 def _fav_user():
@@ -413,6 +448,66 @@ class GeoFavoriteMove(Resource):
         return {'ok': True, 'favorites': geo_favorites.listing(_fav_user())}
 
 
+# 경로 즐겨찾기 — 보이는 범위·쓰기 권한은 장소 즐겨찾기와 같다(geo_saved_routes.py).
+@ns_geo.route('/routes')
+class GeoSavedRoutes(Resource):
+    @ns_geo.doc(responses=default_responses)
+    @login_required
+    def get(self):
+        """List the saved routes visible to this user (shared ones and the user's own)."""
+        from aot.aot_flask.geo import geo_saved_routes
+        return {'ok': True, 'routes': geo_saved_routes.listing(_fav_user())}
+
+    @ns_geo.doc(responses=default_responses)
+    @login_required
+    def post(self):
+        """Save a route: {name, points: [{name, lat, lng}, ...], mode: car|walk, shared}. No line geometry."""
+        from aot.aot_flask.geo import geo_saved_routes
+        denied = _fav_write_guard()
+        if denied:
+            return denied
+        data = request.get_json(silent=True) or {}
+        try:
+            row = geo_saved_routes.add(data.get('name'), data.get('points'), data.get('mode'),
+                                       created_by=_fav_user(), shared=data.get('shared', True))
+        except geo_saved_routes.SavedRouteError as e:
+            return _fav_error(e)
+        return {'ok': True, 'route': geo_saved_routes.to_dict(row, _fav_user())}
+
+
+@ns_geo.route('/routes/<int:route_id>')
+class GeoSavedRouteItem(Resource):
+    @ns_geo.doc(responses=default_responses)
+    @login_required
+    def patch(self, route_id):
+        """Change a saved route: {name?, points?, mode?, shared?} (sharing: owner only)."""
+        from aot.aot_flask.geo import geo_saved_routes
+        denied = _fav_write_guard()
+        if denied:
+            return denied
+        data = request.get_json(silent=True) or {}
+        try:
+            row = geo_saved_routes.update(route_id, _fav_user(), name=data.get('name'), points=data.get('points'),
+                                          mode=data.get('mode'), shared=data.get('shared'))
+        except geo_saved_routes.SavedRouteError as e:
+            return _fav_error(e)
+        return {'ok': True, 'route': geo_saved_routes.to_dict(row, _fav_user())}
+
+    @ns_geo.doc(responses=default_responses)
+    @login_required
+    def delete(self, route_id):
+        """Remove a saved route."""
+        from aot.aot_flask.geo import geo_saved_routes
+        denied = _fav_write_guard()
+        if denied:
+            return denied
+        try:
+            geo_saved_routes.remove(route_id, _fav_user())
+        except geo_saved_routes.SavedRouteError as e:
+            return _fav_error(e)
+        return {'ok': True}
+
+
 @ns_geo.route('/around')
 class GeoAround(Resource):
     @ns_geo.doc(responses=default_responses)
@@ -462,8 +557,10 @@ def _binding_dict(row):
         'device_id': row.device_id,
         'channel_id': row.channel_id,
         'measurement_id': row.measurement_id,
-        'valid_from': row.valid_from.isoformat() if row.valid_from else None,
-        'valid_to': row.valid_to.isoformat() if row.valid_to else None,
+        # 그 자리(spatial_id)의 시계 — 화면은 앞 10자를 날짜로 쓴다. naive UTC 를
+        # 그대로 내면 현장 날짜도 보는 사람 날짜도 아닌 UTC 날짜가 찍혔다.
+        'valid_from': iso_at(row.valid_from, row.spatial_id) if row.valid_from else None,
+        'valid_to': iso_at(row.valid_to, row.spatial_id) if row.valid_to else None,
         'ended_reason': row.ended_reason,
     }
 
@@ -555,6 +652,22 @@ def _binding_args(data):
     }
 
 
+def _binding_scope_denied(device_ids, spatial_id):
+    """바인딩 쓰기의 그룹 스코프. 막히면 (본문, 403), 통과면 None.
+
+    `/device/location` 과 같은 기준이다 — 장치는 그 탭으로, 자리는 그것을
+    담은 시설·지도로 판정한다(`scope.can_operate_uuid`). 교체·종료는 지금
+    매여 있는 장치도 본다: 남의 장치를 떼는 것도 그 장치를 다루는 일이다.
+    """
+    from aot.aot_flask.access import scope
+    for device_id in device_ids:
+        if device_id and not scope.can_operate_device(device_id):
+            return {'ok': False, 'message': scope.deny_message()}, 403
+    if spatial_id and not scope.can_operate_uuid(spatial_id):
+        return {'ok': False, 'message': scope.deny_message()}, 403
+    return None
+
+
 @ns_geo.route('/binding')
 class GeoBindingResource(Resource):
     """공간 슬롯 ↔ 장치 배정. 마커 좌표는 여기가 아니라 /device/location 이다.
@@ -598,7 +711,11 @@ class GeoBindingResource(Resource):
         from aot.space import device_binding
         data = request.get_json() or {}
         try:
-            row = device_binding.bind(commit=True, **_binding_args(data))
+            args = _binding_args(data)
+            denied = _binding_scope_denied([args['device_id']], args['spatial_id'])
+            if denied:
+                return denied
+            row = device_binding.bind(commit=True, **args)
             return {'ok': True, 'binding': _binding_dict(row)}
         except device_binding.BindingConflict as e:
             db.session.rollback()
@@ -623,7 +740,14 @@ class GeoBindingResource(Resource):
         from aot.space import device_binding
         data = request.get_json() or {}
         try:
-            row = device_binding.rebind(commit=True, **_binding_args(data))
+            args = _binding_args(data)
+            replaced = [b.device_id for b in device_binding.current(
+                args['spatial_kind'], args['spatial_id'], role=args['role'])]
+            denied = _binding_scope_denied([args['device_id']] + replaced,
+                                           args['spatial_id'])
+            if denied:
+                return denied
+            row = device_binding.rebind(commit=True, **args)
             return {'ok': True, 'binding': _binding_dict(row)}
         except (device_binding.BindingError, ValueError) as e:
             db.session.rollback()
@@ -671,6 +795,12 @@ class GeoBindingDetail(Resource):
         from aot.space import device_binding
         data = request.get_json(silent=True) or {}
         reason = data.get('reason') or request.args.get('reason') or 'unbound'
+        from aot.databases.models.geo_binding import GeoBinding
+        current_row = GeoBinding.query.filter_by(unique_id=binding_uid).first()
+        if current_row is not None:
+            denied = _binding_scope_denied([current_row.device_id], current_row.spatial_id)
+            if denied:
+                return denied
         try:
             row = device_binding.unbind(binding_uid, reason, commit=True)
             return {'ok': True, 'binding': _binding_dict(row)}

@@ -294,32 +294,35 @@ def active_entry_now(schedule: dict, tz) -> Optional[Tuple[int, dict]]:
     """
     Return (weekday_idx, entry) for the currently active window, or None.
 
-    Evaluates only today's window (no midnight-crossing).
+    Evaluates only today's window (no midnight-crossing), on real instants:
+    [window_bounds_epoch start, end). On a DST day the window has one real start
+    and one real end — a window inside the spring gap still opens (see
+    window_bounds_epoch) and a fall-back window runs once, not over both repeated
+    hours (wall_to_utc picks the second, standard-time occurrence).
     tz: pytz timezone object or IANA string — supplied by the caller via get_device_tz().
     """
     try:
         tz_obj = tz_of(tz)
         local_now = datetime.now(tz_obj)
     except Exception:
-        local_now = naive_utc(utc_now())
+        local_now, tz = utc_now(), 'UTC'
 
     today_idx = local_now.weekday()
-    now_min = local_now.hour * 60 + local_now.minute
 
     days = schedule.get("days", {})
     entry = days.get(str(today_idx))
     if not entry or not entry.get("enabled", True):
         return None
 
-    try:
-        s_min = time_to_minutes(entry["start"])
-        e_min = time_to_minutes(entry["end"])
-    except (ValueError, KeyError):
+    # Decide on real instants, not wall minutes (S-4/S-5, 2026-12): on a DST day
+    # wall minutes either skip the window (spring gap) or pass through it twice
+    # (repeated hour). `window_bounds_epoch` gives one real start and one real end.
+    now_epoch = local_now.timestamp()
+    start, end = window_bounds_epoch(entry, tz, now_epoch)
+    if start is None or end is None:
         return None
-
-    # Window: [s_min, e_min). e_min == 1440 means "until end of day".
-    in_window = s_min <= now_min < (e_min if e_min < 1440 else 1440) or (e_min == 1440 and now_min >= s_min)
-    return (today_idx, entry) if in_window else None
+    # Window: [start, end). "24:00" is next local midnight, so the last minute is in.
+    return (today_idx, entry) if start <= now_epoch < end else None
 
 
 def _epoch_of_wall_minutes(minutes: int, tz, now_epoch: float) -> Optional[float]:
@@ -332,10 +335,10 @@ def _epoch_of_wall_minutes(minutes: int, tz, now_epoch: float) -> Optional[float
     try:
         from datetime import timedelta
 
-        from aot.utils.timekit import wall_to_utc
+        from aot.utils.timekit import to_tz, wall_to_utc
 
         tz_obj = tz_of(tz)
-        midnight = datetime.fromtimestamp(now_epoch, tz_obj).replace(
+        midnight = to_tz(float(now_epoch), tz_obj).replace(
             hour=0, minute=0, second=0, microsecond=0, tzinfo=None)
         return wall_to_utc(midnight + timedelta(minutes=int(minutes)), tz_obj).timestamp()
     except Exception:
@@ -356,9 +359,19 @@ def window_bounds_epoch(entry: dict, tz, now_epoch: float):
     except (KeyError, TypeError, ValueError):
         pass
     try:
-        end = _epoch_of_wall_minutes(time_to_minutes(entry["end"]), tz, now_epoch)
+        s_min = time_to_minutes(entry["start"])
+        e_min = time_to_minutes(entry["end"])
+        end = _epoch_of_wall_minutes(e_min, tz, now_epoch)
     except (KeyError, TypeError, ValueError):
-        pass
+        s_min = e_min = None
+    # DST gap rule: `wall_to_utc` reads a missing wall time as standard time, i.e.
+    # pushes it forward by the gap. A window lying inside the gap (NY 02:00-03:00 on
+    # spring-forward day) would then start where it ends and silently never open.
+    # Keep such a window: it opens at the resolved start and lasts its configured
+    # wall length. Only fires when real length <= 0 although wall length > 0.
+    if (start is not None and end is not None and s_min is not None
+            and e_min > s_min and end <= start):
+        end = start + (e_min - s_min) * 60
     return start, end
 
 

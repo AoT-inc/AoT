@@ -770,6 +770,72 @@ class AIActionService:
         return action_type, {'target_id': target_id, 'params': _p}
 
     @staticmethod
+    def _unwrap_domain_write(tool, args):
+        """도메인 쓰기 도구(record·control·configure·cultivate·remove)를 **안쪽
+        도구**로 풀어 (이름, 인자)를 돌려준다. 도메인이 아니면 그대로.
+
+        역할 판정은 `write_tools()` 의 이름으로 한다. 도메인 이름은 거기 없어,
+        승인 없는 쓰기(`record` 의 노트·일정·지식, `cultivate` 의 작기 프로그램,
+        `configure` 의 AI 에이전트·GIS 레이어 …)가 요청자 역할을 건너뛰고 안쪽
+        aot-system 역할로 실행됐다(권한 감사 MCP-B). `use_tool` 을 벗기는 것과
+        같은 이유다. 해석은 인앱 실행(`in_app_tools.plan`)과 같은 함수를 쓴다.
+
+        - 화면 이동(`screen`)은 쓰기가 아니라 풀지 않는다.
+        - 승인 답(`respond_to_confirmation`)은 자기 판정(승인자 기준)이 있어 풀지 않는다
+          — 외부 MCP 실행층도 그것을 따로 보낸다.
+        - 풀다 실패하면 `use_tool` 로 돌려준다 — 무엇이 돌지 모르는 쓰기로 본다.
+        """
+        from aot.ai.services import in_app_tools
+        if not in_app_tools.is_domain_tool(tool):
+            return tool, args
+        from aot.tools.domain.registry import WRITE_TOOLS
+        if tool not in WRITE_TOOLS or tool == 'screen':
+            return tool, args
+        call_args = args if isinstance(args, dict) else {}
+        if len(call_args) == 1 and isinstance(call_args.get('arguments'), dict):
+            call_args = call_args['arguments']
+        try:
+            from aot.tools import screen_follow
+            from aot.tools.domain import dispatch, renames
+            canon, dargs, _renamed = renames.resolve_call(
+                tool, dict(call_args), dispatch._ops())
+            dargs, _show = screen_follow.pop_show_arg(dargs)
+            verdict = dispatch.plan(canon, dargs)
+        except Exception:
+            logger.exception('[requester-guard] 도메인 호출 해석 실패 — 쓰기로 본다')
+            from aot.tools.tool_call_args import USE_TOOL
+            return USE_TOOL, call_args
+        kind = verdict[0]
+        if kind == 'call':
+            inner = verdict[1]
+            if inner == 'respond_to_confirmation':
+                return tool, args
+            from aot.tools.domain.dispatch import META_KEY, SNAPSHOT_KEY
+            clean = {k: v for k, v in (verdict[2] or {}).items()
+                     if k not in (META_KEY, SNAPSHOT_KEY)}
+            return inner, clean
+        if kind == 'fanwrite':
+            return verdict[1], dargs
+        return tool, args            # 읽기(fanout·filter) 또는 실행층이 낼 거절
+
+    @staticmethod
+    def _targets_builtin_server(server_id):
+        """mcp_tool_call 의 대상이 AoT 내장 MCP 서버인가 — 실행 리졸버
+        (`mcp_tool_call_resolver._is_builtin_server`)와 같은 기준(`command`).
+
+        다른 서버의 도구는 그 서버의 것이라 도메인 이름으로 풀지 않는다. 조회가
+        깨지면 내장으로 본다(풀기 쪽 — 도메인 이름이 아니면 풀어도 그대로다)."""
+        if not server_id:
+            return False
+        try:
+            from aot.databases.models.mcp_server import MCPServer
+            row = MCPServer.query.filter_by(unique_id=server_id).first()
+        except Exception:
+            logger.exception('[requester-guard] MCP 서버 조회 실패 — 내장으로 본다')
+            return True
+        return bool(row and 'aot_mcp_server' in (row.command or ''))
+
+    @staticmethod
     def _is_write_action(action_type, tool):
         if action_type in ('mcp_tool_call', 'virtual_tool_call'):
             # 벗기지 못한 use_tool(한도 초과·모양 불명)은 무엇이 돌지 모르므로
@@ -809,6 +875,12 @@ class AIActionService:
         로그인하지 않은 요청자는 거부한다. 판정이 깨지면 거부로 닫는다.
         """
         tool, args = AIActionService._action_tool_and_args(action_type, target_id, params)
+        if action_type == 'virtual_tool_call' or (
+                action_type == 'mcp_tool_call'
+                and AIActionService._targets_builtin_server(target_id)):
+            # 내장 서버로 가는 mcp_tool_call 도 같은 도메인 도구를 aot-system 역할로
+            # 돌린다 — 풀지 않으면 요청자 역할을 건너뛴다(권한 감사 MCP-C).
+            tool, args = AIActionService._unwrap_domain_write(tool, args)
         try:
             if not AIActionService._is_write_action(action_type, tool):
                 return None
@@ -1679,6 +1751,7 @@ class AIActionService:
                     def errors(self): return {}
 
                 new_id = None
+                apply_warning = None
                 if device_category == 'input':
                     form = MockForm({'input_type': config_type, 'name': name})
                     res_msg, _, _, _, new_id = utils_input.input_add(form)
@@ -1775,11 +1848,19 @@ class AIActionService:
 
                     except Exception as spatial_err:
                         logger.error(f"[AI Integration] Failed to auto-map/inject device params: {spatial_err}")
+                        # 행은 이미 만들어졌다 — 지우지 않는다(다시 부르면 중복 생성).
+                        # 요청한 설정·지도 배치가 저장되지 않았음을 응답에 알린다.
+                        apply_warning = (f"Device row {new_id} was created, but applying the requested "
+                                         f"parameters / map placement failed and was NOT saved: "
+                                         f"{spatial_err}. Do not register again; edit the device instead.")
 
                 # E-4: Invalidate spatial cache after registration
                 from aot.ai.services.ai_context_service import AIContextService
                 AIContextService.invalidate_spatial_cache()
                 result_text = f"Device registered as {new_id}" if new_id else f"{device_category} registered successfully"
+                if apply_warning:
+                    return {"status": "success", "result": result_text, "new_id": new_id,
+                            "warning": apply_warning}
                 return {"status": "success", "result": result_text, "new_id": new_id}
 
             elif action_type == 'edit_device':
@@ -1815,7 +1896,7 @@ class AIActionService:
                 for key, val in updates.items():
                     if key in ('latitude', 'longitude'):
                         # [L2] 장치 행 컬럼에는 쓰지 않는다 — 마커 이동으로만 반영.
-                        applied_keys.append(key)
+                        # 적용 여부는 마커를 실제로 옮긴 뒤에 정한다(아래).
                         continue
                     if key in SAFE_FIELDS and hasattr(device, key):
                         setattr(device, key, val)
@@ -1826,7 +1907,10 @@ class AIActionService:
                 # 여기서 device_id 로 도형을 직접 찾아 첫 한 개의 geometry 만
                 # 고쳤다 — 사망 선고된 컬럼을 읽었을 뿐 아니라, 채널이 여럿
                 # 이거나 여러 지도에 놓인 나머지 마커는 옛 자리에 남았다.
-                if 'latitude' in updates or 'longitude' in updates:
+                location_keys = [k for k in ('latitude', 'longitude') if k in updates]
+                location_not_applied = []
+                if location_keys:
+                    moved = 0
                     try:
                         from aot.aot_flask.geo.device_placement import (
                             move_device_markers)
@@ -1837,6 +1921,11 @@ class AIActionService:
                                 f"[AI Sync] Moved {moved} map marker(s) for {target_id}")
                     except Exception as sync_err:
                         logger.error(f"[AI Sync] Failed to sync GeoShape: {sync_err}")
+                    # 마커를 하나도 옮기지 못했으면 위치는 반영되지 않은 것이다.
+                    if moved:
+                        applied_keys.extend(location_keys)
+                    else:
+                        location_not_applied = location_keys
 
                 db.session.commit()
 
@@ -1868,11 +1957,15 @@ class AIActionService:
                 if not applied_keys:
                     return {"status": "error",
                             "message": (f"No field was changed on {target_id} — none of "
-                                        f"{list(updates.keys())} is an editable field "
-                                        f"(rejected: {rejected_keys})")}
+                                        f"{list(updates.keys())} could be applied "
+                                        f"(rejected: {rejected_keys}, "
+                                        f"location not applied: {location_not_applied})")}
                 result_msg = f"Device {target_id} updated ({', '.join(applied_keys)})"
                 if rejected_keys:
                     result_msg += f" | Rejected unsafe fields: {rejected_keys}"
+                if location_not_applied:
+                    result_msg += (f" | Not applied (no map marker moved): "
+                                   f"{location_not_applied}")
                 return {"status": "success", "result": result_msg}
 
             elif action_type == 'delete_device':

@@ -290,7 +290,7 @@
   <main role="main" class="container py-4">
   {% include 'flash_messages.html' %}
 
-    <h3 class="aot-page-title-size aot-page-title-inset">{{_('Asynchronous Graphs')}} <a href="{{help_page[0]}}" target="_blank"><span class="fas fa-question-circle aot-help-icon"></span></a></h3>
+    <h3 class="aot-page-title-size aot-page-title-inset">{{_('Asynchronous Graphs')}} <a href="{{help_page[0]}}" target="_blank" aria-label="{{ _('Help') }}"><span class="fas fa-question-circle aot-help-icon"></span></a></h3>
 
     <p>{{_('Graphs are useful for visualizing datasets over weeks, months, or years. Displaying such data on synchronous graphs can cause high data processing and computation load.')}}</p>
 

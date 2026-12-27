@@ -58,7 +58,6 @@ from aot.aot_flask.extensions import db
 from aot.aot_flask.forms import (forms_action, forms_conditional,
                                        forms_custom_controller, forms_function,
                                        forms_pid, forms_trigger)
-from aot.aot_flask.routes_static import inject_variables
 from aot.aot_flask.utils import (utils_action, utils_conditional,
                                        utils_controller, utils_device_catalog,
                                        utils_function, utils_function_status,
@@ -96,7 +95,9 @@ blueprint = Blueprint('routes_function',
 @blueprint.context_processor
 @flask_login.login_required
 def inject_dictionary():
-    return inject_variables()
+    # inject_variables 는 routes_static 의 app_context_processor 로 모든 렌더에
+    # 이미 실린다. 다시 부르면 같은 값을 렌더마다 한 번 더 계산한다. 로그인 확인만 남긴다.
+    return {}
 
 
 @blueprint.context_processor
@@ -246,6 +247,13 @@ def page_function_submit():
                 form_add_function, tab_id)
             if dep_list:
                 dep_unmet = form_add_function.function_type.data
+                # 하위 Input/Output 의 의존성이면 설치 대상은 그 하위 모듈이다.
+                from aot.utils.device_blueprint import first_unmet_member_dependency
+                _bp = (parse_function_information().get(dep_unmet) or {}).get('device_blueprint')
+                _member = first_unmet_member_dependency(_bp) if _bp else None
+                from aot.aot_flask.utils.utils_general import return_dependencies
+                if _member and not return_dependencies(dep_unmet)[0]:
+                    dep_unmet = _member[0]
         else:
             function_id = form_function_base.function_id.data
             controller_type = determine_controller_type(function_id)
@@ -469,6 +477,10 @@ def api_set_namespace_schema(controller_id, ns):
     """Save global(+channels) atomically with optimistic lock on cfg_rev."""
     if not utils_general.user_has_permission('edit_controllers'):
         return jsonify({"error": "permission_denied"}), 403
+    # 그룹 스코프 — 함수는 자기 탭으로 판정한다(함수 수정 경로와 같은 판정).
+    if not scope.can_operate_device(controller_id):
+        return jsonify({"error": "group_scope_denied",
+                        "message": scope.deny_message()}), 403
     data = request.get_json(force=True, silent=True) or {}
     try:
         expect_rev = data.get("cfg_rev", None)
@@ -497,6 +509,10 @@ def api_patch_namespace_global(controller_id, ns):
     """Patch only the global(controller-level) payload for a namespace."""
     if not utils_general.user_has_permission('edit_controllers'):
         return jsonify({"error": "permission_denied"}), 403
+    # 그룹 스코프 — 함수는 자기 탭으로 판정한다(함수 수정 경로와 같은 판정).
+    if not scope.can_operate_device(controller_id):
+        return jsonify({"error": "group_scope_denied",
+                        "message": scope.deny_message()}), 403
     payload = request.get_json(force=True, silent=True) or {}
     try:
         expect_rev = payload.pop("cfg_rev", None)
@@ -522,6 +538,10 @@ def api_set_namespace_channels(controller_id, ns):
     """Save only channel-level payloads for a namespace."""
     if not utils_general.user_has_permission('edit_controllers'):
         return jsonify({"error": "permission_denied"}), 403
+    # 그룹 스코프 — 함수는 자기 탭으로 판정한다(함수 수정 경로와 같은 판정).
+    if not scope.can_operate_device(controller_id):
+        return jsonify({"error": "group_scope_denied",
+                        "message": scope.deny_message()}), 403
     data = request.get_json(force=True, silent=True) or {}
     try:
         items = data.get("channels", [])
@@ -607,6 +627,18 @@ def page_function():
         if not controller_type:
             flash(_("Function not found or deleted."), "error")
             return redirect(url_for('.page_function'))
+
+        # 장치 모듈은 접속정보까지 보여 주므로, 조작할 수 없는 장치는 없는 항목과 같은 답을
+        # 준다. 일반 Function·Conditional 등은 이 판정 밖이다(그대로).
+        if controller_type == "Function_Custom":
+            from aot.aot_flask.access import scope as _scope
+            from aot.utils.functions import device_module_names as _dev_names
+            _row = CustomController.query.filter(
+                CustomController.unique_id == function_id).first()
+            if (_row is not None and _row.device in _dev_names()
+                    and not _scope.can_operate_device(function_id)):
+                flash(_("Function not found or deleted."), "error")
+                return redirect(url_for('.page_function'))
 
         if controller_type == "Conditional":
             each_function = Conditional.query.filter(

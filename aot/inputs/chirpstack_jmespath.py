@@ -384,6 +384,9 @@ class InputModule(AbstractInput):
                 frac, sign = tail, ''
             frac = (frac + '000000')[:6]
             ts = f"{head}.{frac}{sign}" if sign else f"{head}.{frac}+00:00"
+        else:
+            # RFC3339 omits the fraction when it is zero ("...T03:04:05Z") — give it one.
+            ts = f"{ts[:19]}.000000{ts[19:] or '+00:00'}"
         try:
             dt = datetime.datetime.strptime(ts, self.timestamp_format)
             return dt.astimezone(datetime.timezone.utc).replace(tzinfo=None)

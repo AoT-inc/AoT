@@ -181,27 +181,34 @@ class GeoPlot(CRUDMixin, db.Model):
     # 답이 조용히 달라진다. 그래서 기하는 복사하고 출처만 남긴다.
     source_ref = db.Column(db.String(80), nullable=True)
 
-    # ── 배치 컬럼은 두지 않는다 (26.08.5 에 있었으나 p6_36 에서 제거) ──────
+    # ── Planting layout (p7_21) ────────────────────────────────────────
     #
-    # `bed_width_cm` / `path_width_cm` 을 잠깐 두었다가 걷어냈다. 두 가지가
-    # 틀렸다.
+    # `{bed_pitch_cm, rows_per_bed, row_spacing_cm, plant_spacing_cm, angle_deg,
+    # margin_cm}`, every key optional, NULL = automatic. Validated and read by
+    # `aot/space/plot_layout.py` only. Edited by a person on the map design page.
     #
-    # 1. **모호한 사람의 말이 정수 칸에 들어가지 않는다.** 농부는 두둑과 고랑을
-    #    따로 세지 않아서, "두둑 폭" 을 물으면 고랑을 뺀 윗면으로 답하는 사람과
-    #    고랑까지 포함한 한 세트로 답하는 사람이 갈린다. 같은 밭이 120+40 으로도
-    #    160+0 으로도 기록되고, 에러 없이 두둑 수만 달라진다. 컬럼은 "어느 쪽
-    #    의미로 적었는지" 를 담지 못한다.
-    # 2. **대화에서 나오는 결론마다 컬럼을 늘릴 수는 없다.** 두둑 배치는 시작일
-    #    뿐이고 멀칭·지주·관수 관행이 뒤따른다. 그것을 전부 정량화해 스키마에
-    #    담는 것이 어렵기 때문에 노트가 존재한다.
+    # p6_36 removed `bed_width_cm` / `path_width_cm` for two reasons, and left
+    # "do not bring layout columns back without writing why they no longer hold".
     #
-    # 확정된 배치는 **구획 노트**로 남긴다(`create_note(target_type='plot')`).
-    # 엔티티별 노트 다이제스트가 AI 컨텍스트에 미리 실리므로 다음 대화가 그
-    # 문장을 읽고, 숫자는 조회 파라미터(`bed_pitch_cm`/`rows_per_bed`)로 넘긴다.
-    # 계산은 여전히 서버가 한다(`plot_context.capacity_estimate`).
+    # 1. "Ambiguous wording does not fit an integer field." The ambiguity was
+    #    bed width vs furrow width (the same field recorded as 120+40 or 160+0).
+    #    There are no such two fields here: the stored value is the centre-to-
+    #    centre `bed_pitch_cm` (furrow included) plus `rows_per_bed`, the input
+    #    form `capacity_estimate` already takes. The editor also redraws the rows
+    #    on the map while typing, so a misread value is visible at once.
+    # 2. "We cannot add a column per conclusion from a conversation." This column
+    #    is closed to one consumer: what the renderer needs to place plants, which
+    #    it must read on every map draw with no AI in the loop (a note cannot
+    #    serve that). Mulch, stakes, irrigation practice and everything else still
+    #    belong in plot notes (`create_note(target_type='plot')`). Do not add keys
+    #    that do not move a plant on the map.
     #
-    # ⚠ 여기에 배치 컬럼을 되살리지 말 것. 되살린다면 위 두 가지가 왜 더는
-    #   문제가 아닌지 먼저 적을 것.
+    # Not stored in `feature.properties`: a shape edit replaces `feature`
+    # wholesale (`properties: {}`), so the layout would vanish with a vertex drag,
+    # and `feature` is handed to clients as GeoJSON.
+    #
+    # `none_as_null`: clearing must store SQL NULL, not the JSON text 'null'.
+    layout = db.Column(db.JSON(none_as_null=True), nullable=True)
 
     # ── 재배 프로그램 (p6_40) ─────────────────────────────────────────
     #

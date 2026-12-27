@@ -4,6 +4,7 @@ from datetime import datetime
 from aot.databases import CRUDMixin
 from aot.databases import set_uuid
 from aot.databases.sqla import db
+from aot.utils.timekit import iso_utc
 
 
 # @manual geo/facility-widget#b-environment
@@ -76,7 +77,7 @@ class GeoFacilitySetpoint(CRUDMixin, db.Model):
             'humid_max_pct':    self.humid_max_pct,
             'target_co2_ppm':   self.target_co2_ppm,
             'source':           self.source,
-            'updated_at':       self.updated_at.isoformat() if self.updated_at else None,
+            'updated_at':       iso_utc(self.updated_at) if self.updated_at else None,
         }
 
     def __repr__(self):

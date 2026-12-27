@@ -23,6 +23,12 @@ def _dev(uid, name='s'):
 
 class PartialSilent(unittest.TestCase):
 
+    def setUp(self):
+        # 수집 시각이 아니라 시험이 도는 시각으로 잡는다 — 전체 스위트가 15분을 넘기면 "1분 전" 값이
+        # 허용 시간(900초)보다 오래돼 실패한다.
+        global NOW
+        NOW = time.time()
+
     def _run(self, chans, last, ok=True, within=900, detail=False):
         """chans: [(채널번호, 측정이름)]; last: {측정이름: 마지막 epoch|없음}."""
         rows = [mock.Mock(channel=c, conversion_id=None, measurement=n, is_enabled=True) for c, n in chans]

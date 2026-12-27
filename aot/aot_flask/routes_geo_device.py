@@ -214,6 +214,7 @@ def api_geo_output_states():
         return jsonify({'ok': True, 'states': {}})
 
     from aot.aot_client import DaemonControl
+    from aot.aot_flask.geo.device_link_status import never_heard
     try:
         all_states = DaemonControl().output_states_all() or {}
     except Exception:
@@ -223,6 +224,10 @@ def api_geo_output_states():
     for uid in ids:
         ch_states = all_states.get(uid)
         if not isinstance(ch_states, dict):
+            continue
+        # 한 번도 응답한 적 없는 장치는 상태를 null 로 — 분류기가 '알 수 없음'으로 그린다.
+        if never_heard(uid):
+            states[uid] = {str(ch): None for ch in ch_states}
             continue
         states[uid] = {str(ch): raw for ch, raw in ch_states.items()}
     # 지도 위젯(장치 마커·담당 구역)과 구역 팝업이 `output_update_interval`
@@ -443,6 +448,11 @@ def api_geo_zone_output_order(zone_uuid):
     zone = GeoShape.query.filter_by(unique_id=zone_uuid, type='zone').first()
     if not zone:
         return jsonify({'ok': False, 'error': 'zone not found'}), 404
+
+    # 그룹 스코프 — 구역은 담은 시설, 없으면 지도로 판정한다(shape_resources).
+    from aot.aot_flask.access import scope
+    if not scope.can_operate_uuid(zone.unique_id):
+        return scope.refusal_response()
 
     body = request.get_json(force=True, silent=True) or {}
     order = body.get('order', [])

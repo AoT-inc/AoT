@@ -309,7 +309,7 @@ roles                           컬럼 1개 추가
   + bypass_group_scope  Boolean  default False   (Admin 시드만 True)
 ```
 
-`resource_type` 어휘: `tab` · `dashboard` · `geo_map` · `geo_facility`
+`resource_type` 어휘: `tab` · `dashboard` · `geo_map` · `geo_facility` · `device`
 `level` 어휘: `view` · `operate`
 
 **`bypass_group_scope` 를 `role_id == 1` 로 대신하지 말 것.** 지금
@@ -451,6 +451,53 @@ A0 에 함께 만든다. 보는 것 넷:
 그것이 스코프된 대시보드 위젯에 얹혀 있으면 **그 페이지를 열 수 있는 사람만**
 본다. 두 규칙이 만나는 지점을 적어 두지 않으면 "공개 장치니 어디서든 보인다" 로도
 읽힌다 — 곱셈이지 합집합이 아니다.
+
+#### 장치 부여(`device`, 2026-12-23) — 탭 판정을 **좁히기만** 한다
+
+장치 설정 서랍(`/device`)에서 관리자가 그 장치를 다룰 그룹을 고른다(`device` 종류의 부여,
+`/api/scope/grants/device/<uuid>`). 대상은 `device_module_names` 에 드는 장치뿐이다(일반 Function·
+Input·Output 은 자기 탭으로 판정한다).
+
+- **판정은 `scope.can_operate_device` 하나다.** 탭 판정을 먼저 보고, 통과하면 장치 부여를 더
+  본다 — **둘 다 통과해야 한다.** 장치 부여는 탭이 거부한 것을 열지 못한다. 부여가 없으면(기본)
+  탭 판정 그대로다. 탭 없는 장치도 장치 부여가 있으면 그것으로 판정한다(`scope.is_scoped_device`).
+- 장치 uuid 를 판정하는 모든 입구(`can_operate_uuid`·`resources_of_uuid`·`can_operate_record`·
+  `can_operate_tool_call`·쓰기 시점 `write_scope`·예약 재검사)가 이 함수를 지나므로 같은 답을 낸다.
+- 장치를 지우면 그 부여도 같은 커밋에서 지운다. 장치를 복제하면 부여가 사본으로 따라간다.
+- **장치가 소유한 Output 은 그 장치의 그룹을 따른다(2026-12-23).** 소유 = `parent_device_id`(primary 부모,
+  `device_action` Output 포함). `scope.can_operate_device` 안에서 처리하므로 출력 페이지·대시보드 위젯·AI/MCP·
+  예약 재검사가 모두 같은 판정을 받는다. Output 자신의 탭 판정에 **더해** 좁히기만 하며, 부모의 **탭이 아니라
+  부모 자신의 `device` 부여**를 따른다(부모가 다른 장치의 소유라면 사슬을 순환 방지와 함께 따라 올라간다).
+  - **secondary 연결(`DeviceMember`)은 물려받지 않는다** — 남의 출력을 내 장치에 연결했다고 그 출력의 주인이
+    조작을 잃으면 안 된다. 입력도 물려받지 않는다(자기 탭).
+  - 부모 조회는 탭 조회와 같은 한 번의 읽기(`_device_info`)에서 하고 요청 단위로 캐시한다.
+  - 연결 해제·이동은 현재 부모에 대한 권한이 필요하다(`_link_scope_denied` 가 연결되는 쪽도 `can_operate_device` 로 본다).
+    복제본은 `parent_device_id` 를 그대로 가져가므로 같은 제한을 받는다.
+  - 사람 없는 자동화(데몬·Function·조건문)와 시설 비상정지는 그대로 면제다(§6-1).
+  - **시설 제어는 시설로 판정하되 소유 장치의 부여는 따른다.** `/api/aot/facility/<f>/control`·`/api/geo/facility/<f>/apply` 는
+    출력의 **탭** 규칙을 새로 적용하지 않고(시설 단위 판정 유지) `scope.can_operate_by_assignment`(장치 부여 + 소유 장치
+    사슬만, `can_operate_device` 가 탭 판정에 더해 부르는 같은 함수)만 본다. 거부는 아무것도 보내기 전이고, `apply` 는 대상을
+    전부 먼저 보고 하나라도 막히면 전체를 거부한다. 같은 방식으로 확인한 경로: 출력 REST·`output_mod`·위젯(`can_operate_device`),
+    `routes_geo_device`(제어 전 `can_operate_device`), 시운전(`routes_geo_commissioning` — 직접 보내지 않는다), 비상정지(면제).
+  - **"모두 실행"(`action_execute_all`)은 그 자동화(Conditional/Trigger/Function) 자신의 `can_operate_device` 만 본다.**
+    그것이 참조하는 출력은 따로 묻지 않는다 — 실행이 허락된 자동화는 사람이 직접 켤 수 없는 출력도 움직일 수 있다(§6-1).
+    시퀀스 활성화도 그대로다.
+  - **짝 액추에이터(`actuator_paired`·`actuator_paired_bus`)는 자기가 구동하는 릴레이의 장치 부여를 따른다.** 채널 옵션
+    `output_open_id`·`output_close_id`·`selector_output_id`(`paired_actuator_common.PAIRED_LEG_KEYS` 가 키 목록의 유일한 정의,
+    `parse_leg_ref` 로 세 저장 형식을 읽는다)가 가리키는 각 릴레이의 `device` 부여와 소유 장치 사슬을 `can_operate_by_assignment`
+    가 보고, 하나라도 거부되면 합성 출력 전체가 거부된다. 릴레이의 **탭** 규칙은 보지 않는다. 합성이 합성을 가리켜도 순환 방지를
+    두고 따라가며, 없는 릴레이·읽을 수 없는 참조는 거부하지 않는다. 짝 타입이 아니면 추가 조회가 없고(`_device_info` 가 같은
+    읽기에서 출력 타입을 돌려준다), 합성의 밑단 목록은 요청 단위로 캐시한다. **설정**은 `scope.paired_refs_deny` 가 새 값을 본다:
+    `output_mod`(저장 전)·`output_add`·장치 청사진이 거부된 릴레이를 가리키면 아무것도 쓰기 전에 거절한다. AI/MCP
+    `modify_output` 은 출력 수준 옵션만 쓰고 밑단 키는 채널 옵션이므로 그 길로는 가리킬 수 없다. 복제는 원본 기준(위 판정)이다.
+    범위 밖: `on_off_python`·`pwm_python`(임의 코드)·`remote_output_*`. `device_action` 은 부모 장치를 통해 이미 덮인다.
+  - 출력 페이지는 탭으로 나열하므로 조작할 수 없는 출력도 **카드는 보이고**(보기는 열려 있다) 조작은 평소 거부 문구로
+    막힌다. 장치 화면의 동작(`/api/device/<id>/panel/action`)은 장치 부여와 그 Output 의 판정을 모두 거친다.
+- 화면에서 감추는 범위는 장치 페이지와 그 읽기 경로뿐이다(위 표의 컨테이너는 바뀌지 않는다).
+- `<uuid>::<채널>` 꼴의 참조는 판정 전에 uuid 로 줄인다(`scope._base_id`). 처리기가 접미사를 떼어 쓰는데
+  판정은 통째 문자열로 하면 접미사 하나로 검사를 건너뛴다.
+- 탭을 지우거나 복제할 때는 탭 판정에 더해 **안의 모든 장치**를 `can_operate_device` 로 본다.
+  하나라도 막히면 부작용 전에 전체를 거부한다. 장치 명령 버튼(`custom_command`)도 같은 판정을 거친다.
 
 ### 4-4. 탭 간 장치 이동 = 권한 변경
 

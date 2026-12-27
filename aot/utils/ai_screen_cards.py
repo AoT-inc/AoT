@@ -36,7 +36,7 @@ from aot.aot_flask.extensions import db
 from aot.databases.models.ai_card_attachment import AICardAttachment
 from aot.databases.models.ai_screen_card import AIScreenCard
 from aot.utils import ai_card_files
-from aot.utils.timekit import utc_now
+from aot.utils.timekit import VIEWER, to_tz, utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -870,8 +870,9 @@ def save_as_note(card, user_id, source=None, target_id=None, target_type=None):
             text, name=(card.title or (first.name if first else '') or 'AI').strip(),
             tag_names=['AI'], category='general', target_id=target_id,
             target_type=target_type, files=files or None, user_id=user_id,
+            # 날짜는 노트의 시계(장소 노트 = 그 장소, 아니면 쓰는 사람) — utils_notes._wall_tz 와 같다
             append_text='\u2014 AI: %s, %s' % (card.source_label or 'AI',
-                                              now.strftime('%Y-%m-%d')))
+                                              to_tz(now, target_id or VIEWER).strftime('%Y-%m-%d')))
         if not note_id:
             ai_card_files.remove_note_copies(files)
             return None, False
@@ -1050,7 +1051,8 @@ def publish_to_notice(card, user, title, body, include_file=False, now=None):
         return fail('rate_limited', 429)
 
     source = clean_line(row.source_label or 'AI', SOURCE_MAX) or 'AI'
-    tail = '— AI 초안: %s, %s' % (source, now.strftime('%Y-%m-%d'))
+    # 장소 없는 공지 — 쓰는 사람의 시계 날짜(utils_notes._wall_tz 와 같다)
+    tail = '— AI 초안: %s, %s' % (source, to_tz(now, VIEWER).strftime('%Y-%m-%d'))
     full = (text + '\n\n' if text else '') + tail
     new_id = set_uuid()
     copied = []

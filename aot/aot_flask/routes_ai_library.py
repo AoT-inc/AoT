@@ -19,6 +19,7 @@ from aot.databases.models import AIContextSource, Misc
 from aot.ai.services.context_source_service import sync_source
 from aot.ai.services import knowledge_promotion_service
 from aot.ai.services import knowledge_library_service
+from aot.utils.timekit import iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -243,6 +244,65 @@ LIBRARY_PRESETS = {
         },
     },
     # @manual-end
+    # Query-only, like Open-Meteo: never synced into knowledge (photo links expire
+    # in 3 h and must not be stored). Off until an operator adds it with a key.
+    'ext_rda_pest_ref': {
+        'region': 'KR', 'topics': ['pest', 'crop'],
+        'label': 'RDA Crop Disease/Pest Reference Photos (EXT-KR-07)',
+        'description': 'Expert-labelled disease and pest reference examples for about 30 crops '
+                       'from the Rural Development Administration (Korea): official names with '
+                       'English/scientific names, affected part and photo links. Reference only, '
+                       'not a diagnosis.',
+        'description_ko': '농촌진흥청 「농작물 병해충 이미지 및 AI 학습데이터」 — 약 30개 작물의 '
+                          '병·해충 이름(영문·학명 포함), 발생 부위, 전문가가 확인한 참고 사진 '
+                          '링크를 AI 가 물어볼 때 조회합니다. 진단이 아니라 비교용 참고 '
+                          '자료이며, 지식으로 적재하지 않습니다.',
+        'usage': '공공데이터포털에서 이 데이터의 활용신청을 하고 받은 인증키를 아래에 넣은 뒤 '
+                 '활성화하세요(Encoding·Decoding 키 모두 됩니다). 사진 링크는 3시간 뒤 '
+                 '만료됩니다. 출처 표시(공공누리 제1유형)가 필요합니다.',
+        'url_source': 'https://www.data.go.kr/data/15179310/openapi.do',
+        'url_api_key': 'https://www.data.go.kr/data/15179310/openapi.do',
+        'source_type': 'query_api',
+        'is_system': True,
+        'needs_coordinates': False,
+        'auth_key_name': 'data.go.kr service key',
+        'sync_interval_min': 0,
+        'defaults': {
+            'title': 'RDA crop disease/pest reference',
+            'attribution': source_attribution.PRESET_ATTRIBUTION['ext_rda_pest_ref']['attribution'],
+            'source_url': source_attribution.PRESET_ATTRIBUTION['ext_rda_pest_ref']['source_url'],
+        },
+    },
+    # Query-only reference text. KOGL Type 2 (non-commercial): the operator who enters
+    # their own key judges whether their use qualifies (user decision 2026-12-20); the
+    # condition is stated here and in every response's attribution line.
+    'ext_ncpms_ref': {
+        'region': 'KR', 'topics': ['pest', 'crop'],
+        'label': 'NCPMS Disease/Pest Reference — Symptoms & Control (EXT-KR-08)',
+        'description': 'Symptoms, causes, conditions, prevention, biological and chemical control '
+                       'text per disease and pest from the National Crop Pest Management System '
+                       '(Korea). Licence: KOGL Type 2 — attribution required, non-commercial use '
+                       'only; whether your use qualifies is your call.',
+        'description_ko': '국가농작물병해충관리시스템(NCPMS) — 병·해충별 증상, 발생 원인·환경, '
+                          '예방·생물적 방제·화학적 방제(농약) 설명을 AI 가 물어볼 때 조회합니다. '
+                          '진단이나 살포 권고가 아니라 제공처 원문 그대로의 참고 자료입니다. '
+                          '이용 조건: 공공누리 제2유형(출처 표시, 상업적 이용 금지) — 이 설치의 '
+                          '이용이 비상업에 해당하는지는 키를 넣는 운영자가 판단합니다.',
+        'usage': 'NCPMS 누리집(OpenAPI 안내)에서 아이디로 로그인해 Open API 를 신청하고 받은 '
+                 '키를 아래에 넣은 뒤 활성화하세요. 지식으로 적재하지 않습니다.',
+        'url_source': 'https://ncpms.rda.go.kr/npms/OpenApiInfo.np',
+        'url_api_key': 'https://ncpms.rda.go.kr/npms/OpenApiInfo.np',
+        'source_type': 'query_api',
+        'is_system': True,
+        'needs_coordinates': False,
+        'auth_key_name': 'NCPMS API key',
+        'sync_interval_min': 0,
+        'defaults': {
+            'title': 'NCPMS disease/pest reference',
+            'attribution': source_attribution.PRESET_ATTRIBUTION['ext_ncpms_ref']['attribution'],
+            'source_url': source_attribution.PRESET_ATTRIBUTION['ext_ncpms_ref']['source_url'],
+        },
+    },
     'csv_table': {
         'label': 'Reference Table (CSV)',
         'description': 'Register a CSV table the AI can look rows up in, instead of ingesting it as text.',
@@ -788,7 +848,8 @@ def _missing_config_error(source):
 
     # is_system 분기보다 **먼저** 본다. 조회 전용 API 는 전부 내장 프리셋이라
     # 아래 분기가 먼저 걸리면 return None 으로 빠져나가 이 검사가 죽는다.
-    if source.source_type == 'query_api':
+    _qp = LIBRARY_PRESETS.get(config.get('preset_key', '')) or {}
+    if source.source_type == 'query_api' and _qp.get('needs_coordinates', True):
         missing = [f for f in ('latitude', 'longitude')
                    if not str(config.get(f) or '').strip()]
         if missing:
@@ -1317,9 +1378,9 @@ def _source_to_dict(source):
         'has_api_key': has_api_key,
         'has_auth_value': has_auth_value,
         'sync_interval_min': source.sync_interval_min,
-        'last_synced_at': source.last_synced_at.isoformat() if source.last_synced_at else None,
+        'last_synced_at': iso_utc(source.last_synced_at) if source.last_synced_at else None,
         'last_sync_status': source.last_sync_status,
         'is_active': source.is_active,
         'is_enabled': bool(source.is_enabled),
-        'created_at': source.created_at.isoformat() if source.created_at else None,
+        'created_at': iso_utc(source.created_at) if source.created_at else None,
     }

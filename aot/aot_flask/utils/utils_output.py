@@ -102,6 +102,18 @@ def _safe_json_string(val):
 # Output manipulation
 #
 
+def _preview_channel_opts(dict_outputs, request_form, output_id, channel, output_type, use_defaults):
+    """채널 옵션을 오류 목록을 버리고 미리 계산한다(저장 전 판정용). 실패하면 빈 dict."""
+    try:
+        _err, raw = custom_channel_options_return_json(
+            [], dict_outputs, request_form, output_id, channel,
+            device=output_type, use_defaults=use_defaults)
+        opts = json.loads(_safe_json_string(raw))
+        return opts if isinstance(opts, dict) else {}
+    except Exception:
+        return {}
+
+
 def output_add(form_add, request_form, tab_id=None):
     messages = {
         "success": [],
@@ -261,6 +273,16 @@ def output_add(form_add, request_form, tab_id=None):
             if 'execute_at_creation' in dict_outputs[output_type] and not current_app.config['TESTING']:
                 messages["error"], new_output = dict_outputs[output_type]['execute_at_creation'](
                     messages["error"], new_output, dict_outputs[output_type])
+
+            # 그룹 스코프 — 만들 때 넣은 밑단 릴레이(열기/닫기/선택)가 이 사람에게 거부되면
+            # 아무것도 쓰기 전에 거절한다(설정 변경과 같은 판정).
+            if not messages["error"] and scope.paired_refs_deny(
+                    output_type,
+                    [_preview_channel_opts(dict_outputs, request_form,
+                                           new_output.unique_id, each_channel,
+                                           output_type, True)
+                     for each_channel in dict_outputs[output_type].get('channels_dict', {})]):
+                messages["error"].append(scope.deny_message())
 
             if not messages["error"]:
                 new_output.save()
@@ -546,6 +568,14 @@ def output_mod(form_output, request_form):
             if not isinstance(custom_options_channels_dict_postsave[each_channel.channel], dict):
                 logger.warning("custom_channel_options_return_json returned non-dict for output %s channel %s (mod), forcing {}", mod_output.output_type, each_channel.channel)
                 custom_options_channels_dict_postsave[each_channel.channel] = {}
+
+        # 그룹 스코프 — 새 값이 이 사람에게 거부되는 밑단 릴레이를 가리키면, 아무것도 쓰기 전에 거절한다.
+        # (조작은 `can_operate_device` 가 막지만, 설정으로 남의 릴레이를 가리키게 하면 그 우회가 된다.)
+        if scope.paired_refs_deny(mod_output.output_type,
+                                  custom_options_channels_dict_postsave.values()):
+            messages["error"].append(scope.deny_message())
+            db.session.rollback()
+            return messages, False
 
         if 'execute_at_modification' in dict_outputs[mod_output.output_type]:
             # pass custom options to module prior to saving to database

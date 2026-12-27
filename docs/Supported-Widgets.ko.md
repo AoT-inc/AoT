@@ -1,15 +1,10 @@
 ## Built-In Widgets
 
-### AI Periodic Advice
+### AI 정기 조언
 
 - Libraries: ai
 
 Displays pre-generated periodic AI analysis. Content depth adapts to widget size automatically.
-
-### AoT Actuator Position
-
-
-Displays and controls a positional (open/close) actuator: close/stop/open buttons plus a fine-adjust slider.
 
 ### AoT PID
 
@@ -17,15 +12,15 @@ Displays and controls a positional (open/close) actuator: close/stop/open button
 
 PID 컨트롤러를 표시하고 제어할 수 있습니다.
 
-### AoT PWM Output
+### AoT PWM 출력
 
 
-Displays and controls a PWM output with a single slider.
+슬라이더 하나로 PWM 출력을 표시하고 제어합니다.
 
 ### AoT 구획
 
 
-구획 하나를 한 눈에 — 단계 기간 바, 목표 대비 실측, 추세, 적산온도. 일정·지침·목표를 여기서 고칩니다.
+지금 진행 중인 구획 전체를 카드 목록으로 보여 줍니다. 하나를 열면 단계 기간 바, 목표 대비 실측, 추세, 적산온도를 보고 일정·지침·목표를 고칠 수 있습니다.
 
 ### AoT 그래프
 
@@ -43,6 +38,11 @@ Displays and controls a PWM output with a single slider.
 - Libraries: Three.js 3D + IEC control
 
 시설 3D 보기, 환경 요약, 목표값 편집기, 액추에이터 제어 그리드, AI 조언을 제공합니다.
+
+### AoT 액추에이터 위치
+
+
+위치형(열림/닫힘) 액추에이터를 표시하고 제어합니다. 닫기/정지/열기 버튼과 미세 조정 슬라이더가 있습니다.
 
 ### AoT 원형 게이지
 
@@ -65,7 +65,7 @@ Displays and controls a PWM output with a single slider.
 
 - Libraries: timer
 
-토글 스위치로 장치를 켜고 끕니다. "타이머"를 켜면 타이머로 작동합니다: 단순(Simple) 모드에서는 설정한 시간 동안 한 번 작동하고(0 = 정지할 때까지 계속 작동), 반복(Cycle) 모드에서는 설정한 횟수만큼 작동/휴식 순서를 반복합니다. "예약 시작"은 장치 시간대 기준으로 지정한 시각에 작동을 시작합니다. "타이머"가 꺼져 있으면 시간 설정과 관계없이 토글이 단순히 장치를 켜거나 끕니다. 타이머가 도는 중에 웹 앱이 재시작되어도(업데이트 등) 타이머는 그 시점에 있어야 할 자리부터 이어서 작동합니다. 재시작하는 동안 끝났어야 할 구간은 건너뛰고, 그사이 모두 끝났다면 완료로 표시합니다.
+토글 스위치로 장치를 켜고 끕니다. "타이머"를 켜면 타이머로 작동합니다: 단순(Simple) 모드에서는 설정한 시간 동안 한 번 작동하고(0 = 정지할 때까지 계속 작동), 반복(Cycle) 모드에서는 설정한 횟수만큼 작동/휴식 순서를 반복합니다. "예약 시작"은 장치 시간대 기준으로 지정한 시각에 작동을 시작합니다. "타이머"가 꺼져 있으면 시간 설정과 관계없이 토글이 단순히 장치를 켜거나 끕니다.
 
 ### AoT 풍향/풍속 게이지
 
@@ -73,21 +73,26 @@ Displays and controls a PWM output with a single slider.
 
 풍향은 원형 링(0~360°)으로 표시하고, 중앙에는 풍속을 표시합니다. 주요 8개 방위(0/45/90/135/180/225/270/315°) 보조선을 제공합니다.
 
+### MCP 승인 요청
+
+
+외부 AI의 쓰기 요청이 몇 건 승인을 기다리는지 보여 줍니다. [보기]를 누르면 화면 아래의 승인 창이 열리고, 거기서 승인·거부하거나 수정한 뒤 승인할 수 있습니다. 승인하면 보인 값 그대로 즉시 실행됩니다.
+
 ### 게이지 (솔리드)
 
 - Libraries: ECharts
 
 솔리드 게이지를 표시합니다. 게이지가 올바르게 표시되도록 최댓값 옵션을 마지막 Stop 값으로 설정하세요.
 
-### 공지 게시판
+### 공지 & 노트 게시판
 
 
-최신 공지 게시물 제목을 보여줍니다. 제목을 클릭하면 팝업으로 전체 내용(본문, 투표, 답글, 필독 확인)을 볼 수 있으며, 팝업에서의 모든 활동은 실제 게시물에 반영됩니다.
+최신 공지 게시물 제목과, 선택한 대지·구역·구획·시설(및 그 안에 속한 모든 것)에 작성된 노트를 함께 보여줍니다. 공지를 클릭하면 팝업으로 전체 내용(본문, 투표, 답글, 필독 확인)을 볼 수 있고, 노트를 클릭하면 공용 노트 패널에서 열립니다. 쓰기 권한이 있는 사용자는 위젯에서 바로 게시물을 작성·수정·삭제할 수도 있습니다.
 
 ### 모던 카메라
 
 - Libraries: aot.camera_drivers
-- Dependencies: [opencv-python>=4.8.0](https://pypi.org/project/opencv-python>=4.8.0), [onvif-zeep>=0.2.12](https://pypi.org/project/onvif-zeep>=0.2.12)
+- Dependencies: [opencv-python-headless](https://pypi.org/project/opencv-python-headless)
 
 종속성 자동 설치와 프로필을 지원하는 고급 카메라 위젯입니다.
 
@@ -100,6 +105,11 @@ Displays and controls a PWM output with a single slider.
 
 
 시퀀스 함수를 제어하고 모니터링합니다.
+
+### 장치 화면
+
+
+장치 페이지에 저장한 장치 화면의 실시간 값과 동작을 보여 줍니다. 옵션에서 장치와 화면을 고르세요. 작은 위젯은 화면에서 작은 표시용으로 표시한 부분만 보여 줍니다.
 
 ### 측정값 (1개)
 

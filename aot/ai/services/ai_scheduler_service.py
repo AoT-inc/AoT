@@ -914,6 +914,66 @@ def _user_string_translation_job() -> None:
                          exc_info=True)
 
 
+#: 한 번에 셀 건너뛴 회차의 상한 — 분 단위 반복이 며칠 내려가 있었어도 루프가 길어지지 않게.
+_MAX_SKIPPED_COUNT = 10000
+
+
+def _skipped_fire_times(trigger, previous_run, this_run):
+    """`previous_run` 과 `this_run` 사이(양끝 제외)에 예정돼 있던 회차들.
+
+    `coalesce=True` 는 앱이 내려가 있던 동안 밀린 회차를 **마지막 하나만** 실행하고
+    나머지는 이벤트 없이 버린다 — `EVENT_JOB_MISSED` 도 안 난다(검토 S-6,
+    2026-12-19). 실행 횟수는 그대로 두고(합쳐 한 번이 의도다) 버려진 회차를
+    기록하려고 센다. 모르면 빈 목록이다.
+    """
+    if trigger is None or previous_run is None or this_run is None:
+        return []
+    try:
+        from aot.utils.timekit import parse_utc
+        prev = parse_utc(previous_run)
+        this = parse_utc(this_run)
+    except Exception:
+        return []
+    out = []
+    # `previous_run` 은 실제 실행 시각(executed_at)이라 예정 시각보다 조금 늦다.
+    # 첫 회차는 previous_fire_time=None 으로 트리거 자체 격자에서 찾는다.
+    t_prev = None
+    t_now = prev + timedelta(microseconds=1)
+    while len(out) < _MAX_SKIPPED_COUNT:
+        try:
+            nxt = trigger.get_next_fire_time(t_prev, t_now)
+        except Exception:
+            return out
+        if nxt is None or parse_utc(nxt) >= this:
+            break
+        out.append(nxt)
+        t_prev = nxt
+        t_now = nxt + timedelta(microseconds=1)
+    return out
+
+
+def _skipped_runs_note(job_id, scheduled_run_time):
+    """직전 실행 이후 합쳐져 버려진 회차가 있으면 맨 앞에 붙일 한 줄, 없으면 ''."""
+    try:
+        from aot.databases.models.scheduler import SchedulerJobMeta
+        meta_id = int(str(job_id).replace('scheduler_meta_', ''))
+        meta = SchedulerJobMeta.query.get(meta_id)
+        previous = getattr(meta, 'executed_at', None) if meta else None
+        job = _scheduler.get_job(job_id) if _scheduler else None
+        skipped = _skipped_fire_times(getattr(job, 'trigger', None),
+                                      previous, scheduled_run_time)
+    except Exception:
+        logger.debug("Job %s: skipped-run count unavailable", job_id, exc_info=True)
+        return ''
+    if not skipped:
+        return ''
+    logger.error("Job %s: %d earlier scheduled run(s) were skipped while the app "
+                 "was down (first %s, last %s) — only the latest ran",
+                 job_id, len(skipped), skipped[0], skipped[-1])
+    return (f"MISSED {len(skipped)} earlier run(s): {skipped[0]} .. {skipped[-1]} "
+            f"were NOT executed (app down; coalesced) | ")
+
+
 def _job_event_listener(event):
     """Handle job execution results and update metadata."""
     from aot.ai.services.ai_scheduler_service import AISchedulerService, _flask_app
@@ -923,10 +983,13 @@ def _job_event_listener(event):
 
     with _flask_app.app_context():
         try:
+            # 앞에 붙인다 — 결과 문자열은 2000자에서 잘린다(update_job_state).
+            _missed = _skipped_runs_note(
+                event.job_id, getattr(event, 'scheduled_run_time', None))
             if event.exception:
                 logger.error(f"Job {event.job_id} failed: {event.exception}")
                 AISchedulerService.update_job_state(event.job_id, JOB_STATE_FAILED,
-                                                    execution_result=str(event.exception))
+                                                    execution_result=_missed + str(event.exception))
             else:
                 # 예외가 없다고 실행된 것이 아니다. MCP 도구는 승인 게이트에 걸리면
                 # 예외 대신 {"status":"pending_approval", ... "It was NOT executed"}
@@ -941,11 +1004,11 @@ def _job_event_listener(event):
                                  event.job_id, _not_run)
                     AISchedulerService.update_job_state(
                         event.job_id, JOB_STATE_FAILED,
-                        execution_result=f"NOT EXECUTED: {_not_run} | {_rv}")
+                        execution_result=f"{_missed}NOT EXECUTED: {_not_run} | {_rv}")
                 else:
                     logger.debug(f"Job {event.job_id} completed")
                     AISchedulerService.update_job_state(event.job_id, JOB_STATE_COMPLETED,
-                                                        execution_result=str(_rv))
+                                                        execution_result=_missed + str(_rv))
         except Exception as e:
             logger.exception(f"Error in job event listener for {event.job_id}: {e}")
 
@@ -1145,7 +1208,7 @@ class AISchedulerService:
                     args[key] = scope.resolve_device_token(args[key])
                     # 장치 자리의 값은 uuid 모양이 아니어도 장치로 묻는다 —
                     # 아래 판정은 uuid 모양의 값만 훑는다.
-                    if (scope.tab_of_device(args[key]) is not None
+                    if (scope.is_scoped_device(args[key])
                             and not scope.can_operate_device(args[key],
                                                              user=user)):
                         return scope.deny_message()
@@ -1225,9 +1288,9 @@ class AISchedulerService:
         for state in AISchedulerService._CALL_STATE_RE.findall(blob):
             if state not in AISchedulerService._EXECUTED_CALL_STATES:
                 return f"call_state={state}"
-        # MCP 표준 오류 플래그. MCPBridgeService.call_tool 은 이걸 읽지 않고
-        # {"status":"success","result":{...}} 로 감싸므로, 서드파티 MCP 서버가
-        # 도구 실행 실패를 규격대로 알려와도 바깥에서는 성공으로 보인다.
+        # MCP standard error flag. MCPBridgeService.call_tool already turns
+        # isError into status "error" (#900); this stays as a second check for
+        # results that reach here another way (e.g. a nested raw MCP result).
         if AISchedulerService._IS_ERROR_RE.search(blob):
             return 'isError=true'
         for mk in AISchedulerService._NOT_RUN_MARKERS:
@@ -1685,6 +1748,11 @@ class AISchedulerService:
 
         if adjusted_params:
             meta.params_json = json.dumps(adjusted_params)
+        # 다시 승인됨 — '이전에 승인한 내용' 표시는 이제 끝난 일이다(calendar_sync).
+        if '_approved_before' in (meta.params_json or ''):
+            _p = json.loads(meta.params_json)
+            _p.pop('_approved_before', None)
+            meta.params_json = json.dumps(_p)
         if user_feedback:
             meta.user_feedback = user_feedback
 
@@ -1722,6 +1790,7 @@ class AISchedulerService:
                 trigger='date',
                 run_date=run_date,
                 id=f'scheduler_meta_{meta.id}',
+                replace_existing=True,  # 재승인: 지우지 못한 옛 트리거를 새 내용으로
                 kwargs=job_kwargs,
                 misfire_grace_time=3600  # fire even if run_date was up to 1h ago
             )
@@ -1763,6 +1832,7 @@ class AISchedulerService:
                 _execute_scheduled_action,
                 trigger=trigger_type,
                 id=f'scheduler_meta_{meta.id}',
+                replace_existing=True,  # 재승인: 지우지 못한 옛 트리거를 새 내용으로
                 kwargs=job_kwargs,
                 **trigger_args
             )
@@ -1771,6 +1841,7 @@ class AISchedulerService:
             scheduler.add_job(
                 _execute_scheduled_action,
                 id=f'scheduler_meta_{meta.id}',
+                replace_existing=True,  # 재승인: 지우지 못한 옛 트리거를 새 내용으로
                 kwargs=job_kwargs
             )
 
@@ -2308,6 +2379,17 @@ def _execute_scheduled_action(action_type, target_id, params, meta_id=None):
 
     with _flask_app.app_context():
         try:
+            # 다시 승인을 기다리는 예약(캘린더 편집으로 DRAFT 가 됨)은 돌지 않는다 —
+            # 트리거를 못 지웠어도 승인한 옛 내용으로도, 바뀐 내용으로도 실행하지 않는다.
+            # (상태를 못 읽으면 예전처럼 진행한다 — 주된 보호는 트리거 삭제다.)
+            try:
+                from aot.databases.models.scheduler import SchedulerJobMeta as _M
+                _row = _M.query.get(meta_id) if meta_id else None
+            except Exception:
+                _row = None
+            if _row is not None and _row.state == JOB_STATE_DRAFT:
+                logger.warning("Scheduled action %s skipped: awaiting approval", meta_id)
+                return {"status": "skipped", "reason": "awaiting_approval"}
             # 그룹 스코프 재검사 (A1a — docs/design/access-scope-groups.md §6-3·§8-7)
             #
             # **생성 시 한 번 검사하는 것으로는 부족하다.** 잡스토어는 영구이고

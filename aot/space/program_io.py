@@ -23,6 +23,7 @@ import re
 
 from aot.databases.sqla import db
 from aot.databases.models import GeoProgram
+from aot.utils.timekit import iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +54,62 @@ def _resolve_tab_id(raw_tab_id):
     if not tab or tab.page_type != 'program':
         return None, '탭을 찾을 수 없습니다: %r' % tab_id
     return tab_id, None
+
+
+# Plausible bounds for a plant dimension in cm (100 m covers the tallest trees).
+_SIZE_KEYS = ('height_cm', 'width_cm')
+_SIZE_MAX_CM = 10000
+
+
+def _clean_stage_size(raw):
+    """`stages[].size` -> (size or None, error). Empty means unset, not zero."""
+    if raw in (None, '', {}):
+        return None, None
+    if not isinstance(raw, dict):
+        return None, '크기 형식이 올바르지 않습니다'
+    out = {}
+    for key, value in raw.items():
+        if key not in _SIZE_KEYS:
+            return None, '알 수 없는 크기 항목입니다: %s' % key
+        if isinstance(value, str):
+            value = value.strip()
+        if value in (None, ''):
+            continue
+        label = '높이' if key == 'height_cm' else '너비'
+        if isinstance(value, bool):
+            return None, '%s가 숫자가 아닙니다' % label
+        try:
+            num = round(float(value), 1)
+        except (TypeError, ValueError, OverflowError):
+            return None, '%s가 숫자가 아닙니다' % label
+        # NaN fails both comparisons.
+        if not 0 < num <= _SIZE_MAX_CM:
+            return None, ('%s는 0보다 크고 %dcm 이하여야 합니다'
+                          % (label, _SIZE_MAX_CM))
+        out[key] = int(num) if num.is_integer() else num
+    return (out or None), None
+
+
+def _carry_stage_sizes(incoming, existing):
+    """Keep `size` for writers that do not know the key.
+
+    A stage dict without a `size` key takes the size of the existing stage with
+    the same `key`; a stage that sends `size` (including null) decides itself.
+    """
+    if not isinstance(incoming, list):
+        return incoming
+    by_key = {}
+    for st in existing or []:
+        by_key.setdefault(st.get('key'), []).append(st.get('size'))
+    out = []
+    for st in incoming:
+        key = st.get('key') if isinstance(st, dict) else None
+        queue = by_key.get(key.strip()) if isinstance(key, str) else None
+        size = queue.pop(0) if queue else None
+        if size and 'size' not in st:
+            st = dict(st, size=size)
+        out.append(st)
+    return out
 
 
 # @manual geo/programs#stages
@@ -114,6 +171,13 @@ def _clean_stages(stages, defs=None, rdefs=None):
                 return None, ('단계 %d 의 적산온도는 0보다 커야 합니다'
                               % (i + 1))
             entry['gdd'] = gdd
+
+        # Plant size at the END of this stage (map 3D). Optional per dimension.
+        size, serr = _clean_stage_size(st.get('size'))
+        if serr:
+            return None, '단계 %d: %s' % (i + 1, serr)
+        if size:
+            entry['size'] = size
 
         # 자원(관수·시비) — **역할 on/off 덮어쓰기**다(P6, 2026-08-20 재설계).
         # 함수 uuid 는 여기 오지 않는다. 무엇이 그 일을 하는지는 현장이 기하로
@@ -604,7 +668,8 @@ def _apply_fields(row, data):
     # 단계는 정의가 바뀌지 않았어도 다시 본다 — 항목을 숨기거나 지운 뒤 그 값이
     # 남아 있으면 화면에 그릴 라벨이 없는 고아가 된다. `stages` 를 보내지 않은
     # 부분 저장에서도 검사해야 그 고아를 저장 시점에 잡는다.
-    stages_in = data['stages'] if 'stages' in data else row.stage_list()
+    stages_in = (_carry_stage_sizes(data['stages'], row.stage_list())
+                 if 'stages' in data else row.stage_list())
     stages, err = _clean_stages(stages_in, defs, rdefs)
     if err:
         # 종류를 바꾼 것이 원인이면 그렇게 말한다 — "알 수 없는 목표 항목" 만
@@ -725,7 +790,8 @@ def clone_program(program_uuid, data=None):
         'subject': data.get('subject') or data.get('crop') or src.subject,
         'kind': data.get('kind') or src.kind,
         'variety': data.get('variety', src.variety),
-        'stages': data.get('stages') or src.stage_list(),
+        'stages': (_carry_stage_sizes(data.get('stages'), src.stage_list())
+                   or src.stage_list()),
         # 정의를 함께 옮기지 않으면 사용자 항목이 사라지고, 그 값들이 고아가 되어
         # 복제 자체가 거절된다.
         'target_defs': data.get('target_defs') or src.target_def_list(),
@@ -899,7 +965,7 @@ def to_dict(row, with_stages=True):
         'source_ref': row.source_ref,
         'source_note': row.source_note,
         'derived_from': row.derived_from,
-        'reviewed_at': row.reviewed_at.isoformat() if row.reviewed_at else None,
+        'reviewed_at': iso_utc(row.reviewed_at) if row.reviewed_at else None,
         'version': row.version,
         'tab_id': row.tab_id,
         'stage_count': len(row.stage_list()),

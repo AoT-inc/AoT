@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 import sqlite3
-from aot.utils.timekit import naive_utc, utc_now
+from aot.utils.timekit import naive_utc, utc_now, iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -60,9 +60,9 @@ class Document:
             'token_count': self.token_count,
             'char_count': self.char_count,
             'section_count': self.section_count,
-            'created_at': self.created_at.isoformat() if self.created_at else None,
-            'updated_at': self.updated_at.isoformat() if self.updated_at else None,
-            'last_accessed': self.last_accessed.isoformat() if self.last_accessed else None,
+            'created_at': iso_utc(self.created_at) if self.created_at else None,
+            'updated_at': iso_utc(self.updated_at) if self.updated_at else None,
+            'last_accessed': iso_utc(self.last_accessed) if self.last_accessed else None,
             'access_count': self.access_count,
             'tier_score': self.tier_score,
         }

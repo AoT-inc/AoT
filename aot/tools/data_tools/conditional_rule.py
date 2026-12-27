@@ -81,7 +81,10 @@ def _num(v):
 
 
 def _output_channel(value):
-    """'output_id,channel_id' (or the 3-part output_select_value) → (output_id, channel_id)."""
+    """Name, 'output_id,channel_id' or 3-part output_select_value → (output_id, channel_id)."""
+    value, why = _by_name('select_channel', value, ('Output_Channels',))
+    if why:
+        return None, why
     parts = [p.strip() for p in str(value or '').split(',')]
     if len(parts) == 3 and all(parts):
         parts = [parts[0], parts[2]]
@@ -97,7 +100,19 @@ def _output_channel(value):
     return parts, None
 
 
+def _by_name(kind, value, sources):
+    """규칙 속 장치 이름 → 저장 형태(옵션과 같은 해석기). (값, 문제)."""
+    if not isinstance(value, str) or not value.strip():
+        return value, None                   # 빠진 값은 각 검사가 말한다
+    from aot.tools.option_names import resolve_options
+    got, bad = resolve_options({'v': {'type': kind, 'options_select': sources}}, {'v': value})
+    return got['v'], bad.get('v')
+
+
 def _measurement(value):
+    value, why = _by_name('select_measurement', value, ('Input', 'Function', 'Output', 'PID'))
+    if why:
+        return None, why
     parts = [p.strip() for p in str(value or '').split(',')]
     if len(parts) != 2 or not all(parts):
         return None, "expects 'device_id,measurement_id' (detail.device fields=[measurements] select_value)"
@@ -170,8 +185,12 @@ def _check_condition(i, c, errors):
         out['is'] = c.get('is')
     if ctype == 'controller_status':
         allowed |= {'controller', 'is'}
-        cid = str(c.get('controller') or '').strip()
-        if not cid or not _controller_exists(cid):
+        cid, why = _by_name('select_device', c.get('controller'),
+                            ('Function', 'Conditional', 'PID', 'Trigger'))
+        cid = str(cid or '').strip()
+        if why:
+            errors.append('%s.controller %s' % (where, why))
+        elif not cid or not _controller_exists(cid):
             errors.append('%s.controller must be an existing function/PID id' % where)
         is_ = c.get('is', True)
         if is_ not in (True, False, 'true', 'false'):
@@ -250,11 +269,16 @@ def _check_action(branch, i, a, errors):
                 continue
             v = ','.join(parts)
         elif kind == 'select_device':
+            v, why = _by_name(kind, v, opt.get('options_select') or ())
+            if why:
+                errors.append('%s.options.%s %s' % (where, key, why))
+                continue
             if not v or not _controller_exists(str(v)):
                 errors.append('%s.options.%s must be an existing controller id' % (where, key))
                 continue
         else:
-            why = _F._option_value_problem(opt, v)
+            got, bad = _F._resolved_params({key: opt}, {key: v})
+            v, why = got[key], bad.get(key)
             if why:
                 errors.append('%s.options.%s %s' % (where, key, why))
                 continue

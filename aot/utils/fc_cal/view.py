@@ -5,15 +5,16 @@
 알림(`fc_cal_event`)을 읽고 확인 표시를 하는 것뿐이다. 이 모듈은 문장을 만들지 않는다(번역은 화면이 한다) — 상태 코드와
 숫자만 낸다.
 """
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
-from .common import (BANDS, KIND_D, KIND_H, ST_ADOPTED, ST_CANDIDATE, ST_DEFERRED, ST_FEW, ST_FORCED, ST_NO_FC,
-                     ST_NO_OBS, ST_OFF, ST_REVERTED, USED_STATES, VARS)
+from .common import (BANDS, KIND_D, KIND_H, KIND_N, KIND_P, KIND_S, VALID_KINDS, PICKER_VERSION, ST_ADOPTED, ST_CANDIDATE, ST_DEFERRED, ST_FEW, ST_FORCED, ST_NO_FC,
+                     ST_NO_OBS, ST_OFF, ST_REVERTED, USED_STATES, VARS, current_picker)
 from . import store
 
 #: 변수 → 표시 단위 (시간별 강수는 시간 칸 합 mm)
 UNITS = {(KIND_H, 'T'): '°C', (KIND_H, 'RH'): '%', (KIND_H, 'WS'): 'm/s', (KIND_H, 'SOL'): 'W/m²',
-         (KIND_H, 'RAIN'): 'mm', (KIND_D, 'TMAX'): '°C', (KIND_D, 'TMIN'): '°C', (KIND_D, 'RAIN'): 'mm'}
+         (KIND_H, 'RAIN'): 'mm', (KIND_P, 'T'): '°C', (KIND_P, 'RH'): '%', (KIND_P, 'WS'): 'm/s', (KIND_P, 'SOL'): 'W/m²',
+         (KIND_S, 'SM'): 'm³/m³', (KIND_S, 'ST'): '°C', (KIND_N, 'T'): '°C', (KIND_N, 'RH'): '%', (KIND_N, 'WS'): 'm/s', (KIND_D, 'TMAX'): '°C', (KIND_D, 'TMIN'): '°C', (KIND_D, 'RAIN'): 'mm'}
 
 #: 변수 상태 코드 — 화면이 말로 바꾼다
 V_APPLIED = 'applied'            # 보정됨: 한 리드대라도 쓰는 중
@@ -56,6 +57,17 @@ def _best(items: List[dict]) -> Optional[dict]:
     return best[1] if best else None
 
 
+def _coverage_of(row, mode) -> Dict[Tuple[str, str], dict]:
+    """The coverage report stored by the last run → {(kind, var): details for the screen}. No Influx read."""
+    if row is None or mode == 'off':
+        return {}
+    cov = row.result_dict().get('coverage')
+    if not isinstance(cov, dict) or cov.get('picker') != PICKER_VERSION:
+        return {}
+    keep = ('obs', 'l0_first', 'l0_last', 'l0_days', 'obs_days', 'overlap_days', 'target_hours', 'bands', 'next')
+    return {(it['kind'], it['var']): {k: it.get(k) for k in keep} for it in cov.get('items') or []}
+
+
 def event_dict(ev) -> dict:
     d = ev.detail_dict()
     m = d.get('metrics') or {}
@@ -63,30 +75,40 @@ def event_dict(ev) -> dict:
             'at': ev.created_at.isoformat() + 'Z' if ev.created_at else None, 'acked': bool(ev.acked),
             'before': None if m.get('mae_raw') is None else round(m['mae_raw'], 2),
             'after': None if m.get('mae_cal') is None else round(m['mae_cal'], 2),
-            'unit': UNITS.get((ev.kind, ev.var))}
+            'unit': UNITS.get((ev.kind, ev.var)), 'reason': d.get('reason')}
 
 
 def site_view(site_id, events_limit=6) -> Dict[str, object]:
     """대지의 보정 요약.
 
-    ``{'mode', 'rev', 'applied', 'state', 'variables': [{kind, var, unit, state, bands, gain}], 'events': [...],
+    ``{'mode', 'rev', 'applied', 'state', 'variables': [{kind, var, unit, state, bands, gain, coverage}], 'events': [...],
     'unacked', 'last_run_at', 'days_needed'}`` — ``state`` 는 ``off | applied | collecting``(대지 전체 한 줄)."""
     row = store.site_row(site_id)
     mode = store.site_mode(site_id)
     rev = int(row.active_rev or 0) if row is not None else 0
     entries = store.entries_of_rev(site_id, rev) if rev and mode != 'off' else {}
+    coverage = _coverage_of(row, mode)
     variables = []
-    for kind in (KIND_H, KIND_D):
+    # "Now" and valid-time rows only for sites that have such an input to score.
+    present = {k[0] for k in list(entries) + list(coverage)}
+    for kind in (KIND_H, KIND_D) + tuple(k for k in (KIND_N,) + VALID_KINDS if k in present):
         for var in VARS[kind]:
-            items = [entries[(kind, var, b)] for b in BANDS[kind] if (kind, var, b) in entries]
+            items = [entries[(kind, var, b)] for b in BANDS[kind] if current_picker(entries.get((kind, var, b)))]
+            cov = coverage.get((kind, var))
             if mode == 'off':
                 state = V_OFF
-            else:
+            elif items:
                 state = _variable_state(items)
+            else:
+                # No revision is written until something is adopted: what the daily runs found is in the stored report.
+                # Never 'applied' from here — without an entry there are no coefficients in use.
+                state = _variable_state([{'status': s} for s in ((cov or {}).get('bands') or {}).values()
+                                         if s not in USED_STATES])
             variables.append({'kind': kind, 'var': var, 'unit': UNITS.get((kind, var)), 'state': state,
                               'bands': [e['band'] for e in items if e['status'] in USED_STATES],
-                              'gain': _best(items)})
-    applied = any(v['state'] == V_APPLIED for v in variables)
+                              'gain': _best(items), 'coverage': cov})
+    # The summary line speaks about the forecast; an adopted now or valid-time value does not make the forecast adjusted.
+    applied = any(v['state'] == V_APPLIED for v in variables if v['kind'] in (KIND_H, KIND_D))
     state = 'off' if mode == 'off' else 'applied' if applied else 'collecting'
     evs = store.recent_events(site_id, events_limit)
     return {'mode': mode, 'rev': rev if applied else 0, 'applied': applied, 'state': state,

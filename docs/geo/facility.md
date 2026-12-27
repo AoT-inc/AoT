@@ -179,6 +179,8 @@ Instead of automatic parametric generation, you can apply a custom GLTF model.
 2. In the toolbar, open **Tools & Export › Asset Library** and select the model.
 3. To go back to the parametric model, click **Detach Asset**.
 
+Uploading, attaching and detaching models needs permission to edit settings, and the facility must be inside your access group.
+
 ---
 
 ## Engineering Calculations { #engineering-calculations }

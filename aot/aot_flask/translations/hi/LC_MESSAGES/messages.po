@@ -16582,7 +16582,7 @@ msgstr "ODT"
 
 #: aot_flask/templates/pages/geo/journal_view.html:317
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
 #: aot_flask/templates/pages/geo/journal_view.html:318
 msgid "JSON"
@@ -18723,7 +18723,7 @@ msgid ""
 "The sampling rate of the AoT daemon controller can be changed below. A "
 "daemon restart is required to apply new settings. Restart the daemon by "
 "selecting Manage -> Restart Backend."
-msgstr ""
+msgstr "AoT डेमन नियंत्रक की सैंपलिंग दर नीचे बदली जा सकती है। नई सेटिंग लागू करने के लिए डेमन को रीस्टार्ट करना आवश्यक है। प्रबंधित करें -> बैकएंड रीस्टार्ट करें चुनकर डेमन रीस्टार्ट करें।"
 
 #: aot_flask/templates/settings/group_detail.html:24
 msgid ""
@@ -20076,19 +20076,19 @@ msgstr "5m"
 
 #: aot_flask/templates/user_templates/widget_template_AoT_pid_js_ready_end.html:168
 msgid "30m"
-msgstr ""
+msgstr "30m"
 
 #: aot_flask/templates/user_templates/widget_template_AoT_pid_js_ready_end.html:169
 msgid "1h"
-msgstr ""
+msgstr "1h"
 
 #: aot_flask/templates/user_templates/widget_template_AoT_pid_js_ready_end.html:170
 msgid "6h"
-msgstr ""
+msgstr "6h"
 
 #: aot_flask/templates/user_templates/widget_template_AoT_pid_js_ready_end.html:171
 msgid "1d"
-msgstr ""
+msgstr "1d"
 
 #: aot_flask/templates/user_templates/widget_template_AoT_pid_js_ready_end.html:201
 msgid "Actual"
@@ -21672,7 +21672,6 @@ msgstr ""
 "जोड़ा जा सकता है।"
 
 #: config/__init__.py:634
-#, fuzzy
 msgid ""
 "A Sequence Trigger runs an ordered list of Actions one step at a time "
 "when activated. Actions can run individually or as groups that fire "
@@ -21682,8 +21681,10 @@ msgid ""
 "vent, wait, then turn on a fan."
 msgstr ""
 "एक सीक्वेंस ट्रिगर सक्रिय होने पर क्रियाओं की एक क्रमबद्ध सूची को एक-एक "
-"करके चलाता है। सीक्वेंस में क्रियाएं जोड़ें और वे ऊपर से नीचे तक "
-"निष्पादित होंगी, चरणों के बीच वैकल्पिक विलंब के साथ। इसका उपयोग बहु-चरणीय"
+"चरण करके चलाता है। क्रियाएँ अलग-अलग या एक साथ चलने वाले समूहों के रूप में"
+" चल सकती हैं, हर चरण की अवधि एक निश्चित विलंब हो सकती है या किसी इनपुट "
+"माप से लाइव तय हो सकती है, और चरण एक-दूसरे पर ओवरलैप कर सकते हैं तथा "
+"सप्ताह के दिन के अनुसार शेड्यूल का पालन कर सकते हैं। इसका उपयोग बहु-चरणीय"
 " दिनचर्याओं को स्वचालित करने के लिए करें — उदाहरण के लिए, एक वेंट खोलें, "
 "प्रतीक्षा करें, फिर पंखा चालू करें।"
 
@@ -23605,6 +23606,10 @@ msgstr "पत्ती नमी"
 #: inputs/ecowitt_mqtt.py:55
 msgid "Lightning Distance"
 msgstr "बिजली की दूरी"
+
+#: inputs/ecowitt_mqtt.py:60
+msgid "Lightning Count"
+msgstr "बिजली की संख्या"
 
 #: inputs/ecowitt_mqtt.py:56
 msgid "Lightning Time"
@@ -30653,65 +30658,65 @@ msgid "AI tools changed. A connected AI app may need to reconnect to see the new
 msgstr "AI टूल्स बदल गए हैं। नई टूल सूची देखने के लिए कनेक्टेड AI ऐप को फिर से कनेक्ट करना पड़ सकता है।"
 
 msgid "Send Email"
-msgstr ""
+msgstr "ईमेल भेजें"
 
 msgid "Send Email with Photo"
-msgstr ""
+msgstr "फ़ोटो के साथ ईमेल भेजें"
 
 msgid "Environment Control"
-msgstr ""
+msgstr "पर्यावरण नियंत्रण"
 
 msgid "Execute Python 3 Code"
-msgstr ""
+msgstr "Python 3 कोड निष्पादित करें"
 
 msgid "E-Mail Address"
-msgstr ""
+msgstr "ईमेल पता"
 
 msgid "Python 3 Code"
-msgstr ""
+msgstr "Python 3 कोड"
 
 msgid "The code to execute"
-msgstr ""
+msgstr "निष्पादित किया जाने वाला कोड"
 
 msgid "Select the Camera to take a photo with"
-msgstr ""
+msgstr "फ़ोटो लेने के लिए कैमरा चुनें"
 
 msgid "Daily Time Point"
-msgstr ""
+msgstr "दैनिक समय बिंदु"
 
 msgid "Daily Time Span"
-msgstr ""
+msgstr "दैनिक समय अवधि"
 
 msgid "Run PWM Method"
-msgstr ""
+msgstr "PWM विधि चलाएँ"
 
 msgid "Sunrise/Sunset"
-msgstr ""
+msgstr "सूर्योदय/सूर्यास्त"
 
 msgid "Time-Based"
-msgstr ""
+msgstr "समय-आधारित"
 
 msgid "Sine Wave"
-msgstr ""
+msgstr "ज्या तरंग"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "बेज़िए वक्र"
 
 msgid "Multi-Point"
-msgstr ""
+msgstr "मल्टी-पॉइंट"
 
 msgid "PWM Slider"
-msgstr ""
+msgstr "PWM स्लाइडर"
 
 msgid "E-mail recipient(s) (separate multiple addresses with commas)"
-msgstr ""
+msgstr "ईमेल प्राप्तकर्ता (कई पतों को कॉमा से अलग करें)"
 
 msgid "E-mail recipient(s). Separate multiple with commas."
-msgstr ""
+msgstr "ईमेल प्राप्तकर्ता। कई को कॉमा से अलग करें।"
 
 #, python-format
 msgid "%(day)s: period (%(period)ss) > window length (%(win_sec)ss) — cycle will be cut short"
-msgstr ""
+msgstr "%(day)s: अवधि (%(period)ss) > विंडो की लंबाई (%(win_sec)ss) — चक्र छोटा कर दिया जाएगा"
 
 msgid "%(name)s Copy"
 msgstr "%(name)s की प्रतिलिपि"
@@ -30750,442 +30755,442 @@ msgstr "कियोस्क"
 
 #: outputs/on_off_chirpstack.py:225
 msgid "Always send command regardless of current state"
-msgstr ""
+msgstr "वर्तमान स्थिति चाहे जो हो, कमांड हमेशा भेजें"
 
 #: outputs/on_off_python.py:200 outputs/pwm_python.py:216
 msgid "Analyze your Python code with pylint when saving"
-msgstr ""
+msgstr "सहेजते समय अपने Python कोड का pylint से विश्लेषण करें"
 
 #: outputs/motor_stepper_bipolar_generic.py:119
 msgid "Choose when to pull the enable pin high to energize the motor."
-msgstr ""
+msgstr "मोटर को ऊर्जित करने के लिए एनेबल पिन को कब हाई करना है, चुनें।"
 
 #: outputs/motor_stepper_bipolar_generic.py:130
 msgid "Choose whether the enable pin in pulled high (Enable) or low (Disable) when AoT shuts down."
-msgstr ""
+msgstr "AoT बंद होने पर एनेबल पिन हाई (सक्षम) रहे या लो (अक्षम), यह चुनें।"
 
 #: outputs/pump_atlas_ezo_pmp.py:94 outputs/pump_gpio.py:131
 #: outputs/pump_grove_motor_driver_v1_0.py:140
 #: outputs/pump_grove_motor_driver_v1_3.py:141 outputs/pump_mcp23017.py:142
 #: outputs/pump_pcf8574.py:133
 msgid "Desired flow rate in ml/minute when Specify Flow Rate set"
-msgstr ""
+msgstr "प्रवाह दर निर्दिष्ट करें चुने जाने पर वांछित प्रवाह दर, ml/मिनट में"
 
 #: outputs/pump_l298n.py:113 outputs/pump_l298n_pi5.py:109
 msgid "Enable the use of the Enable Pin"
-msgstr ""
+msgstr "एनेबल पिन का उपयोग सक्षम करें"
 
 #: outputs/on_off_mqtt.py:186 outputs/on_off_mqtt_multi.py:158
 #: outputs/pwm_mqtt.py:144 outputs/value_mqtt.py:131
 msgid "Encrypt the connection with TLS (broker port is usually 8883). Required when the broker is reachable over the internet."
-msgstr ""
+msgstr "कनेक्शन को TLS से एन्क्रिप्ट करें (ब्रोकर पोर्ट आमतौर पर 8883 होता है)। ब्रोकर इंटरनेट से पहुँचने योग्य हो तो आवश्यक।"
 
 #: outputs/on_off_neopixel_rgb.py:86
 msgid "Enter the GPIO Pin connected to your device data wire (BCM numbering)."
-msgstr ""
+msgstr "अपने डिवाइस के डेटा तार से जुड़ा GPIO पिन दर्ज करें (BCM क्रमांकन)।"
 
 #: outputs/on_off_chirpstack.py:126
 msgid "Enter the JWT token value (without Bearer prefix)"
-msgstr ""
+msgstr "JWT टोकन मान दर्ज करें (Bearer उपसर्ग के बिना)"
 
 #: outputs/on_off_chirpstack.py:232
 msgid "Execute trigger function when output switches at startup"
-msgstr ""
+msgstr "स्टार्टअप पर आउटपुट के स्विच होने पर ट्रिगर फ़ंक्शन निष्पादित करें"
 
 #: outputs/remote_output_on_off.py:115
 msgid "HTTP read timeout for ON/OFF commands. Must be longer than the slowest command on the remote host (e.g. if the remote command has time.sleep(15), set this to at least 20)."
-msgstr ""
+msgstr "ON/OFF कमांड के लिए HTTP रीड टाइमआउट। यह दूरस्थ होस्ट की सबसे धीमी कमांड से अधिक होना चाहिए (जैसे दूरस्थ कमांड में time.sleep(15) हो तो कम से कम 20 रखें)।"
 
 #: outputs/on_off_chirpstack.py:118
 msgid "Host:port format (e.g., 127.0.0.1:8080) or http(s)://host:port"
-msgstr ""
+msgstr "होस्ट:पोर्ट प्रारूप (जैसे 127.0.0.1:8080) या http(s)://होस्ट:पोर्ट"
 
 #: outputs/on_off_neopixel_rgb.py:93 outputs/on_off_neopixel_rgb_spi.py:85
 msgid "How many LEDs in the string?"
-msgstr ""
+msgstr "लड़ी में कितने LED हैं?"
 
 #: outputs/on_off_ecowitt.py:99 outputs/remote_output_on_off.py:108
 #: outputs/remote_output_pwm.py:131
 msgid "How often to query the state of the output"
-msgstr ""
+msgstr "आउटपुट की स्थिति कितनी बार पूछनी है"
 
 #: outputs/on_off_neopixel_rgb.py:136 outputs/on_off_neopixel_rgb_spi.py:128
 msgid "How the rainbow is displayed"
-msgstr ""
+msgstr "इंद्रधनुष कैसे दिखाया जाए"
 
 #: outputs/on_off_ecowitt.py:73
 msgid "ID of WFC01/WFC02/AC1100 (e.g., 11044)"
-msgstr ""
+msgstr "WFC01/WFC02/AC1100 की ID (जैसे 11044)"
 
 #: outputs/value_dac_mcp4728.py:164 outputs/value_gp8xxx_iic_dual_dac.py:123
 msgid "If Specified Value is selected, set the shutdown state value"
-msgstr ""
+msgstr "निर्दिष्ट मान चुना हो तो शटडाउन स्थिति का मान सेट करें"
 
 #: outputs/value_dac_mcp4728.py:145 outputs/value_gp8xxx_iic_dual_dac.py:104
 msgid "If Specified Value is selected, set the start state value"
-msgstr ""
+msgstr "निर्दिष्ट मान चुना हो तो प्रारंभ स्थिति का मान सेट करें"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:131
 msgid "If Specified Value to apply when turned off"
-msgstr ""
+msgstr "बंद होने पर लागू होने वाला निर्दिष्ट मान"
 
 #: outputs/pump_l298n.py:149 outputs/pump_l298n_pi5.py:137
 msgid "If a pump, the measured flow rate (ml/min) at the set Duty Cycle"
-msgstr ""
+msgstr "यदि पंप है, तो सेट ड्यूटी साइकिल पर मापी गई प्रवाह दर (ml/मिनट)"
 
 #: outputs/pwm_gpio.py:157 outputs/pwm_mqtt.py:231 outputs/pwm_pca9685.py:169
 #: outputs/pwm_python.py:294 outputs/pwm_rpi_gpio.py:144
 #: outputs/pwm_shell.py:124 outputs/remote_output_pwm.py:194
 msgid "Invert the value that is saved to the measurement database"
-msgstr ""
+msgstr "माप डेटाबेस में सहेजे जाने वाले मान को उलटें"
 
 #: outputs/pwm_gpio.py:92 outputs/pwm_mqtt.py:186 outputs/pwm_pca9685.py:122
 #: outputs/pwm_python.py:249 outputs/pwm_rpi_gpio.py:90 outputs/pwm_shell.py:79
 #: outputs/remote_output_pwm.py:151
 msgid "Last Known Value"
-msgstr ""
+msgstr "अंतिम ज्ञात मान"
 
 #: outputs/on_off_ecowitt.py:65
 msgid "Local IP address of the Ecowitt hub (e.g., 192.168.1.100)"
-msgstr ""
+msgstr "Ecowitt हब का स्थानीय IP पता (जैसे 192.168.1.100)"
 
 #: outputs/on_off_chirpstack.py:190
 msgid "Log connection/enqueue/confirmation notices (INFO/WARNING) for this device. Errors are always logged. Leave off in production."
-msgstr ""
+msgstr "इस डिवाइस के कनेक्शन/कतार/पुष्टि सूचनाएँ (INFO/WARNING) लॉग करें। त्रुटियाँ हमेशा लॉग होती हैं। प्रोडक्शन में बंद रखें।"
 
 #: outputs/on_off_mqtt_multi.py:77
 msgid "Number of channels. Save to add or remove channel rows."
-msgstr ""
+msgstr "चैनलों की संख्या। चैनल पंक्तियाँ जोड़ने या हटाने के लिए सहेजें।"
 
 #: outputs/pwm_mqtt.py:136 outputs/value_mqtt.py:123
 msgid "Password for connecting to the server."
-msgstr ""
+msgstr "सर्वर से जुड़ने का पासवर्ड।"
 
 #: outputs/on_off_mqtt.py:178 outputs/on_off_mqtt_multi.py:150
 #: inputs/ecowitt_mqtt.py:190 inputs/mqtt_paho.py:133 inputs/mqtt_paho_json.py:149
 msgid "Password for connecting to the server. Leave blank to disable."
-msgstr ""
+msgstr "सर्वर से जुड़ने का पासवर्ड। अक्षम करने के लिए खाली छोड़ें।"
 
 #: outputs/on_off_mqtt.py:195 outputs/on_off_mqtt_multi.py:167
 #: outputs/pwm_mqtt.py:153 outputs/value_mqtt.py:140
 #: inputs/mqtt_paho.py:114 inputs/mqtt_paho_json.py:130
 msgid "Path to the CA certificate file that signed the broker certificate. Leave blank to use the system CA store (for brokers with a publicly-trusted certificate, e.g. Let's Encrypt)."
-msgstr ""
+msgstr "ब्रोकर प्रमाणपत्र पर हस्ताक्षर करने वाली CA प्रमाणपत्र फ़ाइल का पथ। सिस्टम CA स्टोर इस्तेमाल करने के लिए खाली छोड़ें (सार्वजनिक रूप से विश्वसनीय प्रमाणपत्र वाले ब्रोकर के लिए, जैसे Let's Encrypt)।"
 
 #: outputs/pwm_python.py:232
 msgid "Python code to execute to set the PWM duty cycle (%)"
-msgstr ""
+msgstr "PWM ड्यूटी साइकिल (%) सेट करने के लिए निष्पादित होने वाला Python कोड"
 
 #: outputs/potentiometer_ds3502.py:68
 msgid "Round direction to the nearest step value"
-msgstr ""
+msgstr "दिशा को निकटतम चरण मान तक पूर्णांकित करें"
 
 #: outputs/pwm_mqtt.py:176
 msgid "Round the payload value to an integer."
-msgstr ""
+msgstr "पेलोड मान को पूर्णांक में पूर्णांकित करें।"
 
 #: outputs/on_off_sequent_8_relay_hat.py:78
 msgid "Select the board stack number when multiple boards are used"
-msgstr ""
+msgstr "एक से अधिक बोर्ड होने पर बोर्ड स्टैक संख्या चुनें"
 
 #: outputs/value_dac_mcp4728.py:126
 msgid "Select the channel Gain"
-msgstr ""
+msgstr "चैनल गेन चुनें"
 
 #: outputs/value_dac_mcp4728.py:115
 msgid "Select the channel VREF"
-msgstr ""
+msgstr "चैनल VREF चुनें"
 
 #: outputs/value_dac_mcp4728.py:156 outputs/value_gp8xxx_iic_dual_dac.py:115
 msgid "Select the channel shutdown state"
-msgstr ""
+msgstr "चैनल की शटडाउन स्थिति चुनें"
 
 #: outputs/value_dac_mcp4728.py:137 outputs/value_gp8xxx_iic_dual_dac.py:96
 msgid "Select the channel start state"
-msgstr ""
+msgstr "चैनल की प्रारंभ स्थिति चुनें"
 
 #: outputs/on_off_chirpstack.py:161
 msgid "Select the payload encoding format"
-msgstr ""
+msgstr "पेलोड एन्कोडिंग प्रारूप चुनें"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:82
 msgid "Select your GP8XXX device"
-msgstr ""
+msgstr "अपना GP8XXX डिवाइस चुनें"
 
 #: outputs/on_off_chirpstack.py:150
 msgid "Send command as confirmed (await acknowledgment)"
-msgstr ""
+msgstr "कमांड को पुष्टि-योग्य के रूप में भेजें (पावती की प्रतीक्षा करें)"
 
 #: outputs/on_off_mqtt.py:162 outputs/on_off_mqtt_multi.py:134
 #: outputs/pwm_mqtt.py:120 outputs/value_mqtt.py:107
 #: inputs/ecowitt_mqtt.py:165 inputs/mqtt_paho.py:97 inputs/mqtt_paho_json.py:112
 msgid "Send login credentials"
-msgstr ""
+msgstr "लॉगिन क्रेडेंशियल भेजें"
 
 #: outputs/value_dac_mcp4728.py:93
 msgid "Set the VREF voltage"
-msgstr ""
+msgstr "VREF वोल्टेज सेट करें"
 
 #: outputs/on_off_mqtt_multi.py:235
 msgid "Set the channel state when AoT starts"
-msgstr ""
+msgstr "AoT शुरू होने पर चैनल की स्थिति सेट करें"
 
 #: outputs/on_off_mcp23017.py:92 outputs/on_off_pcf8574.py:89
 #: outputs/on_off_pcf8575.py:89 outputs/on_off_sequent_8_relay_hat.py:111
 #: outputs/on_off_sparkfun_board_4_relays.py:92 outputs/on_off_xl9535.py:89
 msgid "Set the state of the GPIO when AoT shuts down"
-msgstr ""
+msgstr "AoT बंद होने पर GPIO की स्थिति सेट करें"
 
 #: outputs/on_off_mcp23017.py:81 outputs/on_off_pcf8574.py:78
 #: outputs/on_off_pcf8575.py:78 outputs/on_off_sequent_8_relay_hat.py:100
 #: outputs/on_off_sparkfun_board_4_relays.py:81 outputs/on_off_xl9535.py:78
 msgid "Set the state of the GPIO when AoT starts"
-msgstr ""
+msgstr "AoT शुरू होने पर GPIO की स्थिति सेट करें"
 
 #: outputs/on_off_grove_multichannel_relay.py:153
 msgid "Set the state of the relay when AoT shuts down"
-msgstr ""
+msgstr "AoT बंद होने पर रिले की स्थिति सेट करें"
 
 #: outputs/on_off_grove_multichannel_relay.py:142
 msgid "Set the state of the relay when AoT starts"
-msgstr ""
+msgstr "AoT शुरू होने पर रिले की स्थिति सेट करें"
 
 #: outputs/on_off_52pi_4ch.py:114
 msgid "Set the state of the relay when aot shuts down"
-msgstr ""
+msgstr "AoT बंद होने पर रिले की स्थिति सेट करें"
 
 #: outputs/on_off_52pi_4ch.py:103
 msgid "Set the state of the relay when aot starts"
-msgstr ""
+msgstr "AoT शुरू होने पर रिले की स्थिति सेट करें"
 
 #: outputs/on_off_chirpstack.py:218
 msgid "State to apply when AoT shuts down"
-msgstr ""
+msgstr "AoT बंद होने पर लागू होने वाली स्थिति"
 
 #: outputs/on_off_chirpstack.py:206
 msgid "State to apply when AoT starts"
-msgstr ""
+msgstr "AoT शुरू होने पर लागू होने वाली स्थिति"
 
 #: outputs/on_off_neopixel_rgb.py:111 outputs/on_off_neopixel_rgb_spi.py:103
 msgid "The Color when turning on in Single Color Mode, RGB format (red, green, blue), 0 - 255 each."
-msgstr ""
+msgstr "एकल रंग मोड में चालू होने पर रंग, RGB प्रारूप (लाल, हरा, नीला), प्रत्येक 0 - 255।"
 
 #: outputs/pump_l298n.py:122 outputs/pump_l298n_pi5.py:118
 msgid "The Enable pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "नियंत्रक का एनेबल पिन (BCM क्रमांकन)"
 
 #: outputs/motor_stepper_bipolar_generic.py:87
 msgid "The Full Step Delay of the controller"
-msgstr ""
+msgstr "नियंत्रक की फ़ुल स्टेप डिले"
 
 #: outputs/pwm_gpio.py:143
 msgid "The Herts to output the PWM signal (0 - 70,000)"
-msgstr ""
+msgstr "PWM सिग्नल आउटपुट करने की हर्ट्ज़ (0 - 70,000)"
 
 #: outputs/pwm_pca9685.py:102
 msgid "The Herts to output the PWM signal (40 - 1600)"
-msgstr ""
+msgstr "PWM सिग्नल आउटपुट करने की हर्ट्ज़ (40 - 1600)"
 
 #: outputs/pwm_rpi_gpio.py:130
 msgid "The Hertz to output the PWM signal"
-msgstr ""
+msgstr "PWM सिग्नल आउटपुट करने की हर्ट्ज़"
 
 #: outputs/pump_l298n.py:97 outputs/pump_l298n_pi5.py:93
 msgid "The Input Pin 1 of the controller (BCM numbering)"
-msgstr ""
+msgstr "नियंत्रक का इनपुट पिन 1 (BCM क्रमांकन)"
 
 #: outputs/pump_l298n.py:106 outputs/pump_l298n_pi5.py:102
 msgid "The Input Pin 2 of the controller (BCM numbering)"
-msgstr ""
+msgstr "नियंत्रक का इनपुट पिन 2 (BCM क्रमांकन)"
 
 #: outputs/on_off_mqtt_multi.py:109
 msgid "The MQTT topic to subscribe to for confirming each channel's operating state. Leave blank to disable status feedback."
-msgstr ""
+msgstr "प्रत्येक चैनल की संचालन स्थिति की पुष्टि के लिए सब्सक्राइब किया जाने वाला MQTT टॉपिक। स्थिति फ़ीडबैक अक्षम करने के लिए खाली छोड़ें।"
 
 #: outputs/on_off_mqtt_multi.py:101
 msgid "The MQTT topic used to publish on/off commands (control direction)."
-msgstr ""
+msgstr "ऑन/ऑफ़ कमांड प्रकाशित करने के लिए उपयोग होने वाला MQTT टॉपिक (नियंत्रण दिशा)।"
 
 #: outputs/remote_output_on_off.py:125 outputs/remote_output_pwm.py:141
 msgid "The Remote AoT Output to control"
-msgstr ""
+msgstr "नियंत्रित किया जाने वाला दूरस्थ AoT आउटपुट"
 
 #: outputs/motor_stepper_uln2003.py:109
 msgid "The Step Delay of the controller"
-msgstr ""
+msgstr "नियंत्रक की स्टेप डिले"
 
 #: outputs/motor_stepper_bipolar_generic.py:150
 #: outputs/motor_stepper_uln2003.py:126
 msgid "The Step Resolution of the controller"
-msgstr ""
+msgstr "नियंत्रक का स्टेप रिज़ॉल्यूशन"
 
 #: outputs/motor_stepper_bipolar_generic.py:79
 msgid "The Step pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "नियंत्रक का स्टेप पिन (BCM क्रमांकन)"
 
 #: outputs/pump_atlas_ezo_pmp.py:139
 msgid "The actual volume (ml) that was dispensed"
-msgstr ""
+msgstr "वास्तव में वितरित मात्रा (ml)"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:98
 msgid "The brightness to set, in percent (0 - 100)"
-msgstr ""
+msgstr "सेट की जाने वाली चमक, प्रतिशत में (0 - 100)"
 
 #: outputs/on_off_neopixel_rgb_spi.py:69
 msgid "The color (e.g 10, 0 0)"
-msgstr ""
+msgstr "रंग (जैसे 10, 0 0)"
 
 #: outputs/on_off_neopixel_rgb.py:69
 msgid "The color (e.g 10, 0, 0)"
-msgstr ""
+msgstr "रंग (जैसे 10, 0, 0)"
 
 #: outputs/on_off_neopixel_rgb.py:104 outputs/on_off_neopixel_rgb_spi.py:96
 msgid "The color mode when turned on"
-msgstr ""
+msgstr "चालू होने पर रंग मोड"
 
 #: outputs/output_spacer.py:27
 msgid "The color of the name text"
-msgstr ""
+msgstr "नाम के पाठ का रंग"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:167
 msgid "The color temperature to set, in degrees Kelvin"
-msgstr ""
+msgstr "सेट किया जाने वाला रंग तापमान, केल्विन डिग्री में"
 
 #: outputs/on_off_virtual_multi.py:65 outputs/on_off_virtual_single.py:66
 msgid "The current draw of the virtual device"
-msgstr ""
+msgstr "वर्चुअल डिवाइस की धारा खपत"
 
 #: outputs/pump_l298n.py:141 outputs/pump_l298n_pi5.py:129
 msgid "The direction to turn the motor"
-msgstr ""
+msgstr "मोटर के घूमने की दिशा"
 
 #: outputs/pump_l298n.py:130
 msgid "The duty cycle to apply to the Enable Pin (percent, 1 - 100)"
-msgstr ""
+msgstr "एनेबल पिन पर लागू होने वाला ड्यूटी साइकिल (प्रतिशत, 1 - 100)"
 
 #: outputs/pwm_gpio.py:64 outputs/pwm_mqtt.py:63 outputs/pwm_python.py:200
 #: outputs/pwm_rpi_gpio.py:62 outputs/remote_output_pwm.py:62
 msgid "The duty cycle to set"
-msgstr ""
+msgstr "सेट किया जाने वाला ड्यूटी साइकिल"
 
 #: outputs/remote_output_pwm.py:180
 msgid "The duty cycle to set at shutdown, if enabled"
-msgstr ""
+msgstr "शटडाउन पर सेट किया जाने वाला ड्यूटी साइकिल, यदि सक्षम हो"
 
 #: outputs/remote_output_pwm.py:161
 msgid "The duty cycle to set at startup, if enabled"
-msgstr ""
+msgstr "स्टार्टअप पर सेट किया जाने वाला ड्यूटी साइकिल, यदि सक्षम हो"
 
 #: outputs/pump_gpio.py:104 outputs/pump_grove_motor_driver_v1_0.py:148
 #: outputs/pump_grove_motor_driver_v1_3.py:149 outputs/pump_mcp23017.py:115
 #: outputs/pump_pcf8574.py:106
 msgid "The fastest rate that the pump can dispense (ml/min)"
-msgstr ""
+msgstr "पंप की सबसे तेज़ वितरण दर (ml/मिनट)"
 
 #: outputs/on_off_mqtt.py:60 outputs/on_off_mqtt_multi.py:85
 #: outputs/pwm_mqtt.py:80 outputs/value_mqtt.py:59
 msgid "The hostname of the MQTT server"
-msgstr ""
+msgstr "MQTT सर्वर का होस्टनाम"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:91 outputs/on_off_kasa_rgb_bulbs.py:114
 #: outputs/on_off_kasa_rgb_bulbs.py:137 outputs/on_off_kasa_rgb_bulbs.py:160
 #: outputs/on_off_kasa_rgb_bulbs.py:183
 msgid "The hsv transition period"
-msgstr ""
+msgstr "HSV संक्रमण अवधि"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:121
 msgid "The hue to set, in degrees (0 - 360)"
-msgstr ""
+msgstr "सेट किया जाने वाला रंगत, डिग्री में (0 - 360)"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:190
 msgid "The hue, saturation, brightness to set, e.g. \"200, 20, 50\""
-msgstr ""
+msgstr "सेट की जाने वाली रंगत, संतृप्ति, चमक, जैसे \"200, 20, 50\""
 
 #: outputs/on_off_mqtt.py:85 outputs/on_off_mqtt_multi.py:119
 #: outputs/pwm_mqtt.py:105 outputs/value_mqtt.py:84
 msgid "The keepalive timeout value for the client. Set to 0 to disable."
-msgstr ""
+msgstr "क्लाइंट का कीपअलाइव टाइमआउट मान। अक्षम करने के लिए 0 रखें।"
 
 #: outputs/on_off_neopixel_rgb.py:125 outputs/on_off_neopixel_rgb_spi.py:117
 msgid "The maximum brightness of LEDs in Rainbow Mode (1 - 255)"
-msgstr ""
+msgstr "इंद्रधनुष मोड में LED की अधिकतम चमक (1 - 255)"
 
 #: outputs/pump_gpio.py:112 outputs/pump_mcp23017.py:123
 #: outputs/pump_pcf8574.py:114
 msgid "The minimum duration the pump should be turned on for every 60 second period"
-msgstr ""
+msgstr "हर 60 सेकंड की अवधि में पंप को कम से कम कितनी देर चालू रहना है"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:156
 msgid "The minimum duration the pump turns on for every 60 second period (only used for Specify Flow Rate mode)."
-msgstr ""
+msgstr "हर 60 सेकंड की अवधि में पंप को कम से कम कितनी देर चालू रहना है (केवल प्रवाह दर निर्दिष्ट करें मोड में उपयोग)।"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:121
 #: outputs/pump_grove_motor_driver_v1_3.py:122
 msgid "The motor output that determines the speed"
-msgstr ""
+msgstr "गति तय करने वाला मोटर आउटपुट"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:171
 msgid "The new I2C to set the sensor to"
-msgstr ""
+msgstr "सेंसर पर सेट किया जाने वाला नया I2C पता"
 
 #: outputs/on_off_mqtt_multi.py:205
 msgid "The payload published to the Control Topic to turn this channel OFF."
-msgstr ""
+msgstr "इस चैनल को बंद करने के लिए कंट्रोल टॉपिक पर प्रकाशित पेलोड।"
 
 #: outputs/on_off_mqtt_multi.py:197
 msgid "The payload published to the Control Topic to turn this channel ON."
-msgstr ""
+msgstr "इस चैनल को चालू करने के लिए कंट्रोल टॉपिक पर प्रकाशित पेलोड।"
 
 #: outputs/on_off_mqtt.py:109
 msgid "The payload to send when turned off"
-msgstr ""
+msgstr "बंद करते समय भेजा जाने वाला पेलोड"
 
 #: outputs/on_off_mqtt.py:101
 msgid "The payload to send when turned on"
-msgstr ""
+msgstr "चालू करते समय भेजा जाने वाला पेलोड"
 
 #: outputs/on_off_kasa_hs300.py:79 outputs/on_off_kasa_kp303.py:79
 msgid "The period between checking if connected and output states."
-msgstr ""
+msgstr "कनेक्शन और आउटपुट स्थितियाँ जाँचने के बीच की अवधि।"
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:83 outputs/on_off_kasa_kp303_0_4_2.py:83
 #: outputs/on_off_kasa_plugs.py:84 outputs/on_off_kasa_rgb_bulbs.py:249
 msgid "The period between checking if connected and output states. 0 disables."
-msgstr ""
+msgstr "कनेक्शन और आउटपुट स्थितियाँ जाँचने के बीच की अवधि। 0 अक्षम करता है।"
 
 #: outputs/motor_stepper_uln2003.py:74
 msgid "The pin (BCM numbering) connected to IN1 of the ULN2003"
-msgstr ""
+msgstr "ULN2003 के IN1 से जुड़ा पिन (BCM क्रमांकन)"
 
 #: outputs/motor_stepper_uln2003.py:83
 msgid "The pin (BCM numbering) connected to IN2 of the ULN2003"
-msgstr ""
+msgstr "ULN2003 के IN2 से जुड़ा पिन (BCM क्रमांकन)"
 
 #: outputs/motor_stepper_uln2003.py:92
 msgid "The pin (BCM numbering) connected to IN3 of the ULN2003"
-msgstr ""
+msgstr "ULN2003 के IN3 से जुड़ा पिन (BCM क्रमांकन)"
 
 #: outputs/motor_stepper_uln2003.py:101
 msgid "The pin (BCM numbering) connected to IN4 of the ULN2003"
-msgstr ""
+msgstr "ULN2003 के IN4 से जुड़ा पिन (BCM क्रमांकन)"
 
 #: outputs/on_off_mqtt.py:68 outputs/on_off_mqtt_multi.py:93
 #: outputs/pwm_mqtt.py:88 outputs/value_mqtt.py:67
 msgid "The port of the MQTT server"
-msgstr ""
+msgstr "MQTT सर्वर का पोर्ट"
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:92 outputs/on_off_kasa_kp303_0_4_2.py:92
 #: outputs/on_off_kasa_plugs.py:93 outputs/on_off_kasa_rgb_bulbs.py:258
 msgid "The port to start the asyncio RPC server. Must be unique from other Kasa Outputs."
-msgstr ""
+msgstr "asyncio RPC सर्वर शुरू करने का पोर्ट। अन्य Kasa आउटपुट से अलग होना चाहिए।"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:144
 msgid "The saturation to set, in percent (0 - 100)"
-msgstr ""
+msgstr "सेट की जाने वाली संतृप्ति, प्रतिशत में (0 - 100)"
 
 #: outputs/on_off_neopixel_rgb.py:118 outputs/on_off_neopixel_rgb_spi.py:110
 msgid "The speed to change colors in Rainbow Mode"
-msgstr ""
+msgstr "इंद्रधनुष मोड में रंग बदलने की गति"
 
 #: outputs/on_off_52pi_4ch.py:125 outputs/on_off_gpio.py:92
 #: outputs/on_off_grove_multichannel_relay.py:164
@@ -31195,48 +31200,48 @@ msgstr ""
 #: outputs/on_off_sparkfun_board_4_relays.py:103 outputs/on_off_xl9535.py:100
 #: outputs/pump_gpio.py:96
 msgid "The state of the GPIO that corresponds to an On state"
-msgstr ""
+msgstr "GPIO की वह स्थिति जो चालू स्थिति के अनुरूप है"
 
 #: outputs/pump_mcp23017.py:107 outputs/pump_pcf8574.py:98
 msgid "The state of the output channel that corresponds to the pump being on"
-msgstr ""
+msgstr "आउटपुट चैनल की वह स्थिति जो पंप के चालू होने के अनुरूप है"
 
 #: outputs/on_off_mqtt.py:76 outputs/pwm_mqtt.py:96 outputs/value_mqtt.py:75
 msgid "The topic to publish with"
-msgstr ""
+msgstr "प्रकाशित करने के लिए टॉपिक"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:206 outputs/on_off_kasa_rgb_bulbs.py:222
 msgid "The transition period"
-msgstr ""
+msgstr "संक्रमण अवधि"
 
 #: outputs/value_mqtt.py:100
 msgid "The value to send when an Off command is given"
-msgstr ""
+msgstr "बंद कमांड दिए जाने पर भेजा जाने वाला मान"
 
 #: outputs/pump_atlas_ezo_pmp.py:124
 msgid "The volume (ml) that is instructed to be dispensed"
-msgstr ""
+msgstr "वितरित करने के लिए निर्देशित मात्रा (ml)"
 
 #: outputs/pump_gpio.py:71 outputs/pump_mcp23017.py:83
 #: outputs/pump_pcf8574.py:82
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately."
-msgstr ""
+msgstr "विशिष्ट मात्रा सटीक रूप से वितरित करने के लिए निम्न विकल्प सही ढंग से सेट होने चाहिए। अपने पंप की प्रवाह दर जानने के लिए पहले तरल लाइन से हवा निकालें। फिर पंप को 60 सेकंड चालू करें और वितरित तरल इकट्ठा करें। अंत में वितरित तरल की मात्रा मापकर ml में उसे सबसे तेज़ दर (ml/मिनट) फ़ील्ड में दर्ज करें। अब आपका पंप मात्रा सटीक रूप से वितरित करने के लिए कैलिब्रेट हो जाना चाहिए।"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:95
 #: outputs/pump_grove_motor_driver_v1_3.py:96
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately. Since Peristaltic Pump Output controllers are capable of accepting multiple different dispersal value types, Default Dispersal Method must be set in order to specify whether the peristaltic pump should output for a duration or a specific volume when other controllers (such as PID controllers) send a value instructing it to dispense."
-msgstr ""
+msgstr "विशिष्ट मात्रा सटीक रूप से वितरित करने के लिए निम्न विकल्प सही ढंग से सेट होने चाहिए। अपने पंप की प्रवाह दर जानने के लिए पहले तरल लाइन से हवा निकालें। फिर पंप को 60 सेकंड चालू करें और वितरित तरल इकट्ठा करें। अंत में वितरित तरल की मात्रा मापकर ml में उसे सबसे तेज़ दर (ml/मिनट) फ़ील्ड में दर्ज करें। अब आपका पंप मात्रा सटीक रूप से वितरित करने के लिए कैलिब्रेट हो जाना चाहिए। चूँकि पेरिस्टाल्टिक पंप आउटपुट नियंत्रक कई प्रकार के वितरण मान स्वीकार कर सकते हैं, इसलिए डिफ़ॉल्ट वितरण विधि सेट करना आवश्यक है, ताकि जब अन्य नियंत्रक (जैसे PID नियंत्रक) वितरण का निर्देश देने वाला मान भेजें, तब पता रहे कि पेरिस्टाल्टिक पंप एक अवधि के लिए चले या विशिष्ट मात्रा वितरित करे।"
 
 #: outputs/on_off_mqtt.py:93 outputs/on_off_mqtt_multi.py:127
 #: outputs/pwm_mqtt.py:113 outputs/value_mqtt.py:92
 msgid "Unique client ID for connecting to the MQTT server"
-msgstr ""
+msgstr "MQTT सर्वर से जुड़ने के लिए अद्वितीय क्लाइंट ID"
 
 #: outputs/on_off_mqtt.py:205 outputs/on_off_mqtt_multi.py:177
 #: outputs/pwm_mqtt.py:163 outputs/value_mqtt.py:150
 #: inputs/ecowitt_mqtt.py:198 inputs/mqtt_paho.py:141 inputs/mqtt_paho_json.py:157
 msgid "Use websockets to connect to the server."
-msgstr ""
+msgstr "सर्वर से जुड़ने के लिए WebSocket का उपयोग करें।"
 
 #: outputs/pwm_gpio.py:91 outputs/pwm_gpio.py:112 outputs/pwm_mqtt.py:185
 #: outputs/pwm_mqtt.py:206 outputs/pwm_pca9685.py:121
@@ -31245,112 +31250,112 @@ msgstr ""
 #: outputs/pwm_rpi_gpio.py:110 outputs/pwm_shell.py:78 outputs/pwm_shell.py:99
 #: outputs/remote_output_pwm.py:150 outputs/remote_output_pwm.py:170
 msgid "User Set Value"
-msgstr ""
+msgstr "उपयोगकर्ता द्वारा सेट मान"
 
 #: outputs/on_off_mqtt_multi.py:222
 msgid "When this exact value is received on the Status Topic, the channel is marked OFF. Leave blank to disable OFF detection for this channel."
-msgstr ""
+msgstr "स्टेटस टॉपिक पर ठीक यही मान मिलने पर चैनल को बंद चिह्नित किया जाता है। इस चैनल के लिए बंद पहचान अक्षम करने के लिए खाली छोड़ें।"
 
 #: outputs/on_off_mqtt_multi.py:213
 msgid "When this exact value is received on the Status Topic, the channel is marked ON. Leave blank to disable ON detection for this channel."
-msgstr ""
+msgstr "स्टेटस टॉपिक पर ठीक यही मान मिलने पर चैनल को चालू चिह्नित किया जाता है। इस चैनल के लिए चालू पहचान अक्षम करने के लिए खाली छोड़ें।"
 
 #: outputs/on_off_ecowitt.py:92
 msgid "When turning on, open valve to this percent (0-100)"
-msgstr ""
+msgstr "चालू करते समय वाल्व को इस प्रतिशत तक खोलें (0-100)"
 
 #: outputs/on_off_neopixel_rgb.py:62 outputs/on_off_neopixel_rgb_spi.py:62
 msgid "Which LED in the strip to change"
-msgstr ""
+msgstr "स्ट्रिप में कौन सा LED बदलना है"
 
 #: outputs/on_off_chirpstack.py:169
 msgid "e.g., 010110 (Hex) or JSON string"
-msgstr ""
+msgstr "जैसे 010110 (Hex) या JSON स्ट्रिंग"
 
 #: outputs/on_off_chirpstack.py:177
 msgid "e.g., 010210 (Hex) or JSON string"
-msgstr ""
+msgstr "जैसे 010210 (Hex) या JSON स्ट्रिंग"
 
 
 #: aot_flask/templates/modals/geo_settings_modal.html:171
 msgid "Max Site Polygons"
-msgstr ""
+msgstr "अधिकतम साइट पॉलीगॉन"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:172
 msgid "Max Zone Polygons"
-msgstr ""
+msgstr "अधिकतम ज़ोन पॉलीगॉन"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:173
 msgid "Max Device Polygons"
-msgstr ""
+msgstr "अधिकतम डिवाइस पॉलीगॉन"
 
 #: inputs/ecowitt_mqtt.py:140 inputs/mqtt_paho_json.py:87
 msgid "Topic"
-msgstr ""
+msgstr "टॉपिक"
 
 #: inputs/ecowitt_mqtt.py:141 inputs/mqtt_paho_json.py:88
 msgid "The topic to subscribe to"
-msgstr ""
+msgstr "सब्सक्राइब करने के लिए टॉपिक"
 
 #: inputs/ecowitt_mqtt.py:158 inputs/mqtt_paho.py:90 inputs/mqtt_paho_json.py:105
 msgid "Unique client ID for connecting to the server"
-msgstr ""
+msgstr "सर्वर से जुड़ने के लिए अद्वितीय क्लाइंट ID"
 
 #: inputs/ecowitt_mqtt.py:164 inputs/mqtt_paho.py:96 inputs/mqtt_paho_json.py:111
 msgid "Use Login"
-msgstr ""
+msgstr "लॉगिन का उपयोग करें"
 
 #: inputs/ecowitt_mqtt.py:171 inputs/mqtt_paho.py:103 inputs/mqtt_paho_json.py:118
 msgid "Use TLS"
-msgstr ""
+msgstr "TLS का उपयोग करें"
 
 #: inputs/ecowitt_mqtt.py:174 inputs/mqtt_paho.py:106 inputs/mqtt_paho_json.py:122
 msgid "Encrypt the connection to the broker with TLS"
-msgstr ""
+msgstr "ब्रोकर से कनेक्शन को TLS से एन्क्रिप्ट करें"
 
 #: inputs/ecowitt_mqtt.py:197 inputs/mqtt_paho.py:140 inputs/mqtt_paho_json.py:156
 msgid "Use Websockets"
-msgstr ""
+msgstr "WebSocket का उपयोग करें"
 
 #: inputs/ecowitt_mqtt.py:216 inputs/mqtt_paho_json.py:175
 msgid "JMESPATH Expression"
-msgstr ""
+msgstr "JMESPath अभिव्यक्ति"
 
 #: inputs/ecowitt_mqtt.py:217 inputs/mqtt_paho_json.py:176
 msgid "JMESPATH expression to find value in JSON response"
-msgstr ""
+msgstr "JSON प्रतिक्रिया में मान खोजने के लिए JMESPath अभिव्यक्ति"
 
 #: inputs/mqtt_paho.py:159
 msgid "Subscription Topic"
-msgstr ""
+msgstr "सब्सक्रिप्शन टॉपिक"
 
 #: inputs/mqtt_paho.py:160
 msgid "The MQTT topic to subscribe to"
-msgstr ""
+msgstr "सब्सक्राइब करने के लिए MQTT टॉपिक"
 
 #: outputs/on_off_gpio.py:88
 msgid "HIGH"
-msgstr ""
+msgstr "उच्च"
 
 #: outputs/on_off_gpio.py:89
 msgid "LOW"
-msgstr ""
+msgstr "निम्न"
 
 #: aot_flask/utils/utils_input.py
 msgid "All measurements must have a name and unit/measurement set"
-msgstr ""
+msgstr "सभी मापों का नाम और इकाई/माप सेट होना चाहिए"
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller and is running in the background."
-msgstr ""
+msgstr "कमांड {controller} नियंत्रक को भेजी गई और पृष्ठभूमि में चल रही है।"
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller."
-msgstr ""
+msgstr "कमांड {controller} नियंत्रक को भेजी गई।"
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller. Returned: {returned}"
-msgstr ""
+msgstr "कमांड {controller} नियंत्रक को भेजी गई। लौटाया गया: {returned}"
 
 msgid "Current position"
 msgstr "वर्तमान स्थिति"
@@ -31363,339 +31368,339 @@ msgstr "बहु-स्पैन"
 
 #: aot/ai/services/intent_resolver.py
 msgid "valves"
-msgstr ""
+msgstr "वाल्व"
 
 #: aot/ai/services/intent_resolver.py
 msgid "pumps"
-msgstr ""
+msgstr "पंप"
 
 #: aot/ai/services/intent_resolver.py
 msgid "motors"
-msgstr ""
+msgstr "मोटर"
 
 #: aot/ai/services/intent_resolver.py
 msgid "lights"
-msgstr ""
+msgstr "लाइटें"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "New Camera"
-msgstr ""
+msgstr "नया कैमरा"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error adding camera"
-msgstr ""
+msgstr "कैमरा जोड़ने में त्रुटि"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error updating camera"
-msgstr ""
+msgstr "कैमरा अपडेट करने में त्रुटि"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error deleting camera"
-msgstr ""
+msgstr "कैमरा हटाने में त्रुटि"
 
 #: aot/aot_flask/utils/utils_function.py
 msgid "Execute All"
-msgstr ""
+msgstr "सभी निष्पादित करें"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Humidify"
-msgstr ""
+msgstr "आर्द्रता बढ़ाएँ"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Dehumidify"
-msgstr ""
+msgstr "आर्द्रता घटाएँ"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Enrichment"
-msgstr ""
+msgstr "CO2 संवर्धन"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Conservation"
-msgstr ""
+msgstr "स्थिति बनाए रखना"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Emergency"
-msgstr ""
+msgstr "आपातकाल"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Partial Control"
-msgstr ""
+msgstr "आंशिक नियंत्रण"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Natural Ventilation"
-msgstr ""
+msgstr "प्राकृतिक वेंटिलेशन"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Target Unattainable"
-msgstr ""
+msgstr "लक्ष्य अप्राप्य"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Fogger"
-msgstr ""
+msgstr "फ़ॉगर"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Injector"
-msgstr ""
+msgstr "CO2 इंजेक्टर"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Water (VPD)"
-msgstr ""
+msgstr "जल (VPD)"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Light Level"
-msgstr ""
+msgstr "प्रकाश स्तर"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Required"
-msgstr ""
+msgstr "आवश्यक"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start date/time, end date/time, start setpoint"
-msgstr ""
+msgstr "प्रारंभ दिनांक/समय, समाप्ति दिनांक/समय, प्रारंभिक सेटपॉइंट"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Invalid Date/Time format"
-msgstr ""
+msgstr "अमान्य दिनांक/समय प्रारूप"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "YYYY/MM/DD HH:MM:SS"
-msgstr ""
+msgstr "YYYY/MM/DD HH:MM:SS"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start time, end time, start setpoint"
-msgstr ""
+msgstr "प्रारंभ समय, समाप्ति समय, प्रारंभिक सेटपॉइंट"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Duration must be positive"
-msgstr ""
+msgstr "अवधि धनात्मक होनी चाहिए"
 
 #: aot/inputs_gis/gis_sentinelhub.py
 msgid "index"
-msgstr ""
+msgstr "इंडेक्स"
 
 #: aot/utils/calendar_event_format.py
 msgid "Setting"
-msgstr ""
+msgstr "सेटिंग"
 
 #: aot/utils/log_reader.py
 msgid "Daemon"
-msgstr ""
+msgstr "डेमन"
 
 #: aot/utils/log_reader.py
 msgid "Daemon (PID settings)"
-msgstr ""
+msgstr "डेमन (PID सेटिंग)"
 
 #: aot/utils/log_reader.py
 msgid "Daemon keepup"
-msgstr ""
+msgstr "डेमन निगरानी"
 
 #: aot/utils/log_reader.py
 msgid "Web app"
-msgstr ""
+msgstr "वेब ऐप"
 
 #: aot/utils/log_reader.py
 msgid "Web login"
-msgstr ""
+msgstr "वेब लॉगिन"
 
 #: aot/utils/log_reader.py
 msgid "Web access"
-msgstr ""
+msgstr "वेब पहुँच"
 
 #: aot/utils/log_reader.py
 msgid "Web error"
-msgstr ""
+msgstr "वेब त्रुटि"
 
 #: aot/utils/log_reader.py
 msgid "Web"
-msgstr ""
+msgstr "वेब"
 
 #: aot/utils/log_reader.py
 msgid "Nginx"
-msgstr ""
+msgstr "Nginx"
 
 #: aot/utils/log_reader.py
 msgid "Import settings"
-msgstr ""
+msgstr "सेटिंग आयात करें"
 
 #: aot/utils/log_reader.py
 msgid "AoT restore"
-msgstr ""
+msgstr "AoT पुनर्स्थापना"
 
 #: aot/utils/log_reader.py
 msgid "AoT upgrade"
-msgstr ""
+msgstr "AoT अपग्रेड"
 
 #: aot/utils/log_reader.py
 msgid "Unknown log source"
-msgstr ""
+msgstr "अज्ञात लॉग स्रोत"
 
 #: aot/utils/log_reader.py
 msgid "Timed out reading this log source"
-msgstr ""
+msgstr "इस लॉग स्रोत को पढ़ते समय टाइमआउट हुआ"
 
 #: aot/services/device_references.py
 msgid "%(kind)s '%(name)s'"
-msgstr ""
+msgstr "%(kind)s '%(name)s'"
 
 #: aot/services/device_references.py
 msgid "%(kind)s of '%(parent)s'"
-msgstr ""
+msgstr "'%(parent)s' का %(kind)s"
 
 #: aot/services/device_references.py
 msgid "%(list)s and %(count)d more"
-msgstr ""
+msgstr "%(list)s और %(count)d अन्य"
 
 #: aot/services/device_references.py
 msgid "Cannot delete '%(device)s' — it is still used by: %(referrers)s. Remove or repoint those references first."
-msgstr ""
+msgstr "'%(device)s' हटाया नहीं जा सकता — यह अभी भी इनके द्वारा उपयोग में है: %(referrers)s। पहले उन संदर्भों को हटाएँ या बदलें।"
 
 #: aot/services/resolvers/device_resolver.py
 msgid "no tab"
-msgstr ""
+msgstr "कोई टैब नहीं"
 
 #: aot/services/resolvers/device_resolver.py
 msgid "More than one %(kind)s is named '%(name)s' (tabs: %(tabs)s). Say which one you mean, or use its exact id."
-msgstr ""
+msgstr "एक से अधिक %(kind)s का नाम '%(name)s' है (टैब: %(tabs)s)। बताएँ कि कौन सा, या उसकी सटीक ID इस्तेमाल करें।"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No device was given."
-msgstr ""
+msgstr "कोई डिवाइस नहीं दिया गया।"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "That device no longer exists."
-msgstr ""
+msgstr "वह डिवाइस अब मौजूद नहीं है।"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(kind)s entries have no connection settings to change."
-msgstr ""
+msgstr "%(kind)s प्रविष्टियों में बदलने योग्य कोई कनेक्शन सेटिंग नहीं है।"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s must be a number."
-msgstr ""
+msgstr "%(field)s एक संख्या होनी चाहिए।"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No changes were submitted."
-msgstr ""
+msgstr "कोई बदलाव जमा नहीं किया गया।"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "'%(field)s' is not a connection setting of this device."
-msgstr ""
+msgstr "'%(field)s' इस डिवाइस की कनेक्शन सेटिंग नहीं है।"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is fixed by this device's driver and cannot be changed."
-msgstr ""
+msgstr "%(field)s इस डिवाइस के ड्राइवर द्वारा तय है और बदला नहीं जा सकता।"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is not a connection setting."
-msgstr ""
+msgstr "%(field)s कनेक्शन सेटिंग नहीं है।"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "The device is saved but stayed off. Turn it back on from its settings page."
-msgstr ""
+msgstr "डिवाइस सहेजा गया लेकिन बंद रहा। उसके सेटिंग पेज से इसे फिर चालू करें।"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Connection settings changed (hardware swap)."
-msgstr ""
+msgstr "कनेक्शन सेटिंग बदली गईं (हार्डवेयर बदला गया)।"
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Replaced: %(name)s"
-msgstr ""
+msgstr "बदला गया: %(name)s"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Browsed the tool list"
-msgstr ""
+msgstr "टूल सूची देखी"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Checked pending approvals"
-msgstr ""
+msgstr "लंबित अनुमोदन जाँचे"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Answered an approval request"
-msgstr ""
+msgstr "एक अनुमोदन अनुरोध का उत्तर दिया"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up devices"
-msgstr ""
+msgstr "डिवाइस देखे"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Read sensor values"
-msgstr ""
+msgstr "सेंसर मान पढ़े"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up functions and controllers"
-msgstr ""
+msgstr "फ़ंक्शन और नियंत्रक देखे"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the schedule"
-msgstr ""
+msgstr "शेड्यूल देखा"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up notes and knowledge"
-msgstr ""
+msgstr "नोट्स और ज्ञान देखा"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the map and zones"
-msgstr ""
+msgstr "मानचित्र और ज़ोन देखे"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up device definitions"
-msgstr ""
+msgstr "डिवाइस परिभाषाएँ देखीं"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up AI settings and system status"
-msgstr ""
+msgstr "AI सेटिंग और सिस्टम स्थिति देखी"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked something up"
-msgstr ""
+msgstr "कुछ खोजा"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Made a change"
-msgstr ""
+msgstr "एक बदलाव किया"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a recurring operation. Should I set it up as a repeating automation (a Function), or reserve it just this once?"
-msgstr ""
+msgstr "यह दोहराव वाले संचालन जैसा लगता है। क्या मैं इसे दोहराव वाले स्वचालन (एक फ़ंक्शन) के रूप में सेट करूँ, या केवल इस बार आरक्षित करूँ?"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Repeating automation (Function)"
-msgstr ""
+msgstr "दोहराव वाला स्वचालन (फ़ंक्शन)"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Just this once"
-msgstr ""
+msgstr "केवल इस बार"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a condition-based operation. Should I set it up as a conditional automation (a Function), or reserve it at a fixed time?"
-msgstr ""
+msgstr "यह शर्त-आधारित संचालन जैसा लगता है। क्या मैं इसे शर्त-आधारित स्वचालन (एक फ़ंक्शन) के रूप में सेट करूँ, या निश्चित समय पर आरक्षित करूँ?"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Conditional automation (Function)"
-msgstr ""
+msgstr "शर्त-आधारित स्वचालन (फ़ंक्शन)"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Fixed-time reservation"
-msgstr ""
+msgstr "निश्चित समय आरक्षण"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "GDD (accumulated)"
-msgstr ""
+msgstr "GDD (संचित)"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "D%(n)s"
-msgstr ""
+msgstr "D%(n)s"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "h"
-msgstr ""
+msgstr "घं"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "s"
-msgstr ""
+msgstr "से"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "Weather station %(name)s"
-msgstr ""
+msgstr "मौसम केंद्र %(name)s"
 
 #: aot_flask/utils/utils_action.py
 msgid "Action added"
@@ -31799,15 +31804,15 @@ msgstr "संशोधित करें ट्रिगर"
 
 #: aot_flask/utils/utils_function.py
 msgid "All actions executed"
-msgstr ""
+msgstr "सभी कार्रवाइयाँ निष्पादित"
 
 #: config/__init__.py
 msgid "with Timestamp"
-msgstr ""
+msgstr "टाइमस्टैम्प के साथ"
 
 #: actions/create_log_line.py
 msgid "Daemon Log Line"
-msgstr ""
+msgstr "डेमन लॉग पंक्ति"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Env Coordinator"
@@ -31815,417 +31820,417 @@ msgstr "एकीकृत पर्यावरण नियंत्रण"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Coordinates the actuators of the linked facility to optimise photosynthesis. VPD is the primary control target; temperature and humidity act as safety constraints. Actuators and sensors come from the linked facility. External environment data (outdoor temperature, humidity, wind, rain, solar, CO₂) comes from the facility's outdoor sensors, or optionally from the External Environment Context Collector function."
-msgstr ""
+msgstr "प्रकाश-संश्लेषण को अनुकूलित करने के लिए लिंक की गई सुविधा के एक्चुएटरों का समन्वय करता है। VPD मुख्य नियंत्रण लक्ष्य है; तापमान और आर्द्रता सुरक्षा सीमाओं के रूप में काम करते हैं। एक्चुएटर और सेंसर लिंक की गई सुविधा से आते हैं। बाहरी पर्यावरण डेटा (बाहरी तापमान, आर्द्रता, हवा, बारिश, सौर, CO₂) सुविधा के बाहरी सेंसरों से, या वैकल्पिक रूप से External Environment Context Collector फ़ंक्शन से आता है।"
 
 #: aot_flask/static/js/common/aot-scale-input.js
 msgid "These values do not match any step — see them under [Advanced]."
-msgstr ""
+msgstr "ये मान किसी चरण से मेल नहीं खाते — इन्हें [उन्नत] में देखें।"
 
 #: aot_flask/routes_mcp_auth.py:64
 #: aot_flask/routes_mcp_auth.py:128
 msgid "Your permissions do not allow this action"
-msgstr ""
+msgstr "आपकी अनुमतियाँ इस कार्रवाई की अनुमति नहीं देतीं"
 
 #: aot_flask/routes_mcp_auth.py:86
 msgid "The authorization server address must start with https:// (http only for localhost)."
-msgstr ""
+msgstr "ऑथराइज़ेशन सर्वर का पता https:// से शुरू होना चाहिए (http केवल localhost के लिए)।"
 
 #: aot_flask/routes_mcp_auth.py:88
 msgid "The public MCP address must be a full address with a path, such as https://farm.example.com/mcp."
-msgstr ""
+msgstr "सार्वजनिक MCP पता पथ सहित पूरा पता होना चाहिए, जैसे https://farm.example.com/mcp।"
 
 #: aot_flask/routes_mcp_auth.py:90
 msgid "The public web address must be a full address such as https://farm.example.com."
-msgstr ""
+msgstr "सार्वजनिक वेब पता पूरा पता होना चाहिए, जैसे https://farm.example.com।"
 
 #: aot_flask/routes_mcp_auth.py:93
 msgid "To turn on central authentication, enter both the authorization server address and the public MCP address."
-msgstr ""
+msgstr "केंद्रीय प्रमाणीकरण चालू करने के लिए ऑथराइज़ेशन सर्वर का पता और सार्वजनिक MCP पता, दोनों दर्ज करें।"
 
 #: aot_flask/routes_mcp_auth.py:118
 msgid "MCP authentication settings saved."
-msgstr ""
+msgstr "MCP प्रमाणीकरण सेटिंग सहेजी गईं।"
 
 #: aot_flask/routes_mcp_auth.py:137
 msgid "Authorization server"
-msgstr ""
+msgstr "ऑथराइज़ेशन सर्वर"
 
 #: aot_flask/routes_mcp_auth.py:138
 msgid "Public MCP address"
-msgstr ""
+msgstr "सार्वजनिक MCP पता"
 
 #: aot_flask/routes_mcp_auth.py:139
 msgid "Authorization server metadata"
-msgstr ""
+msgstr "ऑथराइज़ेशन सर्वर मेटाडेटा"
 
 #: aot_flask/routes_mcp_auth.py:140
 msgid "Signing keys"
-msgstr ""
+msgstr "हस्ताक्षर कुंजियाँ"
 
 #: aot_flask/routes_mcp_auth.py:141
 msgid "Account linking"
-msgstr ""
+msgstr "खाता लिंकिंग"
 
 #: aot_flask/routes_mcp_auth.py:153
 msgid "Account linking is not set up yet. Ask an administrator to finish the MCP authentication settings."
-msgstr ""
+msgstr "खाता लिंकिंग अभी सेट नहीं है। किसी एडमिनिस्ट्रेटर से MCP प्रमाणीकरण सेटिंग पूरी करने को कहें।"
 
 #: aot_flask/routes_mcp_auth.py:170
 msgid "The account link request expired or does not match. Try linking again."
-msgstr ""
+msgstr "खाता लिंक अनुरोध की अवधि समाप्त हो गई या वह मेल नहीं खाता। फिर से लिंक करके देखें।"
 
 #: aot_flask/routes_mcp_auth.py:173
 msgid "The authorization server did not approve the account link."
-msgstr ""
+msgstr "ऑथराइज़ेशन सर्वर ने खाता लिंक को मंज़ूरी नहीं दी।"
 
 #: aot_flask/routes_mcp_auth.py:182
 #, python-format
 msgid "Could not link the account: %(err)s"
-msgstr ""
+msgstr "खाता लिंक नहीं हो सका: %(err)s"
 
 #: aot_flask/routes_mcp_auth.py:186
 msgid "Your account is linked. AI connections signed in with this account now act as you."
-msgstr ""
+msgstr "आपका खाता लिंक हो गया है। इस खाते से साइन इन AI कनेक्शन अब आपके रूप में काम करते हैं।"
 
 #: aot_flask/routes_mcp_auth.py:202
 msgid "Your account is unlinked. AI connections signed in with it can no longer act here."
-msgstr ""
+msgstr "आपका खाता अनलिंक हो गया है। इससे साइन इन AI कनेक्शन अब यहाँ काम नहीं कर सकते।"
 
 #: tools/mcp_central.py:320
 msgid "The authorization server address is empty or not https."
-msgstr ""
+msgstr "ऑथराइज़ेशन सर्वर का पता खाली है या https नहीं है।"
 
 #: tools/mcp_central.py:323
 msgid "The public MCP address is empty or malformed (it needs a path such as /mcp)."
-msgstr ""
+msgstr "सार्वजनिक MCP पता खाली या गलत प्रारूप में है (इसमें /mcp जैसा पथ चाहिए)।"
 
 #: tools/mcp_central.py:330
 #, python-format
 msgid "Cannot reach %(address)s (%(error)s)."
-msgstr ""
+msgstr "%(address)s तक नहीं पहुँचा जा सकता (%(error)s)।"
 
 #: tools/mcp_central.py:340
 msgid "The server did not publish authorization server metadata."
-msgstr ""
+msgstr "सर्वर ने ऑथराइज़ेशन सर्वर मेटाडेटा प्रकाशित नहीं किया।"
 
 #: tools/mcp_central.py:343
 #, python-format
 msgid "The server says its issuer is \"%(issuer)s\", not the address entered."
-msgstr ""
+msgstr "सर्वर कहता है कि उसका जारीकर्ता \"%(issuer)s\" है, दर्ज किया गया पता नहीं।"
 
 #: tools/mcp_central.py:346
 msgid "Authorization server metadata found."
-msgstr ""
+msgstr "ऑथराइज़ेशन सर्वर मेटाडेटा मिला।"
 
 #: tools/mcp_central.py:353
 #, python-format
 msgid "%(count)s signing key(s) published."
-msgstr ""
+msgstr "%(count)s हस्ताक्षर कुंजी प्रकाशित।"
 
 #: tools/mcp_central.py:354
 msgid "No ES256 signing keys at /.well-known/jwks.json."
-msgstr ""
+msgstr "/.well-known/jwks.json पर कोई ES256 हस्ताक्षर कुंजी नहीं।"
 
 #: tools/mcp_central.py:357
 msgid "client ID"
-msgstr ""
+msgstr "क्लाइंट ID"
 
 #: tools/mcp_central.py:358
 msgid "client secret"
-msgstr ""
+msgstr "क्लाइंट सीक्रेट"
 
 #: tools/mcp_central.py:359
 msgid "public web address"
-msgstr ""
+msgstr "सार्वजनिक वेब पता"
 
 #: tools/mcp_central.py:360
 msgid "Account linking is ready."
-msgstr ""
+msgstr "खाता लिंकिंग तैयार है।"
 
 #: tools/mcp_central.py:361
 #, python-format
 msgid "Account linking needs: %(missing)s."
-msgstr ""
+msgstr "खाता लिंकिंग के लिए आवश्यक: %(missing)s।"
 
 #: aot_flask/templates/settings/general.html:192
 msgid "MCP Authentication"
-msgstr ""
+msgstr "MCP प्रमाणीकरण"
 
 #: aot_flask/templates/settings/general.html:194
 msgid "Configure"
-msgstr ""
+msgstr "कॉन्फ़िगर करें"
 
 #: aot_flask/templates/settings/general.html:196
 #, python-format
 msgid "API keys, and access tokens from %(issuer)s"
-msgstr ""
+msgstr "API कुंजियाँ, और %(issuer)s के एक्सेस टोकन"
 
 #: aot_flask/templates/settings/general.html:196
 msgid "API keys only"
-msgstr ""
+msgstr "केवल API कुंजियाँ"
 
 #: aot_flask/templates/settings/general.html:478
 msgid "MCP Authentication Settings"
-msgstr ""
+msgstr "MCP प्रमाणीकरण सेटिंग"
 
 #: aot_flask/templates/settings/general.html:487
 msgid "Connection Methods"
-msgstr ""
+msgstr "कनेक्शन विधियाँ"
 
 #: aot_flask/templates/settings/general.html:491
 msgid "Always accepted"
-msgstr ""
+msgstr "हमेशा स्वीकार"
 
 #: aot_flask/templates/settings/general.html:493
 msgid "An AI client sends a user's API key in the X-API-KEY header. Keys are issued under Settings > Users. This works on any network, including closed VPNs."
-msgstr ""
+msgstr "AI क्लाइंट उपयोगकर्ता की API कुंजी X-API-KEY हेडर में भेजता है। कुंजियाँ सेटिंग्स > उपयोगकर्ता में जारी की जाती हैं। यह किसी भी नेटवर्क पर काम करता है, बंद VPN सहित।"
 
 #: aot_flask/templates/settings/general.html:496
 msgid "Central Authentication"
-msgstr ""
+msgstr "केंद्रीय प्रमाणीकरण"
 
 #: aot_flask/templates/settings/general.html:505
 msgid "Also accept access tokens issued by an OAuth authorization server, such as AoT Central Authentication. Sign-in and consent happen there; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
-msgstr ""
+msgstr "OAuth ऑथराइज़ेशन सर्वर (जैसे AoT Central Authentication) द्वारा जारी एक्सेस टोकन भी स्वीकार करें। साइन-इन और सहमति वहीं होती है; यह AoT केवल हर टोकन की जाँच करता है। नीचे के पते वे हैं जिन पर यह सर्वर और ऑथराइज़ेशन सर्वर पहुँचे जा सकते हैं — कोई भी डोमेन या नेटवर्क चलेगा।"
 
 #: aot_flask/templates/settings/general.html:508
 msgid "Addresses"
-msgstr ""
+msgstr "पते"
 
 #: aot_flask/templates/settings/general.html:511
 msgid "Authorization Server"
-msgstr ""
+msgstr "ऑथराइज़ेशन सर्वर"
 
 #: aot_flask/templates/settings/general.html:517
 msgid "The issuer address of the authorization server (https). Its signing keys are fetched from here, so this server must be able to reach it."
-msgstr ""
+msgstr "ऑथराइज़ेशन सर्वर का जारीकर्ता पता (https)। उसकी हस्ताक्षर कुंजियाँ यहीं से ली जाती हैं, इसलिए इस सर्वर को उस तक पहुँचना आवश्यक है।"
 
 #: aot_flask/templates/settings/general.html:520
 msgid "Public MCP Address"
-msgstr ""
+msgstr "सार्वजनिक MCP पता"
 
 #: aot_flask/templates/settings/general.html:526
 msgid "The address AI clients connect to. Access tokens must name exactly this address. Route /mcp and /.well-known/oauth-protected-resource at this address to the MCP server (port 5700)."
-msgstr ""
+msgstr "वह पता जिससे AI क्लाइंट जुड़ते हैं। एक्सेस टोकन में ठीक यही पता होना चाहिए। इस पते पर /mcp और /.well-known/oauth-protected-resource को MCP सर्वर (पोर्ट 5700) तक रूट करें।"
 
 #: aot_flask/templates/settings/general.html:529
 msgid "Public Web Address"
-msgstr ""
+msgstr "सार्वजनिक वेब पता"
 
 #: aot_flask/templates/settings/general.html:535
 msgid "The address people open this AoT at. Account linking returns here. Shared with the Google integration setting."
-msgstr ""
+msgstr "वह पता जिस पर लोग इस AoT को खोलते हैं। खाता लिंकिंग यहीं लौटती है। Google एकीकरण सेटिंग के साथ साझा।"
 
 #: aot_flask/templates/settings/general.html:538
 msgid "Account Linking Client"
-msgstr ""
+msgstr "खाता लिंकिंग क्लाइंट"
 
 #: aot_flask/templates/settings/general.html:548
 msgid "Client Secret"
-msgstr ""
+msgstr "क्लाइंट सीक्रेट"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Set by environment"
-msgstr ""
+msgstr "पर्यावरण द्वारा सेट"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Saved — leave blank to keep"
-msgstr ""
+msgstr "सहेजा गया — रखने के लिए खाली छोड़ें"
 
 #: aot_flask/templates/settings/general.html:555
 msgid "Issued by the authorization server when this site is registered. Used only to link a person's account there to their user here."
-msgstr ""
+msgstr "यह साइट पंजीकृत होने पर ऑथराइज़ेशन सर्वर द्वारा जारी किया जाता है। केवल वहाँ के किसी व्यक्ति के खाते को यहाँ के उसके उपयोगकर्ता से जोड़ने के लिए उपयोग होता है।"
 
 #: aot_flask/templates/settings/general.html:557
 msgid "Fields that are greyed out are set by environment variables on this server and cannot be changed here."
-msgstr ""
+msgstr "धूसर फ़ील्ड इस सर्वर के पर्यावरण वेरिएबल से तय हैं और यहाँ बदले नहीं जा सकते।"
 
 #: aot_flask/templates/settings/general.html:561
 msgid "Register at the Authorization Server"
-msgstr ""
+msgstr "ऑथराइज़ेशन सर्वर पर पंजीकरण करें"
 
 #: aot_flask/templates/settings/general.html:564
 msgid "Resource"
-msgstr ""
+msgstr "संसाधन"
 
 #: aot_flask/templates/settings/general.html:568
 msgid "Redirect URI"
-msgstr ""
+msgstr "रीडायरेक्ट URI"
 
 #: aot_flask/templates/settings/general.html:572
 msgid "Scopes"
-msgstr ""
+msgstr "स्कोप"
 
 #: aot_flask/templates/settings/general.html:573
 msgid "required"
-msgstr ""
+msgstr "आवश्यक"
 
 #: aot_flask/templates/settings/general.html:575
 msgid "aot.read lets the AI read; aot.control lets it operate devices; aot.config lets it change settings. The user's own role still applies on top."
-msgstr ""
+msgstr "aot.read से AI पढ़ सकता है; aot.control से डिवाइस संचालित कर सकता है; aot.config से सेटिंग बदल सकता है। उपयोगकर्ता की अपनी भूमिका इसके ऊपर लागू रहती है।"
 
 #: aot_flask/templates/settings/general.html:577
 msgid "Check Connection"
-msgstr ""
+msgstr "कनेक्शन जाँचें"
 
 #: aot_flask/templates/settings/general.html:579
 msgid "Check"
-msgstr ""
+msgstr "जाँचें"
 
 #: aot_flask/templates/settings/general.html:586
 msgid "My Account"
-msgstr ""
+msgstr "मेरा खाता"
 
 #: aot_flask/templates/settings/general.html:589
 #, python-format
 msgid "Linked: %(who)s"
-msgstr ""
+msgstr "लिंक किया गया: %(who)s"
 
 #: aot_flask/templates/settings/general.html:589
 msgid "Not linked"
-msgstr ""
+msgstr "लिंक नहीं"
 
 #: aot_flask/templates/settings/general.html:592
 msgid "Unlink My Account"
-msgstr ""
+msgstr "मेरा खाता अनलिंक करें"
 
 #: aot_flask/templates/settings/general.html:594
 msgid "Link My Account"
-msgstr ""
+msgstr "मेरा खाता लिंक करें"
 
 #: aot_flask/templates/settings/general.html:598
 msgid "AI connections signed in at the authorization server act as the AoT user their account is linked to. Link your own account while signed in here as yourself."
-msgstr ""
+msgstr "ऑथराइज़ेशन सर्वर पर साइन इन किए गए AI कनेक्शन उस AoT उपयोगकर्ता के रूप में काम करते हैं जिससे उनका खाता जुड़ा है। यहाँ स्वयं के रूप में साइन इन रहते हुए अपना खाता लिंक करें।"
 
 #: aot_flask/templates/settings/general.html:598
 msgid "Account linking needs the client ID, client secret and public web address to be saved first."
-msgstr ""
+msgstr "खाता लिंकिंग के लिए पहले क्लाइंट ID, क्लाइंट सीक्रेट और सार्वजनिक वेब पता सहेजना ज़रूरी है।"
 
 #: aot_flask/templates/settings/general.html:631
 msgid "Checking…"
-msgstr ""
+msgstr "जाँच हो रही है…"
 
 #: aot_flask/templates/settings/general.html:648
 msgid "The check could not be run. Reload the page and try again."
-msgstr ""
+msgstr "जाँच नहीं चलाई जा सकी। पेज रीलोड करें और फिर कोशिश करें।"
 
 #: aot_flask/templates/settings/general.html:658
 msgid "Pass"
-msgstr ""
+msgstr "उत्तीर्ण"
 
 msgid "Look at sensors, devices, schedules and notes."
-msgstr ""
+msgstr "सेंसर, डिवाइस, शेड्यूल और नोट्स देखें।"
 
 msgid "Turn devices and functions on and off."
-msgstr ""
+msgstr "डिवाइस और फ़ंक्शन चालू और बंद करें।"
 
 msgid "Change settings, plots and records."
-msgstr ""
+msgstr "सेटिंग, प्लॉट और रिकॉर्ड बदलें।"
 
 msgid "Read"
-msgstr ""
+msgstr "पढ़ें"
 
 msgid "This AI app's request is not valid (%(reason)s). Go back to the app and try again."
-msgstr ""
+msgstr "इस AI ऐप का अनुरोध मान्य नहीं है (%(reason)s)। ऐप पर वापस जाकर फिर कोशिश करें।"
 
 msgid "This AoT can act as the authorization server only at an https address (http only for localhost)."
-msgstr ""
+msgstr "यह AoT केवल https पते पर ही ऑथराइज़ेशन सर्वर के रूप में काम कर सकता है (http केवल localhost के लिए)।"
 
 msgid "To turn on authentication, enter the public MCP address."
-msgstr ""
+msgstr "प्रमाणीकरण चालू करने के लिए सार्वजनिक MCP पता दर्ज करें।"
 
 msgid "Settings were saved, but the signing key could not be created. Check that the data folder is writable."
-msgstr ""
+msgstr "सेटिंग सहेजी गईं, लेकिन हस्ताक्षर कुंजी नहीं बन सकी। जाँचें कि डेटा फ़ोल्डर लिखने योग्य है।"
 
 msgid "That connection was not found."
-msgstr ""
+msgstr "वह कनेक्शन नहीं मिला।"
 
 msgid "The connection was closed. That AI app has to be authorized again to use this AoT."
-msgstr ""
+msgstr "कनेक्शन बंद कर दिया गया। उस AI ऐप को इस AoT के उपयोग के लिए फिर से अधिकृत करना होगा।"
 
 msgid "The public MCP address must be https (http only for localhost)."
-msgstr ""
+msgstr "सार्वजनिक MCP पता https होना चाहिए (http केवल localhost के लिए)।"
 
 msgid "Issuer (this server): %(issuer)s"
-msgstr ""
+msgstr "जारीकर्ता (यह सर्वर): %(issuer)s"
 
 msgid "Cannot create or read the signing key (%(error)s)."
-msgstr ""
+msgstr "हस्ताक्षर कुंजी बनाई या पढ़ी नहीं जा सकती (%(error)s)।"
 
 msgid "Allow AI access"
-msgstr ""
+msgstr "AI पहुँच की अनुमति दें"
 
 msgid "An AI app that calls itself \"%(client)s\" wants to use your account on this AoT."
-msgstr ""
+msgstr "\"%(client)s\" नाम का एक AI ऐप इस AoT पर आपका खाता इस्तेमाल करना चाहता है।"
 
 msgid "Signed in as %(user)s."
-msgstr ""
+msgstr "%(user)s के रूप में साइन इन।"
 
 msgid "What it may do"
-msgstr ""
+msgstr "यह क्या कर सकता है"
 
 msgid "What it can actually do is limited by your role on this AoT. You can cut the connection off by changing your password or from Settings."
-msgstr ""
+msgstr "यह वास्तव में क्या कर सकता है, यह इस AoT पर आपकी भूमिका से सीमित है। आप अपना पासवर्ड बदलकर या सेटिंग्स से कनेक्शन काट सकते हैं।"
 
 msgid "Deny"
-msgstr ""
+msgstr "अस्वीकार करें"
 
 msgid "API keys, and access tokens issued by this AoT"
-msgstr ""
+msgstr "API कुंजियाँ, और इस AoT द्वारा जारी एक्सेस टोकन"
 
 msgid "OAuth Authentication"
-msgstr ""
+msgstr "OAuth प्रमाणीकरण"
 
 msgid "Also accept OAuth access tokens, which is how claude.ai connectors sign in. Choose below who issues them. API keys keep working either way."
-msgstr ""
+msgstr "OAuth एक्सेस टोकन भी स्वीकार करें, जिनसे claude.ai कनेक्टर साइन इन करते हैं। नीचे चुनें कि उन्हें कौन जारी करता है। API कुंजियाँ दोनों स्थितियों में काम करती रहती हैं।"
 
 msgid "Token Issuer"
-msgstr ""
+msgstr "टोकन जारीकर्ता"
 
 msgid "Central (AoT Central Authentication)"
-msgstr ""
+msgstr "केंद्रीय (AoT Central Authentication)"
 
 msgid "This AoT (built in)"
-msgstr ""
+msgstr "यह AoT (अंतर्निहित)"
 
 msgid "Sign-in and consent happen at a separate authorization server; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
-msgstr ""
+msgstr "साइन-इन और सहमति एक अलग ऑथराइज़ेशन सर्वर पर होती है; यह AoT केवल हर टोकन की जाँच करता है। नीचे के पते वे हैं जिन पर यह सर्वर और ऑथराइज़ेशन सर्वर पहुँचे जा सकते हैं — कोई भी डोमेन या नेटवर्क चलेगा।"
 
 msgid "This AoT signs people in and issues the tokens itself, so no other server is needed. The AI service (for example claude.ai) reaches it over the internet, so it needs a public https address. Only one of the two can be on at a time."
-msgstr ""
+msgstr "यह AoT स्वयं लोगों को साइन इन कराता है और टोकन जारी करता है, इसलिए किसी अन्य सर्वर की ज़रूरत नहीं। AI सेवा (जैसे claude.ai) इस तक इंटरनेट से पहुँचती है, इसलिए इसे सार्वजनिक https पता चाहिए। दोनों में से एक समय में केवल एक ही चालू हो सकता है।"
 
 msgid "Before You Turn This On"
-msgstr ""
+msgstr "इसे चालू करने से पहले"
 
 msgid "Opening this AoT to the internet exposes its sign-in page and the /mcp address to everyone. Use strong passwords and turn on two-factor authentication (TOTP) for every account that can control devices."
-msgstr ""
+msgstr "इस AoT को इंटरनेट के लिए खोलने से इसका साइन-इन पेज और /mcp पता सभी के सामने आ जाता है। मज़बूत पासवर्ड इस्तेमाल करें और डिवाइस नियंत्रित कर सकने वाले हर खाते के लिए दो-चरणीय प्रमाणीकरण (TOTP) चालू करें।"
 
 msgid "On a private network or VPN the AI service cannot reach this AoT. Use an API key there instead."
-msgstr ""
+msgstr "निजी नेटवर्क या VPN पर AI सेवा इस AoT तक नहीं पहुँच सकती। वहाँ API कुंजी इस्तेमाल करें।"
 
 msgid "Route the public address to this AoT like this: /mcp and /.well-known/oauth-protected-resource go to the MCP server (port 5700); everything else, including /authorize, /token, /register, /revoke and /.well-known/oauth-authorization-server, goes to the web server (port 8084)."
-msgstr ""
+msgstr "सार्वजनिक पते को इस AoT तक इस तरह रूट करें: /mcp और /.well-known/oauth-protected-resource MCP सर्वर (पोर्ट 5700) पर जाते हैं; बाकी सब, जिसमें /authorize, /token, /register, /revoke और /.well-known/oauth-authorization-server शामिल हैं, वेब सर्वर (पोर्ट 8084) पर जाता है।"
 
 msgid "Accepted Redirect Addresses"
-msgstr ""
+msgstr "स्वीकृत रीडायरेक्ट पते"
 
 msgid "Only AI apps that register one of these addresses can connect. http://localhost and http://127.0.0.1 are for tools that run on a person's own computer, such as Claude Code."
-msgstr ""
+msgstr "केवल वही AI ऐप जुड़ सकते हैं जो इनमें से कोई पता पंजीकृत करें। http://localhost और http://127.0.0.1 उन टूल के लिए हैं जो किसी व्यक्ति के अपने कंप्यूटर पर चलते हैं, जैसे Claude Code।"
 
 msgid "This AoT is its own authorization server at the same web address, so its issuer is this address without the path."
-msgstr ""
+msgstr "यह AoT उसी वेब पते पर अपना ही ऑथराइज़ेशन सर्वर है, इसलिए इसका जारीकर्ता पथ के बिना यही पता है।"
 
 msgid "My Connected AI Apps"
-msgstr ""
+msgstr "मेरे जुड़े AI ऐप"
 
 msgid "last used"
-msgstr ""
+msgstr "अंतिम उपयोग"
 
 msgid "No AI app is connected with your account yet."
-msgstr ""
+msgstr "आपके खाते से अभी कोई AI ऐप नहीं जुड़ा है।"
 
 msgid "The map cannot be displayed. Browser graphics acceleration (WebGL) may be off, or all available map views are in use. Close other map windows or reload the page."
-msgstr ""
+msgstr "मानचित्र प्रदर्शित नहीं हो सकता। ब्राउज़र ग्राफ़िक्स त्वरण (WebGL) बंद हो सकता है, या सभी उपलब्ध मानचित्र दृश्य उपयोग में हैं। अन्य मानचित्र विंडो बंद करें या पेज रीलोड करें।"
 
 #: aot/aot_flask/static/js/geo/design/aot-geo-water-pressure.js
 msgid "Horizontal / slant"
@@ -32996,3 +33001,56 @@ msgstr "यह उपकरण हटाएँ?"
 #: aot/aot_flask/utils/utils_settings.py
 msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
 msgstr "डिजिटल ट्विन सेवा जवाब नहीं दे रही है। AoT इसे अपने आप शुरू करता है, जिसमें कुछ मिनट लग सकते हैं। यह पेज अपने आप अपडेट होता है।"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Show on dashboard"
+msgstr "डैशबोर्ड पर दिखाएँ"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Set direction"
+msgstr "दिशा तय करें"
+
+#: aot/aot_flask/templates/pages/geo/geo_design.html
+msgid "Address and directions"
+msgstr "पता और रास्ता"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute"
+msgstr "स्वीकृत करें और चलाएँ"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute All"
+msgstr "सभी स्वीकृत करें और चलाएँ"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "Sign in again to approve this action."
+msgstr "इस कार्य को स्वीकृत करने के लिए फिर से साइन इन करें।"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "You do not have permission to run this action."
+msgstr "आपको यह कार्य चलाने की अनुमति नहीं है।"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "The permission check failed, so this action was not run."
+msgstr "अनुमति जाँच विफल रही, इसलिए यह कार्य नहीं चलाया गया।"
+
+#: aot/ai/services/chat_approval_messages.py
+#, python-format
+msgid "%(name)s has %(count)d channels (%(channels)s). Ask again and name the channel to use. Nothing was sent."
+msgstr "%(name)s में %(count)d चैनल हैं (%(channels)s)। चैनल बताकर फिर से पूछें। कुछ भी नहीं भेजा गया।"
+
+#: aot/aot_flask/app.py
+msgid "This API key is read-only. It can read data but cannot make changes, including GET routes that change something."
+msgstr "यह API कुंजी केवल पढ़ने के लिए है। यह डेटा पढ़ सकती है, पर कोई बदलाव नहीं कर सकती — बदलाव करने वाले GET रूट भी नहीं।"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Approved before"
+msgstr "पहले स्वीकृत"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Until approved again"
+msgstr "फिर से स्वीकृत होने तक"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Does not run"
+msgstr "नहीं चलेगा"

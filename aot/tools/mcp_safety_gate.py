@@ -38,7 +38,7 @@ import os
 import threading
 import time
 from datetime import datetime, timedelta
-from aot.utils.timekit import naive_utc, utc_now
+from aot.utils.timekit import naive_utc, utc_now, iso_utc
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +51,9 @@ META_KEYS = frozenset({'_reason', '_agent_id', '_confirmation_id', '_title'})
 _TOOL_ACTION_LABELS = {
     'set_pipe_diameters': '배관 관경 일괄 입력',
     'operate_device': '장치 제어',
+    'operate_device_action': '장치 화면 동작 실행',
+    'save_device_panel_draft': '장치 화면 초안 저장',
+    'activate_device_panel': '장치 화면 켜기',
     'set_output_state': '장치 상태 변경',
     'schedule_device_control': '장치 제어 예약',
     'add_schedule_batch': '작업 일정 등록',
@@ -96,6 +99,27 @@ def _resolve_device_display_name(device_id):
     except Exception:
         logger.exception('[MCPGate] 장치 이름 조회 실패 (device_id=%s) — id 그대로 사용', device_id)
     return None
+
+
+def _device_label(tool_name, args):
+    """승인 문장에 쓸 장치 이름 — 채널을 골랐으면 "릴레이 보드 CH2 '밸브 2'" 로 채널까지 밝힌다.
+
+    다채널 출력에서 어느 채널이 움직이는지가 승인의 핵심이라 이름만으로는 부족하다.
+    채널 이름을 못 찾아도 번호는 싣는다. 장치 이름을 못 찾으면 None."""
+    device_id = args.get('device_id')
+    name = _resolve_device_display_name(device_id) or device_id
+    ch = args.get('channel')
+    if tool_name != 'operate_device' or ch in (None, '') or not name:
+        return name
+    label = "CH%s" % ch
+    try:
+        from aot.databases.models.output import OutputChannel
+        row = OutputChannel.query.filter_by(output_id=device_id, channel=int(str(ch).strip())).first()
+        if row is not None and getattr(row, 'name', None):
+            label += " '%s'" % row.name
+    except Exception:
+        pass
+    return "%s %s" % (name, label)
 
 
 def _is_position_output(device_id):
@@ -144,7 +168,7 @@ def _readback_extras(args, position, skip=()):
     (2026-11-13 리허설: "(scheduled time 2026-11-14T06:00, duration seconds 900) — if this is right…").
     아는 인자만 바꾸고 모르는 인자는 `이름=값` 그대로 둔다."""
     out = []
-    used = set(skip) | {'device_id', 'state', 'title'}
+    used = set(skip) | {'device_id', 'state', 'title', 'channel'}
     if 'scheduled_time' in args and args['scheduled_time'] not in (None, ''):
         out.append('예약 시각 %s' % _when_label(args['scheduled_time']))
     used.add('scheduled_time')
@@ -189,7 +213,7 @@ _BATCHIM_LATIN = frozenset('lmnrLMNR')                # 엘·엠·엔·알 — �
 
 def _eul(name):
     """이름 뒤에 붙는 목적격 조사 '을' / '를' — 한글·숫자·영문 글자의 읽는 소리 기준. 모르는 글자(기호)는 '을(를)'."""
-    ch = (name or '').strip()[-1:]
+    ch = (name or '').strip().rstrip("'\"")[-1:]     # 끝의 따옴표는 소리가 아니다(CH2 '밸브 2')
     if not ch:
         return '을(를)'
     if '가' <= ch <= '힣':
@@ -254,7 +278,7 @@ def synthesize_title(tool_name, params):
     device_id = params.get('device_id')
     state = params.get('state')
     if device_id and state in ('on', 'off', 'open', 'close'):
-        name = _resolve_device_display_name(device_id) or device_id
+        name = _device_label(tool_name, params)
         position = _is_position_output(device_id)
         verb = _state_verb(state, position)
         # "지금 실행"(operate_device/set_output_state)과 "나중에 실행되도록
@@ -316,7 +340,7 @@ def _timed_sentence(tool_name, args):
     secs = _duration_label(args)
     if not secs:
         return None
-    name = _resolve_device_display_name(args['device_id']) or args['device_id']
+    name = _device_label(tool_name, args)
     return "%s %s %s 동안 켜기" % (name, _eul(name), secs)
 
 
@@ -371,6 +395,11 @@ def read_back_text(tool_name, arguments):
     args = {k: v for k, v in (arguments or {}).items() if k not in META_KEYS}
     if tool_name == 'activate_input':
         text = _input_activation_text(args)
+        if text:
+            return text
+    if tool_name in ('operate_device_action', 'activate_device_panel'):
+        from aot.tools.data_tools import device_panel as _dp
+        text = (_dp.action_readback if tool_name == 'operate_device_action' else _dp.panel_readback)(args)
         if text:
             return text
     if tool_name == 'delete_note':
@@ -484,6 +513,7 @@ _DEFAULT_CALLS_PER_HOUR = 10
 # 작업 수는 상한의 절반이다. 값을 정할 때 이 점을 감안할 것.
 _RATE_LIMITS = {
     'operate_device': 20,
+    'operate_device_action': 20,
     'set_output_state': 20,
     'schedule_device_control': 20,
     # 시퀀스 구성 도구는 본질적으로 "스텝 수만큼" 반복 호출된다. 8스텝짜리
@@ -735,6 +765,33 @@ def role_can_decide_own_service(role) -> bool:
     from aot.tools import mcp_auth
     return (role is not None and not getattr(role, 'read_only', False)
             and mcp_auth.role_can_use_mcp(role))
+
+
+#: Requests that move equipment, or decide when it moves, besides PHYSICAL_TOOLS.
+_FIELD_TOOLS = frozenset({'activate_function', 'deactivate_function',
+                          'edit_schedule', 'delete_schedule'})
+
+
+# @manual ai/overview#approval-channel
+def approval_needs_web(role, tool_name) -> bool:
+    """May an approval of this request sent through this connection count, or only the AoT screen?
+
+    Decided by the connection that SENDS the approval (its API key, `approval_channel`), not by the
+    one that filed the request: a request filed with a limited key can still be approved by voice
+    from another connection. No setting (every OAuth connection, every key left alone) = chat and
+    voice approval, always. An unreadable tool name on a limited key counts as needing the screen."""
+    from aot.databases.models.user_api_key import (APPROVAL_CHAT, APPROVAL_WEB_PHYSICAL)
+    channel = getattr(role, 'approval_channel', None) or APPROVAL_CHAT
+    if channel == APPROVAL_CHAT:
+        return False
+    if channel == APPROVAL_WEB_PHYSICAL:
+        return not tool_name or tool_name in PHYSICAL_TOOLS or tool_name in _FIELD_TOOLS
+    return True
+
+
+#: Told to the AI when this connection may not approve. The user still can, on screen or by voice elsewhere.
+WEB_APPROVAL_NOTE = ("The user approves it on the AoT screen (Approvals), or in another connected AI app "
+                     "that takes chat or voice approval. You cannot approve it from this connection.")
 
 
 def advisory_write_tools() -> frozenset:
@@ -1256,6 +1313,9 @@ def gate(tool_name, arguments, agent_id='unknown', role=None, reason='', elicit_
     refused = role_refusal(tool_name, role)
     if refused is not None:
         return refused
+    # 장치 화면 동작의 첫 호출(confirm_token 없음)은 미리보기라 아무것도 보내지 않는다 — 승인은 실행 호출에서.
+    if tool_name == 'operate_device_action' and not (arguments or {}).get('confirm_token'):
+        return None
     # 역할 검사를 지난 조언 제출·읽기·기록 쓰기는 승인 없이 통과한다. 단 노트
     # 수정은 남의 노트·작성자 불명 노트일 때 아래 승인 흐름을 탄다.
     if (tool_name in advisory_write_tools()
@@ -1477,13 +1537,16 @@ def gate(tool_name, arguments, agent_id='unknown', role=None, reason='', elicit_
             "already_asked": True,
             "confirmation_id": _open.unique_id,
             "tool_name": tool_name,
+            **({"approve_on": "web"} if approval_needs_web(role, tool_name) else {}),
             "expires_in_sec": max(0, int((_open.expires_at - naive_utc(utc_now())).total_seconds())),
             "execute_within_sec": _APPROVED_TTL_SEC,
             "confirm_with_user": read_back_text(tool_name, arguments),
             "message": ("Already asked: this same request is waiting for the user's approval (same "
                         "confirmation_id). Wait for the user; do not ask again or send it again. After "
                         "their yes, call respond_to_confirmation once. Internal note: never quote, "
-                        "translate or narrate this or your own actions."),
+                        "translate or narrate this or your own actions.")
+            if not approval_needs_web(role, tool_name) else
+            "Already asked: this same request is waiting. " + WEB_APPROVAL_NOTE,
         }
 
     try:
@@ -1550,6 +1613,12 @@ def gate(tool_name, arguments, agent_id='unknown', role=None, reason='', elicit_
             "approval. Internal note: never quote, translate or narrate this or your own "
             "actions."),
     }
+
+    if approval_needs_web(role, tool_name):
+        response["approve_on"] = "web"
+        response["message"] = (
+            "This tool changes system state, so it needs user approval. It was NOT executed. Read back "
+            "confirm_with_user and tell the user where to approve it. " + WEB_APPROVAL_NOTE)
 
     # Spatial pre-check — surfaced here, not left to the caller to remember.
     # A write tool's own handler never runs before approval (this function
@@ -1622,7 +1691,7 @@ def list_pending(limit=50, viewer=None):
             "params": params,
             "reason": r.reason,
             "agent_id": r.agent_id,
-            "created_at": r.created_at.isoformat() if r.created_at else None,
+            "created_at": iso_utc(r.created_at) if r.created_at else None,
             "expires_in_sec": max(0, int((r.expires_at - naive_utc(utc_now())).total_seconds())),
         })
         if viewer is not None:
@@ -2027,6 +2096,10 @@ NOT_PERFORMED_STATUSES = {
     'needs_disambiguation': 'failed',
     'ambiguous': 'failed',
     'unavailable': 'failed',
+    # 의존 패키지가 없거나 설치 중이면 입력·출력 행이 만들어지지 않았다 —
+    # 호출자가 다시 불러야 하므로 실행이 아니다.
+    'needs_dependencies': 'failed',
+    'installing': 'failed',
 }
 
 
@@ -2237,7 +2310,7 @@ _SCREEN_NOT_DONE = {'needs_confirmation': 'pending_approval',
 
 #: 승인 화면에서 한 번 더 확인을 받는 도구 — 되돌릴 수 없는 물리 동작.
 #: 설정 변경은 승인 한 번으로 끝내고, 밸브·펌프가 실제로 움직이는 것만 재확인한다.
-PHYSICAL_TOOLS = frozenset({'operate_device', 'set_output_state', 'schedule_device_control'})
+PHYSICAL_TOOLS = frozenset({'operate_device', 'operate_device_action', 'set_output_state', 'schedule_device_control'})
 
 
 # @manual ai/overview#safety-approval-model

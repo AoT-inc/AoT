@@ -34,7 +34,11 @@ EXT_CLIENT_MAP = {
 # @ANCHOR: SYNC_SOURCE_DISPATCHER
 # 활성화 때 한 번 불러 보는 오퍼레이션. 가장 싼 것을 고른다 — 확인이 목적이지
 # 자료를 받는 것이 목적이 아니다.
-_PRESET_PROBE = {'ext_openmeteo': 'forecast_daily'}
+# 연결 확인용 동작. 사진 동작을 쓰지 않는다 — 확인 응답 일부가 raw_payload 로 저장되므로
+# 만료되는 사진 주소가 남는다. 이름 표는 주소가 없다.
+# 값은 동작 이름이거나 (동작, 파라미터) 다 — 검색어가 있어야 답하는 출처가 있다.
+_PRESET_PROBE = {'ext_openmeteo': 'forecast_daily', 'ext_rda_pest_ref': 'pest_codes',
+                 'ext_ncpms_ref': ('pest_search', {'crop': '사과'})}
 
 
 def sync_source(source_id):
@@ -146,7 +150,8 @@ def sync_source(source_id):
             if not _probe:
                 err = 'no connectivity check defined for preset %r' % preset_key
             else:
-                payload, err = _dsq.query(source.source_id, _probe, limit=1)
+                _op, _pp = _probe if isinstance(_probe, tuple) else (_probe, None)
+                payload, err = _dsq.query(source.source_id, _op, _pp, limit=1)
                 if not err:
                     raw_payload = json.dumps(payload)[:2000]
                     messages["info"].append(

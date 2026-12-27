@@ -6,6 +6,11 @@
 
 - 시간별(`kind='h'`): T 기온 · RH 습도 · WS 풍속 · SOL 일사 · RAIN 강수 (L0 `fc_hourly` 의 중립 변수 이름)
 - 일별(`kind='d'`): TMAX · TMIN · RAIN (L0 `fc_daily`)
+- now (`kind='n'`): T, RH, WS of the current-value input (`now.shadow_input`), scored in shadow against the sensor; used
+  only for the displayed "now" value (`now.correct_item`), never for the forecast series.
+
+- valid-time kinds `p` (NASA POWER daily: T, RH, WS, SOL) and `s` (satellite-analysis soil: SM, ST), joined by valid day
+  against a sensor, no lead axis (`valid`). Display and AI answers only.
 
 풍향·운량·강수확률·ET0 는 비교할 현장 관측이 없거나(POP·운량) 보정이 뜻이 없어(풍향) 다루지 않는다.
 """
@@ -14,15 +19,21 @@ from collections import namedtuple
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 
-KIND_H, KIND_D = 'h', 'd'
+KIND_H, KIND_D, KIND_N = 'h', 'd', 'n'
+KIND_P, KIND_S = 'p', 's'
+VALID_KINDS = (KIND_P, KIND_S)
 HOURLY_VARS = ('T', 'RH', 'WS', 'SOL', 'RAIN')
 DAILY_VARS = ('TMAX', 'TMIN', 'RAIN')
-VARS = {KIND_H: HOURLY_VARS, KIND_D: DAILY_VARS}
+NOW_VARS = ('T', 'RH', 'WS')
+VARS = {KIND_H: HOURLY_VARS, KIND_D: DAILY_VARS, KIND_N: NOW_VARS,
+        KIND_P: ('T', 'RH', 'WS', 'SOL'), KIND_S: ('SM', 'ST')}
 
 # 리드대: 층 하나가 채택·되돌림의 단위다(설계 §4.1·§4.3).
 BANDS_H = ('0-6', '6-12', '12-24', '24-48')
 BANDS_D = ('0', '1', '2-3', '4-7')
-BANDS = {KIND_H: BANDS_H, KIND_D: BANDS_D}
+BANDS_N = ('now',)                  # no lead axis
+BANDS_V = ('day',)                  # valid-time kinds: no lead axis
+BANDS = {KIND_H: BANDS_H, KIND_D: BANDS_D, KIND_N: BANDS_N, KIND_P: BANDS_V, KIND_S: BANDS_V}
 
 # 상태 — `fc_calibration.status`
 ST_ADOPTED = 'adopted'          # 규칙을 통과해 기본값으로 쓴다
@@ -37,6 +48,21 @@ ST_DEFERRED = 'deferred'        # 시간 제한을 넘겨 오늘은 건너뛰었
 USED_STATES = (ST_ADOPTED, ST_FORCED)
 STATUS_CODE = {ST_ADOPTED: 1, ST_FORCED: 2, ST_REVERTED: 3, ST_CANDIDATE: 4, ST_FEW: 5, ST_NO_OBS: 6,
                ST_NO_FC: 7, ST_OFF: 8, ST_DEFERRED: 9}
+
+#: Version of the ground-truth picker (`sources`). Bump it when what counts as ground truth changes: coefficients
+#: learned under another version are neither applied, shown, nor carried into the next run.
+#: 2 = installed on-site sensors only.
+PICKER_VERSION = 2
+
+
+def current_picker(entry) -> bool:
+    return bool(entry) and (entry.get('meta') or {}).get('picker') == PICKER_VERSION
+
+
+def usable(entry) -> bool:
+    """Whether a stored entry's correction is in force: a used status, learned with the current picker."""
+    return current_picker(entry) and entry.get('status') in USED_STATES
+
 
 DAY_S = 86400.0
 HOUR_S = 3600.0
@@ -55,6 +81,7 @@ class Params:
     rain_shrink_k: float = 30.0         # 비 양 비율은 더 강하게 수축
     min_n_h: int = 30                   # 층(시간대·계절) 최소 표본
     min_n_d: int = 10                   # 일별은 하루 한 점이라 낮다
+    min_n_v: int = 14                   # valid-time kinds: one pair per day
     min_days: int = 14                  # 채택에 필요한 평가 일수
     min_eval_n_h: int = 100             # 채택에 필요한 평가 표본(전진 검증에서 맞힌 쌍)
     min_eval_n_d: int = 14
@@ -77,10 +104,10 @@ class Params:
     reduced_mode: bool = False
 
     def min_n(self, kind):
-        return self.min_n_d if kind == KIND_D else self.min_n_h
+        return self.min_n_d if kind == KIND_D else self.min_n_v if kind in VALID_KINDS else self.min_n_h
 
     def min_eval_n(self, kind):
-        return self.min_eval_n_d if kind == KIND_D else self.min_eval_n_h
+        return self.min_eval_n_d if kind == KIND_D or kind in VALID_KINDS else self.min_eval_n_h
 
     def rain_thr(self, kind):
         return self.rain_thr_d if kind == KIND_D else self.rain_thr_h
@@ -100,6 +127,10 @@ Pair = namedtuple('Pair', 't lead fc ob aux')
 
 def band_of(kind, lead):
     lead = int(lead)
+    if kind == KIND_N:
+        return BANDS_N[0]
+    if kind in VALID_KINDS:
+        return BANDS_V[0]
     if kind == KIND_D:
         return '0' if lead <= 0 else '1' if lead == 1 else '2-3' if lead <= 3 else '4-7'
     return '0-6' if lead < 6 else '6-12' if lead < 12 else '12-24' if lead < 24 else '24-48'
@@ -146,6 +177,8 @@ class Ctx:
 
     def stratum(self, kind, t):
         """한 쌍의 층 열쇠들 — 가장 잘게 → 거칠게. 시간별 `tod|계절` → `tod` → ''. 일별 `계절` → ''."""
+        if kind in VALID_KINDS:
+            return ['']
         if kind == KIND_D:
             _o, month = self.day_of(t)
             return [season_of(month), '']
@@ -155,7 +188,7 @@ class Ctx:
 
     def day_key(self, kind, t):
         """일 단위 블록(부트스트랩·최근 기간) 열쇠 = 현지 날짜 번호."""
-        return self.day_of(t)[0] if kind == KIND_D else self.local(t)[0]
+        return self.day_of(t)[0] if kind == KIND_D or kind in VALID_KINDS else self.local(t)[0]
 
 
 # ── 물리식 ────────────────────────────────────────────────────────────────

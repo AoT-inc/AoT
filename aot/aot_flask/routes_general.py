@@ -36,6 +36,7 @@ from aot.utils.audit import audit_log
 from aot.utils.database import db_retrieve_table
 from aot.utils.influx import (bulk_key, influx_to_list, influxdb_get_count_points,
                                  influxdb_get_first_point, query_last_values_bulk,
+                                 query_last_values_bulk_status,
                                  query_string)
 from aot.utils.outputs import get_pwm_invert_signal, pwm_logical_state
 from aot.utils.service_control import reload_frontend, restart_daemon
@@ -723,6 +724,12 @@ def gpio_state_unique_id(unique_id, channel_id):
              chan_idx = 0
     state = daemon_control.output_state(unique_id, chan_idx)
 
+    # 한 번도 응답한 적 없는 장치(아직 join 전)는 on/off/fault 어느 쪽도 사실이 아니다.
+    # null 을 주면 공용 분류기가 '알 수 없음'(중립)으로 그린다.
+    from aot.aot_flask.geo.device_link_status import never_heard
+    if never_heard(unique_id):
+        return jsonify(None)
+
     # PWM 채널의 'Invert Signal' 옵션은 물리 신호만 반전한다(pwm_gpio.py
     # output_switch) — daemon 의 실시간 상태는 그 반전된 물리 duty 를 그대로
     # 돌려주므로, 사용자에게 보여줄 때는 되돌려야 요청한 값과 일치한다.
@@ -1007,6 +1014,10 @@ _BATCH_MAX_WORKERS = 8
 # 타지 못하고 항목별 느린 경로로 떨어지므로(107건 840~970ms) 쓰지 않는다.
 _PERIOD_LOOKBACK_FACTOR = 3        # 표본 2회 유실까지 견딘다
 _PERIOD_LOOKBACK_CAP_S = 2592000   # 30일 — 주기가 비정상적으로 큰 경우의 폭주 방지
+# with_age 판정(지도 위젯의 "늦은 값" 흐림) — 위젯이 쓰던 규칙 그대로(기대 간격 ×2,
+# 하한 300초). 위젯은 이제 이 값을 받아 쓰기만 한다.
+_AGE_FACTOR = 2
+_AGE_FLOOR_S = 300
 
 
 def _sample_periods(unique_ids):
@@ -1083,6 +1094,10 @@ def _resolve_last_params(measurement_id, measure_cache=None, conv_cache=None):
 
     if measure.conversion_id and conv_cache is not None and measure.conversion_id in conv_cache:
         conversion = conv_cache[measure.conversion_id]
+    elif not measure.conversion_id:
+        # No conversion: the lookup below (`unique_id == ''/NULL`) never matches.
+        # It ran once per item (180 per /input poll).
+        conversion = None
     else:
         conversion = Conversion.query.filter(
             Conversion.unique_id == measure.conversion_id).first()
@@ -1183,7 +1198,7 @@ def _resolve_past_job(unique_id, measure_type, measurement_id, past_seconds,
 
     # `/past/<…>/<sec>` 과 같은 창: 지금부터 과거 sec 초.
     end = _tk_naive_utc(_tk_utc_now())
-    start = _tk_naive_utc(_tk_parse_utc(end.timestamp() - past_sec_int))
+    start = _tk_naive_utc(_tk_parse_utc(_tk_utc_now().timestamp() - past_sec_int))
     end_str = end.strftime('%Y-%m-%dT%H:%M:%S.%fZ')
     start_str = start.strftime('%Y-%m-%dT%H:%M:%S.%fZ')
     return (unit, unique_id, measurement, channel, db_name,
@@ -1236,6 +1251,62 @@ def _run_past_jobs(past_jobs, results):
                 results[idx] = None
 
 
+def _plan_last_jobs(last_pending, fresh_by_device, observe=None):
+    """'last' 항목마다 조회 창을 정한다 → (last_jobs, age_meta).
+
+    `last_pending` 원소: (index, unique_id, unit, channel, measurement, period, with_age).
+    with_age 항목은 서버가 **실제 도착 간격**을 재서 창과 판정을 정한다
+    (`arrival_interval`). 설정 주기만 보면 MQTT 처럼 주기 칸이 숨어 있던 입력은
+    화면에 없는 기본값(15·60초)으로 판정돼, 멀쩡한 값이 흐려지거나 '—' 가 됐다.
+    `age_meta`: index → (판정 수명 초, 창 밖일 때 쓸 마지막 점).
+    """
+    from aot.utils.measurement_freshness import (
+        effective_max_age, expected_interval)
+    observed = {}
+    aged = [j for j in last_pending if j[6]]
+    if aged:
+        try:
+            if observe is None:
+                from aot.utils.arrival_interval import observe
+            observed = observe([(j[2], j[1], j[3], j[4]) for j in aged])
+        except Exception:
+            logger.exception('data_batch: 도착 간격 측정 실패')
+            observed = {}
+
+    last_jobs, age_meta = [], {}
+    for (i, unique_id, unit, channel, measurement, period, with_age) in last_pending:
+        fresh = fresh_by_device.get(unique_id)
+        if with_age:
+            cfg_period, device_max_age = (
+                fresh if isinstance(fresh, tuple) else (fresh, None))
+            interval, newest = observed.get(
+                bulk_key(unit, unique_id, channel, measurement), (None, None))
+            expected = expected_interval(cfg_period, interval)
+            fresh = (expected, device_max_age)
+            age_meta[i] = (effective_max_age(
+                None, expected, device_max_age,
+                floor=_AGE_FLOOR_S, factor=_AGE_FACTOR), newest)
+        # 창을 장치 주기에 맞춰 넓힌다 — 주기가 요청 창보다 긴 장치의 값이
+        # 조용히 누락되던 것을 막는다. 짧은 장치는 요청 창 그대로.
+        period = _effective_lookback(period, fresh)
+        last_jobs.append((i, unique_id, unit, channel, measurement, period))
+    return last_jobs, age_meta
+
+
+def _attach_age(results, age_meta):
+    """with_age 결과를 [ts, value, 판정 수명] 으로 만든다.
+
+    창 안에 점이 없어도 마지막으로 받은 값이 있으면 그것을 준다 — 오래된 값은
+    숨기지 않고 흐리게(클라이언트가 ts 와 판정 수명으로 판단한다).
+    """
+    for i, (max_age, newest) in age_meta.items():
+        res = results[i]
+        if not res and newest and newest[1] is not None:
+            res = list(newest)
+        if res:
+            results[i] = [res[0], res[1], max_age]
+
+
 @blueprint.route('/data_batch', methods=['POST'])
 @flask_login.login_required
 def data_batch():
@@ -1245,6 +1316,13 @@ def data_batch():
                        "measurement_id", "period"}, ...]}
     Reply: {"results": [<payload> | null, ...]}  aligned to items order, where a
            'last' payload is [ts, value] and a 'past' payload is [[ts, value],...].
+
+    A 'last' item with `"with_age": true` (input only) gets [ts, value, max_age_s]:
+    the server measures how often that series actually receives values
+    (`aot/utils/arrival_interval.py`), sizes the lookback from it, and returns
+    the age past which the value counts as late. When nothing is inside the
+    window the newest known point is returned instead of null, so the caller
+    can dim it rather than show "—".
     """
     payload = request.get_json(silent=True) or {}
     items = payload.get('items')
@@ -1257,6 +1335,7 @@ def data_batch():
 
     results = [None] * len(items)
     last_jobs = []  # (index, unique_id, unit, channel, measurement, period)
+    last_pending = []  # 위 + with_age — 도착 간격을 잰 뒤 창을 정한다
     past_jobs = []  # (index, _series_points 인자 튜플)
 
     # 메타데이터를 항목별 ORM 왕복 2회로 풀던 것을 IN 조회 2회로 선주입.
@@ -1298,18 +1377,33 @@ def data_batch():
         if not resolved:
             continue
         unit, channel, measurement = resolved
-        # 창을 장치 주기에 맞춰 넓힌다 — 주기가 요청 창보다 긴 장치의 값이
-        # 조용히 누락되던 것을 막는다. 짧은 장치는 요청 창 그대로.
-        period = _effective_lookback(period, fresh_by_device.get(unique_id))
-        last_jobs.append((i, unique_id, unit, channel, measurement, period))
+        last_pending.append((i, unique_id, unit, channel, measurement, period,
+                             bool(it.get('with_age')) and measure_type == 'input'))
+
+    last_jobs, age_meta = _plan_last_jobs(last_pending, fresh_by_device)
 
     if last_jobs:
         _run_last_jobs(last_jobs, results)
     if past_jobs:
         _run_past_jobs(past_jobs, results)
 
+    _attach_age(results, age_meta)
+
     return jsonify({'results': results})
 
+
+
+def _bulk_miss_is_final(job, past_sec):
+    """A bulk miss means "no value" only when the per-item query could not match more.
+
+    The per-item query filters on channel and measure only when they are set, while
+    the bulk key needs them to match exactly; it also reads `period` itself. So a
+    miss is final only for a set channel, a set measure, and a period that is the
+    same whole number of seconds the bulk query used.
+    """
+    _i, _uid, _unit, channel, measurement, period = job[:6]
+    return (channel is not None and bool(measurement)
+            and str(period) == str(past_sec))
 
 def _run_last_jobs(last_jobs, results):
     """Fill `results` for the resolved 'last' jobs.
@@ -1342,15 +1436,22 @@ def _run_last_jobs(last_jobs, results):
 
     for past_sec, jobs in by_period.items():
         try:
-            bulk = query_last_values_bulk(
+            bulk, ran = query_last_values_bulk_status(
                 [(j[2], j[1], j[3], j[4]) for j in jobs], past_sec=past_sec)
         except Exception:
             logger.exception("data_batch bulk last-value query failed")
-            bulk = {}
+            bulk, ran = {}, False
         for j in jobs:
             hit = bulk.get(bulk_key(j[2], j[1], j[3], j[4]))
             if hit is not None:
                 results[j[0]] = hit
+            elif ran and _bulk_miss_is_final(j, past_sec):
+                # The bulk query ran and this series has no point in the window:
+                # the per-item query (same window, same tag filters) finds none
+                # either. Re-asking cost one Influx query + two settings reads
+                # per quiet series on every poll (2026-12-20: /input, 91 of 180
+                # items, every 10 s).
+                continue
             else:
                 leftovers.append(j)
 
@@ -1687,7 +1788,10 @@ def _series_points(unit, device_id, measurement, channel, db_name,
     # 조회 시작점은 실제 첫 점으로 당긴다(요청 창보다 데이터가 늦게 시작할 수
     # 있다) — 기존 동작 그대로다.
     start_str = first_point.strftime('%Y-%m-%dT%H:%M:%S.%fZ')
-    time_difference_seconds = end_dt.timestamp() - first_point.timestamp()
+    # end_dt 는 naive UTC 다 — 그대로 .timestamp() 하면 서버 시스템 시간대(KST 등)로
+    # 읽혀 first_point(aware)보다 과거가 되고, group 이 음수가 되어 Influx 가
+    # 'every must be non-negative' 로 거부한다(그래프 전체가 빈다).
+    time_difference_seconds = _tk_parse_utc(end_dt).timestamp() - first_point.timestamp()
 
     # 점이 너무 많으면 700개 구간으로 묶어 평균낸다.
     group_seconds = None
@@ -1733,7 +1837,7 @@ def async_usage_data(device_id, unit, channel, start_seconds, end_seconds):
         # Get how many points there are in the past year
         end = _tk_naive_utc(_tk_utc_now())
         end_str = end.strftime('%Y-%m-%dT%H:%M:%S.%fZ')
-        start = _tk_naive_utc(_tk_parse_utc(float(end.timestamp() - 60 * 60 * 24 * 365)))
+        start = _tk_naive_utc(_tk_parse_utc(float(_tk_utc_now().timestamp() - 60 * 60 * 24 * 365)))
         start_str = start.strftime('%Y-%m-%dT%H:%M:%S.%fZ')
 
         data = query_string(
@@ -2083,13 +2187,11 @@ def geo_equipment_library_page():
     종류·묶음·영역의 번역된 이름은 이 화면 전용 API 를 늘리지 않고 서버가 한 번에
     꽂아 준다(`panel_catalog`). 쓰기 가능 여부는 API 와 같은 권한(`edit_settings`)이다.
     """
-    from aot.aot_flask.routes_static import inject_variables
     from aot.functions.utils import equipment_kinds
     return render_template(
         'pages/geo_equipment_library.html',
         catalog=equipment_kinds.panel_catalog(gettext),
         can_write=bool(utils_general.user_has_permission('edit_settings', silent=True)),
-        **inject_variables(),
     )
 
 
@@ -2098,13 +2200,11 @@ def geo_equipment_library_page():
 @flask_login.login_required
 def geo_model_assets_page():
     """Asset library page (D-plan main entry)."""
-    from aot.aot_flask.routes_static import inject_variables
     from aot.databases.models import GeoSetting
     setting = GeoSetting.query.first()
     return render_template(
         'pages/geo_model_assets.html',
         length_unit=(setting.length_unit if setting else 'm'),
-        **inject_variables(),
     )
 
 
@@ -2122,10 +2222,28 @@ def api_geo_model_assets_list():
     return jsonify(assets)
 
 
+def _model_asset_write_denied():
+    """3D 모형 자산·시설 모형 연결 쓰기 — 설비 제품 라이브러리(`routes_geo_equipment`)·
+    시설 편집과 같은 `edit_settings`. 막히면 403 응답, 통과면 None."""
+    if not utils_general.user_has_permission('edit_settings', silent=True):
+        return jsonify({'error': 'Insufficient permission: edit_settings'}), 403
+    return None
+
+
+def _facility_write_scope_denied(facility_uuid):
+    """시설 모형 연결·해제의 그룹 스코프 — 시설 편집과 같은 판정
+    (`routes_geo_facility._facility_scope_denied`)."""
+    from aot.aot_flask.routes_geo_facility import _facility_scope_denied
+    return _facility_scope_denied(facility_uuid)
+
+
 # @manual geo/api-reference#facility-3d-model-assets
 @blueprint.route('/api/geo/model_assets', methods=['POST'])
 @flask_login.login_required
 def api_geo_model_assets_create():
+    denied = _model_asset_write_denied()
+    if denied:
+        return denied
     from aot.aot_flask.geo.model_asset_io import ModelAssetManager
     file_storage = request.files.get('file')
     if request.is_json:
@@ -2161,6 +2279,9 @@ def api_geo_model_asset_get(asset_uuid):
 @blueprint.route('/api/geo/model_assets/<string:asset_uuid>', methods=['PUT'])
 @flask_login.login_required
 def api_geo_model_asset_update(asset_uuid):
+    denied = _model_asset_write_denied()
+    if denied:
+        return denied
     from aot.aot_flask.geo.model_asset_io import ModelAssetManager
     data = request.get_json(force=True) or {}
     asset, err = ModelAssetManager.update_asset(asset_uuid, data)
@@ -2173,6 +2294,9 @@ def api_geo_model_asset_update(asset_uuid):
 @blueprint.route('/api/geo/model_assets/<string:asset_uuid>', methods=['DELETE'])
 @flask_login.login_required
 def api_geo_model_asset_delete(asset_uuid):
+    denied = _model_asset_write_denied()
+    if denied:
+        return denied
     from aot.aot_flask.geo.model_asset_io import ModelAssetManager
     _, err, ref_names = ModelAssetManager.delete_asset(asset_uuid)
     if err:
@@ -2186,6 +2310,9 @@ def api_geo_model_asset_delete(asset_uuid):
 @blueprint.route('/api/geo/model_assets/<string:asset_uuid>/regenerate_preview', methods=['POST'])
 @flask_login.login_required
 def api_geo_model_asset_preview(asset_uuid):
+    denied = _model_asset_write_denied()
+    if denied:
+        return denied
     from aot.aot_flask.geo.model_asset_io import ModelAssetManager
     from aot.aot_flask.geo.preview_renderer import render_preview
     from aot.databases.models import GeoModelAsset
@@ -2203,6 +2330,11 @@ def api_geo_model_asset_preview(asset_uuid):
 @blueprint.route('/api/geo/facility/<string:facility_uuid>/attach_model', methods=['POST'])
 @flask_login.login_required
 def api_geo_facility_attach_model(facility_uuid):
+    denied = _model_asset_write_denied()
+    if not denied:
+        denied = _facility_write_scope_denied(facility_uuid)
+    if denied:
+        return denied
     from aot.aot_flask.geo.model_asset_io import ModelAssetManager
     data = request.get_json(force=True) or {}
     asset_uuid = data.get('asset_uuid')
@@ -2218,6 +2350,11 @@ def api_geo_facility_attach_model(facility_uuid):
 @blueprint.route('/api/geo/facility/<string:facility_uuid>/attach_model', methods=['DELETE'])
 @flask_login.login_required
 def api_geo_facility_detach_model(facility_uuid):
+    denied = _model_asset_write_denied()
+    if not denied:
+        denied = _facility_write_scope_denied(facility_uuid)
+    if denied:
+        return denied
     from aot.aot_flask.geo.model_asset_io import ModelAssetManager
     result, err = ModelAssetManager.detach_from_facility(facility_uuid)
     if err:
@@ -2238,6 +2375,9 @@ def api_geo_length_unit():
     if request.method == 'GET':
         return jsonify({'length_unit': setting.length_unit or 'm', 'supported': list(SUPPORTED_UNITS)})
 
+    # 설치 전체에 적용되는 지도 설정 — 형제 `/api/geo/settings` POST 와 같은 권한.
+    if not utils_general.user_has_permission('edit_settings', silent=True):
+        return jsonify({'error': 'Insufficient permission: edit_settings'}), 403
     data = request.get_json(force=True) or {}
     unit = data.get('length_unit', 'm')
     if unit not in SUPPORTED_UNITS:

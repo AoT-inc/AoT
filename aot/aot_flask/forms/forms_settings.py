@@ -642,6 +642,14 @@ API_KEY_TOOL_MODULE_CHOICES = [
 ]
 
 
+#: Where approvals sent through a key count (user_api_key.APPROVAL_CHANNELS). The first one is the default.
+API_KEY_APPROVAL_CHOICES = [
+    ('chat', lazy_gettext('In the chat or by voice')),
+    ('web_physical', lazy_gettext('Device control on the AoT screen only')),
+    ('web', lazy_gettext('Everything on the AoT screen only')),
+]
+
+
 class UserMod(FlaskForm):
     user_id = StringField(lazy_gettext('User ID'), widget=widgets.HiddenInput())
     # 발급하려는 키에 붙일 이름("ChatGPT", "Claude Desktop"). 한 사람이 키를
@@ -669,6 +677,11 @@ class UserMod(FlaskForm):
     api_key_tool_modules = SelectMultipleField(
         lazy_gettext('Setup modules'), choices=API_KEY_TOOL_MODULE_CHOICES,
         default=[])
+    # Where approvals sent through this key count (p7_25); default = chat and voice, as before.
+    api_key_approval = SelectField(
+        lazy_gettext('Approval'), choices=API_KEY_APPROVAL_CHOICES, default='chat')
+    # The row's choice, copied here on submit like api_key_profile_value.
+    api_key_approval_value = StringField(widget=widgets.HiddenInput())
     # 폐기·묶음 변경 대상 키의 unique_id.
     api_key_id = StringField(widget=widgets.HiddenInput())
     user_revoke_api_key = SubmitField(lazy_gettext('Revoke'))

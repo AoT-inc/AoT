@@ -1321,6 +1321,13 @@ def collect_devices(device_ids, include_all, default_color='blue', map_uuid=None
     except Exception:
         pass
 
+    # 3b. Coordinates of devices without a map-specific position, in one batch
+    # (was one `resolve_coords` → `locate` per device: ~1,100 SQL for 169 devices).
+    from aot.utils.timekit import resolve_coords_many
+    _need = [r for r in (*inputs, *outputs, *ctrls, *pids, *triggers, *conditionals)
+             if r and r.unique_id not in device_loc_map]
+    coords_by_row = {id(r): c for r, c in zip(_need, resolve_coords_many(_need))}
+
     # 3. Processing Helper
     def process_records(records, dev_type, model_cls):
         for record in records:
@@ -1336,8 +1343,11 @@ def collect_devices(device_ids, include_all, default_color='blue', map_uuid=None
                     lng = device_loc_map[record.unique_id]['lng']
                 else:
                     # Fallback to Global Device Config
-                    from aot.utils.timekit import resolve_coords
-                    _la, _lo, _s = resolve_coords(record)
+                    _c = coords_by_row.get(id(record))
+                    if _c is None:
+                        from aot.utils.timekit import resolve_coords
+                        _c = resolve_coords(record)
+                    _la, _lo, _s = _c[:3]
                     if _la is not None and _lo is not None:
                          lat = float(_la)
                          lng = float(_lo)

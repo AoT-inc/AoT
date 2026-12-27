@@ -431,10 +431,14 @@ class InputModule(AbstractGisInput):
 
         result = {'polygon_id': polygon_id}
         result.update(fetch_soil(self.api_key, polygon_id, logger=self.logger))
-        result.update(fetch_ndvi(
+        ndvi = fetch_ndvi(
             self.api_key, polygon_id,
             window_days=self.get_custom_option('ndvi_window_days') or 30,
-            logger=self.logger))
+            logger=self.logger)
+        # Keep `dt` as the soil timestamp; the satellite pass has its own time.
+        if 'dt' in ndvi:
+            ndvi['ndvi_dt'] = ndvi.pop('dt')
+        result.update(ndvi)
         # 값이 하나도 없으면(전부 실패) 빈 껍데기를 돌려주지 않는다.
         return result if len(result) > 1 else None
 

@@ -32,6 +32,8 @@ _READ_ONLY_FUNCTIONS = {
     '_resolve_last_params',
     '_past_payload',
     '_run_last_jobs',
+    '_plan_last_jobs',
+    '_attach_age',
 }
 
 #: DB 상태를 바꾸는 호출. `execute` 는 raw SQL 로 UPDATE/INSERT 를 넣는 경로라

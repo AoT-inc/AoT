@@ -202,8 +202,12 @@ def thread_import_settings(tmp_folder):
         # Small delay so this import thread finishes logging before the
         # web server goes down for the reload.
         reload_frontend(delay_sec=3, logger=logger)
-    except Exception:
+    except Exception as err:
         logger.exception("Exception occurred in thread_import_settings()")
+        # 실패한 가져오기를 '완료'로 남기지 않는다(남은 단계는 실행되지 않았다).
+        append_to_log(IMPORT_LOG_FILE, f"\n[{to_tz(utc_now(), FARM).strftime('%Y-%m-%d %H:%M:%S %Z')}] Import settings FAILED: {err}")
+        logger.info("Import settings finished with failure.")
+        return
 
     append_to_log(IMPORT_LOG_FILE, f"\n[{to_tz(utc_now(), FARM).strftime('%Y-%m-%d %H:%M:%S %Z')}] Import settings completed")
     logger.info("Import settings finished.")

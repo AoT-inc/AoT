@@ -76,6 +76,46 @@ class TestOtherRules(unittest.TestCase):
         self.assertEqual(self.rules('x = datetime.now(tz)\n'), [])
         self.assertEqual(self.rules('x = datetime.now(timezone.utc)\n'), [])
 
+    def test_server_clock_reads_without_a_zone(self):
+        # tz 없는 fromtimestamp · 인자 하나뿐인 time.strftime · time.ctime() 은
+        # 컨테이너 TZ(기본 compose 는 Asia/Seoul)로 읽는다 — 2026-12 점검에서 가드 밖이었다.
+        for expr in ('datetime.fromtimestamp(t)', 'datetime.datetime.fromtimestamp(time.time())',
+                     'time.strftime("%c")', 'time.ctime()', 'time.ctime(t)', 'time.asctime()'):
+            self.assertEqual(self.rules('x = %s\n' % expr), ['naive_now'], expr)
+        for expr in ('datetime.fromtimestamp(t, timezone.utc)', 'datetime.fromtimestamp(t, tz=z)',
+                     'time.strftime("%H", time.gmtime(t))', 'time.asctime(time.gmtime(t))'):
+            self.assertEqual(self.rules('x = %s\n' % expr), [], expr)
+
+    def test_import_aliases_are_resolved(self):
+        # 저장소에 실제로 있는 별칭 꼴(routes_geo_iec·app·plot_journal/render·function_cumulative 등)
+        cases = [
+            ('import time as _time\nx = _time.strftime("%c")\n', ['naive_now']),
+            ('import time as _t\nx = _t.localtime(s)\n', ['raw_tz']),
+            ('import time as _time\nx = _time.mktime(s)\n', ['raw_tz']),
+            ('from datetime import date as _date\nx = _date.today()\n', ['naive_now']),
+            ('from datetime import datetime as _datetime\nx = _datetime.now()\n', ['naive_now']),
+            ('from datetime import datetime as _dt\nx = _dt.fromtimestamp(t)\n', ['naive_now']),
+            ('import datetime as _dt\nx = _dt.date.today()\n', ['naive_now']),
+        ]
+        for src, want in cases:
+            self.assertEqual(self.rules(src), want, src)
+        # 별칭이어도 zone 을 주면 괜찮다
+        for src in ('from datetime import datetime as _datetime\nx = _datetime.now(_tz.utc)\n',
+                    'import time as _time\nx = _time.time()\n',
+                    'import time as _time\nx = _time.strftime("%H", _time.gmtime(t))\n'):
+            self.assertEqual(self.rules(src), [], src)
+
+    def test_server_clock_function_passed_without_calling(self):
+        # `default=_date.today` (SQLAlchemy 기본값), `now = datetime.datetime.now` (aot_client)
+        for src in ('from datetime import date as _date\nc = Column(default=_date.today)\n',
+                    'import datetime\nnow = datetime.datetime.now\n',
+                    'import time as _t\nf = _t.localtime\n'):
+            self.assertEqual(self.rules(src), ['naive_now'], src)
+        # naive UTC 기본값(저장 규칙과 같다)과 time.time 참조는 잡지 않는다
+        for src in ('c = Column(default=datetime.utcnow)\n', 'f = time.time\n',
+                    'x = obj.now\n', 'x = self.today\n'):
+            self.assertEqual(self.rules(src), [], src)
+
     def test_raw_tz(self):
         for expr in ("pytz.timezone(name)", "ZoneInfo(name)", "tz.localize(d)",
                      "time.mktime(t)", "time.localtime(t)"):

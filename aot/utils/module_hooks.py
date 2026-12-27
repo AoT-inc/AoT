@@ -51,7 +51,9 @@ def normalize_nullish_value(value, empty_value=''):
 def normalize_option_value(val, empty_value=None):
     """Normalize custom option payloads by stripping nullish placeholders."""
     if isinstance(val, list):
-        return [v for v in (normalize_option_value(v, empty_value) for v in val) if v not in [None, '']]
+        # A blank item normalises to `empty_value`, which may itself be [] (multi-select) — drop it too.
+        return [v for v in (normalize_option_value(v, empty_value) for v in val)
+                if v not in [None, ''] and v != []]
     if isinstance(val, dict):
         cleaned = {}
         for k, v in val.items():

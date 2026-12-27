@@ -82,7 +82,7 @@ class WiringTest(unittest.TestCase):
     def test_model_default_and_config_head(self):
         from aot.config import ALEMBIC_VERSION
         from aot.databases.models import Misc
-        self.assertEqual('p7_20_plot_chosen_zone_20261204', ALEMBIC_VERSION)
+        self.assertEqual('p7_25_api_key_approval_channel_20261225', ALEMBIC_VERSION)
         self.assertEqual(ai_shortcut.DEFAULT, Misc.__table__.c.ai_shortcut_url.default.arg)
 
 

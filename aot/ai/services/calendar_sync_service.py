@@ -271,9 +271,15 @@ def push_connection(connection, access_token, cc):
             link.last_synced_at = utc_now().replace(tzinfo=None)
             stats['updated'] += 1
 
+    # 다시 승인을 기다리는 일정(구글 편집으로 DRAFT 가 된 것)은 지우지 않는다 —
+    # 그 편집을 한 사람의 일정이다.
+    held_ids = {j.id for j in SchedulerJobMeta.query.filter(
+        SchedulerJobMeta.id.in_(list(links.keys())),
+        SchedulerJobMeta.state == 'DRAFT').all()
+        if REAPPROVAL_KEY in (j.params_json or '')} if links else set()
     # Delete remote events whose AoT job is no longer pushable (origin='aot' only).
     for job_id, link in list(links.items()):
-        if job_id in pushable_ids or link.origin != 'aot' or link.sync_state:
+        if job_id in pushable_ids or job_id in held_ids or link.origin != 'aot' or link.sync_state:
             continue
         target_cal = link.google_calendar_id or (cc.get('user') or {}).get('calendar_id')
         if not target_cal:
@@ -351,6 +357,19 @@ def _resolve_activatable(name):
     return None
 
 
+def _timed_event_minutes(event, start, end):
+    """Length of a timed Google event in whole minutes, or None.
+
+    All-day events (date only) and events without a usable end return None —
+    their length (a whole day) is not a run time for a device.
+    """
+    if not ((event or {}).get('start') or {}).get('dateTime'):
+        return None
+    if not start or not end or end <= start:
+        return None
+    return max(1, int(round((end - start).total_seconds() / 60.0)))
+
+
 def _apply_google_event_to_job(job, event, allow_relink=False):
     """Apply a Google event's structured fields back onto an AoT job (content
     round-trip). Time/content/worker/state/duration always follow. The target
@@ -379,6 +398,12 @@ def _apply_google_event_to_job(job, event, allow_relink=False):
         params['state'] = fields['state']
     if fields.get('duration'):
         params['duration_minutes'] = fields['duration']
+    elif 'duration_minutes' in params:
+        # '시간:' 줄이 없으면 켜 두는 시간은 일정 길이를 따른다(들일 때와 같은
+        # 규칙) — 구글에서 일정을 늘리고 줄이면 실행 시간도 따라간다.
+        _ev_min = _timed_event_minutes(event, start, end)
+        if _ev_min:
+            params['duration_minutes'] = _ev_min
     # value / PID setpoint edits round-trip too.
     if fields.get('setpoint') is not None:
         params['setting'] = 'setpoint'
@@ -482,6 +507,74 @@ _JOB_EDIT_FIELDS = ('target_id', 'params_json', 'schedule_time', 'end_time',
                     'duration_sec', 'last_edited_at', 'last_edited_by')
 
 
+# 실행할 내용 — 이것이 바뀌면 승인이 덮은 것과 다르다(제목·설명 글·담당은 빠진다).
+_EXEC_PARAM_KEYS = ('state', 'value', 'setting', 'duration_minutes',
+                    'duration_seconds', 'tool_name', 'arguments')
+REAPPROVAL_KEY = '_approved_before'
+
+
+def _executable_meaning(action_type, fields):
+    """What would run: command/value, target, start, recurrence, run length."""
+    try:
+        params = _json.loads(fields.get('params_json') or '{}')
+    except Exception:
+        params = {}
+    if not isinstance(params, dict):
+        params = {}
+    meaning = {k: params.get(k) for k in _EXEC_PARAM_KEYS if params.get(k) is not None}
+    if 'duration_minutes' not in meaning and 'duration_seconds' not in meaning:
+        meaning['duration_sec'] = fields.get('duration_sec')
+    meaning.update(action_type=action_type, target_id=fields.get('target_id'),
+                   schedule_time=fields.get('schedule_time'),
+                   schedule_cron=fields.get('schedule_cron'))
+    return meaning
+
+
+def _hold_for_reapproval(job, before):
+    """An approved device job whose calendar edit changed what will run goes back
+    to DRAFT: it does not run (old or new meaning) until approved again.
+
+    Approval covers what was shown at approval time. The approved meaning is kept
+    in params[REAPPROVAL_KEY] for the approval view, and the APScheduler trigger
+    (which carries the approved params) is removed. Returns True when held.
+    """
+    from aot.ai.services.ai_scheduler_service import JOB_STATE_DRAFT, JOB_STATE_PENDING
+    if job.state != JOB_STATE_PENDING or job.action_type in (None, 'human'):
+        return False
+    old = dict(before, schedule_cron=getattr(job, 'schedule_cron', None))
+    now = {f: getattr(job, f, None) for f in _JOB_EDIT_FIELDS}
+    now['schedule_cron'] = getattr(job, 'schedule_cron', None)
+    if _executable_meaning(job.action_type, old) == _executable_meaning(job.action_type, now):
+        return False
+    try:
+        old_params = _json.loads(before.get('params_json') or '{}')
+        params = _json.loads(job.params_json or '{}')
+    except Exception:
+        old_params, params = {}, {}
+    snap = {k: old_params.get(k) for k in _EXEC_PARAM_KEYS + ('target_name',)
+            if old_params.get(k) is not None}
+    snap['target_id'] = before.get('target_id')
+    st = before.get('schedule_time')
+    snap['schedule_time'] = st.isoformat() if st else None
+    if before.get('duration_sec'):
+        snap['duration_sec'] = before.get('duration_sec')
+    params[REAPPROVAL_KEY] = snap
+    job.params_json = _json.dumps(params)
+    job.state = JOB_STATE_DRAFT
+    job.approval_required = True
+    try:
+        from aot.ai.services.ai_scheduler_service import get_scheduler
+        sched = get_scheduler()
+        if sched.get_job('scheduler_meta_{}'.format(job.id)) is not None:
+            sched.remove_job('scheduler_meta_{}'.format(job.id))
+    except Exception:
+        # 실행 직전 검사(_execute_scheduled_action: DRAFT 는 돌지 않는다)가 막는다.
+        logger.warning("[CalendarSync] could not remove trigger of job %s", job.id)
+    logger.warning("[CalendarSync] job %s: calendar edit changed what will run — "
+                   "back to DRAFT until approved again", job.id)
+    return True
+
+
 def _refuse(stats, reason=None):
     """막힌 일정 하나를 센다. 사유는 마지막 것만 남긴다(화면에 한 줄)."""
     stats['refused'] += 1
@@ -515,6 +608,8 @@ def _apply_if_allowed(owner, job, event, allow_relink, stats=None):
         if stats is not None:
             stats['refused_reason'] = str(reason)[:200]
         return False
+    if _hold_for_reapproval(job, before) and stats is not None:
+        stats['reapproval'] = stats.get('reapproval', 0) + 1
     return True
 
 
@@ -728,7 +823,11 @@ def _build_imported_job(connection, fields, event, start, end):
                 return _new_google_job(connection, 'control_output', output.unique_id, params, start, end,
                                        reasoning='Imported from Google Calendar (output value — awaiting approval)')
             state = fields.get('state', 'on')
-            duration = fields.get('duration', 5)
+            # 켜 두는 시간: '시간:' 줄이 있으면 그 값, 없으면 **일정 길이**.
+            # 예전에는 5분 기본값이 일정 길이를 이겨, 10분짜리 일정이 5분만
+            # 켜졌다(실행은 params.duration_minutes 를 따른다). 하루 종일
+            # 일정(날짜만)은 길이가 하루라 기본값을 쓴다.
+            duration = fields.get('duration') or _timed_event_minutes(event, start, end) or 5
             params = {'state': state, 'duration_minutes': duration,
                       'target_type': 'output', 'target_name': output.name,
                       'content': fields.get('content') or '{} {}'.format(output.name, state)}

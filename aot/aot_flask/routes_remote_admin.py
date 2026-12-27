@@ -15,7 +15,6 @@ from aot.databases.models import DisplayOrder
 from aot.databases.models import Input
 from aot.databases.models import Remote
 from aot.aot_flask.forms import forms_authentication
-from aot.aot_flask.routes_static import inject_variables
 from aot.aot_flask.utils import utils_general
 from aot.aot_flask.utils import utils_remote_host
 from aot.aot_flask.utils.utils_remote_host import remote_host_page
@@ -34,7 +33,9 @@ logger = logging.getLogger(__name__)
 @blueprint.context_processor
 @flask_login.login_required
 def inject_dictionary():
-    return inject_variables()
+    # inject_variables 는 routes_static 의 app_context_processor 로 모든 렌더에
+    # 이미 실린다. 다시 부르면 같은 값을 렌더마다 한 번 더 계산한다. 로그인 확인만 남긴다.
+    return {}
 
 
 @blueprint.route('/remote/input', methods=('GET', 'POST'))

@@ -343,6 +343,18 @@ def read_twin_series(device_id, measurement, channel, start_epoch, end_epoch, le
     return sorted(merged.items())
 
 
+def _flux_any_eq(col, vals):
+    """Flux predicate body `r["col"] == "a" or r["col"] == "b" ...` for a set of tag values.
+
+    Use this instead of `contains(value: r["col"], set: [...])`: InfluxDB does not push
+    `contains()` down to storage, so it reads every point in the range (14-day window,
+    10 devices: 2.13 s vs 0.01 s). An empty set yields `false` (matches nothing), as
+    `contains()` with an empty set would.
+    """
+    parts = [f'r["{col}"] == "{_flux_str(v)}"' for v in vals]
+    return ' or '.join(parts) if parts else 'false'
+
+
 def read_twin_many(measurement, device_ids, channels, start_epoch, end_epoch, tag_filters=None):
     """`env_twin*` 여러 대상·채널을 한 번에 읽는다 → {(device_id, channel): [(epoch 초, 값)]}.
 
@@ -360,11 +372,11 @@ def read_twin_many(measurement, device_ids, channels, start_epoch, end_epoch, ta
         return datetime.datetime.fromtimestamp(float(t), datetime.timezone.utc).strftime(
             '%Y-%m-%dT%H:%M:%SZ')
 
-    ids = ', '.join('"%s"' % _flux_str(d) for d in device_ids)
-    chs = ', '.join('"%s"' % _flux_str(int(c)) for c in channels)
+    ids = _flux_any_eq('device_id', device_ids)
+    chs = _flux_any_eq('channel', (int(c) for c in channels))
     tail = (f' |> filter(fn: (r) => r["_measurement"] == "{_flux_str(measurement)}")'
-            f' |> filter(fn: (r) => contains(value: r["device_id"], set: [{ids}]))'
-            f' |> filter(fn: (r) => contains(value: r["channel"], set: [{chs}]))'
+            f' |> filter(fn: (r) => {ids})'
+            f' |> filter(fn: (r) => {chs})'
             f' |> filter(fn: (r) => r["_field"] == "value")')
     for k, v in (tag_filters or {}).items():
         tail += f' |> filter(fn: (r) => r["{_flux_str(k)}"] == "{_flux_str(v)}")'
@@ -539,7 +551,7 @@ def _flux_query_and_conn(settings, unit, unique_id,
         # `runtime.get_daily_operational_seconds`). 평균으로 내면 "한 번 켤 때
         # 평균 몇 초" 가 되어 전혀 다른 값이다.
         _fn = group_fn if group_fn in ('max', 'min', 'mean', 'median',
-                                       'sum') else None
+                                       'sum', 'count') else None
         if _fn:
             query += f' |> aggregateWindow(every: {group_sec}s, fn: {_fn})'
         elif settings.measurement_db_version == '1':
@@ -789,13 +801,12 @@ def query_last_values_bulk_status(specs, past_sec=600):
 
     units = sorted({str(s[0]) for s in specs})
     devices = sorted({str(s[1]) for s in specs})
-    _set = lambda vals: '[' + ', '.join(f'"{_flux_str(v)}"' for v in vals) + ']'
 
     query = (
         f'from(bucket: "{bucket}")'
         f' |> range(start: -{int(past_sec)}s)'
-        f' |> filter(fn: (r) => contains(value: r["_measurement"], set: {_set(units)}))'
-        f' |> filter(fn: (r) => contains(value: r["device_id"], set: {_set(devices)}))'
+        f' |> filter(fn: (r) => {_flux_any_eq("_measurement", units)})'
+        f' |> filter(fn: (r) => {_flux_any_eq("device_id", devices)})'
         ' |> last()'
     )
     logger.debug(f"query_last_values_bulk() {len(specs)} specs, query: '{query}'")
@@ -817,9 +828,83 @@ def query_last_values_bulk_status(specs, past_sec=600):
                 key = (v.get('_measurement'), v.get('device_id'),
                        '' if v.get('channel') is None else str(v.get('channel')),
                        v.get('measure'))
-                out[key] = [v['_time'].timestamp(), v['_value']]
+                ts = v['_time'].timestamp()
+                # One key can span several series (extra tags such as source_type /
+                # source_id). Table order is not stable across query plans, so the
+                # newest point wins rather than whichever table came last.
+                prev = out.get(key)
+                if prev is None or ts >= prev[0]:
+                    out[key] = [ts, v['_value']]
     except Exception as err:
         logger.error(f"query_last_values_bulk() result parse failed: {err}")
+        return {}, False
+    return out, True
+
+
+def query_recent_points_bulk(specs, past_sec, n=6):
+    """The newest `n` points of MANY series in one Flux query → (points, ok).
+
+    `query_last_values_bulk` keeps one point per series; this keeps the last few
+    so a caller can see **how often** a series actually receives values
+    (`aot/utils/arrival_interval.py`). Same filters, same key normalisation
+    (`bulk_key`), same "ok=False means the query failed, a missing key means
+    no point in the window" contract.
+
+    Returns dict key → [[epoch_seconds, value], ...] oldest first.
+    """
+    specs = [s for s in specs if s and s[0] and s[1]]
+    if not specs:
+        return {}, True
+
+    conn = _influx_connection_params()
+    if not conn:
+        return {}, False
+    url, token, bucket, _version = conn
+
+    units = sorted({str(s[0]) for s in specs})
+    devices = sorted({str(s[1]) for s in specs})
+    # `==` 를 or 로 잇는다 — `contains()` 는 저장소로 내려가지 않아 범위 안의
+    # 점을 전부 읽는다. 14일 창에서 2.1초 대 0.01초(맥북 8084, 장치 10대 실측).
+    _any = lambda col, vals: ' or '.join(
+        f'r["{col}"] == "{_flux_str(v)}"' for v in vals)
+
+    query = (
+        f'from(bucket: "{bucket}")'
+        f' |> range(start: -{int(past_sec)}s)'
+        f' |> filter(fn: (r) => {_any("_measurement", units)})'
+        f' |> filter(fn: (r) => {_any("device_id", devices)})'
+        f' |> tail(n: {int(n)})'
+    )
+    try:
+        with InfluxDBClient(url=url, token=token, org='aot', timeout=60000) as client:
+            tables = client.query_api().query(query)
+    except Exception as err:
+        logger.error(f"query_recent_points_bulk() InfluxDB query failed: {err}")
+        return {}, False
+
+    # 한 키에 시리즈(표)가 여럿일 수 있다 — `source_type`·`source_id` 같은 다른
+    # 태그만 다른 경우다. 점을 섞으면 두 출처의 도착이 번갈아 보여 간격이 실제보다
+    # 짧게 잡힌다. 키마다 **가장 새 점을 가진 표 하나**만 쓴다.
+    out = {}
+    try:
+        for table in tables:
+            pts, key = [], None
+            for row in table.records:
+                v = row.values
+                if '_value' not in v or '_time' not in v:
+                    continue
+                key = (v.get('_measurement'), v.get('device_id'),
+                       '' if v.get('channel') is None else str(v.get('channel')),
+                       v.get('measure'))
+                pts.append([v['_time'].timestamp(), v['_value']])
+            if key is None:
+                continue
+            pts.sort(key=lambda p: p[0])
+            have = out.get(key)
+            if have is None or pts[-1][0] > have[-1][0]:
+                out[key] = pts
+    except Exception as err:
+        logger.error(f"query_recent_points_bulk() result parse failed: {err}")
         return {}, False
     return out, True
 
@@ -1051,6 +1136,93 @@ def output_sec_on(output_id, past_seconds, output_channel=0):
         sec_currently_on = min(output_time_on, past_seconds)
 
     return sec_recorded_on + sec_currently_on
+
+
+def output_sec_on_many(pairs, windows):
+    """`output_sec_on` for many (output_id, channel) pairs and several windows at once.
+
+    Returns {(output_id, channel): {past_seconds: seconds_on}}, each value equal to
+    what `output_sec_on(output_id, past_seconds, output_channel=channel)` returns, or
+    None when the caller must use the per-pair path (measurement DB is not
+    InfluxDB v2, or a bulk query failed).
+
+    The energy usage page asked `output_sec_on` 5 windows x every on/off channel:
+    390 Influx queries and 390 daemon state calls for 78 channels (8.4 s). Here
+    there is one query per window and one state call per pair. The Flux text is
+    the per-pair query without the channel filter, so each table (series) sums the
+    same points; tables are then added per (device_id, channel) in the order
+    Influx returns them, as `output_sec_on` adds the tables of its own query.
+    """
+    pairs = [(str(o), int(c)) for o, c in dict.fromkeys(pairs) if o]
+    if not pairs:
+        return {}
+    settings = db_retrieve_table_daemon(Misc, entry='first')
+    if settings is None or settings.measurement_db_name != 'influxdb' \
+            or settings.measurement_db_version != '2':
+        return None
+    conn = _influx_connection_params()
+    if not conn:
+        return None
+    url, token, bucket, _version = conn
+
+    # Seconds on right now (not yet written to the DB): one state call per pair,
+    # not one per window — the value does not depend on the window.
+    on_now = {}
+    try:
+        control = DaemonControl()
+    except Exception:
+        logger.exception("output_sec_on_many()")
+        control = None
+    for oid, ch in pairs:
+        on_now[(oid, ch)] = 0
+        if control is None:
+            continue
+        try:
+            if control.output_state(oid, output_channel=ch) == 'on':
+                on_now[(oid, ch)] = control.output_sec_currently_on(oid, output_channel=ch)
+        except Exception:
+            logger.exception("output_sec_on_many()")
+
+    devices = sorted({oid for oid, _ in pairs})
+    recorded = {}
+    try:
+        with InfluxDBClient(url=url, token=token, org='aot', timeout=60000) as client:
+            api = client.query_api()
+            for past in dict.fromkeys(windows):
+                # Same range rule as _flux_query_and_conn: 0/None means full history.
+                rng = (f'range(start: -{int(past)}s)' if past
+                       else f'range(start: {INFLUX_FULL_HISTORY_RANGE})')
+                query = (
+                    f'from(bucket: "{bucket}") |> {rng}'
+                    ' |> filter(fn: (r) => r["_measurement"] == "s")'
+                    f' |> filter(fn: (r) => {_flux_any_eq("device_id", devices)})'
+                    ' |> filter(fn: (r) => r["measure"] == "duration_time")'
+                    ' |> sum(column: "_value")'
+                )
+                sums = {}
+                for table in api.query(query):
+                    for row in table.records:
+                        v = row.values
+                        ch = v.get('channel')
+                        if ch is None or '_value' not in v:
+                            continue
+                        key = (v.get('device_id'), str(ch))
+                        sums[key] = sums.get(key, 0) + v['_value']
+                recorded[past] = sums
+    except Exception as err:
+        logger.error(f"output_sec_on_many() InfluxDB query failed: {err}")
+        return None
+
+    out = {}
+    for oid, ch in pairs:
+        per = out[(oid, ch)] = {}
+        for past in windows:
+            sec_recorded_on = recorded[past].get((oid, str(ch)), 0)
+            sec_currently_on = 0
+            if on_now[(oid, ch)]:
+                sec_currently_on = min(on_now[(oid, ch)], past)
+            per[past] = sec_recorded_on + sec_currently_on
+    return out
 
 
 def average_past_seconds(unique_id, unit, channel, past_seconds, measure=None):

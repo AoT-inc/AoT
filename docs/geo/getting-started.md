@@ -43,8 +43,8 @@ Navigate to **Settings → GIS Input** or go to `/geo/layer`.
 
 **Example: Adding VWorld (Korean cadastral map/aerial):**
 
-1. Select `VWorld` from the **Select GIS Service** dropdown at the top of the page.
-2. Click **Add**.
+1. Click **Add** on the page to open the **Select GIS Service** picker.
+2. Choose `VWorld` and click **Add** in the picker.
 3. Click the **Settings (gear) icon** on the newly created item.
 4. Enter your VWorld API key and save.
 5. Click **Activate** to enable it.

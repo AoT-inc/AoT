@@ -106,7 +106,7 @@ Name translation has three independent switches, each controlling a different sc
 <tbody>
 <tr>
 <td>Global switch</td>
-<td>Settings &gt; General Settings, AI Service section</td>
+<td>Manage &gt; System Management &gt; General Settings, AI Service section</td>
 <td>Turns the whole feature on or off for every user. When off, this page shows a notice that translation is turned off, and no translated names are shown anywhere.</td>
 </tr>
 <tr>
@@ -126,7 +126,7 @@ Turning translation off at any of these levels never changes a stored name. It o
 
 ### Without an AI engine
 
-Producing a *new* translation needs an AI engine (configured under Settings &gt; General Settings, AI Service). If none is configured, this page still works: it can collect the names currently in use, and you can type in your own translation for each one by hand — what you enter is shown on screen exactly the same as an AI-produced one would be. The button at the top of the page reads "Collect names" in this case, instead of "Translate now".
+Producing a *new* translation needs an AI engine (configured under Manage &gt; System Management &gt; General Settings, AI Service). If none is configured, this page still works: it can collect the names currently in use, and you can type in your own translation for each one by hand — what you enter is shown on screen exactly the same as an AI-produced one would be. The button at the top of the page reads "Collect names" in this case, instead of "Translate now".
 
 ## The Name Translations page { #the-name-translations-page }
 

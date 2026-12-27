@@ -19,6 +19,8 @@ Journals live under **Additional Features > Journals** (`/geo/journal`).
 
 The journal is created in the background — the page takes you straight to its permalink, which shows "Generating…" until it is done. Come back to it, or leave the page open; it refreshes itself. In the journal list it carries a "Generating…" badge until it is finished, or "Generation failed" if it could not be made. A build cut short by a restart is marked failed as well, rather than left waiting forever — generate it again.
 
+When access groups are in use, a journal can be created or deleted only for a plot, zone or site that is inside your groups.
+
 !!! warning "Large selections are declined, not trimmed"
     Choosing a very wide area or a very long period can be declined before generation starts, with a message telling you to narrow the area or shorten the period. A journal never silently drops part of what you asked for — an incomplete document that looks complete is worse than an error.
 

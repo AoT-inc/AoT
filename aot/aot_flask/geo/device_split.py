@@ -78,6 +78,10 @@ def split_shape_into_device_areas(shape, name_base=None, device_kind=None,
       - `assigned` : 자동 배정된 조각 수
       - `unassigned`: [{'index', 'reason': 'no_device'|'ambiguous', 'candidates'}]
     """
+    # 조각은 모두 `shape` 의 지도에 생긴다 — 하나라도 만들기 전에 그 지도의
+    # 그룹 스코프를 본다. 묶인 사람이 없으면(시스템 호출) 아무것도 하지 않는다.
+    from aot.aot_flask.access import write_scope
+    write_scope.enforce(('GeoMap', shape.geo_id))
     split_kwargs.setdefault('min_bed_length_m', _MIN_AREA_LENGTH_M)
     strips, info = plot_split.split_shape(shape, **split_kwargs)
     if strips is None:

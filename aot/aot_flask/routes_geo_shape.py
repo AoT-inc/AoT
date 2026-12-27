@@ -157,6 +157,11 @@ def api_geo_zone_photo(zone_uuid):
     if not zone:
         return jsonify({'ok': False, 'error': 'zone not found'}), 404
 
+    # 그룹 스코프 — 구역은 담은 시설, 없으면 지도로 판정한다(shape_resources).
+    from aot.aot_flask.access import scope
+    if not scope.can_operate_uuid(zone.unique_id):
+        return scope.refusal_response()
+
     file = request.files.get('photo')
     if not file or not file.filename:
         return jsonify({'ok': False, 'error': 'photo file required'}), 400
@@ -231,6 +236,11 @@ def api_geo_shape_description(shape_uuid):
     if not shape:
         return jsonify({'ok': False, 'error': 'shape not found'}), 404
 
+    # 그룹 스코프 — 도형은 담은 시설, 없으면 지도로 판정한다(shape_resources).
+    from aot.aot_flask.access import scope
+    if not scope.can_operate_uuid(shape.unique_id):
+        return scope.refusal_response()
+
     body = request.get_json(force=True, silent=True) or {}
     desc = body.get('description')
     if desc is None:
@@ -289,6 +299,11 @@ def api_geo_zone_rep_key(zone_uuid):
     zone = GeoShape.query.filter_by(unique_id=zone_uuid, type='zone').first()
     if not zone:
         return jsonify({'ok': False, 'error': 'zone not found'}), 404
+
+    # 그룹 스코프 — 구역은 담은 시설, 없으면 지도로 판정한다(shape_resources).
+    from aot.aot_flask.access import scope
+    if not scope.can_operate_uuid(zone.unique_id):
+        return scope.refusal_response()
 
     body = request.get_json(force=True, silent=True) or {}
     key = body.get('key')
@@ -367,6 +382,11 @@ def api_geo_zone_hidden_rows(zone_uuid):
     zone = GeoShape.query.filter_by(unique_id=zone_uuid, type='zone').first()
     if not zone:
         return jsonify({'ok': False, 'error': 'zone not found'}), 404
+
+    # 그룹 스코프 — 구역은 담은 시설, 없으면 지도로 판정한다(shape_resources).
+    from aot.aot_flask.access import scope
+    if not scope.can_operate_uuid(zone.unique_id):
+        return scope.refusal_response()
 
     body = request.get_json(force=True, silent=True) or {}
     err, code, rows = _save_hidden_rows(zone, body)

@@ -134,7 +134,8 @@ def _to_float_or_none(s):
 from aot.inputs.base_input import AbstractInput
 from aot.inputs.sensorutils import calculate_dewpoint
 from aot.utils.constraints_pass import constraints_pass_positive_value
-from aot.utils.timekit import tz_of, wall_to_utc
+from aot.utils.kma_clock import KMA_TZ_NAME, kma_wall
+from aot.utils.timekit import wall_to_utc
 from aot.utils.timekit import naive_utc as _tk_naive_utc, parse_utc as _tk_parse_utc, utc_now as _tk_utc_now
 
 # Helper: read option from either custom_options or custom_channel_options
@@ -415,13 +416,12 @@ class InputModule(AbstractInput):
             self.logger.error(f"Persisting latest datetime failed: {e}")
 
     def _observation_datetime(self, pub_timestamp):
-        """Convert a KMA 'YYYYMMDDHHMM' station-local stamp to naive UTC."""
+        """Convert a KMA 'YYYYMMDDHHMM' stamp (KST, kma_clock) to naive UTC."""
         try:
             if not pub_timestamp or len(str(pub_timestamp)) != 12:
                 return None
-            device_tz = tz_of(self.input_dev)
             ts_local = datetime.datetime.strptime(str(pub_timestamp), "%Y%m%d%H%M")
-            ts = _tk_naive_utc(wall_to_utc(ts_local, device_tz))
+            ts = _tk_naive_utc(wall_to_utc(ts_local, KMA_TZ_NAME))
             utc_now = _tk_naive_utc(_tk_utc_now())
             if ts > utc_now + datetime.timedelta(minutes=2):
                 self.logger.warning(
@@ -445,7 +445,7 @@ class InputModule(AbstractInput):
         except Exception:
             return 0
 
-    def _chunk_is_covered(self, start_local, end_local, device_tz):
+    def _chunk_is_covered(self, start_local, end_local, kma_tz):
         """True when the store already holds this window at 5-minute density.
 
         Refetching a stored window is not harmless: it is the slowest request
@@ -457,8 +457,8 @@ class InputModule(AbstractInput):
             return False
         channel, unit, measure = self._probe_channel
         try:
-            start_utc = wall_to_utc(start_local, device_tz)
-            end_utc = wall_to_utc(end_local, device_tz)
+            start_utc = wall_to_utc(start_local, kma_tz)
+            end_utc = wall_to_utc(end_local, kma_tz)
             expected = max(1, int((end_local - start_local).total_seconds() // 300))
             stored = read_influxdb_list(
                 self.unique_id, unit, channel, measure=measure,
@@ -477,7 +477,7 @@ class InputModule(AbstractInput):
             self.logger.debug("Coverage check failed; treating the window as missing.")
             return False
 
-    def _plan_backfill_windows(self, now_local, minutes, device_tz):
+    def _plan_backfill_windows(self, now_local, minutes, kma_tz):
         """Split the requested span into chunks, dropping ones already stored."""
         if self._probe_channel is None:
             # The manual "Run Backfill Now" path never went through the
@@ -493,7 +493,7 @@ class InputModule(AbstractInput):
             chunk_start = chunk_end
             if start >= end:
                 continue
-            if self._chunk_is_covered(start, end, device_tz):
+            if self._chunk_is_covered(start, end, kma_tz):
                 skipped += 1
                 continue
             windows.append((start.strftime("%Y%m%d%H%M"), end.strftime("%Y%m%d%H%M")))
@@ -602,7 +602,6 @@ class InputModule(AbstractInput):
         """
         if not self._backfill_retry_windows:
             return
-        device_tz = tz_of(self.input_dev)
         for _ in range(min(BACKFILL_RETRIES_PER_CYCLE, len(self._backfill_retry_windows))):
             pending = self._backfill_retry_windows.pop(0)
             pending['rounds'] += 1
@@ -611,7 +610,7 @@ class InputModule(AbstractInput):
                 self.logger.info(
                     f"Backfill retry recovered {len(rows)} rows for "
                     f"{pending['tm1']}-{pending['tm2']}.")
-                self._write_backfill_rows(rows, device_tz)
+                self._write_backfill_rows(rows, KMA_TZ_NAME)
             elif not ok:
                 if pending['rounds'] >= BACKFILL_RETRY_ROUNDS:
                     self.logger.error(
@@ -642,17 +641,16 @@ class InputModule(AbstractInput):
             self.logger.error("Coordinates are not set. Please save the location (latitude/longitude) in the input settings first.")
             return
 
-        # KMA interprets tm1/tm2 in the station's local time. Use the device's
-        # location-derived timezone so the window is correct on any host.
-        device_tz = tz_of(self.input_dev)
-        now = datetime.datetime.now(device_tz).replace(tzinfo=None)
+        # tm1/tm2 are KMA walls (KST, aot/utils/kma_clock.py), wherever the
+        # device is — not the device's site clock.
+        now = kma_wall(_tk_utc_now())
         if minutes < 5:
             self.logger.info("Backfill window <5 minutes; skipping.")
             return
 
         # KMA sfc_nc_var.php rejects windows >2 days (error -9) and silently
         # truncates long responses, so the span is always chunked.
-        windows = self._plan_backfill_windows(now, minutes, device_tz)
+        windows = self._plan_backfill_windows(now, minutes, KMA_TZ_NAME)
         if not windows:
             self.logger.info("Backfill span is already stored in full; nothing to fetch.")
             return
@@ -689,9 +687,9 @@ class InputModule(AbstractInput):
         self.logger.info(
             f"Backfill parsed {len(rows)} rows across {len(windows)} window(s).")
 
-        self._write_backfill_rows(rows, device_tz)
+        self._write_backfill_rows(rows, KMA_TZ_NAME)
 
-    def _write_backfill_rows(self, rows, device_tz):
+    def _write_backfill_rows(self, rows, kma_tz):
         """QC and store parsed backfill rows at their observation timestamps."""
         rows = sorted(rows, key=lambda r: r['pub_timestamp'])
         latest_ts_seen = None
@@ -702,10 +700,10 @@ class InputModule(AbstractInput):
         qc_hold_seconds = float(_get_opt(self, 'qc_hold_seconds', 1800))
 
         for row in rows:
-            # Build timestamp, convert KMA local (device timezone) to UTC
+            # Build timestamp: KMA wall (KST) to UTC
             try:
                 ts_local = datetime.datetime.strptime(row['pub_timestamp'], "%Y%m%d%H%M")
-                ts = wall_to_utc(ts_local, device_tz)  # store as UTC, tz-aware
+                ts = wall_to_utc(ts_local, kma_tz)  # store as UTC, tz-aware
                 # Guard: if computed UTC is in the future by >2 minutes, clamp to now-2min
                 utc_now = _tk_utc_now()
                 if ts > utc_now + datetime.timedelta(minutes=2):
@@ -1035,9 +1033,9 @@ class InputModule(AbstractInput):
 
         if self.api_key and self.lon is not None and self.lat is not None:
             # Request window: data from 5 minutes ago up to now.
-            # KMA interprets tm1/tm2 in the station's local time; use the
-            # device's location-derived timezone (correct on any host).
-            now = datetime.datetime.now(tz_of(self.input_dev)).replace(tzinfo=None)
+            # tm1/tm2 are KMA walls (KST, aot/utils/kma_clock.py), wherever
+            # the device is.
+            now = kma_wall(_tk_utc_now())
             tm1_dt = now - datetime.timedelta(minutes=5)
             tm1 = tm1_dt.strftime("%Y%m%d%H%M")
             tm2 = now.strftime("%Y%m%d%H%M")

@@ -43,7 +43,7 @@ from aot.databases.geo_integrity_ddl import (
     VALID_END_REASONS, VALID_SPATIAL_KINDS)
 from aot.databases.geo_marker_kinds import MARKER_TYPE
 from aot.databases.models import GeoBinding
-from aot.utils.timekit import utc_now
+from aot.utils.timekit import iso_at, utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -382,7 +382,8 @@ def _annotate_slot_story(out):
         # 이름이 안 나오면 그 장치는 삭제된 것이다 — 그 사실도 정보다.
         o['last_device_name'] = (names.get(o['last_device_id'])
                                  if o['last_device_id'] else None)
-        o['ended_at'] = (b.valid_to.isoformat()
+        # 그 자리의 시계로 — 화면은 앞 10자를 날짜로 쓴다(UTC 날짜가 아니라 현장 날짜).
+        o['ended_at'] = (iso_at(b.valid_to, o['spatial_id'])
                          if b is not None and b.valid_to else None)
         o['ended_reason'] = b.ended_reason if b else None
         # **레거시 참조도 "연결했던 적 있음"이다.** 바인딩 이력만 보면
@@ -478,14 +479,24 @@ def resolve_device_kind(device_id):
     if not device_id:
         return None
     uid = str(device_id).split('::')[0]
+    # One option form asks this for the same device several times; within a GET
+    # the answer cannot change (see device_location.request_memo).
+    from aot.space.device_location import request_memo
+    memo = request_memo('_device_kind')
+    if memo is not None and uid in memo:
+        return memo[uid]
+    found = None
     for kind, model in device_kind_models():
         try:
             if model.query.with_entities(model.unique_id).filter(
                     model.unique_id == uid).first() is not None:
-                return kind
+                found = kind
+                break
         except Exception:
             continue
-    return None
+    if memo is not None:
+        memo[uid] = found
+    return found
 
 
 def _norm_channel(channel_id):

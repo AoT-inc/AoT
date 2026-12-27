@@ -47,7 +47,6 @@ from aot.aot_flask.extensions import db
 from aot.aot_flask.utils.utils_trace import trace_modal
 from aot.aot_flask.utils.utils_lazy import Lazy, val
 from aot.aot_flask.forms import forms_output
-from aot.aot_flask.routes_static import inject_variables
 from aot.aot_flask.utils import utils_device_catalog, utils_general, utils_output
 from aot.space.device_membership import map_for_device
 from aot.utils.device_blueprint import member_device_map, parent_device_names
@@ -69,7 +68,10 @@ blueprint = Blueprint('routes_output',
 @blueprint.context_processor
 @flask_login.login_required
 def inject_dictionary():
-    context = dict(inject_variables())
+    # inject_variables 는 routes_static 의 app_context_processor 로 모든 렌더에
+    # 이미 실린다. 여기서 다시 부르면 같은 값을 한 번 더 계산한다(설정 모달
+    # 조각 하나에 SQL 약 25문). 이 블루프린트만의 값만 더한다.
+    context = {}
     # Output module types that render the 3-way (Open/Stop/Close + position)
     # card instead of an on/off toggle. Injected rather than hardcoded in the
     # template so a new paired-actuator module only registers in one place.
@@ -252,6 +254,15 @@ def page_output():
 
     dict_outputs = parse_output_information()
 
+    # An output whose driver is not installed here (a driver kept out of this
+    # tree, or removed) has no option list to draw. Answer like a missing output:
+    # the page shows its usual "could not load settings" and the row is untouched.
+    if output_type == 'options' and each_output is not None and \
+            each_output.output_type not in dict_outputs:
+        logger.warning("output %s: driver '%s' is not installed here — no settings form",
+                       each_output.unique_id, each_output.output_type)
+        return "Output driver not installed", 404
+
     # 소속 장치 배지(설계 6.3/8/9) — input.html 과 동일한 이유로 전체를 한 번에
     # 읽는다. primary + secondary 를 합쳐 카드마다 배지가 0개 이상 나올 수 있다.
     dict_device_names = parent_device_names()
@@ -338,7 +349,7 @@ def page_output():
 
     custom_commands = {}
     for each_output_dev in output:
-        if 'custom_commands' in dict_outputs[each_output_dev.output_type]:
+        if 'custom_commands' in dict_outputs.get(each_output_dev.output_type, {}):
             custom_commands[each_output_dev.output_type] = True
 
     # Create dict of Output names for ALL outputs (not just filtered by tab)
@@ -365,7 +376,7 @@ def page_output():
     output_variables = {}
     for each_output_dev in all_outputs:
         output_variables[each_output_dev.unique_id] = {}
-        for each_channel in dict_outputs[each_output_dev.output_type]['channels_dict']:
+        for each_channel in dict_outputs.get(each_output_dev.output_type, {}).get('channels_dict', {}):
             output_variables[each_output_dev.unique_id][each_channel] = {}
             output_variables[each_output_dev.unique_id][each_channel]['amps'] = None
             output_variables[each_output_dev.unique_id][each_channel]['trigger_startup'] = None

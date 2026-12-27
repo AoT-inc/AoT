@@ -11,6 +11,7 @@ from aot.utils.timekit import to_tz, FARM
 import importlib
 import os
 import inspect
+
 from aot.ai.services.ai_context_service import AIContextService
 from aot.ai.services.ai_action_service import AIActionService
 from aot.ai.services.ai_scheduler_service import AISchedulerService
@@ -2536,9 +2537,7 @@ class AIAgentService:
             user = flask_login.current_user if has_request_context() else None
             if user is None or not user.is_authenticated:
                 return 'approval requires a signed-in user'
-            # 웹의 같은 동작과 같은 권한 — 기록 쓰기(노트·지식) edit_settings,
-            # 작기 운영(구획·프로그램 등) edit_plots, 나머지 edit_controllers.
-            # 표는 mcp_safety_gate.required_write_permission 하나다.
+            # 웹의 같은 동작과 같은 권한 — 표는 mcp_safety_gate.required_write_permission 하나다.
             if action_type in ('mcp_tool_call', 'virtual_tool_call'):
                 # 실행 판정과 같은 풀이 — `use_tool` 은 안쪽 도구로 본다.
                 from aot.ai.services.ai_action_service import AIActionService
@@ -2553,7 +2552,7 @@ class AIAgentService:
                 logger.exception('[chat-approval] 권한 분류 실패 — 제어 권한으로 본다')
                 _perm = 'edit_controllers'
             if _perm and not user_has_permission(_perm, silent=True):
-                return 'Insufficient permission: %s' % _perm
+                return 'Insufficient permission: %s' % _perm  # 화면 문구는 chat_approval_messages
 
             # 그룹 스코프 — 대상은 인자 안에 있다(도구 호출은 겉 target_id 가
             # 서버/도구 이름이다). 값으로 uuid 를 훑는 정본 판정을 그대로 쓴다.

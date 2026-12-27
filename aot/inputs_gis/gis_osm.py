@@ -77,7 +77,8 @@ class InputModule(AbstractGisInput):
             return {'error': str(e)}
         if not isinstance(data, dict) or data.get('error') or not data.get('display_name'):
             return {'error': 'Nominatim reverse geocoding: %s' % (data.get('error') if isinstance(data, dict) else 'no result')}
-        return {'address': data['display_name'], 'type': data.get('category') or data.get('type')}
+        return {'address': data['display_name'], 'name': data.get('name') or '',
+                'type': data.get('category') or data.get('type')}
 
     def search(self, query, search_type='address', **kwargs):
         """

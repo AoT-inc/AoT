@@ -1,0 +1,12 @@
+{#- One widget's settings-modal body, served on demand by
+    GET /dashboard/<d>/widget/<w>/options (routes_dashboard.widget_options_fragment).
+    The page no longer ships these bodies: on a 18-widget dashboard they were
+    ~1 MB of the 2.8 MB HTML (measured 2026-11-24), rebuilt on every load for
+    modals that are rarely opened. Keep the set-up below identical to
+    dashboard_entry.html so the form renders exactly as it did inline. -#}
+{%- set widget_meta = dict_widgets.get(each_widget.graph_type) -%}
+{%- if widget_meta -%}
+{%- set widget_options = custom_options_values_widgets.get(each_widget.unique_id, {}) -%}
+{%- set widget_variables = custom_widget_variables.get(each_widget.unique_id, {}) -%}
+{% include 'pages/dashboard_options.html' %}
+{%- endif -%}

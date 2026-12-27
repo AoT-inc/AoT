@@ -7,7 +7,7 @@ from flask import Blueprint, render_template, request, jsonify, flash, redirect,
 from flask_login import login_required
 from flask_babel import gettext
 from aot.databases.models import db, AIAgent, AIHistory, AIEntry, Misc, AITask, AIGlobalSettings, APIKey, MCPServer, GeoFacility
-from aot.utils.timekit import utc_now
+from aot.utils.timekit import utc_now, iso_utc
 from aot.ai.services.ai_agent_service import AIAgentService
 from aot.ai.services.mcp_bridge_service import MCPBridgeService
 from aot.aot_flask.utils.utils_general import user_has_permission
@@ -31,11 +31,10 @@ def page_ai_dashboard():
     제어 요청과 조언은 페이지가 API 로 읽고, 일정 제안만 여기서 싣는다."""
     from aot.tools import mcp_safety_gate as gate
     from aot.ai.services.ai_scheduler_service import AISchedulerService
-    from aot.aot_flask.routes_scheduler import _enrich_job_display
+    from aot.aot_flask.routes_scheduler import _enrich_jobs_display
 
     drafts = AISchedulerService.get_drafts()
-    for d in drafts:
-        _enrich_job_display(d)
+    _enrich_jobs_display(drafts)
 
     return render_template('pages/ai/ai.html',
                            active_page='ai_dashboard',
@@ -1298,8 +1297,8 @@ def ai_get_tasks():
         serialized.append({
             'id': f"job_{j.unique_id}",
             'content': f"[{j.action_type.upper()}] {j.target_id}",
-            'start': j.schedule_time.isoformat() if j.schedule_time else None,
-            'end': j.end_time.isoformat() if j.end_time else (j.schedule_time.isoformat() if j.schedule_time else None),
+            'start': iso_utc(j.schedule_time) if j.schedule_time else None,
+            'end': iso_utc(j.end_time) if j.end_time else (iso_utc(j.schedule_time) if j.schedule_time else None),
             'type': 'device_control',
             'status': j.state.lower(),
             'parent_id': 'group_aot_devices', # Fixed group for devices

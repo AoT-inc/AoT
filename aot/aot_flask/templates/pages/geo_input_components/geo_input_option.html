@@ -10,7 +10,7 @@
 
     {# @manual geo/layers#layer-preview #}
     <!-- Preview Section (Moved to Top) -->
-    <div class="map-option-section map-option-section-gap{% if each_input.type == 'gis_model_3d' %} aot-m3d-preview{% endif %}">
+    <div class="map-option-section map-option-section-gap map-option-section-pinned{% if each_input.type == 'gis_model_3d' %} aot-m3d-preview{% endif %}">
         <div class="col-12 aot-col-flush">
             <div id="preview_map_{{ each_input.unique_id }}"
                 data-url-template="{{ dict_inputs.get(each_input.type, {}).get('default_url', '') }}"
@@ -122,7 +122,7 @@
                 {% elif option['type'] == 'select' %}
                 <select class="form-control aot-modern-select gis-custom-option selectpicker" name="{{ option['id'] }}" {% if option.get('multiple')
                     %}multiple{% endif %} onchange="AoTGeoInputPreview.load('{{ each_input.unique_id }}')"
-                    data-style="btn-white" data-selected-text-format="static">
+                    data-style="btn-white">
                     {% for opt in option['options'] %}
                     <option value="{{ opt['value'] }}" {% if (current_val is iterable and (current_val is not string) and
                         opt['value'] in current_val) or (current_val|string==opt['value']|string) %}selected{% endif %}>
@@ -159,47 +159,33 @@
         {% set current_val = get_custom_option(each_input, option['id']) %}
         {% if current_val is none %}{% set current_val = option['default'] %}{% endif %}
 
-        <div class="channel-list">
+        {# One row per channel: name, on/off. The module's own name is the tooltip and the
+           placeholder; an emptied name falls back to it everywhere it is read. #}
+        <div class="aot-modal-container aot-gis-channels">
             {% for ch_id, ch_info in option['channel_def'].items() %}
-            {# (Main Title) Channel Information - Applying channel tag style for Input modal #}
-            <div class="aot-modal-channel-title">
-                <span class="aot-modal-channel-tag">CH: {{ ch_id }}</span>
-                <label class="aot-modal-option-label mb-0">{{ ch_info['name'] }}</label>
-            </div>
-
-            <div class="aot-modal-container">
-                {# (Sub Title) Channel Name Setting #}
-                <div class="aot-modal-option-row">
-                    <label class="aot-modal-option-label">{{ _('Name') }}</label>
-                    <div class="aot-modal-option-control">
-                        {% set ch_name_key = 'channel_name_' ~ ch_id %}
-                        {% set saved_ch_name = get_custom_option(each_input, ch_name_key) %}
-                        <input type="text" class="form-control aot-modern-input gis-custom-option" name="{{ ch_name_key }}"
-                            value="{{ saved_ch_name if saved_ch_name else ch_info['name'] }}"
-                            onchange="AoTGeoInputPreview.load('{{ each_input.unique_id }}')"
-                            placeholder="{{ _('Name') }}">
-                    </div>
-                </div>
-
-                {# (Sub Title) Channel Activation Setting #}
-                <div class="aot-modal-option-row">
-                    <label class="aot-modal-option-label">{{ _('Status') }}</label>
-                    <div class="aot-modal-option-control">
-                        <label class="btn-toggle mb-0">
-                            <input type="checkbox" class="btn-toggle-input gis-custom-option"
-                                id="ch_{{ each_input.unique_id }}_{{ option['id'] }}_{{ ch_id }}" name="{{ option['id'] }}"
-                                data-is-channel="true" onchange="AoTGeoInputPreview.load('{{ each_input.unique_id }}')"
-                                value="{{ ch_id }}" 
-                                {% for k, v in ch_info.items() %}data-replace-{{ k }}="{{ v }}" {% endfor %}
-                                {% for k, v in ch_info.get('options', {}).items() %}data-replace-{{ k }}="{{ v }}" {% endfor %}
-                                data-replace-layer="{{ ch_info.get('options', {}).get('layer') or ch_info.get('layer') or ch_info.get('name') }}"
-                                {% if (current_val is iterable and (current_val is not string) and ch_id|string in
-                                current_val|map('string')|list) %}checked{% endif %}>
-                            <div class="btn-toggle-slider">
-                                <div class="btn-toggle-thumb"></div>
-                            </div>
-                        </label>
-                    </div>
+            {% set ch_name_key = 'channel_name_' ~ ch_id %}
+            {% set saved_ch_name = get_custom_option(each_input, ch_name_key) %}
+            <div class="aot-modal-option-row">
+                <div class="aot-modal-option-control aot-control-grow">
+                    <input type="text" class="form-control aot-modern-input gis-custom-option" name="{{ ch_name_key }}"
+                        value="{{ saved_ch_name if saved_ch_name else ch_info['name'] }}"
+                        onchange="AoTGeoInputPreview.load('{{ each_input.unique_id }}')"
+                        title="{{ ch_info['name'] }}" placeholder="{{ ch_info['name'] }}"
+                        aria-label="{{ ch_info['name'] }}: {{ _('Name') }}">
+                    <label class="btn-toggle mb-0">
+                        <input type="checkbox" class="btn-toggle-input gis-custom-option"
+                            id="ch_{{ each_input.unique_id }}_{{ option['id'] }}_{{ ch_id }}" name="{{ option['id'] }}"
+                            data-is-channel="true" onchange="AoTGeoInputPreview.load('{{ each_input.unique_id }}')"
+                            value="{{ ch_id }}" aria-label="{{ ch_info['name'] }}: {{ _('Status') }}"
+                            {% for k, v in ch_info.items() %}data-replace-{{ k }}="{{ v }}" {% endfor %}
+                            {% for k, v in ch_info.get('options', {}).items() %}data-replace-{{ k }}="{{ v }}" {% endfor %}
+                            data-replace-layer="{{ ch_info.get('options', {}).get('layer') or ch_info.get('layer') or ch_info.get('name') }}"
+                            {% if (current_val is iterable and (current_val is not string) and ch_id|string in
+                            current_val|map('string')|list) %}checked{% endif %}>
+                        <div class="btn-toggle-slider">
+                            <div class="btn-toggle-thumb"></div>
+                        </div>
+                    </label>
                 </div>
             </div>
             {% endfor %}

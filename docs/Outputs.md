@@ -6,9 +6,10 @@ Outputs can generate a variety of signals that operate devices. Outputs can swit
 
 ### Finding a device in the add list
 
-The dropdown at the top of the page groups the supported devices by how they drive a load
-(Pump & Dosing, Proportional (PWM), Value Setting, On/Off Switching), with AoT's own devices
-listed first. The search box matches the device name, the module name, the interface, and
+Clicking **Add** on the page opens a picker (**Output: Select**) that groups the supported
+devices by **Purpose** (Relay & GPIO, Smart Plug & Wi-Fi, Lighting, Pump, Motor & Valve,
+Analog Output (DAC), Remote & Protocol, Script & Virtual), **Connections** and **Maker**.
+Choose a device and click **Add** in the picker. The search box matches the device name, the module name, the interface, and
 the measurement names in your own language.
 
 ## Custom Outputs

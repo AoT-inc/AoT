@@ -704,7 +704,8 @@ def camera_record(record_type, unique_id, duration_sec=None, tmp_filename=None):
     if output_id and output_channel and daemon_control and not output_already_on:
         daemon_control.output_off(output_id, output_channel=output_channel.channel)
 
-    if record_type in ['photo', 'timelapse'] and not tmp_filename:
+    if record_type in ['photo', 'timelapse'] and not tmp_filename and os.path.exists(path_file):
+        # 파일이 실제로 생겼을 때만 마지막 촬영으로 기록한다(실패한 촬영이 '살아 있음'으로 보이지 않게).
         # Store the filename and timestamp in the database for photos and timestamps
         with session_scope(AOT_DB_PATH) as new_session:
             mod_camera = new_session.query(Camera).filter(Camera.unique_id == unique_id).first()

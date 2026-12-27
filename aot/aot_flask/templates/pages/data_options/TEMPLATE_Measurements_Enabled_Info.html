@@ -1,4 +1,4 @@
-{% if all_measurements %}
+{# conversions read once for the whole list, and only if a row uses one (was one query per converted row) #}{% set conversion_by_id = {} %}{% if all_measurements and all_measurements|selectattr('conversion_id')|list %}{% for c in table_conversion.query.all() %}{% set _ = conversion_by_id.update({c.unique_id: c}) %}{% endfor %}{% endif %}{% if all_measurements %}
   {%- for each_measurement in all_measurements -%}
        <option value="{{each_measurement.unique_id}}"{% if each_measurement.is_enabled %} selected{% endif %}>
 
@@ -11,7 +11,7 @@
     {%- endif -%}
 
     {%- if each_measurement.conversion_id -%}
-      {%- set unit = table_conversion.query.filter(table_conversion.unique_id == each_measurement.conversion_id).first().unit -%}
+      {%- set unit = conversion_by_id.get(each_measurement.conversion_id).unit -%}
     {%- elif each_measurement.rescaled_unit -%}
       {%- set unit = each_measurement.rescaled_unit -%}
     {%- else -%}

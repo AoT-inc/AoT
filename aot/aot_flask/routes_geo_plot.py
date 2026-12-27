@@ -23,8 +23,13 @@ logger = logging.getLogger(__name__)
 
 
 # @manual geo/plots#permissions
-def _require_edit():
+def _require_edit(plot_uuid=None):
     """쓰기 권한 확인 — 없으면 응답 튜플, 있으면 None.
+
+    역할 다음에 **그룹 스코프**를 본다: 대상 구획(`plot_uuid`, 주지 않으면
+    경로의 `<plot_uuid>`)을 담은 시설·지도를 조작할 수 없으면 거부한다
+    (`scope.plot_resources`, 권한 감사 MCP-A, 2026-12-20 결정). 경로에 구획이
+    없는 라우트(새로 만들기·프로그램)는 역할만 본다.
 
     **작기 운영 권한(`edit_plots`)으로 연다** (p6_51). 예전에는 `edit_settings`
     였는데, 그러면 작기 기록만 맡기려 해도 장치·시설·네트워크 설정까지 함께
@@ -36,7 +41,21 @@ def _require_edit():
     """
     if not utils_general.user_has_permission('edit_plots'):
         return jsonify({'ok': False, 'message': 'Permission Denied'}), 403
+    if plot_uuid is None:
+        plot_uuid = (request.view_args or {}).get('plot_uuid')
+    if isinstance(plot_uuid, str) and plot_uuid:
+        from aot.aot_flask.access import scope
+        if not scope.can_operate_uuid(plot_uuid):
+            return jsonify({'ok': False, 'reason_code': 'group_scope',
+                            'message': scope.deny_message()}), 403
     return None
+
+
+def _scope_refused():
+    """쓰기 시점 그룹 스코프 거부 — `_require_edit` 의 거부와 같은 모양."""
+    from aot.aot_flask.access import scope
+    return jsonify({'ok': False, 'reason_code': 'group_scope',
+                    'message': scope.deny_message()}), 403
 
 
 def _parse_on(value):
@@ -244,6 +263,14 @@ def api_coordinator_set_reference_plot(function_uuid):
     plot_uuid = str(plot_uuid).strip()
     if plot_uuid and GeoPlot.query.filter_by(unique_id=plot_uuid).first() is None:
         return jsonify({'ok': False, 'message': 'Plot not found'}), 404
+
+    # 그룹 스코프 — 경로에 구획이 없어 `_require_edit()` 는 역할만 봤다.
+    # 바꾸는 것은 코디네이터(장치)의 설정이고, 가리키는 구획도 조작할 수
+    # 있어야 한다(남의 구획을 기준으로 삼지 못하게).
+    from aot.aot_flask.access import scope
+    if not scope.can_operate_device(function_uuid) or (
+            plot_uuid and not scope.can_operate_uuid(plot_uuid)):
+        return _scope_refused()
 
     try:
         opts = _json.loads(fn.custom_options) if fn.custom_options else {}
@@ -471,6 +498,10 @@ def _api_plots_list_impl():
                                      programs=programs, anchors=anchors,
                                      events=events)
              for r in rows]
+    # Opt-in 3D crop data. Kept out of `to_dict`, which AI/MCP responses reuse.
+    if request.args.get('visual') in ('1', 'true', 'True'):
+        from aot.space import plot_visual
+        plot_visual.attach(rows, items, programs)
     # 지도 이름 — 전체 조회에서는 "어느 지도의 구획인가" 가 목록의 핵심 축이다.
     # 항목마다 GeoMap 을 다시 읽지 않도록 한 번에 만든다.
     map_names = {}
@@ -483,6 +514,21 @@ def _api_plots_list_impl():
     for it in items:
         it['map_name'] = map_names.get(it.get('geo_id'))
     return jsonify({'ok': True, 'plots': items, 'count': len(items)})
+
+
+@blueprint.route('/api/geo/plots/visual-timeline', methods=['GET'])
+@login_required
+def api_plots_visual_timeline():
+    """Per-plot size schedules for the date slider of the 3D crop layer (read only)."""
+    map_uuid = request.args.get('map_uuid') or None
+    if not map_uuid:
+        return jsonify({'ok': False, 'message': 'map_uuid is required'}), 400
+    from aot.space import plot_visual_timeline
+    from aot.utils.timekit import tz_scope
+    with tz_scope():
+        out = plot_visual_timeline.for_map(map_uuid)
+    out['ok'] = True
+    return jsonify(out)
 
 
 # @manual geo/plot-widget#stages, geo/map-widget#plot, geo/api-reference#listing-detail
@@ -1232,16 +1278,49 @@ def _build_plot_contents(plot_uuid):
 @login_required
 def api_plot_save():
     """생성 또는 수정. `unique_id` 가 있으면 수정."""
-    denied = _require_edit()
+    data = request.get_json(silent=True) or {}
+    denied = _require_edit(data.get('unique_id') if isinstance(data, dict) else None)
     if denied:
         return denied
 
-    data = request.get_json(silent=True) or {}
-    result, error = plot_io.save_plot(data)
+    # 새 구획·다른 자리로 옮기는 저장은 **저장될 자리**의 스코프도 본다 —
+    # `plot_io.save_plot` 이 묶인 사람으로 판정하므로 로그인한 사람으로 묶는다.
+    from aot.aot_flask.access import write_scope
+    try:
+        with write_scope.acting_as_current_user(tool='save_plot'):
+            result, error = plot_io.save_plot(data)
+    except write_scope.WriteScopeDenied:
+        return _scope_refused()
     if error:
         status = 404 if 'not found' in error.lower() else 400
         return jsonify({'ok': False, 'message': error}), status
     return jsonify({'ok': True, 'plot': result})
+
+
+@blueprint.route('/api/geo/plot/<string:plot_uuid>/layout-preview',
+                 methods=['POST'])
+@login_required
+def api_plot_layout_preview(plot_uuid):
+    """`visual` of one plot as it would be with an unsaved planting layout."""
+    denied = _require_edit()
+    if denied:
+        return denied
+    row = GeoPlot.query.filter_by(unique_id=plot_uuid).first()
+    if row is None:
+        return jsonify({'ok': False, 'message': 'plot not found'}), 404
+
+    from aot.space import plot_layout, plot_visual
+    from aot.utils.timekit import tz_scope
+    layout, error = plot_layout.clean(
+        (request.get_json(silent=True) or {}).get('layout'))
+    if error:
+        return jsonify({'ok': False, 'message': error}), 400
+    with tz_scope():
+        programs = {}
+        item = plot_context.to_dict(row, programs=programs)
+        visual = plot_visual.visual_for(
+            row, item, programs.get(row.program_uuid), layout=layout)
+    return jsonify({'ok': True, 'layout': layout, 'visual': visual})
 
 
 @blueprint.route('/api/geo/plot/zone-options', methods=['POST'])
@@ -1907,6 +1986,34 @@ def api_plot_split_preview():
 
 
 # @manual geo/plots#create, geo/design-tool#split, geo/api-reference#splitting-a-zone-into-plots
+def _save_split_strips(data, strips, shape, name_base):
+    """분할 조각을 구획으로 저장한다 -> (만든 것, 실패한 것)."""
+    created, errors = [], []
+    for strip in strips:
+        payload = {
+            'map_uuid': shape.geo_id,
+            'feature': {'type': 'Feature', 'properties': {},
+                        'geometry': strip['geometry']},
+            'kind': data.get('kind') or 'vegetation',
+            'subject': data.get('subject'),
+            'variety': data.get('variety'),
+            'started_on': data.get('started_on'),
+            'expected_end_on': data.get('expected_end_on'),
+            'color': data.get('color'),
+            'source_kind': 'copied',
+            'source_ref': shape.unique_id,
+        }
+        if name_base:
+            payload['name'] = '%s %d' % (name_base, strip['index'])
+        row, error = plot_io.save_plot(payload)
+        if error:
+            errors.append({'index': strip['index'], 'message': error})
+            continue
+        row.pop('feature', None)
+        created.append(row)
+    return created, errors
+
+
 @blueprint.route('/api/geo/plot/split-apply', methods=['POST'])
 @login_required
 def api_plot_split_apply():
@@ -1933,28 +2040,14 @@ def api_plot_split_apply():
 
     name_base = (data.get('name') or '').strip()
     created, errors = [], []
-    for strip in strips:
-        payload = {
-            'map_uuid': shape.geo_id,
-            'feature': {'type': 'Feature', 'properties': {},
-                        'geometry': strip['geometry']},
-            'kind': data.get('kind') or 'vegetation',
-            'subject': data.get('subject'),
-            'variety': data.get('variety'),
-            'started_on': data.get('started_on'),
-            'expected_end_on': data.get('expected_end_on'),
-            'color': data.get('color'),
-            'source_kind': 'copied',
-            'source_ref': shape.unique_id,
-        }
-        if name_base:
-            payload['name'] = '%s %d' % (name_base, strip['index'])
-        row, error = plot_io.save_plot(payload)
-        if error:
-            errors.append({'index': strip['index'], 'message': error})
-            continue
-        row.pop('feature', None)
-        created.append(row)
+    from aot.aot_flask.access import write_scope
+    try:
+        with write_scope.acting_as_current_user(tool='split_plot'):
+            # 조각은 모두 같은 지도에 생긴다 — 하나라도 만들기 전에 거부한다.
+            write_scope.enforce(('GeoMap', shape.geo_id))
+            created, errors = _save_split_strips(data, strips, shape, name_base)
+    except write_scope.WriteScopeDenied:
+        return _scope_refused()
 
     # 일부만 저장된 것을 성공으로 말하지 않는다 — 지도에는 몇 개만 뜨는데
     # 응답은 성공이면 사용자는 나머지가 어디 갔는지 알 방법이 없다.

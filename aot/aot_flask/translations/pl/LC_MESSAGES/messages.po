@@ -16665,7 +16665,7 @@ msgstr "ODT"
 
 #: aot_flask/templates/pages/geo/journal_view.html:317
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
 #: aot_flask/templates/pages/geo/journal_view.html:318
 msgid "JSON"
@@ -18818,6 +18818,9 @@ msgid ""
 "daemon restart is required to apply new settings. Restart the daemon by "
 "selecting Manage -> Restart Backend."
 msgstr ""
+"Częstotliwość próbkowania kontrolera demona AoT można zmienić poniżej. "
+"Zastosowanie nowych ustawień wymaga restartu demona. Zrestartuj demona, "
+"wybierając Zarządzaj -> Restartuj backend."
 
 #: aot_flask/templates/settings/group_detail.html:24
 msgid ""
@@ -21779,7 +21782,6 @@ msgstr ""
 "pierwsze wykonanie."
 
 #: config/__init__.py:634
-#, fuzzy
 msgid ""
 "A Sequence Trigger runs an ordered list of Actions one step at a time "
 "when activated. Actions can run individually or as groups that fire "
@@ -21789,10 +21791,12 @@ msgid ""
 "vent, wait, then turn on a fan."
 msgstr ""
 "Wyzwalacz sekwencji uruchamia uporządkowaną listę akcji krok po kroku po "
-"aktywacji. Dodaj akcje do sekwencji, a zostaną one wykonane od góry do "
-"dołu, z opcjonalnym opóźnieniem między krokami. Użyj tego do "
-"automatyzacji wieloetapowych procedur — na przykład otwórz wywietrznik, "
-"odczekaj, a następnie włącz wentylator."
+"aktywacji. Akcje mogą być wykonywane pojedynczo lub w grupach "
+"uruchamianych jednocześnie, czas trwania każdego kroku może być stałym "
+"opóźnieniem lub być sterowany na bieżąco pomiarem z wejścia, a kroki mogą"
+" się nakładać i działać według harmonogramu dla poszczególnych dni "
+"tygodnia. Użyj go do automatyzacji wieloetapowych procedur — na przykład "
+"otwórz wywietrznik, odczekaj, a następnie włącz wentylator."
 
 #: functions/AoT_VPD.py:50
 msgid "AoT VPD"
@@ -23748,6 +23752,10 @@ msgstr "Wilgotność liścia"
 #: inputs/ecowitt_mqtt.py:55
 msgid "Lightning Distance"
 msgstr "Odległość wyładowania atmosferycznego"
+
+#: inputs/ecowitt_mqtt.py:60
+msgid "Lightning Count"
+msgstr "Liczba wyładowań"
 
 #: inputs/ecowitt_mqtt.py:56
 msgid "Lightning Time"
@@ -30896,65 +30904,65 @@ msgid "AI tools changed. A connected AI app may need to reconnect to see the new
 msgstr "Narzędzia SI zostały zmienione. Połączona aplikacja SI może wymagać ponownego połączenia, aby zobaczyć nową listę narzędzi."
 
 msgid "Send Email"
-msgstr ""
+msgstr "Wyślij e-mail"
 
 msgid "Send Email with Photo"
-msgstr ""
+msgstr "Wyślij e-mail ze zdjęciem"
 
 msgid "Environment Control"
-msgstr ""
+msgstr "Sterowanie środowiskiem"
 
 msgid "Execute Python 3 Code"
-msgstr ""
+msgstr "Wykonaj kod Python 3"
 
 msgid "E-Mail Address"
-msgstr ""
+msgstr "Adres e-mail"
 
 msgid "Python 3 Code"
-msgstr ""
+msgstr "Kod Python 3"
 
 msgid "The code to execute"
-msgstr ""
+msgstr "Kod do wykonania"
 
 msgid "Select the Camera to take a photo with"
-msgstr ""
+msgstr "Wybierz kamerę do zrobienia zdjęcia"
 
 msgid "Daily Time Point"
-msgstr ""
+msgstr "Godzina dzienna"
 
 msgid "Daily Time Span"
-msgstr ""
+msgstr "Przedział dzienny"
 
 msgid "Run PWM Method"
-msgstr ""
+msgstr "Uruchom metodę PWM"
 
 msgid "Sunrise/Sunset"
-msgstr ""
+msgstr "Wschód/zachód słońca"
 
 msgid "Time-Based"
-msgstr ""
+msgstr "Oparte na czasie"
 
 msgid "Sine Wave"
-msgstr ""
+msgstr "Fala sinusoidalna"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "Krzywa Béziera"
 
 msgid "Multi-Point"
-msgstr ""
+msgstr "Wielopunktowy"
 
 msgid "PWM Slider"
-msgstr ""
+msgstr "Suwak PWM"
 
 msgid "E-mail recipient(s) (separate multiple addresses with commas)"
-msgstr ""
+msgstr "Odbiorcy e-maila (kilka adresów oddziel przecinkami)"
 
 msgid "E-mail recipient(s). Separate multiple with commas."
-msgstr ""
+msgstr "Odbiorcy e-maila. Kilku oddziel przecinkami."
 
 #, python-format
 msgid "%(day)s: period (%(period)ss) > window length (%(win_sec)ss) — cycle will be cut short"
-msgstr ""
+msgstr "%(day)s: okres (%(period)ss) > długość okna (%(win_sec)ss) — cykl zostanie skrócony"
 
 msgid "%(name)s Copy"
 msgstr "%(name)s kopia"
@@ -30993,442 +31001,442 @@ msgstr "Kiosk"
 
 #: outputs/on_off_chirpstack.py:225
 msgid "Always send command regardless of current state"
-msgstr ""
+msgstr "Zawsze wysyłaj polecenie niezależnie od bieżącego stanu"
 
 #: outputs/on_off_python.py:200 outputs/pwm_python.py:216
 msgid "Analyze your Python code with pylint when saving"
-msgstr ""
+msgstr "Analizuj kod Python za pomocą pylint przy zapisie"
 
 #: outputs/motor_stepper_bipolar_generic.py:119
 msgid "Choose when to pull the enable pin high to energize the motor."
-msgstr ""
+msgstr "Wybierz, kiedy ustawić stan wysoki na pinie włączającym, aby zasilić silnik."
 
 #: outputs/motor_stepper_bipolar_generic.py:130
 msgid "Choose whether the enable pin in pulled high (Enable) or low (Disable) when AoT shuts down."
-msgstr ""
+msgstr "Wybierz, czy pin włączający jest ustawiany w stan wysoki (Włącz) czy niski (Wyłącz) po zamknięciu AoT."
 
 #: outputs/pump_atlas_ezo_pmp.py:94 outputs/pump_gpio.py:131
 #: outputs/pump_grove_motor_driver_v1_0.py:140
 #: outputs/pump_grove_motor_driver_v1_3.py:141 outputs/pump_mcp23017.py:142
 #: outputs/pump_pcf8574.py:133
 msgid "Desired flow rate in ml/minute when Specify Flow Rate set"
-msgstr ""
+msgstr "Żądany przepływ w ml/minutę, gdy ustawiono Określ przepływ"
 
 #: outputs/pump_l298n.py:113 outputs/pump_l298n_pi5.py:109
 msgid "Enable the use of the Enable Pin"
-msgstr ""
+msgstr "Włącz użycie pinu włączającego"
 
 #: outputs/on_off_mqtt.py:186 outputs/on_off_mqtt_multi.py:158
 #: outputs/pwm_mqtt.py:144 outputs/value_mqtt.py:131
 msgid "Encrypt the connection with TLS (broker port is usually 8883). Required when the broker is reachable over the internet."
-msgstr ""
+msgstr "Szyfruj połączenie za pomocą TLS (port brokera to zwykle 8883). Wymagane, gdy broker jest dostępny z internetu."
 
 #: outputs/on_off_neopixel_rgb.py:86
 msgid "Enter the GPIO Pin connected to your device data wire (BCM numbering)."
-msgstr ""
+msgstr "Podaj pin GPIO podłączony do przewodu danych urządzenia (numeracja BCM)."
 
 #: outputs/on_off_chirpstack.py:126
 msgid "Enter the JWT token value (without Bearer prefix)"
-msgstr ""
+msgstr "Podaj wartość tokenu JWT (bez prefiksu Bearer)"
 
 #: outputs/on_off_chirpstack.py:232
 msgid "Execute trigger function when output switches at startup"
-msgstr ""
+msgstr "Wykonaj funkcję wyzwalacza, gdy wyjście przełącza się przy uruchomieniu"
 
 #: outputs/remote_output_on_off.py:115
 msgid "HTTP read timeout for ON/OFF commands. Must be longer than the slowest command on the remote host (e.g. if the remote command has time.sleep(15), set this to at least 20)."
-msgstr ""
+msgstr "Limit czasu odczytu HTTP dla poleceń WŁ./WYŁ. Musi być dłuższy niż najwolniejsze polecenie na zdalnym hoście (np. jeśli polecenie zdalne ma time.sleep(15), ustaw co najmniej 20)."
 
 #: outputs/on_off_chirpstack.py:118
 msgid "Host:port format (e.g., 127.0.0.1:8080) or http(s)://host:port"
-msgstr ""
+msgstr "Format host:port (np. 127.0.0.1:8080) lub http(s)://host:port"
 
 #: outputs/on_off_neopixel_rgb.py:93 outputs/on_off_neopixel_rgb_spi.py:85
 msgid "How many LEDs in the string?"
-msgstr ""
+msgstr "Ile diod LED ma taśma?"
 
 #: outputs/on_off_ecowitt.py:99 outputs/remote_output_on_off.py:108
 #: outputs/remote_output_pwm.py:131
 msgid "How often to query the state of the output"
-msgstr ""
+msgstr "Jak często odpytywać stan wyjścia"
 
 #: outputs/on_off_neopixel_rgb.py:136 outputs/on_off_neopixel_rgb_spi.py:128
 msgid "How the rainbow is displayed"
-msgstr ""
+msgstr "Jak wyświetlana jest tęcza"
 
 #: outputs/on_off_ecowitt.py:73
 msgid "ID of WFC01/WFC02/AC1100 (e.g., 11044)"
-msgstr ""
+msgstr "ID WFC01/WFC02/AC1100 (np. 11044)"
 
 #: outputs/value_dac_mcp4728.py:164 outputs/value_gp8xxx_iic_dual_dac.py:123
 msgid "If Specified Value is selected, set the shutdown state value"
-msgstr ""
+msgstr "Jeśli wybrano Wartość określoną, ustaw wartość stanu przy zamykaniu"
 
 #: outputs/value_dac_mcp4728.py:145 outputs/value_gp8xxx_iic_dual_dac.py:104
 msgid "If Specified Value is selected, set the start state value"
-msgstr ""
+msgstr "Jeśli wybrano Wartość określoną, ustaw wartość stanu przy uruchomieniu"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:131
 msgid "If Specified Value to apply when turned off"
-msgstr ""
+msgstr "Wartość określona stosowana po wyłączeniu"
 
 #: outputs/pump_l298n.py:149 outputs/pump_l298n_pi5.py:137
 msgid "If a pump, the measured flow rate (ml/min) at the set Duty Cycle"
-msgstr ""
+msgstr "W przypadku pompy: zmierzony przepływ (ml/min) przy ustawionym współczynniku wypełnienia"
 
 #: outputs/pwm_gpio.py:157 outputs/pwm_mqtt.py:231 outputs/pwm_pca9685.py:169
 #: outputs/pwm_python.py:294 outputs/pwm_rpi_gpio.py:144
 #: outputs/pwm_shell.py:124 outputs/remote_output_pwm.py:194
 msgid "Invert the value that is saved to the measurement database"
-msgstr ""
+msgstr "Odwróć wartość zapisywaną w bazie danych pomiarów"
 
 #: outputs/pwm_gpio.py:92 outputs/pwm_mqtt.py:186 outputs/pwm_pca9685.py:122
 #: outputs/pwm_python.py:249 outputs/pwm_rpi_gpio.py:90 outputs/pwm_shell.py:79
 #: outputs/remote_output_pwm.py:151
 msgid "Last Known Value"
-msgstr ""
+msgstr "Ostatnia znana wartość"
 
 #: outputs/on_off_ecowitt.py:65
 msgid "Local IP address of the Ecowitt hub (e.g., 192.168.1.100)"
-msgstr ""
+msgstr "Lokalny adres IP huba Ecowitt (np. 192.168.1.100)"
 
 #: outputs/on_off_chirpstack.py:190
 msgid "Log connection/enqueue/confirmation notices (INFO/WARNING) for this device. Errors are always logged. Leave off in production."
-msgstr ""
+msgstr "Rejestruj powiadomienia o połączeniu/kolejkowaniu/potwierdzeniu (INFO/WARNING) dla tego urządzenia. Błędy są zawsze rejestrowane. W produkcji zostaw wyłączone."
 
 #: outputs/on_off_mqtt_multi.py:77
 msgid "Number of channels. Save to add or remove channel rows."
-msgstr ""
+msgstr "Liczba kanałów. Zapisz, aby dodać lub usunąć wiersze kanałów."
 
 #: outputs/pwm_mqtt.py:136 outputs/value_mqtt.py:123
 msgid "Password for connecting to the server."
-msgstr ""
+msgstr "Hasło do połączenia z serwerem."
 
 #: outputs/on_off_mqtt.py:178 outputs/on_off_mqtt_multi.py:150
 #: inputs/ecowitt_mqtt.py:190 inputs/mqtt_paho.py:133 inputs/mqtt_paho_json.py:149
 msgid "Password for connecting to the server. Leave blank to disable."
-msgstr ""
+msgstr "Hasło do połączenia z serwerem. Zostaw puste, aby wyłączyć."
 
 #: outputs/on_off_mqtt.py:195 outputs/on_off_mqtt_multi.py:167
 #: outputs/pwm_mqtt.py:153 outputs/value_mqtt.py:140
 #: inputs/mqtt_paho.py:114 inputs/mqtt_paho_json.py:130
 msgid "Path to the CA certificate file that signed the broker certificate. Leave blank to use the system CA store (for brokers with a publicly-trusted certificate, e.g. Let's Encrypt)."
-msgstr ""
+msgstr "Ścieżka do pliku certyfikatu CA, który podpisał certyfikat brokera. Zostaw puste, aby użyć systemowego magazynu CA (dla brokerów z publicznie zaufanym certyfikatem, np. Let's Encrypt)."
 
 #: outputs/pwm_python.py:232
 msgid "Python code to execute to set the PWM duty cycle (%)"
-msgstr ""
+msgstr "Kod Python wykonywany w celu ustawienia współczynnika wypełnienia PWM (%)"
 
 #: outputs/potentiometer_ds3502.py:68
 msgid "Round direction to the nearest step value"
-msgstr ""
+msgstr "Zaokrąglij kierunek do najbliższej wartości kroku"
 
 #: outputs/pwm_mqtt.py:176
 msgid "Round the payload value to an integer."
-msgstr ""
+msgstr "Zaokrąglij wartość ładunku do liczby całkowitej."
 
 #: outputs/on_off_sequent_8_relay_hat.py:78
 msgid "Select the board stack number when multiple boards are used"
-msgstr ""
+msgstr "Wybierz numer stosu płytek, gdy używanych jest wiele płytek"
 
 #: outputs/value_dac_mcp4728.py:126
 msgid "Select the channel Gain"
-msgstr ""
+msgstr "Wybierz wzmocnienie kanału"
 
 #: outputs/value_dac_mcp4728.py:115
 msgid "Select the channel VREF"
-msgstr ""
+msgstr "Wybierz VREF kanału"
 
 #: outputs/value_dac_mcp4728.py:156 outputs/value_gp8xxx_iic_dual_dac.py:115
 msgid "Select the channel shutdown state"
-msgstr ""
+msgstr "Wybierz stan kanału przy zamykaniu"
 
 #: outputs/value_dac_mcp4728.py:137 outputs/value_gp8xxx_iic_dual_dac.py:96
 msgid "Select the channel start state"
-msgstr ""
+msgstr "Wybierz stan kanału przy uruchomieniu"
 
 #: outputs/on_off_chirpstack.py:161
 msgid "Select the payload encoding format"
-msgstr ""
+msgstr "Wybierz format kodowania ładunku"
 
 #: outputs/value_gp8xxx_iic_dual_dac.py:82
 msgid "Select your GP8XXX device"
-msgstr ""
+msgstr "Wybierz swoje urządzenie GP8XXX"
 
 #: outputs/on_off_chirpstack.py:150
 msgid "Send command as confirmed (await acknowledgment)"
-msgstr ""
+msgstr "Wyślij polecenie jako potwierdzane (czekaj na potwierdzenie)"
 
 #: outputs/on_off_mqtt.py:162 outputs/on_off_mqtt_multi.py:134
 #: outputs/pwm_mqtt.py:120 outputs/value_mqtt.py:107
 #: inputs/ecowitt_mqtt.py:165 inputs/mqtt_paho.py:97 inputs/mqtt_paho_json.py:112
 msgid "Send login credentials"
-msgstr ""
+msgstr "Wyślij dane logowania"
 
 #: outputs/value_dac_mcp4728.py:93
 msgid "Set the VREF voltage"
-msgstr ""
+msgstr "Ustaw napięcie VREF"
 
 #: outputs/on_off_mqtt_multi.py:235
 msgid "Set the channel state when AoT starts"
-msgstr ""
+msgstr "Ustaw stan kanału po uruchomieniu AoT"
 
 #: outputs/on_off_mcp23017.py:92 outputs/on_off_pcf8574.py:89
 #: outputs/on_off_pcf8575.py:89 outputs/on_off_sequent_8_relay_hat.py:111
 #: outputs/on_off_sparkfun_board_4_relays.py:92 outputs/on_off_xl9535.py:89
 msgid "Set the state of the GPIO when AoT shuts down"
-msgstr ""
+msgstr "Ustaw stan GPIO po zamknięciu AoT"
 
 #: outputs/on_off_mcp23017.py:81 outputs/on_off_pcf8574.py:78
 #: outputs/on_off_pcf8575.py:78 outputs/on_off_sequent_8_relay_hat.py:100
 #: outputs/on_off_sparkfun_board_4_relays.py:81 outputs/on_off_xl9535.py:78
 msgid "Set the state of the GPIO when AoT starts"
-msgstr ""
+msgstr "Ustaw stan GPIO po uruchomieniu AoT"
 
 #: outputs/on_off_grove_multichannel_relay.py:153
 msgid "Set the state of the relay when AoT shuts down"
-msgstr ""
+msgstr "Ustaw stan przekaźnika po zamknięciu AoT"
 
 #: outputs/on_off_grove_multichannel_relay.py:142
 msgid "Set the state of the relay when AoT starts"
-msgstr ""
+msgstr "Ustaw stan przekaźnika po uruchomieniu AoT"
 
 #: outputs/on_off_52pi_4ch.py:114
 msgid "Set the state of the relay when aot shuts down"
-msgstr ""
+msgstr "Ustaw stan przekaźnika po zamknięciu AoT"
 
 #: outputs/on_off_52pi_4ch.py:103
 msgid "Set the state of the relay when aot starts"
-msgstr ""
+msgstr "Ustaw stan przekaźnika po uruchomieniu AoT"
 
 #: outputs/on_off_chirpstack.py:218
 msgid "State to apply when AoT shuts down"
-msgstr ""
+msgstr "Stan stosowany po zamknięciu AoT"
 
 #: outputs/on_off_chirpstack.py:206
 msgid "State to apply when AoT starts"
-msgstr ""
+msgstr "Stan stosowany po uruchomieniu AoT"
 
 #: outputs/on_off_neopixel_rgb.py:111 outputs/on_off_neopixel_rgb_spi.py:103
 msgid "The Color when turning on in Single Color Mode, RGB format (red, green, blue), 0 - 255 each."
-msgstr ""
+msgstr "Kolor po włączeniu w trybie jednego koloru, format RGB (czerwony, zielony, niebieski), każdy 0 - 255."
 
 #: outputs/pump_l298n.py:122 outputs/pump_l298n_pi5.py:118
 msgid "The Enable pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "Pin włączający kontrolera (numeracja BCM)"
 
 #: outputs/motor_stepper_bipolar_generic.py:87
 msgid "The Full Step Delay of the controller"
-msgstr ""
+msgstr "Opóźnienie pełnego kroku kontrolera"
 
 #: outputs/pwm_gpio.py:143
 msgid "The Herts to output the PWM signal (0 - 70,000)"
-msgstr ""
+msgstr "Herce, z jakimi wyprowadzany jest sygnał PWM (0 - 70 000)"
 
 #: outputs/pwm_pca9685.py:102
 msgid "The Herts to output the PWM signal (40 - 1600)"
-msgstr ""
+msgstr "Herce, z jakimi wyprowadzany jest sygnał PWM (40 - 1600)"
 
 #: outputs/pwm_rpi_gpio.py:130
 msgid "The Hertz to output the PWM signal"
-msgstr ""
+msgstr "Herce, z jakimi wyprowadzany jest sygnał PWM"
 
 #: outputs/pump_l298n.py:97 outputs/pump_l298n_pi5.py:93
 msgid "The Input Pin 1 of the controller (BCM numbering)"
-msgstr ""
+msgstr "Pin wejściowy 1 kontrolera (numeracja BCM)"
 
 #: outputs/pump_l298n.py:106 outputs/pump_l298n_pi5.py:102
 msgid "The Input Pin 2 of the controller (BCM numbering)"
-msgstr ""
+msgstr "Pin wejściowy 2 kontrolera (numeracja BCM)"
 
 #: outputs/on_off_mqtt_multi.py:109
 msgid "The MQTT topic to subscribe to for confirming each channel's operating state. Leave blank to disable status feedback."
-msgstr ""
+msgstr "Temat MQTT subskrybowany w celu potwierdzenia stanu pracy każdego kanału. Zostaw puste, aby wyłączyć sprzężenie zwrotne stanu."
 
 #: outputs/on_off_mqtt_multi.py:101
 msgid "The MQTT topic used to publish on/off commands (control direction)."
-msgstr ""
+msgstr "Temat MQTT używany do publikowania poleceń włącz/wyłącz (kierunek sterowania)."
 
 #: outputs/remote_output_on_off.py:125 outputs/remote_output_pwm.py:141
 msgid "The Remote AoT Output to control"
-msgstr ""
+msgstr "Zdalne wyjście AoT do sterowania"
 
 #: outputs/motor_stepper_uln2003.py:109
 msgid "The Step Delay of the controller"
-msgstr ""
+msgstr "Opóźnienie kroku kontrolera"
 
 #: outputs/motor_stepper_bipolar_generic.py:150
 #: outputs/motor_stepper_uln2003.py:126
 msgid "The Step Resolution of the controller"
-msgstr ""
+msgstr "Rozdzielczość kroku kontrolera"
 
 #: outputs/motor_stepper_bipolar_generic.py:79
 msgid "The Step pin of the controller (BCM numbering)"
-msgstr ""
+msgstr "Pin kroku kontrolera (numeracja BCM)"
 
 #: outputs/pump_atlas_ezo_pmp.py:139
 msgid "The actual volume (ml) that was dispensed"
-msgstr ""
+msgstr "Rzeczywista objętość (ml), która została wydozowana"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:98
 msgid "The brightness to set, in percent (0 - 100)"
-msgstr ""
+msgstr "Jasność do ustawienia, w procentach (0 - 100)"
 
 #: outputs/on_off_neopixel_rgb_spi.py:69
 msgid "The color (e.g 10, 0 0)"
-msgstr ""
+msgstr "Kolor (np. 10, 0 0)"
 
 #: outputs/on_off_neopixel_rgb.py:69
 msgid "The color (e.g 10, 0, 0)"
-msgstr ""
+msgstr "Kolor (np. 10, 0, 0)"
 
 #: outputs/on_off_neopixel_rgb.py:104 outputs/on_off_neopixel_rgb_spi.py:96
 msgid "The color mode when turned on"
-msgstr ""
+msgstr "Tryb koloru po włączeniu"
 
 #: outputs/output_spacer.py:27
 msgid "The color of the name text"
-msgstr ""
+msgstr "Kolor tekstu nazwy"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:167
 msgid "The color temperature to set, in degrees Kelvin"
-msgstr ""
+msgstr "Temperatura barwowa do ustawienia, w kelwinach"
 
 #: outputs/on_off_virtual_multi.py:65 outputs/on_off_virtual_single.py:66
 msgid "The current draw of the virtual device"
-msgstr ""
+msgstr "Pobór prądu urządzenia wirtualnego"
 
 #: outputs/pump_l298n.py:141 outputs/pump_l298n_pi5.py:129
 msgid "The direction to turn the motor"
-msgstr ""
+msgstr "Kierunek obrotu silnika"
 
 #: outputs/pump_l298n.py:130
 msgid "The duty cycle to apply to the Enable Pin (percent, 1 - 100)"
-msgstr ""
+msgstr "Współczynnik wypełnienia stosowany na pinie włączającym (procent, 1 - 100)"
 
 #: outputs/pwm_gpio.py:64 outputs/pwm_mqtt.py:63 outputs/pwm_python.py:200
 #: outputs/pwm_rpi_gpio.py:62 outputs/remote_output_pwm.py:62
 msgid "The duty cycle to set"
-msgstr ""
+msgstr "Współczynnik wypełnienia do ustawienia"
 
 #: outputs/remote_output_pwm.py:180
 msgid "The duty cycle to set at shutdown, if enabled"
-msgstr ""
+msgstr "Współczynnik wypełnienia ustawiany przy zamykaniu, jeśli włączono"
 
 #: outputs/remote_output_pwm.py:161
 msgid "The duty cycle to set at startup, if enabled"
-msgstr ""
+msgstr "Współczynnik wypełnienia ustawiany przy uruchomieniu, jeśli włączono"
 
 #: outputs/pump_gpio.py:104 outputs/pump_grove_motor_driver_v1_0.py:148
 #: outputs/pump_grove_motor_driver_v1_3.py:149 outputs/pump_mcp23017.py:115
 #: outputs/pump_pcf8574.py:106
 msgid "The fastest rate that the pump can dispense (ml/min)"
-msgstr ""
+msgstr "Najwyższa szybkość, z jaką pompa może dozować (ml/min)"
 
 #: outputs/on_off_mqtt.py:60 outputs/on_off_mqtt_multi.py:85
 #: outputs/pwm_mqtt.py:80 outputs/value_mqtt.py:59
 msgid "The hostname of the MQTT server"
-msgstr ""
+msgstr "Nazwa hosta serwera MQTT"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:91 outputs/on_off_kasa_rgb_bulbs.py:114
 #: outputs/on_off_kasa_rgb_bulbs.py:137 outputs/on_off_kasa_rgb_bulbs.py:160
 #: outputs/on_off_kasa_rgb_bulbs.py:183
 msgid "The hsv transition period"
-msgstr ""
+msgstr "Okres przejścia HSV"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:121
 msgid "The hue to set, in degrees (0 - 360)"
-msgstr ""
+msgstr "Barwa do ustawienia, w stopniach (0 - 360)"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:190
 msgid "The hue, saturation, brightness to set, e.g. \"200, 20, 50\""
-msgstr ""
+msgstr "Barwa, nasycenie i jasność do ustawienia, np. „200, 20, 50”"
 
 #: outputs/on_off_mqtt.py:85 outputs/on_off_mqtt_multi.py:119
 #: outputs/pwm_mqtt.py:105 outputs/value_mqtt.py:84
 msgid "The keepalive timeout value for the client. Set to 0 to disable."
-msgstr ""
+msgstr "Wartość limitu czasu keepalive dla klienta. Ustaw 0, aby wyłączyć."
 
 #: outputs/on_off_neopixel_rgb.py:125 outputs/on_off_neopixel_rgb_spi.py:117
 msgid "The maximum brightness of LEDs in Rainbow Mode (1 - 255)"
-msgstr ""
+msgstr "Maksymalna jasność diod LED w trybie tęczy (1 - 255)"
 
 #: outputs/pump_gpio.py:112 outputs/pump_mcp23017.py:123
 #: outputs/pump_pcf8574.py:114
 msgid "The minimum duration the pump should be turned on for every 60 second period"
-msgstr ""
+msgstr "Minimalny czas, przez jaki pompa jest włączona w każdym okresie 60 sekund"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:156
 msgid "The minimum duration the pump turns on for every 60 second period (only used for Specify Flow Rate mode)."
-msgstr ""
+msgstr "Minimalny czas, przez jaki pompa jest włączona w każdym okresie 60 sekund (używane tylko w trybie Określ przepływ)."
 
 #: outputs/pump_grove_motor_driver_v1_0.py:121
 #: outputs/pump_grove_motor_driver_v1_3.py:122
 msgid "The motor output that determines the speed"
-msgstr ""
+msgstr "Wyjście silnika, które określa prędkość"
 
 #: outputs/pump_grove_motor_driver_v1_0.py:171
 msgid "The new I2C to set the sensor to"
-msgstr ""
+msgstr "Nowy adres I2C do ustawienia w czujniku"
 
 #: outputs/on_off_mqtt_multi.py:205
 msgid "The payload published to the Control Topic to turn this channel OFF."
-msgstr ""
+msgstr "Ładunek publikowany w temacie sterującym, aby WYŁĄCZYĆ ten kanał."
 
 #: outputs/on_off_mqtt_multi.py:197
 msgid "The payload published to the Control Topic to turn this channel ON."
-msgstr ""
+msgstr "Ładunek publikowany w temacie sterującym, aby WŁĄCZYĆ ten kanał."
 
 #: outputs/on_off_mqtt.py:109
 msgid "The payload to send when turned off"
-msgstr ""
+msgstr "Ładunek wysyłany po wyłączeniu"
 
 #: outputs/on_off_mqtt.py:101
 msgid "The payload to send when turned on"
-msgstr ""
+msgstr "Ładunek wysyłany po włączeniu"
 
 #: outputs/on_off_kasa_hs300.py:79 outputs/on_off_kasa_kp303.py:79
 msgid "The period between checking if connected and output states."
-msgstr ""
+msgstr "Okres między sprawdzaniami stanów połączenia i wyjścia."
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:83 outputs/on_off_kasa_kp303_0_4_2.py:83
 #: outputs/on_off_kasa_plugs.py:84 outputs/on_off_kasa_rgb_bulbs.py:249
 msgid "The period between checking if connected and output states. 0 disables."
-msgstr ""
+msgstr "Okres między sprawdzaniami stanów połączenia i wyjścia. 0 wyłącza."
 
 #: outputs/motor_stepper_uln2003.py:74
 msgid "The pin (BCM numbering) connected to IN1 of the ULN2003"
-msgstr ""
+msgstr "Pin (numeracja BCM) podłączony do IN1 ULN2003"
 
 #: outputs/motor_stepper_uln2003.py:83
 msgid "The pin (BCM numbering) connected to IN2 of the ULN2003"
-msgstr ""
+msgstr "Pin (numeracja BCM) podłączony do IN2 ULN2003"
 
 #: outputs/motor_stepper_uln2003.py:92
 msgid "The pin (BCM numbering) connected to IN3 of the ULN2003"
-msgstr ""
+msgstr "Pin (numeracja BCM) podłączony do IN3 ULN2003"
 
 #: outputs/motor_stepper_uln2003.py:101
 msgid "The pin (BCM numbering) connected to IN4 of the ULN2003"
-msgstr ""
+msgstr "Pin (numeracja BCM) podłączony do IN4 ULN2003"
 
 #: outputs/on_off_mqtt.py:68 outputs/on_off_mqtt_multi.py:93
 #: outputs/pwm_mqtt.py:88 outputs/value_mqtt.py:67
 msgid "The port of the MQTT server"
-msgstr ""
+msgstr "Port serwera MQTT"
 
 #: outputs/on_off_kasa_hs300_0_4_2.py:92 outputs/on_off_kasa_kp303_0_4_2.py:92
 #: outputs/on_off_kasa_plugs.py:93 outputs/on_off_kasa_rgb_bulbs.py:258
 msgid "The port to start the asyncio RPC server. Must be unique from other Kasa Outputs."
-msgstr ""
+msgstr "Port, na którym uruchamiany jest serwer RPC asyncio. Musi być inny niż w innych wyjściach Kasa."
 
 #: outputs/on_off_kasa_rgb_bulbs.py:144
 msgid "The saturation to set, in percent (0 - 100)"
-msgstr ""
+msgstr "Nasycenie do ustawienia, w procentach (0 - 100)"
 
 #: outputs/on_off_neopixel_rgb.py:118 outputs/on_off_neopixel_rgb_spi.py:110
 msgid "The speed to change colors in Rainbow Mode"
-msgstr ""
+msgstr "Szybkość zmiany kolorów w trybie tęczy"
 
 #: outputs/on_off_52pi_4ch.py:125 outputs/on_off_gpio.py:92
 #: outputs/on_off_grove_multichannel_relay.py:164
@@ -31438,48 +31446,48 @@ msgstr ""
 #: outputs/on_off_sparkfun_board_4_relays.py:103 outputs/on_off_xl9535.py:100
 #: outputs/pump_gpio.py:96
 msgid "The state of the GPIO that corresponds to an On state"
-msgstr ""
+msgstr "Stan GPIO odpowiadający stanowi Wł."
 
 #: outputs/pump_mcp23017.py:107 outputs/pump_pcf8574.py:98
 msgid "The state of the output channel that corresponds to the pump being on"
-msgstr ""
+msgstr "Stan kanału wyjściowego odpowiadający włączonej pompie"
 
 #: outputs/on_off_mqtt.py:76 outputs/pwm_mqtt.py:96 outputs/value_mqtt.py:75
 msgid "The topic to publish with"
-msgstr ""
+msgstr "Temat, w którym publikować"
 
 #: outputs/on_off_kasa_rgb_bulbs.py:206 outputs/on_off_kasa_rgb_bulbs.py:222
 msgid "The transition period"
-msgstr ""
+msgstr "Okres przejścia"
 
 #: outputs/value_mqtt.py:100
 msgid "The value to send when an Off command is given"
-msgstr ""
+msgstr "Wartość wysyłana po poleceniu Wyłącz"
 
 #: outputs/pump_atlas_ezo_pmp.py:124
 msgid "The volume (ml) that is instructed to be dispensed"
-msgstr ""
+msgstr "Objętość (ml), którą polecono wydozować"
 
 #: outputs/pump_gpio.py:71 outputs/pump_mcp23017.py:83
 #: outputs/pump_pcf8574.py:82
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately."
-msgstr ""
+msgstr "Aby dokładnie dozować określone objętości, poniższe opcje muszą być prawidłowo ustawione. Aby określić wydajność pompy, najpierw odpowietrz przewód płynu. Następnie włącz pompę na 60 sekund i zbierz wydozowany płyn. Na koniec zmierz ilość wydozowanego płynu i wpisz ją w ml w polu Najwyższa szybkość (ml/min). Pompa powinna być teraz skalibrowana do dokładnego dozowania objętości."
 
 #: outputs/pump_grove_motor_driver_v1_0.py:95
 #: outputs/pump_grove_motor_driver_v1_3.py:96
 msgid "To accurately dispense specific volumes, the following options need to be correctly set. To determine the flow rate of your pump, first purge the fluid line to remove air. Next, turn the pump on for 60 seconds and collect the fluid that's dispensed. Last, measure and enter the amount of fluid that was dispensed, in ml, into the Fastest Rate (ml/min) field. Your pump should now be calibrated to dispense volumes accurately. Since Peristaltic Pump Output controllers are capable of accepting multiple different dispersal value types, Default Dispersal Method must be set in order to specify whether the peristaltic pump should output for a duration or a specific volume when other controllers (such as PID controllers) send a value instructing it to dispense."
-msgstr ""
+msgstr "Aby dokładnie dozować określone objętości, poniższe opcje muszą być prawidłowo ustawione. Aby określić wydajność pompy, najpierw odpowietrz przewód płynu. Następnie włącz pompę na 60 sekund i zbierz wydozowany płyn. Na koniec zmierz ilość wydozowanego płynu i wpisz ją w ml w polu Najwyższa szybkość (ml/min). Pompa powinna być teraz skalibrowana do dokładnego dozowania objętości. Ponieważ kontrolery wyjścia pompy perystaltycznej mogą przyjmować różne rodzaje wartości dozowania, należy ustawić domyślną metodę dozowania, aby określić, czy pompa perystaltyczna ma pracować przez określony czas, czy dozować określoną objętość, gdy inne kontrolery (np. kontrolery PID) wysyłają wartość nakazującą dozowanie."
 
 #: outputs/on_off_mqtt.py:93 outputs/on_off_mqtt_multi.py:127
 #: outputs/pwm_mqtt.py:113 outputs/value_mqtt.py:92
 msgid "Unique client ID for connecting to the MQTT server"
-msgstr ""
+msgstr "Unikalne ID klienta do połączenia z serwerem MQTT"
 
 #: outputs/on_off_mqtt.py:205 outputs/on_off_mqtt_multi.py:177
 #: outputs/pwm_mqtt.py:163 outputs/value_mqtt.py:150
 #: inputs/ecowitt_mqtt.py:198 inputs/mqtt_paho.py:141 inputs/mqtt_paho_json.py:157
 msgid "Use websockets to connect to the server."
-msgstr ""
+msgstr "Użyj WebSocketów do połączenia z serwerem."
 
 #: outputs/pwm_gpio.py:91 outputs/pwm_gpio.py:112 outputs/pwm_mqtt.py:185
 #: outputs/pwm_mqtt.py:206 outputs/pwm_pca9685.py:121
@@ -31488,112 +31496,112 @@ msgstr ""
 #: outputs/pwm_rpi_gpio.py:110 outputs/pwm_shell.py:78 outputs/pwm_shell.py:99
 #: outputs/remote_output_pwm.py:150 outputs/remote_output_pwm.py:170
 msgid "User Set Value"
-msgstr ""
+msgstr "Wartość ustawiona przez użytkownika"
 
 #: outputs/on_off_mqtt_multi.py:222
 msgid "When this exact value is received on the Status Topic, the channel is marked OFF. Leave blank to disable OFF detection for this channel."
-msgstr ""
+msgstr "Gdy dokładnie ta wartość zostanie odebrana w temacie stanu, kanał jest oznaczany jako WYŁ. Zostaw puste, aby wyłączyć wykrywanie WYŁ. dla tego kanału."
 
 #: outputs/on_off_mqtt_multi.py:213
 msgid "When this exact value is received on the Status Topic, the channel is marked ON. Leave blank to disable ON detection for this channel."
-msgstr ""
+msgstr "Gdy dokładnie ta wartość zostanie odebrana w temacie stanu, kanał jest oznaczany jako WŁ. Zostaw puste, aby wyłączyć wykrywanie WŁ. dla tego kanału."
 
 #: outputs/on_off_ecowitt.py:92
 msgid "When turning on, open valve to this percent (0-100)"
-msgstr ""
+msgstr "Po włączeniu otwórz zawór do tego procentu (0-100)"
 
 #: outputs/on_off_neopixel_rgb.py:62 outputs/on_off_neopixel_rgb_spi.py:62
 msgid "Which LED in the strip to change"
-msgstr ""
+msgstr "Którą diodę LED w taśmie zmienić"
 
 #: outputs/on_off_chirpstack.py:169
 msgid "e.g., 010110 (Hex) or JSON string"
-msgstr ""
+msgstr "np. 010110 (hex) lub ciąg JSON"
 
 #: outputs/on_off_chirpstack.py:177
 msgid "e.g., 010210 (Hex) or JSON string"
-msgstr ""
+msgstr "np. 010210 (hex) lub ciąg JSON"
 
 
 #: aot_flask/templates/modals/geo_settings_modal.html:171
 msgid "Max Site Polygons"
-msgstr ""
+msgstr "Maks. wielokątów terenów"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:172
 msgid "Max Zone Polygons"
-msgstr ""
+msgstr "Maks. wielokątów stref"
 
 #: aot_flask/templates/modals/geo_settings_modal.html:173
 msgid "Max Device Polygons"
-msgstr ""
+msgstr "Maks. wielokątów urządzeń"
 
 #: inputs/ecowitt_mqtt.py:140 inputs/mqtt_paho_json.py:87
 msgid "Topic"
-msgstr ""
+msgstr "Temat"
 
 #: inputs/ecowitt_mqtt.py:141 inputs/mqtt_paho_json.py:88
 msgid "The topic to subscribe to"
-msgstr ""
+msgstr "Temat do subskrypcji"
 
 #: inputs/ecowitt_mqtt.py:158 inputs/mqtt_paho.py:90 inputs/mqtt_paho_json.py:105
 msgid "Unique client ID for connecting to the server"
-msgstr ""
+msgstr "Unikalne ID klienta do połączenia z serwerem"
 
 #: inputs/ecowitt_mqtt.py:164 inputs/mqtt_paho.py:96 inputs/mqtt_paho_json.py:111
 msgid "Use Login"
-msgstr ""
+msgstr "Użyj logowania"
 
 #: inputs/ecowitt_mqtt.py:171 inputs/mqtt_paho.py:103 inputs/mqtt_paho_json.py:118
 msgid "Use TLS"
-msgstr ""
+msgstr "Użyj TLS"
 
 #: inputs/ecowitt_mqtt.py:174 inputs/mqtt_paho.py:106 inputs/mqtt_paho_json.py:122
 msgid "Encrypt the connection to the broker with TLS"
-msgstr ""
+msgstr "Szyfruj połączenie z brokerem za pomocą TLS"
 
 #: inputs/ecowitt_mqtt.py:197 inputs/mqtt_paho.py:140 inputs/mqtt_paho_json.py:156
 msgid "Use Websockets"
-msgstr ""
+msgstr "Użyj WebSocketów"
 
 #: inputs/ecowitt_mqtt.py:216 inputs/mqtt_paho_json.py:175
 msgid "JMESPATH Expression"
-msgstr ""
+msgstr "Wyrażenie JMESPath"
 
 #: inputs/ecowitt_mqtt.py:217 inputs/mqtt_paho_json.py:176
 msgid "JMESPATH expression to find value in JSON response"
-msgstr ""
+msgstr "Wyrażenie JMESPath do znalezienia wartości w odpowiedzi JSON"
 
 #: inputs/mqtt_paho.py:159
 msgid "Subscription Topic"
-msgstr ""
+msgstr "Temat subskrypcji"
 
 #: inputs/mqtt_paho.py:160
 msgid "The MQTT topic to subscribe to"
-msgstr ""
+msgstr "Temat MQTT do subskrypcji"
 
 #: outputs/on_off_gpio.py:88
 msgid "HIGH"
-msgstr ""
+msgstr "WYSOKI"
 
 #: outputs/on_off_gpio.py:89
 msgid "LOW"
-msgstr ""
+msgstr "NISKI"
 
 #: aot_flask/utils/utils_input.py
 msgid "All measurements must have a name and unit/measurement set"
-msgstr ""
+msgstr "Wszystkie pomiary muszą mieć nazwę i jednostkę/wielkość"
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller and is running in the background."
-msgstr ""
+msgstr "Polecenie wysłano do kontrolera {controller} i jest wykonywane w tle."
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller."
-msgstr ""
+msgstr "Polecenie wysłano do kontrolera {controller}."
 
 #: aot_flask/utils/utils_general.py
 msgid "Command sent to {controller} Controller. Returned: {returned}"
-msgstr ""
+msgstr "Polecenie wysłano do kontrolera {controller}. Zwrócono: {returned}"
 
 msgid "Current position"
 msgstr "Bieżąca pozycja"
@@ -31606,339 +31614,339 @@ msgstr "Wielonawowa"
 
 #: aot/ai/services/intent_resolver.py
 msgid "valves"
-msgstr ""
+msgstr "zawory"
 
 #: aot/ai/services/intent_resolver.py
 msgid "pumps"
-msgstr ""
+msgstr "pompy"
 
 #: aot/ai/services/intent_resolver.py
 msgid "motors"
-msgstr ""
+msgstr "silniki"
 
 #: aot/ai/services/intent_resolver.py
 msgid "lights"
-msgstr ""
+msgstr "światła"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "New Camera"
-msgstr ""
+msgstr "Nowa kamera"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error adding camera"
-msgstr ""
+msgstr "Błąd dodawania kamery"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error updating camera"
-msgstr ""
+msgstr "Błąd aktualizacji kamery"
 
 #: aot/aot_flask/utils/utils_camera.py
 msgid "Error deleting camera"
-msgstr ""
+msgstr "Błąd usuwania kamery"
 
 #: aot/aot_flask/utils/utils_function.py
 msgid "Execute All"
-msgstr ""
+msgstr "Wykonaj wszystko"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Humidify"
-msgstr ""
+msgstr "Nawilż"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Dehumidify"
-msgstr ""
+msgstr "Osusz"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Enrichment"
-msgstr ""
+msgstr "Wzbogacanie CO2"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Conservation"
-msgstr ""
+msgstr "Utrzymanie"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Emergency"
-msgstr ""
+msgstr "Stan awaryjny"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Partial Control"
-msgstr ""
+msgstr "Sterowanie częściowe"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Natural Ventilation"
-msgstr ""
+msgstr "Wentylacja naturalna"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Target Unattainable"
-msgstr ""
+msgstr "Cel nieosiągalny"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Fogger"
-msgstr ""
+msgstr "Zamgławiacz"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "CO2 Injector"
-msgstr ""
+msgstr "Iniektor CO2"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Water (VPD)"
-msgstr ""
+msgstr "Woda (VPD)"
 
 #: aot/aot_flask/utils/utils_function_status.py
 msgid "Light Level"
-msgstr ""
+msgstr "Poziom światła"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Required"
-msgstr ""
+msgstr "Wymagane"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start date/time, end date/time, start setpoint"
-msgstr ""
+msgstr "Data/godzina rozpoczęcia, data/godzina zakończenia, początkowa wartość zadana"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Invalid Date/Time format"
-msgstr ""
+msgstr "Nieprawidłowy format daty/godziny"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "YYYY/MM/DD HH:MM:SS"
-msgstr ""
+msgstr "RRRR/MM/DD GG:MM:SS"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Start time, end time, start setpoint"
-msgstr ""
+msgstr "Godzina rozpoczęcia, godzina zakończenia, początkowa wartość zadana"
 
 #: aot/aot_flask/utils/utils_method.py
 msgid "Duration must be positive"
-msgstr ""
+msgstr "Czas trwania musi być dodatni"
 
 #: aot/inputs_gis/gis_sentinelhub.py
 msgid "index"
-msgstr ""
+msgstr "indeks"
 
 #: aot/utils/calendar_event_format.py
 msgid "Setting"
-msgstr ""
+msgstr "Ustawienie"
 
 #: aot/utils/log_reader.py
 msgid "Daemon"
-msgstr ""
+msgstr "Demon"
 
 #: aot/utils/log_reader.py
 msgid "Daemon (PID settings)"
-msgstr ""
+msgstr "Demon (ustawienia PID)"
 
 #: aot/utils/log_reader.py
 msgid "Daemon keepup"
-msgstr ""
+msgstr "Nadzór demona"
 
 #: aot/utils/log_reader.py
 msgid "Web app"
-msgstr ""
+msgstr "Aplikacja WWW"
 
 #: aot/utils/log_reader.py
 msgid "Web login"
-msgstr ""
+msgstr "Logowanie WWW"
 
 #: aot/utils/log_reader.py
 msgid "Web access"
-msgstr ""
+msgstr "Dostęp WWW"
 
 #: aot/utils/log_reader.py
 msgid "Web error"
-msgstr ""
+msgstr "Błąd WWW"
 
 #: aot/utils/log_reader.py
 msgid "Web"
-msgstr ""
+msgstr "WWW"
 
 #: aot/utils/log_reader.py
 msgid "Nginx"
-msgstr ""
+msgstr "Nginx"
 
 #: aot/utils/log_reader.py
 msgid "Import settings"
-msgstr ""
+msgstr "Importuj ustawienia"
 
 #: aot/utils/log_reader.py
 msgid "AoT restore"
-msgstr ""
+msgstr "Przywracanie AoT"
 
 #: aot/utils/log_reader.py
 msgid "AoT upgrade"
-msgstr ""
+msgstr "Aktualizacja AoT"
 
 #: aot/utils/log_reader.py
 msgid "Unknown log source"
-msgstr ""
+msgstr "Nieznane źródło dziennika"
 
 #: aot/utils/log_reader.py
 msgid "Timed out reading this log source"
-msgstr ""
+msgstr "Przekroczono czas odczytu tego źródła dziennika"
 
 #: aot/services/device_references.py
 msgid "%(kind)s '%(name)s'"
-msgstr ""
+msgstr "%(kind)s „%(name)s”"
 
 #: aot/services/device_references.py
 msgid "%(kind)s of '%(parent)s'"
-msgstr ""
+msgstr "%(kind)s z „%(parent)s”"
 
 #: aot/services/device_references.py
 msgid "%(list)s and %(count)d more"
-msgstr ""
+msgstr "%(list)s i jeszcze %(count)d"
 
 #: aot/services/device_references.py
 msgid "Cannot delete '%(device)s' — it is still used by: %(referrers)s. Remove or repoint those references first."
-msgstr ""
+msgstr "Nie można usunąć „%(device)s” — nadal jest używane przez: %(referrers)s. Najpierw usuń lub zmień te odwołania."
 
 #: aot/services/resolvers/device_resolver.py
 msgid "no tab"
-msgstr ""
+msgstr "brak karty"
 
 #: aot/services/resolvers/device_resolver.py
 msgid "More than one %(kind)s is named '%(name)s' (tabs: %(tabs)s). Say which one you mean, or use its exact id."
-msgstr ""
+msgstr "Więcej niż jeden element typu %(kind)s nazywa się „%(name)s” (karty: %(tabs)s). Podaj, który masz na myśli, lub użyj jego dokładnego ID."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No device was given."
-msgstr ""
+msgstr "Nie podano urządzenia."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "That device no longer exists."
-msgstr ""
+msgstr "To urządzenie już nie istnieje."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(kind)s entries have no connection settings to change."
-msgstr ""
+msgstr "Wpisy typu %(kind)s nie mają ustawień połączenia do zmiany."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s must be a number."
-msgstr ""
+msgstr "%(field)s musi być liczbą."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "No changes were submitted."
-msgstr ""
+msgstr "Nie przesłano żadnych zmian."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "'%(field)s' is not a connection setting of this device."
-msgstr ""
+msgstr "„%(field)s” nie jest ustawieniem połączenia tego urządzenia."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is fixed by this device's driver and cannot be changed."
-msgstr ""
+msgstr "%(field)s jest ustalone przez sterownik tego urządzenia i nie można go zmienić."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "%(field)s is not a connection setting."
-msgstr ""
+msgstr "%(field)s nie jest ustawieniem połączenia."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "The device is saved but stayed off. Turn it back on from its settings page."
-msgstr ""
+msgstr "Urządzenie zostało zapisane, ale pozostało wyłączone. Włącz je ponownie na jego stronie ustawień."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Connection settings changed (hardware swap)."
-msgstr ""
+msgstr "Zmieniono ustawienia połączenia (wymiana sprzętu)."
 
 #: aot/aot_flask/utils/utils_device_connection.py
 msgid "Replaced: %(name)s"
-msgstr ""
+msgstr "Zastąpiono: %(name)s"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Browsed the tool list"
-msgstr ""
+msgstr "Przeglądano listę narzędzi"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Checked pending approvals"
-msgstr ""
+msgstr "Sprawdzono oczekujące zatwierdzenia"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Answered an approval request"
-msgstr ""
+msgstr "Odpowiedziano na prośbę o zatwierdzenie"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up devices"
-msgstr ""
+msgstr "Sprawdzono urządzenia"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Read sensor values"
-msgstr ""
+msgstr "Odczytano wartości czujników"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up functions and controllers"
-msgstr ""
+msgstr "Sprawdzono funkcje i kontrolery"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the schedule"
-msgstr ""
+msgstr "Sprawdzono harmonogram"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up notes and knowledge"
-msgstr ""
+msgstr "Sprawdzono notatki i wiedzę"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up the map and zones"
-msgstr ""
+msgstr "Sprawdzono mapę i strefy"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up device definitions"
-msgstr ""
+msgstr "Sprawdzono definicje urządzeń"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked up AI settings and system status"
-msgstr ""
+msgstr "Sprawdzono ustawienia AI i stan systemu"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Looked something up"
-msgstr ""
+msgstr "Coś wyszukano"
 
 #: aot/aot_flask/routes_mcp_api.py
 msgid "Made a change"
-msgstr ""
+msgstr "Wprowadzono zmianę"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a recurring operation. Should I set it up as a repeating automation (a Function), or reserve it just this once?"
-msgstr ""
+msgstr "To wygląda na operację cykliczną. Czy skonfigurować ją jako automatyzację powtarzalną (Funkcję), czy zarezerwować tylko ten jeden raz?"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Repeating automation (Function)"
-msgstr ""
+msgstr "Automatyzacja powtarzalna (Funkcja)"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Just this once"
-msgstr ""
+msgstr "Tylko tym razem"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "This looks like a condition-based operation. Should I set it up as a conditional automation (a Function), or reserve it at a fixed time?"
-msgstr ""
+msgstr "To wygląda na operację opartą na warunku. Czy skonfigurować ją jako automatyzację warunkową (Funkcję), czy zarezerwować na stałą godzinę?"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Conditional automation (Function)"
-msgstr ""
+msgstr "Automatyzacja warunkowa (Funkcja)"
 
 #: aot/ai/services/agent_loop_service.py
 msgid "Fixed-time reservation"
-msgstr ""
+msgstr "Rezerwacja na stałą godzinę"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "GDD (accumulated)"
-msgstr ""
+msgstr "GDD (skumulowane)"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "D%(n)s"
-msgstr ""
+msgstr "D%(n)s"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "h"
-msgstr ""
+msgstr "h"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "s"
-msgstr ""
+msgstr "s"
 
 #: aot/aot_flask/geo/plot_journal/calc.py
 msgid "Weather station %(name)s"
-msgstr ""
+msgstr "Stacja pogodowa %(name)s"
 
 #: aot_flask/utils/utils_action.py
 msgid "Action added"
@@ -32042,15 +32050,15 @@ msgstr "Modyfikuj Wyzwalacz"
 
 #: aot_flask/utils/utils_function.py
 msgid "All actions executed"
-msgstr ""
+msgstr "Wykonano wszystkie akcje"
 
 #: config/__init__.py
 msgid "with Timestamp"
-msgstr ""
+msgstr "ze znacznikiem czasu"
 
 #: actions/create_log_line.py
 msgid "Daemon Log Line"
-msgstr ""
+msgstr "Wiersz dziennika demona"
 
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Env Coordinator"
@@ -32059,416 +32067,423 @@ msgstr "Zintegrowane sterowanie środowiskiem"
 #: functions/custom_functions/env_coordinator_impl/_function_info.py
 msgid "Coordinates the actuators of the linked facility to optimise photosynthesis. VPD is the primary control target; temperature and humidity act as safety constraints. Actuators and sensors come from the linked facility. External environment data (outdoor temperature, humidity, wind, rain, solar, CO₂) comes from the facility's outdoor sensors, or optionally from the External Environment Context Collector function."
 msgstr ""
+"Koordynuje elementy wykonawcze powiązanego obiektu w celu optymalizacji "
+"fotosyntezy. VPD jest głównym celem sterowania; temperatura i wilgotność "
+"pełnią rolę ograniczeń bezpieczeństwa. Elementy wykonawcze i czujniki "
+"pochodzą z powiązanego obiektu. Dane o środowisku zewnętrznym "
+"(temperatura zewnętrzna, wilgotność, wiatr, deszcz, promieniowanie "
+"słoneczne, CO₂) pochodzą z czujników zewnętrznych obiektu lub opcjonalnie"
+" z funkcji External Environment Context Collector."
 
 #: aot_flask/static/js/common/aot-scale-input.js
 msgid "These values do not match any step — see them under [Advanced]."
-msgstr ""
+msgstr "Te wartości nie pasują do żadnego kroku — zobacz je w [Zaawansowane]."
 
 #: aot_flask/routes_mcp_auth.py:64
 #: aot_flask/routes_mcp_auth.py:128
 msgid "Your permissions do not allow this action"
-msgstr ""
+msgstr "Twoje uprawnienia nie pozwalają na tę czynność"
 
 #: aot_flask/routes_mcp_auth.py:86
 msgid "The authorization server address must start with https:// (http only for localhost)."
-msgstr ""
+msgstr "Adres serwera autoryzacji musi zaczynać się od https:// (http tylko dla localhost)."
 
 #: aot_flask/routes_mcp_auth.py:88
 msgid "The public MCP address must be a full address with a path, such as https://farm.example.com/mcp."
-msgstr ""
+msgstr "Publiczny adres MCP musi być pełnym adresem ze ścieżką, np. https://farm.example.com/mcp."
 
 #: aot_flask/routes_mcp_auth.py:90
 msgid "The public web address must be a full address such as https://farm.example.com."
-msgstr ""
+msgstr "Publiczny adres WWW musi być pełnym adresem, np. https://farm.example.com."
 
 #: aot_flask/routes_mcp_auth.py:93
 msgid "To turn on central authentication, enter both the authorization server address and the public MCP address."
-msgstr ""
+msgstr "Aby włączyć uwierzytelnianie centralne, wpisz zarówno adres serwera autoryzacji, jak i publiczny adres MCP."
 
 #: aot_flask/routes_mcp_auth.py:118
 msgid "MCP authentication settings saved."
-msgstr ""
+msgstr "Zapisano ustawienia uwierzytelniania MCP."
 
 #: aot_flask/routes_mcp_auth.py:137
 msgid "Authorization server"
-msgstr ""
+msgstr "Serwer autoryzacji"
 
 #: aot_flask/routes_mcp_auth.py:138
 msgid "Public MCP address"
-msgstr ""
+msgstr "Publiczny adres MCP"
 
 #: aot_flask/routes_mcp_auth.py:139
 msgid "Authorization server metadata"
-msgstr ""
+msgstr "Metadane serwera autoryzacji"
 
 #: aot_flask/routes_mcp_auth.py:140
 msgid "Signing keys"
-msgstr ""
+msgstr "Klucze podpisu"
 
 #: aot_flask/routes_mcp_auth.py:141
 msgid "Account linking"
-msgstr ""
+msgstr "Powiązanie konta"
 
 #: aot_flask/routes_mcp_auth.py:153
 msgid "Account linking is not set up yet. Ask an administrator to finish the MCP authentication settings."
-msgstr ""
+msgstr "Powiązanie konta nie zostało jeszcze skonfigurowane. Poproś administratora o dokończenie ustawień uwierzytelniania MCP."
 
 #: aot_flask/routes_mcp_auth.py:170
 msgid "The account link request expired or does not match. Try linking again."
-msgstr ""
+msgstr "Prośba o powiązanie konta wygasła lub nie pasuje. Spróbuj powiązać ponownie."
 
 #: aot_flask/routes_mcp_auth.py:173
 msgid "The authorization server did not approve the account link."
-msgstr ""
+msgstr "Serwer autoryzacji nie zatwierdził powiązania konta."
 
 #: aot_flask/routes_mcp_auth.py:182
 #, python-format
 msgid "Could not link the account: %(err)s"
-msgstr ""
+msgstr "Nie udało się powiązać konta: %(err)s"
 
 #: aot_flask/routes_mcp_auth.py:186
 msgid "Your account is linked. AI connections signed in with this account now act as you."
-msgstr ""
+msgstr "Twoje konto zostało powiązane. Połączenia AI zalogowane tym kontem działają teraz jako ty."
 
 #: aot_flask/routes_mcp_auth.py:202
 msgid "Your account is unlinked. AI connections signed in with it can no longer act here."
-msgstr ""
+msgstr "Twoje konto zostało odłączone. Połączenia AI zalogowane nim nie mogą już tu działać."
 
 #: tools/mcp_central.py:320
 msgid "The authorization server address is empty or not https."
-msgstr ""
+msgstr "Adres serwera autoryzacji jest pusty lub nie jest https."
 
 #: tools/mcp_central.py:323
 msgid "The public MCP address is empty or malformed (it needs a path such as /mcp)."
-msgstr ""
+msgstr "Publiczny adres MCP jest pusty lub nieprawidłowy (potrzebuje ścieżki, np. /mcp)."
 
 #: tools/mcp_central.py:330
 #, python-format
 msgid "Cannot reach %(address)s (%(error)s)."
-msgstr ""
+msgstr "Nie można połączyć się z %(address)s (%(error)s)."
 
 #: tools/mcp_central.py:340
 msgid "The server did not publish authorization server metadata."
-msgstr ""
+msgstr "Serwer nie opublikował metadanych serwera autoryzacji."
 
 #: tools/mcp_central.py:343
 #, python-format
 msgid "The server says its issuer is \"%(issuer)s\", not the address entered."
-msgstr ""
+msgstr "Serwer podaje, że jego wystawcą jest „%(issuer)s”, a nie wpisany adres."
 
 #: tools/mcp_central.py:346
 msgid "Authorization server metadata found."
-msgstr ""
+msgstr "Znaleziono metadane serwera autoryzacji."
 
 #: tools/mcp_central.py:353
 #, python-format
 msgid "%(count)s signing key(s) published."
-msgstr ""
+msgstr "Opublikowano klucze podpisu: %(count)s."
 
 #: tools/mcp_central.py:354
 msgid "No ES256 signing keys at /.well-known/jwks.json."
-msgstr ""
+msgstr "Brak kluczy podpisu ES256 pod /.well-known/jwks.json."
 
 #: tools/mcp_central.py:357
 msgid "client ID"
-msgstr ""
+msgstr "ID klienta"
 
 #: tools/mcp_central.py:358
 msgid "client secret"
-msgstr ""
+msgstr "sekret klienta"
 
 #: tools/mcp_central.py:359
 msgid "public web address"
-msgstr ""
+msgstr "publiczny adres WWW"
 
 #: tools/mcp_central.py:360
 msgid "Account linking is ready."
-msgstr ""
+msgstr "Powiązanie konta jest gotowe."
 
 #: tools/mcp_central.py:361
 #, python-format
 msgid "Account linking needs: %(missing)s."
-msgstr ""
+msgstr "Powiązanie konta wymaga: %(missing)s."
 
 #: aot_flask/templates/settings/general.html:192
 msgid "MCP Authentication"
-msgstr ""
+msgstr "Uwierzytelnianie MCP"
 
 #: aot_flask/templates/settings/general.html:194
 msgid "Configure"
-msgstr ""
+msgstr "Konfiguruj"
 
 #: aot_flask/templates/settings/general.html:196
 #, python-format
 msgid "API keys, and access tokens from %(issuer)s"
-msgstr ""
+msgstr "Klucze API i tokeny dostępu od %(issuer)s"
 
 #: aot_flask/templates/settings/general.html:196
 msgid "API keys only"
-msgstr ""
+msgstr "Tylko klucze API"
 
 #: aot_flask/templates/settings/general.html:478
 msgid "MCP Authentication Settings"
-msgstr ""
+msgstr "Ustawienia uwierzytelniania MCP"
 
 #: aot_flask/templates/settings/general.html:487
 msgid "Connection Methods"
-msgstr ""
+msgstr "Metody połączenia"
 
 #: aot_flask/templates/settings/general.html:491
 msgid "Always accepted"
-msgstr ""
+msgstr "Zawsze akceptowane"
 
 #: aot_flask/templates/settings/general.html:493
 msgid "An AI client sends a user's API key in the X-API-KEY header. Keys are issued under Settings > Users. This works on any network, including closed VPNs."
-msgstr ""
+msgstr "Klient AI wysyła klucz API użytkownika w nagłówku X-API-KEY. Klucze wydaje się w Ustawienia > Użytkownicy. Działa w każdej sieci, także w zamkniętych VPN."
 
 #: aot_flask/templates/settings/general.html:496
 msgid "Central Authentication"
-msgstr ""
+msgstr "Uwierzytelnianie centralne"
 
 #: aot_flask/templates/settings/general.html:505
 msgid "Also accept access tokens issued by an OAuth authorization server, such as AoT Central Authentication. Sign-in and consent happen there; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
-msgstr ""
+msgstr "Akceptuj także tokeny dostępu wydane przez serwer autoryzacji OAuth, taki jak AoT Central Authentication. Logowanie i zgoda odbywają się tam; ten AoT tylko sprawdza każdy token. Poniższe adresy to te, pod którymi dostępny jest ten serwer i serwer autoryzacji — działa dowolna domena lub sieć."
 
 #: aot_flask/templates/settings/general.html:508
 msgid "Addresses"
-msgstr ""
+msgstr "Adresy"
 
 #: aot_flask/templates/settings/general.html:511
 msgid "Authorization Server"
-msgstr ""
+msgstr "Serwer autoryzacji"
 
 #: aot_flask/templates/settings/general.html:517
 msgid "The issuer address of the authorization server (https). Its signing keys are fetched from here, so this server must be able to reach it."
-msgstr ""
+msgstr "Adres wystawcy serwera autoryzacji (https). Stąd pobierane są jego klucze podpisu, więc ten serwer musi mieć do niego dostęp."
 
 #: aot_flask/templates/settings/general.html:520
 msgid "Public MCP Address"
-msgstr ""
+msgstr "Publiczny adres MCP"
 
 #: aot_flask/templates/settings/general.html:526
 msgid "The address AI clients connect to. Access tokens must name exactly this address. Route /mcp and /.well-known/oauth-protected-resource at this address to the MCP server (port 5700)."
-msgstr ""
+msgstr "Adres, z którym łączą się klienci AI. Tokeny dostępu muszą wskazywać dokładnie ten adres. Skieruj /mcp i /.well-known/oauth-protected-resource pod tym adresem do serwera MCP (port 5700)."
 
 #: aot_flask/templates/settings/general.html:529
 msgid "Public Web Address"
-msgstr ""
+msgstr "Publiczny adres WWW"
 
 #: aot_flask/templates/settings/general.html:535
 msgid "The address people open this AoT at. Account linking returns here. Shared with the Google integration setting."
-msgstr ""
+msgstr "Adres, pod którym ludzie otwierają ten AoT. Powiązanie konta wraca tutaj. Wspólne z ustawieniem integracji Google."
 
 #: aot_flask/templates/settings/general.html:538
 msgid "Account Linking Client"
-msgstr ""
+msgstr "Klient powiązania konta"
 
 #: aot_flask/templates/settings/general.html:548
 msgid "Client Secret"
-msgstr ""
+msgstr "Sekret klienta"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Set by environment"
-msgstr ""
+msgstr "Ustawione przez środowisko"
 
 #: aot_flask/templates/settings/general.html:552
 msgid "Saved — leave blank to keep"
-msgstr ""
+msgstr "Zapisano — zostaw puste, aby zachować"
 
 #: aot_flask/templates/settings/general.html:555
 msgid "Issued by the authorization server when this site is registered. Used only to link a person's account there to their user here."
-msgstr ""
+msgstr "Wydany przez serwer autoryzacji podczas rejestracji tej witryny. Używany tylko do powiązania konta osoby tam z jej użytkownikiem tutaj."
 
 #: aot_flask/templates/settings/general.html:557
 msgid "Fields that are greyed out are set by environment variables on this server and cannot be changed here."
-msgstr ""
+msgstr "Wyszarzone pola są ustawiane przez zmienne środowiskowe na tym serwerze i nie można ich tu zmienić."
 
 #: aot_flask/templates/settings/general.html:561
 msgid "Register at the Authorization Server"
-msgstr ""
+msgstr "Zarejestruj na serwerze autoryzacji"
 
 #: aot_flask/templates/settings/general.html:564
 msgid "Resource"
-msgstr ""
+msgstr "Zasób"
 
 #: aot_flask/templates/settings/general.html:568
 msgid "Redirect URI"
-msgstr ""
+msgstr "URI przekierowania"
 
 #: aot_flask/templates/settings/general.html:572
 msgid "Scopes"
-msgstr ""
+msgstr "Zakresy"
 
 #: aot_flask/templates/settings/general.html:573
 msgid "required"
-msgstr ""
+msgstr "wymagane"
 
 #: aot_flask/templates/settings/general.html:575
 msgid "aot.read lets the AI read; aot.control lets it operate devices; aot.config lets it change settings. The user's own role still applies on top."
-msgstr ""
+msgstr "aot.read pozwala AI czytać; aot.control pozwala obsługiwać urządzenia; aot.config pozwala zmieniać ustawienia. Dodatkowo obowiązuje własna rola użytkownika."
 
 #: aot_flask/templates/settings/general.html:577
 msgid "Check Connection"
-msgstr ""
+msgstr "Sprawdź połączenie"
 
 #: aot_flask/templates/settings/general.html:579
 msgid "Check"
-msgstr ""
+msgstr "Sprawdź"
 
 #: aot_flask/templates/settings/general.html:586
 msgid "My Account"
-msgstr ""
+msgstr "Moje konto"
 
 #: aot_flask/templates/settings/general.html:589
 #, python-format
 msgid "Linked: %(who)s"
-msgstr ""
+msgstr "Powiązano: %(who)s"
 
 #: aot_flask/templates/settings/general.html:589
 msgid "Not linked"
-msgstr ""
+msgstr "Niepowiązane"
 
 #: aot_flask/templates/settings/general.html:592
 msgid "Unlink My Account"
-msgstr ""
+msgstr "Odłącz moje konto"
 
 #: aot_flask/templates/settings/general.html:594
 msgid "Link My Account"
-msgstr ""
+msgstr "Powiąż moje konto"
 
 #: aot_flask/templates/settings/general.html:598
 msgid "AI connections signed in at the authorization server act as the AoT user their account is linked to. Link your own account while signed in here as yourself."
-msgstr ""
+msgstr "Połączenia AI zalogowane na serwerze autoryzacji działają jako użytkownik AoT, z którym powiązane jest ich konto. Powiąż własne konto, będąc tutaj zalogowanym jako ty."
 
 #: aot_flask/templates/settings/general.html:598
 msgid "Account linking needs the client ID, client secret and public web address to be saved first."
-msgstr ""
+msgstr "Powiązanie konta wymaga wcześniejszego zapisania identyfikatora klienta, sekretu klienta i publicznego adresu WWW."
 
 #: aot_flask/templates/settings/general.html:631
 msgid "Checking…"
-msgstr ""
+msgstr "Sprawdzanie…"
 
 #: aot_flask/templates/settings/general.html:648
 msgid "The check could not be run. Reload the page and try again."
-msgstr ""
+msgstr "Nie udało się uruchomić sprawdzenia. Odśwież stronę i spróbuj ponownie."
 
 #: aot_flask/templates/settings/general.html:658
 msgid "Pass"
-msgstr ""
+msgstr "Zaliczone"
 
 msgid "Look at sensors, devices, schedules and notes."
-msgstr ""
+msgstr "Przeglądać czujniki, urządzenia, harmonogramy i notatki."
 
 msgid "Turn devices and functions on and off."
-msgstr ""
+msgstr "Włączać i wyłączać urządzenia i funkcje."
 
 msgid "Change settings, plots and records."
-msgstr ""
+msgstr "Zmieniać ustawienia, działki i zapisy."
 
 msgid "Read"
-msgstr ""
+msgstr "Odczyt"
 
 msgid "This AI app's request is not valid (%(reason)s). Go back to the app and try again."
-msgstr ""
+msgstr "Żądanie tej aplikacji AI jest nieprawidłowe (%(reason)s). Wróć do aplikacji i spróbuj ponownie."
 
 msgid "This AoT can act as the authorization server only at an https address (http only for localhost)."
-msgstr ""
+msgstr "Ten AoT może działać jako serwer autoryzacji tylko pod adresem https (http tylko dla localhost)."
 
 msgid "To turn on authentication, enter the public MCP address."
-msgstr ""
+msgstr "Aby włączyć uwierzytelnianie, wpisz publiczny adres MCP."
 
 msgid "Settings were saved, but the signing key could not be created. Check that the data folder is writable."
-msgstr ""
+msgstr "Ustawienia zapisano, ale nie udało się utworzyć klucza podpisu. Sprawdź, czy folder danych jest zapisywalny."
 
 msgid "That connection was not found."
-msgstr ""
+msgstr "Nie znaleziono tego połączenia."
 
 msgid "The connection was closed. That AI app has to be authorized again to use this AoT."
-msgstr ""
+msgstr "Połączenie zostało zamknięte. Ta aplikacja AI musi zostać ponownie autoryzowana, aby używać tego AoT."
 
 msgid "The public MCP address must be https (http only for localhost)."
-msgstr ""
+msgstr "Publiczny adres MCP musi być https (http tylko dla localhost)."
 
 msgid "Issuer (this server): %(issuer)s"
-msgstr ""
+msgstr "Wystawca (ten serwer): %(issuer)s"
 
 msgid "Cannot create or read the signing key (%(error)s)."
-msgstr ""
+msgstr "Nie można utworzyć ani odczytać klucza podpisu (%(error)s)."
 
 msgid "Allow AI access"
-msgstr ""
+msgstr "Zezwól na dostęp AI"
 
 msgid "An AI app that calls itself \"%(client)s\" wants to use your account on this AoT."
-msgstr ""
+msgstr "Aplikacja AI o nazwie „%(client)s” chce użyć twojego konta w tym AoT."
 
 msgid "Signed in as %(user)s."
-msgstr ""
+msgstr "Zalogowano jako %(user)s."
 
 msgid "What it may do"
-msgstr ""
+msgstr "Co może robić"
 
 msgid "What it can actually do is limited by your role on this AoT. You can cut the connection off by changing your password or from Settings."
-msgstr ""
+msgstr "To, co faktycznie może zrobić, jest ograniczone twoją rolą w tym AoT. Połączenie możesz przerwać, zmieniając hasło lub w Ustawieniach."
 
 msgid "Deny"
-msgstr ""
+msgstr "Odmów"
 
 msgid "API keys, and access tokens issued by this AoT"
-msgstr ""
+msgstr "Klucze API i tokeny dostępu wydane przez ten AoT"
 
 msgid "OAuth Authentication"
-msgstr ""
+msgstr "Uwierzytelnianie OAuth"
 
 msgid "Also accept OAuth access tokens, which is how claude.ai connectors sign in. Choose below who issues them. API keys keep working either way."
-msgstr ""
+msgstr "Akceptuj także tokeny dostępu OAuth, którymi logują się konektory claude.ai. Poniżej wybierz, kto je wydaje. Klucze API działają w obu przypadkach."
 
 msgid "Token Issuer"
-msgstr ""
+msgstr "Wystawca tokenów"
 
 msgid "Central (AoT Central Authentication)"
-msgstr ""
+msgstr "Centralne (AoT Central Authentication)"
 
 msgid "This AoT (built in)"
-msgstr ""
+msgstr "Ten AoT (wbudowany)"
 
 msgid "Sign-in and consent happen at a separate authorization server; this AoT only checks each token. The addresses below are whatever this server and the authorization server are reached at — any domain or network works."
-msgstr ""
+msgstr "Logowanie i zgoda odbywają się na osobnym serwerze autoryzacji; ten AoT tylko sprawdza każdy token. Poniższe adresy to te, pod którymi dostępny jest ten serwer i serwer autoryzacji — działa dowolna domena lub sieć."
 
 msgid "This AoT signs people in and issues the tokens itself, so no other server is needed. The AI service (for example claude.ai) reaches it over the internet, so it needs a public https address. Only one of the two can be on at a time."
-msgstr ""
+msgstr "Ten AoT sam loguje ludzi i wydaje tokeny, więc inny serwer nie jest potrzebny. Usługa AI (np. claude.ai) łączy się z nim przez internet, więc potrzebny jest publiczny adres https. Naraz może być włączona tylko jedna z tych dwóch opcji."
 
 msgid "Before You Turn This On"
-msgstr ""
+msgstr "Zanim to włączysz"
 
 msgid "Opening this AoT to the internet exposes its sign-in page and the /mcp address to everyone. Use strong passwords and turn on two-factor authentication (TOTP) for every account that can control devices."
-msgstr ""
+msgstr "Otwarcie tego AoT na internet udostępnia wszystkim jego stronę logowania i adres /mcp. Używaj silnych haseł i włącz uwierzytelnianie dwuskładnikowe (TOTP) dla każdego konta, które może sterować urządzeniami."
 
 msgid "On a private network or VPN the AI service cannot reach this AoT. Use an API key there instead."
-msgstr ""
+msgstr "W sieci prywatnej lub VPN usługa AI nie może połączyć się z tym AoT. Użyj tam klucza API."
 
 msgid "Route the public address to this AoT like this: /mcp and /.well-known/oauth-protected-resource go to the MCP server (port 5700); everything else, including /authorize, /token, /register, /revoke and /.well-known/oauth-authorization-server, goes to the web server (port 8084)."
-msgstr ""
+msgstr "Skieruj publiczny adres do tego AoT w ten sposób: /mcp i /.well-known/oauth-protected-resource trafiają do serwera MCP (port 5700); wszystko inne, w tym /authorize, /token, /register, /revoke i /.well-known/oauth-authorization-server, trafia do serwera WWW (port 8084)."
 
 msgid "Accepted Redirect Addresses"
-msgstr ""
+msgstr "Akceptowane adresy przekierowania"
 
 msgid "Only AI apps that register one of these addresses can connect. http://localhost and http://127.0.0.1 are for tools that run on a person's own computer, such as Claude Code."
-msgstr ""
+msgstr "Połączyć się mogą tylko aplikacje AI rejestrujące jeden z tych adresów. http://localhost i http://127.0.0.1 są dla narzędzi uruchamianych na własnym komputerze, takich jak Claude Code."
 
 msgid "This AoT is its own authorization server at the same web address, so its issuer is this address without the path."
-msgstr ""
+msgstr "Ten AoT jest własnym serwerem autoryzacji pod tym samym adresem WWW, więc jego wystawcą jest ten adres bez ścieżki."
 
 msgid "My Connected AI Apps"
-msgstr ""
+msgstr "Moje połączone aplikacje AI"
 
 msgid "last used"
-msgstr ""
+msgstr "ostatnio użyte"
 
 msgid "No AI app is connected with your account yet."
-msgstr ""
+msgstr "Żadna aplikacja AI nie jest jeszcze połączona z twoim kontem."
 
 msgid "The map cannot be displayed. Browser graphics acceleration (WebGL) may be off, or all available map views are in use. Close other map windows or reload the page."
-msgstr ""
+msgstr "Nie można wyświetlić mapy. Akceleracja grafiki przeglądarki (WebGL) może być wyłączona albo wszystkie dostępne widoki map są w użyciu. Zamknij inne okna map lub odśwież stronę."
 
 #: aot/aot_flask/static/js/geo/design/aot-geo-water-pressure.js
 msgid "Horizontal / slant"
@@ -33239,3 +33254,56 @@ msgstr "Usunąć to urządzenie?"
 #: aot/aot_flask/utils/utils_settings.py
 msgid "The Digital Twin service is not answering. AoT starts it by itself, which can take a few minutes. This page updates by itself."
 msgstr "Usługa Cyfrowy bliźniak nie odpowiada. AoT uruchomi ją samodzielnie, co może potrwać kilka minut. Ta strona odświeża się sama."
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Show on dashboard"
+msgstr "Pokaż na pulpicie"
+
+#: aot/aot_flask/static/js/geo/aot-geo-panel.js
+msgid "Set direction"
+msgstr "Ustaw kierunek"
+
+#: aot/aot_flask/templates/pages/geo/geo_design.html
+msgid "Address and directions"
+msgstr "Adres i trasa"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute"
+msgstr "Zatwierdź i wykonaj"
+
+#: aot/aot_flask/static/js/ai/aot-ai-global.js
+msgid "Approve & Execute All"
+msgstr "Zatwierdź i wykonaj wszystko"
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "Sign in again to approve this action."
+msgstr "Zaloguj się ponownie, aby zatwierdzić tę czynność."
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "You do not have permission to run this action."
+msgstr "Nie masz uprawnień do wykonania tej czynności."
+
+#: aot/ai/services/chat_approval_messages.py
+msgid "The permission check failed, so this action was not run."
+msgstr "Sprawdzenie uprawnień nie powiodło się, więc czynność nie została wykonana."
+
+#: aot/ai/services/chat_approval_messages.py
+#, python-format
+msgid "%(name)s has %(count)d channels (%(channels)s). Ask again and name the channel to use. Nothing was sent."
+msgstr "%(name)s ma %(count)d kanałów (%(channels)s). Poproś ponownie i wskaż kanał. Nic nie zostało wysłane."
+
+#: aot/aot_flask/app.py
+msgid "This API key is read-only. It can read data but cannot make changes, including GET routes that change something."
+msgstr "Ten klucz API jest tylko do odczytu. Może odczytywać dane, ale nie może niczego zmieniać, także przez trasy GET, które coś zmieniają."
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Approved before"
+msgstr "Wcześniej zatwierdzono"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Until approved again"
+msgstr "Do ponownego zatwierdzenia"
+
+#: aot/aot_flask/templates/pages/ai/ai.html
+msgid "Does not run"
+msgstr "Nie jest wykonywane"

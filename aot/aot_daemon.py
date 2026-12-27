@@ -1237,6 +1237,7 @@ class DaemonController:
             time.sleep(0.1)
         self.logger.debug("Output Controller fully started")
 
+        start_failures = []
         for each_controller in self.cont_types:
             self.logger.debug(f"Starting all activated {each_controller} controllers")
             for each_entry in db_tables[each_controller]:
@@ -1253,9 +1254,13 @@ class DaemonController:
                     try:
                         self.controller_activate(each_entry.unique_id)
                     except Exception as except_msg:
+                        # 하나가 실패해도 나머지는 띄운다. 예전에는 여기서 return 해
+                        # 뒤에 오는 Trigger·Input·PID·Function(환경 제어·시퀀스)과
+                        # Widget 이 통째로 안 떴고, run() 은 반환값을 안 보므로 데몬은
+                        # 출력만 살아 있는 채로 조용히 돌았다(검토 D-1, 2026-12-19).
                         message = f"Could not activate controller with ID {each_entry.unique_id}: {except_msg}"
                         self.logger.exception(message)
-                        return 1, message
+                        start_failures.append(message)
             self.logger.info(f"All activated {each_controller} controllers started")
 
         self.logger.debug("Starting Widget Controller")
@@ -1279,6 +1284,13 @@ class DaemonController:
         self.logger.debug("Widget Controller fully started")
 
         time.sleep(0.5)
+
+        if start_failures:
+            message = (f"{len(start_failures)} controller(s) failed to start; "
+                       f"the rest were started: " + " | ".join(start_failures))
+            self.logger.error(message)
+            return 1, message
+        return 0, "All activated controllers started"
 
     def stop_all_controllers(self):
         """Stop all running controllers."""
@@ -1971,6 +1983,16 @@ class PyroServer(object):
     def trigger_all_actions(self, function_id, message='', debug=False):
         """Trigger all actions."""
         return self.aot.trigger_all_actions(function_id, message=message, debug=debug)
+
+    def device_action_run(self, device_id, action_id, kind, state, amount=None, actor='automation'):
+        """Run an exposed device action for the `device_action` Output driver.
+
+        Fixed entry point: the action id is only compared against the device's current
+        capabilities (aot/utils/device_panel/automation.py); no method name comes from input.
+        """
+        from aot.utils.device_panel import automation
+        with self.aot.flask_app.app_context():
+            return automation.execute(device_id, action_id, kind, state, amount=amount, actor=actor)
 
     def camera_driver_call(self, op, camera_id, arg=None):
         """카메라 드라이버 서비스 호출(연결 확인·다시 연결·인증서 신뢰·기능 다시 읽기). 설계 §4.

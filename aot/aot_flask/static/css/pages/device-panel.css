@@ -1,0 +1,80 @@
+/* Device panel (장치 화면) on the device page. Layout only; colours and controls come from the
+   shared tokens and classes (settings/custom_ui). */
+
+.dp-root { display: block; }
+
+.dp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aot-space-3);
+  margin-bottom: var(--aot-space-3);
+}
+.dp-bar > select { max-width: 22em; }
+.dp-reason + .dp-bar { margin-top: var(--aot-space-2); }
+
+.dp-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--aot-space-3);
+}
+.dp-section {
+  grid-column: span 12;
+  min-width: 0;
+  background: var(--aot-surface-control);
+  border-radius: var(--aot-radius-lg);
+  padding: var(--aot-space-3) var(--aot-space-4);
+}
+@media (min-width: 768px) {
+  .dp-span-1 { grid-column: span 1; }
+  .dp-span-2 { grid-column: span 2; }
+  .dp-span-3 { grid-column: span 3; }
+  .dp-span-4 { grid-column: span 4; }
+  .dp-span-5 { grid-column: span 5; }
+  .dp-span-6 { grid-column: span 6; }
+  .dp-span-7 { grid-column: span 7; }
+  .dp-span-8 { grid-column: span 8; }
+  .dp-span-9 { grid-column: span 9; }
+  .dp-span-10 { grid-column: span 10; }
+  .dp-span-11 { grid-column: span 11; }
+  .dp-span-12 { grid-column: span 12; }
+}
+.dp-section-title { color: var(--aot-color-text-secondary); font-size: var(--aot-fs-caption); margin-bottom: var(--aot-space-2); }
+
+.dp-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--aot-space-2);
+  padding: var(--aot-space-2) 0;
+}
+.dp-item + .dp-item { margin-top: var(--aot-space-1); }
+.dp-label { color: var(--aot-color-text-secondary); font-size: var(--aot-fs-label); }
+.dp-value { font-size: var(--aot-fs-value); font-variant-numeric: tabular-nums; text-align: right; }
+.dp-unit { color: var(--aot-color-text-secondary); font-size: var(--aot-fs-unit); margin-left: var(--aot-space-1); }
+.dp-age { color: var(--aot-color-text-secondary); font-size: var(--aot-fs-caption); margin-left: var(--aot-space-2); }
+.dp-stale .dp-value { color: var(--aot-color-text-secondary); }
+.dp-gauge { width: 100%; height: 0.6em; accent-color: var(--aot-color-primary); }
+.dp-warn .dp-value { color: var(--aot-color-warning); }
+.dp-alarm .dp-value { color: var(--aot-color-danger); }
+.dp-alarm .dp-gauge { accent-color: var(--aot-color-danger); }
+.dp-warn .dp-gauge { accent-color: var(--aot-color-warning); }
+.dp-missing .dp-value { color: var(--aot-color-text-secondary); }
+
+.dp-action { display: block; width: 100%; }
+.dp-action-row { display: flex; flex-direction: column; gap: var(--aot-space-2); padding: var(--aot-space-2) 0; }
+.dp-reason { color: var(--aot-color-text-secondary); font-size: var(--aot-fs-caption); }
+.dp-arg { width: 8em; text-align: right; font-variant-numeric: tabular-nums; }
+.dp-confirm { margin-top: var(--aot-space-2); }
+.dp-confirm-buttons { display: flex; justify-content: flex-end; gap: var(--aot-space-3); margin-top: var(--aot-space-3); }
+
+.dp-editor { width: 100%; min-height: 20em; font-family: var(--aot-font-mono); font-size: var(--aot-fs-sm); }
+.dp-errors { margin-top: var(--aot-space-3); }
+.dp-errors .aot-notice-box { margin-top: var(--aot-space-2); }
+.dp-empty { color: var(--aot-color-text-secondary); padding: var(--aot-space-4) 0; }
+
+/* Dashboard widget: the container (not the window) decides the columns. */
+.dp-widget-host { height: 100%; overflow: auto; }
+.dp-widget-title { color: var(--aot-color-text-secondary); font-size: var(--aot-fs-caption); margin-bottom: var(--aot-space-2); }
+.dp-grid.dp-narrow .dp-section { grid-column: span 12; }

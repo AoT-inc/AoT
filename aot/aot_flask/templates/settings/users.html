@@ -33,7 +33,7 @@
   <div class="container">
 
     <div class="aot-settings-title">
-      <h3>{{_('User Settings')}} <a href="{{ manual_url('Configuration-Settings/#users') }}" target="_blank"><span class="fas fa-question-circle aot-help-icon"></span></a></h3>
+      <h3>{{_('User Settings')}} <a href="{{ manual_url('Configuration-Settings/#users') }}" target="_blank" aria-label="{{ _('Help') }}"><span class="fas fa-question-circle aot-help-icon"></span></a></h3>
       <div class="aot-btn-group">
         <button class="btn aot-pill-btn aot-pill-btn-secondary" id="menu-toggle">{{_('Settings Menu')}}</button>
       </div>
@@ -99,7 +99,7 @@
             </div>
           </div>
           <div class="aot-entry-settings">
-            <a class="btn p-0"><i class="fas fa-cog"></i></a>
+            <a class="btn p-0" aria-label="{{ _('Settings') }}"><i class="fas fa-cog"></i></a>
           </div>
         </div> <!-- grid-stack-item-content -->
         </div> <!-- grid-stack-item -->
@@ -135,7 +135,7 @@
             </div>
           </div>
           <div class="aot-entry-settings">
-            {% if role_editable %}<a class="btn p-0"><i class="fas fa-cog"></i></a>{% endif %}
+            {% if role_editable %}<a class="btn p-0" aria-label="{{ _('Settings') }}"><i class="fas fa-cog"></i></a>{% endif %}
           </div>
         </div> <!-- grid-stack-item-content -->
         </div> <!-- grid-stack-item -->
@@ -182,7 +182,7 @@
             </div>
           </div>
           <div class="aot-entry-settings">
-            <a class="btn p-0"><i class="fas fa-cog"></i></a>
+            <a class="btn p-0" aria-label="{{ _('Settings') }}"><i class="fas fa-cog"></i></a>
           </div>
         </div> <!-- grid-stack-item-content -->
         </div> <!-- grid-stack-item -->
@@ -618,6 +618,8 @@
           $(this).find('input[name="api_key_profile_value"]').val(
             $row.find('input[data-profile-lite]').is(':checked') ? 'lite'
               : ['operations'].concat(modules).join('+'));
+          $(this).find('input[name="api_key_approval_value"]').val(
+            $row.find('select[data-approval-select]').val());
         }
         // 새 키 발급 — 가벼움이면 숨은 바탕 칸을 'lite' 로, 아니면 'operations'.
         if (action === 'user_generate_api_key') {

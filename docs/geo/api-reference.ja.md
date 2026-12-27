@@ -57,12 +57,19 @@
 | メソッド | パス | 説明 |
 |---|---|---|
 | POST | `/api/geo/search` | 検索プロバイダとして設定されたGISインプットモジュール経由のジオコーディング/住所検索です。ボディ: `{query, type: 'address'(デフォルト), layer_id?}`。`layer_id` で特定の `GeoLayer` を指定でき、なければ地図の `search_provider` 設定、最終的には `gis_osm` にフォールバックします。レスポンス: `{ok, results}`(形式はプロバイダごとに異なります)。 |
-| GET | `/api/geo/address?lat=&lng=` | 同じGISインプットの照会ゲートを通る逆ジオコーディング（座標 → 住所）です。レスポンス: `{ok: true, address, type, provider}`。答えられるプロバイダがない場合は `{ok: false, code, message}`。外部ジオコーダーへの初回呼び出しは数秒かかることがあるため、成功した答えは同じ場所（約1m）ごとに1時間保持します。位置シートが選んだ場所の住所を表示するときに呼びます。 |
+| GET | `/api/geo/address?lat=&lng=` | 同じGISインプットの照会ゲートを通る逆ジオコーディング（座標 → 住所）です。レスポンス: `{ok: true, address, name, type, provider}`(プロバイダーが場所の名前を返さないとき `name` は空文字列)。答えられるプロバイダがない場合は `{ok: false, code, message}`。外部ジオコーダーへの初回呼び出しは数秒かかることがあるため、成功した答えは同じ場所（約1m）ごとに1時間保持します。位置シートが選んだ場所の住所を表示するときに呼びます。 |
+| GET | `/api/geo/place-name?lat=&lng=` | その地点にユーザーが付けた名前 — その地点のお気に入りの名前、なければその地点を囲むいちばん小さいサイト・ゾーンの名前、どちらもなければ空文字列。レスポンス: `{ok, name}`。`lat`・`lng` が数値でなければ `400`。 |
 | GET | `/api/geo/favorites` | 位置シートのお気に入りのうち、呼び出した人に見えるもの — 共有されたものと本人が登録したもの。レスポンス: `{ok, favorites}`。 |
 | POST | `/api/geo/favorites` | `edit_settings` が必要です。ボディ: `{name, lat, lng, address, shared}`（`shared` のデフォルトは true）。同じ場所（約1m）は2回登録されません。レスポンス: `{ok, created, favorite}`。 |
 | PATCH | `/api/geo/favorites/<id>` | `edit_settings` が必要です。ボディ: `{name?, shared?}`。`shared` を変更できるのは登録した人だけです。 |
 | DELETE | `/api/geo/favorites/<id>` | `edit_settings` が必要です。お気に入りを削除します。 |
 | POST | `/api/geo/favorites/<id>/move` | `edit_settings` が必要です。ボディ: `{direction}` (`up` or `down`)。リスト内で1つ移動し、新しい `favorites` を返します。 |
+| GET | `/api/geo/route` | [地図設定](settings.md#directions)で選んだ経路検索サービスと、そのサービスのキー保存の有無・移動手段・最大地点数・交通状況の反映の有無。選んだサービスが使えない場合は `provider: null`。キーそのものは含みません。 |
+| POST | `/api/geo/route` | 指定した地点を順に通る経路。ボディ: `{points: [{lat, lng}, ...], mode: car\|walk, depart_at: ISO 8601 または null}`。レスポンス: `{ok: true, route}`。キーがない、出発時刻が過ぎている、その日の呼び出し上限に達した場合は `{ok: false, code, message}`。 |
+| GET | `/api/geo/routes` | 経路のお気に入りのうち、呼び出した人に見えるもの — 共有されたものと本人が登録したもの。レスポンス: `{ok, routes}`。 |
+| POST | `/api/geo/routes` | `edit_settings` が必要です。ボディ: `{name, points: [{name, lat, lng}, ...], mode: car\|walk, shared}`。経路線は保存せず、地点と移動手段だけを保存します。レスポンス: `{ok, route}`。 |
+| PATCH | `/api/geo/routes/<id>` | `edit_settings` が必要です。ボディ: `{name?, points?, mode?, shared?}`。`shared` を変えられるのは登録した本人だけです。 |
+| DELETE | `/api/geo/routes/<id>` | `edit_settings` が必要です。経路のお気に入りを外します。 |
 
 位置シート（マップウィジェットとデザイン画面）は、結果リストに `/api/geo/search`、住所に `/api/geo/address`、お気に入りに `/api/geo/favorites` を使います。旧来の地図検索ボックス専用のエンドポイントはありません。検索と逆照会は1つの照会ゲートを通るため、該当する能力を宣言したGISインプットは、これらのルートを変更しなくても使われます。
 
@@ -89,6 +96,9 @@
 - `role`: そのスロットの用途(`marker`、`area`、`actuator`、`sensor` など)。図形スロットの場合、roleはその図形自身の `type` からサーバー側で導出されます — 図形についてはクライアントから送られた値は信頼されません。デバイスを掛ける場所ではない種別の図形は(ゾーンのポリゴンと位置マーカーのみ可能です)そのまま拒否されます。
 - `device_id`: `<device_uuid>::<channel>` というサフィックスを受け付け、分離されて `channel_id` になります。
 - `device_kind` はクライアントが送っても、サーバー側で常に再検証・再解決されます。
+
+
+バインディングのレスポンスの時刻(例: バインディングが終了した時刻)は、デバイスが紐づく場所のタイムゾーンのオフセット付きISO 8601で、表示される日付はその場所の日付です。
 
 ---
 
@@ -150,13 +160,13 @@
 | GET | `/api/geo/facility/<facility_uuid>/wind?speed=&dir=&pct=` | 自然換気の風圧シミュレーション。`speed`=風速 m/s(デフォルト3.0)、`dir`=気象風向 0〜359°(デフォルト0)、`pct`=開口率 0〜100(デフォルト100)。実効換気回数(ACH)、流入・流出量、開口部ごとの流量、アクチュエーターごとの風向重みを返します。 |
 | POST | `/api/geo/facility/<facility_uuid>/apply` | 施設に割り当てられたアクチュエーターへ命令を送ります。ボディ: `{horizon, commands: [{kind, action, pct?}, ...]}`、`action` は `off`/`on`/`set` のいずれか。`horizon`(`now`/`1h`/`6h`)は予約ではありません — 命令は即時に送られ、この値はシミュレーション区間だけを決めます。`set` はその出力が実際に対応する方式(アナログ値、PWM、時間指定のon/off)に変換され、割り当てのない `kind` はリクエスト全体を失敗させず `failed` に入ります。VEE(仮想実行エンジン)機能フラグが有効な場合、まずアドバイザリの事前シミュレーションを実行し、実際の命令送信はいずれの場合もデーモンを経由します。 |
 
-作成・複製・削除・計算・実行には `edit_settings` が必要で、参照系のエンドポイントはログインのみで足ります。実行にはその施設に対する操作権限も必要です。命令と点検は施設にまだ紐づいているデバイスにしか届きません — 切れた紐づけはスキップされます。
+作成・複製・削除・計算・実行には `edit_settings` が必要で、参照系のエンドポイントはログインのみで足ります。実行にはその施設に対する操作権限も必要です。命令と点検は施設にまだ紐づいているデバイスにしか届きません — 切れた紐づけはスキップされます。命令が届く出力のうち一つでも、自分が所属していない[ユーザーグループ](../Configuration-Settings.md#groups)に限定されたデバイスのものがあれば、リクエスト全体が拒否され(`403`)、何も送信されません。
 
 施設のリアルタイム状態確認/制御(実時間のアクチュエーター状態、安全範囲の設定値、手動制御、非常停止)は**別のURLプレフィックスを使う別系統のAPI**です — 下記の[施設のリアルタイム制御](#facility-runtime-control-apiaotfacility-apiaotcoordinator)を参照してください。
 
 ### 施設の3Dモデルアセット { #facility-3d-model-assets }
 
-施設のデフォルトのパラメトリック形状の代わりに取り付けられる再利用可能な3Dモデル(プリミティブ、または取り込んだ `.glb`/`.gltf` ファイル)です。ログインのみで利用でき(追加の権限チェックなし)、一覧/作成は `owner_user_id = current_user.id` に絞られます(取得/更新/削除/アタッチをidで直接行う場合は所有者チェックはありません)。
+施設のデフォルトのパラメトリック形状の代わりに取り付けられる再利用可能な3Dモデル(プリミティブ、または取り込んだ `.glb`/`.gltf` ファイル)です。取得はログインのみで利用できます。作成・更新・削除・プレビューの再生成、およびモデルの取り付け・解除には `edit_settings` が必要で、取り付け・解除はその施設が呼び出し元のアクセスグループ内にあることも必要です(そうでなければ `403`)。一覧/作成は `owner_user_id = current_user.id` に絞られます(取得/更新/削除/アタッチをidで直接行う場合は所有者チェックはありません)。
 
 | メソッド | パス | 説明 |
 |---|---|---|
@@ -190,7 +200,7 @@
 | GET | `/api/aot/facility/<facility_uuid>/status?function_uuid=` | ポーリング用の軽量ステータスバッジ(約5秒間隔): `{level: 'idle'\|'warn'\|'active'\|'emergency', reasons, active_count, total_count, function_active, function_stale, function_name}`。VPDの偏差は、室内の温度・湿度から計算した空気VPDで判定し、稼働中のコーディネーターの目標が葉基準なら葉VPDで判定します。 |
 | GET | `/api/aot/facility/<facility_uuid>/setpoints` | 保存済みの**安全範囲**の上下限に加え、`effective`(制御ループが実際に追従しているリアルタイムの目標 — これはここではなく区画のプログラム/ステージから来ます)。 |
 | POST | `/api/aot/facility/<facility_uuid>/setpoints` | `edit_settings` が必要。ボディ: `guide_t_min_c`/`guide_t_max_c`、`guide_rh_min_pct`/`guide_rh_max_pct`、`temp_min_c`/`temp_max_c`、`humid_min_pct`/`humid_max_pct` のいずれか(すべて範囲検証あり)。`target_vpd_kpa`/`target_co2_ppm` をここに送ると拒否されます — 目標値は栽培プログラム経由でのみ設定します。変更値は連携しているすべての環境コーディネーターのファンクションに反映され、即座に再読み込みがトリガーされます。 |
-| POST | `/api/aot/facility/<facility_uuid>/control` | コーディネーターを経由しない単一アクチュエーターの手動制御で、安全ゲートのインターロックが働きます(例: 風速の安全ゲートが強制的に閉じている換気窓を開けようとするリクエストは拒否されます)。`edit_settings` + 施設スコープが必要。ボディ: `{slot_key, action: 'on'\|'off'\|'set', percent?, reason?}`。オン/オフ機器に `set` でパーセントを与えると、60秒周期内の比例ON時間に変換されます(5%未満はオフ扱い)。ゲートに阻まれた場合は `400`、命令が機器に届かなかった場合は `502`。 |
+| POST | `/api/aot/facility/<facility_uuid>/control` | コーディネーターを経由しない単一アクチュエーターの手動制御で、安全ゲートのインターロックが働きます(例: 風速の安全ゲートが強制的に閉じている換気窓を開けようとするリクエストは拒否されます)。`edit_settings` + 施設スコープが必要。ボディ: `{slot_key, action: 'on'\|'off'\|'set', percent?, reason?}`。オン/オフ機器に `set` でパーセントを与えると、60秒周期内の比例ON時間に変換されます(5%未満はオフ扱い)。ゲートに阻まれた場合は `400`、命令が機器に届かなかった場合は `502`。自分が所属していないユーザーグループに限定されたデバイスの出力は、何も送信する前に拒否されます(`403`)。 |
 | POST | `/api/aot/facility/<facility_uuid>/estop` | 非常停止 — **出力だけでなく、環境制御そのものを止めます。** この施設を制御していて稼働中の環境コーディネーターがあれば、そのコーディネーター自身の非常停止コマンドを使います: すべてのアクチュエーターを安全値へ(安全値がなければオフへ)送り、コーディネーターの次サイクルを60秒保留して、直後に機器を動かし直せないようにします。紐づくコーディネーターが無い、または停止している場合 — もしくはそのうち1つでも停止を確認できなかった場合 — に限り、出力を直接、安全な既定状態へ送る経路にフォールバックします(暖房/換気窓/ファン/CO2/灌水/照明はオフ、保温カーテンは展開、遮光カーテンは収納)。このフォールバックで命令を受けるのは、今この施設に紐づいている機器だけです。ボディ: `{confirm: "STOP"}`(この文字列と完全一致が必要)。`edit_settings` が必要。レスポンスはどちらの経路を通ったかに加え、適用/失敗の台数と、コーディネーターごと・機器ごとの結果を返します。アクチュエーターかコーディネーターのいずれか1つでも届かなかった場合、レスポンスは `ok` に**なりません**。 |
 | GET | `/api/aot/facility/<facility_uuid>/runtime` | 重量級のリアルタイムスナップショット: 稼働履歴を含むアクチュエーター状態、保存済みの表示順、室内外センサー、ベイ、区画(予定のものも含む)、ベイごとの容量。オン/オフ機器には平常値(直近7日の日平均、当日は除外)も付き、稼働履歴は120秒キャッシュです。センサー値はコーディネーターが稼働していればそのサイクルスナップショットから、そうでなければバックグラウンドで更新されるキャッシュ(20秒)から来るため、最初の呼び出しではセンサーがまだ埋まりきっていないことがあります。`indoor`には`vpd_kpa`(センサーが自前のVPDを出していればその値、なければ計算値)と`vpd_air_kpa`(温度・湿度から計算した空気VPD)が載り、稼働中のコーディネーターのスナップショットのときだけ`leaf_temp_c`、`vpd_leaf_kpa`(葉温を実際に測っているときのみ)、`vpd_target_basis`、`vpd_target_on`が加わります。条件付き(304)レスポンス対応。 |
 | GET | `/api/aot/facility/<facility_uuid>/env_summary` | コーディネーターが直近サイクルでデーモンに保存したサマリー(時系列クエリなし — 1行だけを読む軽量な呼び出し)。古くなっているかどうかと、その判定に実際に使った基準(制御周期の3倍、最低300秒)も併せて返します。 |
@@ -221,7 +231,7 @@
 |---|---|---|
 | GET | `/api/geo/programs?subject=&kind=&tab_id=` | 区画が使用できるプログラムの一覧。`subject` は `crop` もエイリアスとして受け付けます。並び順は subject → 品種の順です。 |
 | GET | `/api/geo/program/<program_uuid>` | ステージ一覧を含むプログラムの全詳細。 |
-| POST | `/api/geo/program` | 作成。ボディ: `name`、`subject`/`crop`、`kind`(デフォルト `vegetation`)、`stages`、`photosynthesis`、`target_defs`、`resource_defs`、`notes`、または組み込みテンプレートから始める `template_key`。テンプレートのステージ・目標は*コピー*されるため、後でテンプレートが変わってもそのプログラムには影響しません。常に `source: 'user'` として保存されます。 |
+| POST | `/api/geo/program` | 作成。ボディ: `name`、`subject`/`crop`、`kind`(デフォルト `vegetation`)、`stages`、`photosynthesis`、`target_defs`、`resource_defs`、`notes`、または組み込みテンプレートから始める `template_key`。テンプレートのステージ・目標は*コピー*されるため、後でテンプレートが変わってもそのプログラムには影響しません。常に `source: 'user'` として保存されます。 各ステージに `size: {height_cm, width_cm}`(そのステージ終了時の植物サイズ。0超10000以下、空は未設定)を含められます。`size` なしで送ったステージ一覧は、保存済みのサイズを保持します。 |
 | POST / PUT | `/api/geo/program/<program_uuid>` | 更新。組み込み/外部プログラムは内容の編集を拒否します — 先に複製してください(下記)。`tab_id` のみのペイロードは組み込みプログラムでも許可されます(タブの移動は内容の編集ではないため)。AIエージェントが制御が実際に読む項目(ステージ、目標項目の定義、目標カーブ、光合成定数)を書いた場合、`source` が `ai` に変わり既存のレビュー履歴はクリアされ、その状態のプログラムは誰かがレビューするまで制御には使われません。名前・説明・タブだけの編集はこれに該当しません。 |
 | DELETE | `/api/geo/program/<program_uuid>` | まだ参照している区画があれば拒否されます。 |
 | POST | `/api/geo/program/<program_uuid>/clone` | 組み込み/外部プログラムを編集する唯一の方法 — 編集可能なコピーとして複製します。ボディで `name`、`subject`/`crop`、`kind`、`variety`、`stages`、`target_defs`、`photosynthesis`、`targets_methods`、`notes`、`tab_id` を上書きでき、コピーは元のタブではなく渡したタブ(渡さなければ既定のタブ)に置かれます。参照用に `derived_from` を記録します(生きたリンクではありません)。 |
@@ -241,7 +251,7 @@
 
 | メソッド | パス | 説明 |
 |---|---|---|
-| GET | `/api/geo/plots?map_uuid=&on=&include_ended=&include_planned=&facility_uuid=` | 区画の一覧。デフォルトは1つの地図の稼働中の区画のみ。`include_ended`/`include_planned` で範囲を広げられます。`map_uuid` を省略すると地図をまたいだ「運用」ビューになります。 |
+| GET | `/api/geo/plots?map_uuid=&on=&include_ended=&include_planned=&facility_uuid=` | 区画の一覧。デフォルトは1つの地図の稼働中の区画のみ。`include_ended`/`include_planned` で範囲を広げられます。`map_uuid` を省略すると地図をまたいだ「運用」ビューになります。 `visual=1` を付けると、地図の作物レイヤー用に区画ごとの3D作物データ(植物サイズ・植え付けレイアウト)も返します。付けなければ一覧は変わりません。 |
 | GET | `/api/geo/plot/<plot_uuid>` | 区画1件の詳細(保留中のステージ遷移があれば先に自動承認)。`can_edit`、`can_design`、その区画自身の今後のデバイススケジュールを含みます。 |
 | GET | `/api/geo/plot/<plot_uuid>/contents` | 「[環境・制御]」モーダル用の一覧 — デバイスを区画内(plot)、区画まで届く灌水(irrigation)、デバイス種別ごとの最も近いもの(nearest)として分類します。自前のポリゴンを持たない施設ベースの区画には、ベイスコープの派生版が使われ、区画が上階のゾーンに属する場合(環境制御の対象外)は `control_upper_floor` も含まれます。30秒キャッシュ。 |
 | GET | `/api/geo/plot/<plot_uuid>/resource_usage?days=` | 「[現況]」カード用の灌水稼働時間/水量。`days` は1〜30。 |
@@ -254,7 +264,13 @@
 
 | メソッド | パス | 説明 |
 |---|---|---|
-| POST | `/api/geo/plot` | 作成(`unique_id` なし)または更新(ありの場合 — 部分保存、指定したフィールドのみ変更)。`feature`(GeoJSON)または `facility_uuid`(+`bay_id`)のいずれかが必要で、`map_uuid`/`geo_id` は `facility_uuid` を与えない場合にのみ必要です(施設は自分がどの地図にあるかを既に知っています)。 |
+| POST | `/api/geo/plot` | 作成(`unique_id` なし)または更新(ありの場合 — 部分保存、指定したフィールドのみ変更)。`feature`(GeoJSON)または `facility_uuid`(+`bay_id`)のいずれかが必要で、`map_uuid`/`geo_id` は `facility_uuid` を与えない場合にのみ必要です(施設は自分がどの地図にあるかを既に知っています)。 本文に `layout`(植え付けレイアウト: 畝間隔、畝あたりの列数、列間隔、株間隔、列の向き、端の余白)を含められます。`null` で消去し、自分で描いた領域を持つ区画にのみ適用されます。終了した区画のレイアウトは変更できません。保存によって区画が自分のグループ外の施設・地図に置かれる、またはそこへ移される場合は、`403` と `reason_code: group_scope` で拒否されます。 |
+| GET | `/api/geo/plots/visual-timeline?map_uuid=` | 読み取り専用。1つの地図の区画ごとの植物サイズの予定で、地図の作物3Dレイヤーの日付スライダーに使います。`map_uuid` がなければ `400`。 |
+| POST | `/api/geo/plot/<plot_uuid>/layout-preview` | `edit_plots` が必要。本文: `{layout}`。保存せずに、その植え付けレイアウトにした場合の区画の3D作物データを返します。レイアウトが不正なら `400`、区画がなければ `404`。 |
+| GET | `/api/geo/plot/<plot_uuid>/work-paths` | `edit_plots` が必要。その区画に保存された作業経路。**実験的機能。** |
+| POST | `/api/geo/plot/<plot_uuid>/work-paths` | `edit_plots` が必要。区画の作業経路を保存します(既存の経路 id を渡すと上書き)。区画ごとに最大50件。**実験的機能。** |
+| DELETE | `/api/geo/work-path/<path_uuid>` | `edit_plots` が必要。保存した作業経路を1件削除します。区画を削除するとその経路も削除されます。**実験的機能。** |
+| GET | `/api/geo/work-paths?map_uuid=` | 1つの地図で有効な区画の保存済み作業経路で、地図ウィジェットが使います。読み取りルールは区画一覧と同じです。**実験的機能。** |
 | DELETE | `/api/geo/plot/<plot_uuid>` | **完全**削除 — 誤入力の訂正用。通常の作付け終了は下記の `/end` を使ってください。 |
 | POST | `/api/geo/plot/<plot_uuid>/end` | サイクルをソフトに終了します(終了日を設定するだけで削除はしません)。ボディ: `{ended_on, reason: デフォルト 'harvested'}`。 |
 | POST | `/api/geo/plot/<plot_uuid>/succeed` | 現在のサイクルを終了し、同じ場所に即座に再定植する処理を1回で行います。ボディ: `{ended_on, reason, subject, started_on, program_uuid?, variety?}` — `program_uuid` を省略すると以前のプログラムを引き継ぎ、明示的に `null` を指定すると解除します(休閑)。 |
@@ -303,7 +319,7 @@
 | メソッド | パス | 説明 |
 |---|---|---|
 | POST | `/api/geo/output/<output_uuid>/state` | デーモン経由で出力をオン/オフします。ボディ: `{state, channel, duration}`。`edit_controllers` + デバイススコープが必要。 |
-| POST | `/api/geo/output_states` | 地図ウィジェットとゾーンポップアップ用のバッチ処理によるon/off生状態の取得。ボディ: `{ids: [...]}`。読み取り専用 — ログインのみ必要、追加の権限は不要。前回のETagを `If-None-Match` で送ると、状態が変わっていなければ本文なしの `304` を返します。 |
+| POST | `/api/geo/output_states` | 地図ウィジェットとゾーンポップアップ用のバッチ処理によるon/off生状態の取得。ボディ: `{ids: [...]}`。読み取り専用 — ログインのみ必要、追加の権限は不要。前回のETagを `If-None-Match` で送ると、状態が変わっていなければ本文なしの `304` を返します。 一度も応答したことのないデバイスはチャンネルごとに状態が `null` で返り、地図はそれを「不明」として描きます。 |
 | POST | `/api/geo/output_runtimes` | より重いバッチ取得(経過時間、前回の稼働時間、次回の予定)— ポーリング用ではなく、モーダルを開いた時だけ使います。ボディ: `{items: [{id, channel}, ...]}`(最大60件)。 |
 | GET | `/api/geo/output/<output_uuid>/history?hours=` | デューティサイクル/オンオフの履歴シリーズ。`hours` は1〜168、デフォルト24。 |
 | POST | `/api/geo/function/<kind>/<func_uuid>/activate` | `kind` は `custom`\|`conditional`\|`pid`\|`trigger`\|`function`。ボディ: `{active: bool}`。`edit_controllers` が必要。 |
@@ -394,10 +410,10 @@
 
 | メソッド | パス | 説明 |
 |---|---|---|
-| GET | `/api/geo/settings` | GISのグローバル設定: `saved_state`、`geo_layers`(有効なレイヤーのみ)、`search_inputs`、`search_provider`, `terrain_available`。設定編集権限が必要です — `saved_state` には地図プロバイダのAPIキーが平文で含まれるため、権限がなければ権限エラーになります。 |
-| POST | `/api/geo/settings` | グローバル設定の更新 — 検索プロバイダ、地図ライブラリをローカルで配信するかCDNから取得するか、既定の中心座標とズーム、ズーム/カリングのしきい値、レンダリングのトグル、`theme_*` のキー(色 + ラベル・表示のトグル、パネル背景)。設定編集権限が必要です。書き込みは(1件ずつ)直列化され、更新のロストを防ぎます。3D地形はこのグローバル設定にはもう含まれません — 地図自身のコントロールから地図ごとに切り替え、その状態はブラウザに保存されます。 |
+| GET | `/api/geo/settings` | GISのグローバル設定: `saved_state`、`geo_layers`(有効なレイヤーのみ)、`search_inputs`、`search_provider`, `terrain_available`。設定編集権限が必要です — `saved_state` には地図プロバイダのAPIキーが平文で含まれるため、権限がなければ権限エラーになります。 経路検索サービスのキーは含まず、選んだサービス(`route_provider`)とサービスの一覧(`route_providers`)だけを含みます。 |
+| POST | `/api/geo/settings` | グローバル設定の更新 — 検索プロバイダ、地図ライブラリをローカルで配信するかCDNから取得するか、既定の中心座標とズーム、ズーム/カリングのしきい値、レンダリングのトグル、`theme_*` のキー(色 + ラベル・表示のトグル、パネル背景)、経路検索サービス(`route_provider`、`route_api_key`、`route_api_key_clear`)。キーに使われない文字を含む `route_api_key` は、何も保存する前に拒否されます。設定編集権限が必要です。書き込みは(1件ずつ)直列化され、更新のロストを防ぎます。3D地形はこのグローバル設定にはもう含まれません — 地図自身のコントロールから地図ごとに切り替え、その状態はブラウザに保存されます。 |
 | GET | `/api/geo/settings/length_unit` | `{length_unit, supported: ["mm","cm","m","in","ft"]}`。 |
-| PUT | `/api/geo/settings/length_unit` | ボディ: `{length_unit}`。TTLを待たずに、キャッシュされているクライアント側の地図設定を即座に無効化します。 |
+| PUT | `/api/geo/settings/length_unit` | ボディ: `{length_unit}`。`edit_settings` が必要。TTLを待たずに、キャッシュされているクライアント側の地図設定を即座に無効化します。 |
 
 ---
 
